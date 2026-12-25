@@ -1,0 +1,1233 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_it.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+    Locale('it'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In it, this message translates to:
+  /// **'Diamond-Aevum'**
+  String get appName;
+
+  /// No description provided for @appVersionTag.
+  ///
+  /// In it, this message translates to:
+  /// **'v0.0.1'**
+  String get appVersionTag;
+
+  /// No description provided for @navFinance.
+  ///
+  /// In it, this message translates to:
+  /// **'Finanza'**
+  String get navFinance;
+
+  /// No description provided for @navBudget.
+  ///
+  /// In it, this message translates to:
+  /// **'Budget'**
+  String get navBudget;
+
+  /// No description provided for @navHome.
+  ///
+  /// In it, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navCalendar.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendario'**
+  String get navCalendar;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get navSettings;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get commonCancel;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get commonSave;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi'**
+  String get commonAdd;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get commonEdit;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get commonDelete;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua'**
+  String get commonContinue;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Indietro'**
+  String get commonBack;
+
+  /// No description provided for @commonSkip.
+  ///
+  /// In it, this message translates to:
+  /// **'Salta'**
+  String get commonSkip;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get commonDone;
+
+  /// No description provided for @commonOptional.
+  ///
+  /// In it, this message translates to:
+  /// **'Opzionale'**
+  String get commonOptional;
+
+  /// No description provided for @commonIncome.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrate'**
+  String get commonIncome;
+
+  /// No description provided for @commonExpense.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscite'**
+  String get commonExpense;
+
+  /// No description provided for @commonIncomeSingle.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrata'**
+  String get commonIncomeSingle;
+
+  /// No description provided for @commonExpenseSingle.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscita'**
+  String get commonExpenseSingle;
+
+  /// No description provided for @commonBalance.
+  ///
+  /// In it, this message translates to:
+  /// **'Saldo'**
+  String get commonBalance;
+
+  /// No description provided for @commonCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria'**
+  String get commonCategory;
+
+  /// No description provided for @commonCategories.
+  ///
+  /// In it, this message translates to:
+  /// **'Categorie'**
+  String get commonCategories;
+
+  /// No description provided for @commonAmount.
+  ///
+  /// In it, this message translates to:
+  /// **'Importo'**
+  String get commonAmount;
+
+  /// No description provided for @commonNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Nota'**
+  String get commonNote;
+
+  /// No description provided for @commonDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Data'**
+  String get commonDate;
+
+  /// No description provided for @commonToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi'**
+  String get commonToday;
+
+  /// No description provided for @commonNoData.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun movimento in questo ciclo'**
+  String get commonNoData;
+
+  /// No description provided for @wizardWelcomeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Benvenuto'**
+  String get wizardWelcomeTitle;
+
+  /// No description provided for @wizardWelcomeSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Finanze personali, ciclo stipendio reale e calendario in un unico spazio curato.'**
+  String get wizardWelcomeSubtitle;
+
+  /// No description provided for @wizardStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia configurazione'**
+  String get wizardStart;
+
+  /// No description provided for @wizardStepIdentityTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Come ti chiami?'**
+  String get wizardStepIdentityTitle;
+
+  /// No description provided for @wizardStepIdentitySubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo nome e cognome restano salvati solo sul tuo dispositivo.'**
+  String get wizardStepIdentitySubtitle;
+
+  /// No description provided for @wizardFirstName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get wizardFirstName;
+
+  /// No description provided for @wizardLastName.
+  ///
+  /// In it, this message translates to:
+  /// **'Cognome'**
+  String get wizardLastName;
+
+  /// No description provided for @wizardFirstNameHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Stefano'**
+  String get wizardFirstNameHint;
+
+  /// No description provided for @wizardLastNameHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Rossi'**
+  String get wizardLastNameHint;
+
+  /// No description provided for @wizardStepPersonalTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dettagli personali'**
+  String get wizardStepPersonalTitle;
+
+  /// No description provided for @wizardStepPersonalSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Servono per personalizzare il tuo profilo e le statistiche future.'**
+  String get wizardStepPersonalSubtitle;
+
+  /// No description provided for @wizardStepGenderTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Come ti identifichi?'**
+  String get wizardStepGenderTitle;
+
+  /// No description provided for @wizardStepGenderSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Un passaggio rapido e facoltativo per personalizzare il tuo profilo.'**
+  String get wizardStepGenderSubtitle;
+
+  /// No description provided for @wizardStepBirthTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando sei nato?'**
+  String get wizardStepBirthTitle;
+
+  /// No description provided for @wizardStepBirthSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'La tua data di nascita resta privata e salvata solo sul dispositivo.'**
+  String get wizardStepBirthSubtitle;
+
+  /// No description provided for @wizardStepEmailTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Qual è la tua email?'**
+  String get wizardStepEmailTitle;
+
+  /// No description provided for @wizardStepEmailSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci un indirizzo email valido per completare il tuo profilo.'**
+  String get wizardStepEmailSubtitle;
+
+  /// No description provided for @wizardStepPaydayTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando arriva lo stipendio?'**
+  String get wizardStepPaydayTitle;
+
+  /// No description provided for @wizardStepPaydaySubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Calcoliamo ogni mese finanziario a partire da questo giorno, così il saldo è sempre reale.'**
+  String get wizardStepPaydaySubtitle;
+
+  /// No description provided for @wizardStepAppearanceTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli la luminosità'**
+  String get wizardStepAppearanceTitle;
+
+  /// No description provided for @wizardStepAppearanceSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi cambiare tra chiaro, scuro o automatico in qualsiasi momento.'**
+  String get wizardStepAppearanceSubtitle;
+
+  /// No description provided for @wizardGender.
+  ///
+  /// In it, this message translates to:
+  /// **'Sesso'**
+  String get wizardGender;
+
+  /// No description provided for @wizardGenderMale.
+  ///
+  /// In it, this message translates to:
+  /// **'Uomo'**
+  String get wizardGenderMale;
+
+  /// No description provided for @wizardGenderFemale.
+  ///
+  /// In it, this message translates to:
+  /// **'Donna'**
+  String get wizardGenderFemale;
+
+  /// No description provided for @wizardGenderOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro'**
+  String get wizardGenderOther;
+
+  /// No description provided for @wizardGenderPreferNot.
+  ///
+  /// In it, this message translates to:
+  /// **'Preferisco non dirlo'**
+  String get wizardGenderPreferNot;
+
+  /// No description provided for @wizardBirthDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Data di nascita'**
+  String get wizardBirthDate;
+
+  /// No description provided for @wizardBirthDateSelect.
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona data'**
+  String get wizardBirthDateSelect;
+
+  /// No description provided for @wizardEmail.
+  ///
+  /// In it, this message translates to:
+  /// **'Email'**
+  String get wizardEmail;
+
+  /// No description provided for @wizardEmailHint.
+  ///
+  /// In it, this message translates to:
+  /// **'nome@esempio.it'**
+  String get wizardEmailHint;
+
+  /// No description provided for @wizardStepIncomeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrate e stipendio'**
+  String get wizardStepIncomeTitle;
+
+  /// No description provided for @wizardStepIncomeSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta il giorno in cui ricevi lo stipendio per calcolare cicli mensili reali, senza falsare il saldo.'**
+  String get wizardStepIncomeSubtitle;
+
+  /// No description provided for @wizardMainIncomeSource.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrata principale'**
+  String get wizardMainIncomeSource;
+
+  /// No description provided for @wizardEstimatedIncome.
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio mensile stimato'**
+  String get wizardEstimatedIncome;
+
+  /// No description provided for @wizardPaydayLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno dello stipendio'**
+  String get wizardPaydayLabel;
+
+  /// No description provided for @wizardPaydayHelper.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo ciclo mensile partirà ogni mese dal giorno {day}.'**
+  String wizardPaydayHelper(int day);
+
+  /// No description provided for @wizardCurrency.
+  ///
+  /// In it, this message translates to:
+  /// **'Valuta'**
+  String get wizardCurrency;
+
+  /// No description provided for @wizardStepSpendingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'In cosa spendi di più?'**
+  String get wizardStepSpendingTitle;
+
+  /// No description provided for @wizardStepSpendingSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona le tue categorie di spesa più frequenti: potrai sempre modificarle.'**
+  String get wizardStepSpendingSubtitle;
+
+  /// No description provided for @wizardTopSpendingLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'In cosa spendi di più?'**
+  String get wizardTopSpendingLabel;
+
+  /// No description provided for @wizardFinish.
+  ///
+  /// In it, this message translates to:
+  /// **'Entra in Diamond-Aevum'**
+  String get wizardFinish;
+
+  /// No description provided for @incomeSourceSalary.
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio'**
+  String get incomeSourceSalary;
+
+  /// No description provided for @incomeSourceFreelance.
+  ///
+  /// In it, this message translates to:
+  /// **'Libera professione'**
+  String get incomeSourceFreelance;
+
+  /// No description provided for @incomeSourceBusiness.
+  ///
+  /// In it, this message translates to:
+  /// **'Attività propria'**
+  String get incomeSourceBusiness;
+
+  /// No description provided for @incomeSourcePension.
+  ///
+  /// In it, this message translates to:
+  /// **'Pensione'**
+  String get incomeSourcePension;
+
+  /// No description provided for @incomeSourceOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro'**
+  String get incomeSourceOther;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In it, this message translates to:
+  /// **'Ciao, {name}'**
+  String homeGreeting(String name);
+
+  /// No description provided for @homeCycleNet.
+  ///
+  /// In it, this message translates to:
+  /// **'Saldo del ciclo'**
+  String get homeCycleNet;
+
+  /// No description provided for @homeDaysToPayday.
+  ///
+  /// In it, this message translates to:
+  /// **'{days} giorni al prossimo stipendio'**
+  String homeDaysToPayday(int days);
+
+  /// No description provided for @homeDailyAllowance.
+  ///
+  /// In it, this message translates to:
+  /// **'Disponibile al giorno'**
+  String get homeDailyAllowance;
+
+  /// No description provided for @homeQuickAddExpense.
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa'**
+  String get homeQuickAddExpense;
+
+  /// No description provided for @homeQuickAddIncome.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrata'**
+  String get homeQuickAddIncome;
+
+  /// No description provided for @homeQuickAddEvent.
+  ///
+  /// In it, this message translates to:
+  /// **'Evento'**
+  String get homeQuickAddEvent;
+
+  /// No description provided for @homeTodayAgenda.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi in calendario'**
+  String get homeTodayAgenda;
+
+  /// No description provided for @homeNoEventsToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun impegno programmato oggi.'**
+  String get homeNoEventsToday;
+
+  /// No description provided for @homeRecentMovements.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi movimenti'**
+  String get homeRecentMovements;
+
+  /// No description provided for @homeSeeAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi tutto'**
+  String get homeSeeAll;
+
+  /// No description provided for @homeNoMovements.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi manualmente la tua prima entrata o spesa per iniziare.'**
+  String get homeNoMovements;
+
+  /// No description provided for @financeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Finanza'**
+  String get financeTitle;
+
+  /// No description provided for @financeCycleLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Ciclo stipendio'**
+  String get financeCycleLabel;
+
+  /// No description provided for @financeChartTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrate e uscite a colonne'**
+  String get financeChartTitle;
+
+  /// No description provided for @financeTransactionsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Movimenti del ciclo'**
+  String get financeTransactionsTitle;
+
+  /// No description provided for @financeAddTransaction.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo movimento'**
+  String get financeAddTransaction;
+
+  /// No description provided for @financeEditTransaction.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica movimento'**
+  String get financeEditTransaction;
+
+  /// No description provided for @financeDeleteConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare questo movimento?'**
+  String get financeDeleteConfirm;
+
+  /// No description provided for @financeNoteHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Supermercato, bolletta, stipendio...'**
+  String get financeNoteHint;
+
+  /// No description provided for @financeAllFilter.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti'**
+  String get financeAllFilter;
+
+  /// No description provided for @budgetTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Budget'**
+  String get budgetTitle;
+
+  /// No description provided for @budgetSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Distribuzione di entrate e uscite nel ciclo attivo'**
+  String get budgetSubtitle;
+
+  /// No description provided for @budgetTabBoth.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrambi'**
+  String get budgetTabBoth;
+
+  /// No description provided for @budgetTabExpenses.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscite'**
+  String get budgetTabExpenses;
+
+  /// No description provided for @budgetTabIncome.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrate'**
+  String get budgetTabIncome;
+
+  /// No description provided for @budgetDetailExpenses.
+  ///
+  /// In it, this message translates to:
+  /// **'Dettaglio uscite'**
+  String get budgetDetailExpenses;
+
+  /// No description provided for @budgetDetailIncome.
+  ///
+  /// In it, this message translates to:
+  /// **'Dettaglio entrate'**
+  String get budgetDetailIncome;
+
+  /// No description provided for @budgetTotalIncome.
+  ///
+  /// In it, this message translates to:
+  /// **'Totale entrate'**
+  String get budgetTotalIncome;
+
+  /// No description provided for @budgetTotalExpenses.
+  ///
+  /// In it, this message translates to:
+  /// **'Totale uscite'**
+  String get budgetTotalExpenses;
+
+  /// No description provided for @budgetSavingsRate.
+  ///
+  /// In it, this message translates to:
+  /// **'Risparmio'**
+  String get budgetSavingsRate;
+
+  /// No description provided for @budgetManageCategories.
+  ///
+  /// In it, this message translates to:
+  /// **'Gestisci categorie'**
+  String get budgetManageCategories;
+
+  /// No description provided for @budgetAddCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova categoria'**
+  String get budgetAddCategory;
+
+  /// No description provided for @budgetEditCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica categoria'**
+  String get budgetEditCategory;
+
+  /// No description provided for @budgetCategoryName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome categoria'**
+  String get budgetCategoryName;
+
+  /// No description provided for @budgetCategoryColor.
+  ///
+  /// In it, this message translates to:
+  /// **'Colore'**
+  String get budgetCategoryColor;
+
+  /// No description provided for @budgetCategoryIcon.
+  ///
+  /// In it, this message translates to:
+  /// **'Icona'**
+  String get budgetCategoryIcon;
+
+  /// No description provided for @budgetDeleteCategoryConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare questa categoria?'**
+  String get budgetDeleteCategoryConfirm;
+
+  /// No description provided for @budgetNoExpensesCycle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna uscita registrata in questo ciclo.'**
+  String get budgetNoExpensesCycle;
+
+  /// No description provided for @budgetNoIncomeCycle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna entrata registrata in questo ciclo.'**
+  String get budgetNoIncomeCycle;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendario'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarAddEvent.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo evento'**
+  String get calendarAddEvent;
+
+  /// No description provided for @calendarEditEvent.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica evento'**
+  String get calendarEditEvent;
+
+  /// No description provided for @calendarEventTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo'**
+  String get calendarEventTitle;
+
+  /// No description provided for @calendarEventTitleHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Pagamento affitto, palestra...'**
+  String get calendarEventTitleHint;
+
+  /// No description provided for @calendarEventTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Orario'**
+  String get calendarEventTime;
+
+  /// No description provided for @calendarPaydayMarker.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno stipendio'**
+  String get calendarPaydayMarker;
+
+  /// No description provided for @calendarEventsForDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Impegni del giorno'**
+  String get calendarEventsForDay;
+
+  /// No description provided for @calendarMovementsForDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Movimenti del giorno'**
+  String get calendarMovementsForDay;
+
+  /// No description provided for @calendarNoEventsDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun impegno in questa data.'**
+  String get calendarNoEventsDay;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSectionProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo'**
+  String get settingsSectionProfile;
+
+  /// No description provided for @settingsSectionFinance.
+  ///
+  /// In it, this message translates to:
+  /// **'Ciclo e Finanze'**
+  String get settingsSectionFinance;
+
+  /// No description provided for @settingsSectionAppearance.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetto'**
+  String get settingsSectionAppearance;
+
+  /// No description provided for @settingsSectionLanguage.
+  ///
+  /// In it, this message translates to:
+  /// **'Lingua'**
+  String get settingsSectionLanguage;
+
+  /// No description provided for @settingsSectionApp.
+  ///
+  /// In it, this message translates to:
+  /// **'Applicazione'**
+  String get settingsSectionApp;
+
+  /// No description provided for @settingsSectionDebug.
+  ///
+  /// In it, this message translates to:
+  /// **'Strumenti di test (Debug)'**
+  String get settingsSectionDebug;
+
+  /// No description provided for @settingsEditProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica profilo'**
+  String get settingsEditProfile;
+
+  /// No description provided for @settingsPaydayRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno dello stipendio'**
+  String get settingsPaydayRow;
+
+  /// No description provided for @settingsPaydayValue.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni mese il {day}'**
+  String settingsPaydayValue(int day);
+
+  /// No description provided for @settingsEstimatedIncomeRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrata mensile stimata'**
+  String get settingsEstimatedIncomeRow;
+
+  /// No description provided for @settingsCurrencyRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Valuta'**
+  String get settingsCurrencyRow;
+
+  /// No description provided for @settingsCategoriesRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Gestisci categorie'**
+  String get settingsCategoriesRow;
+
+  /// No description provided for @settingsThemeMode.
+  ///
+  /// In it, this message translates to:
+  /// **'Luminosità'**
+  String get settingsThemeMode;
+
+  /// No description provided for @settingsThemeAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Auto'**
+  String get settingsThemeAuto;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiaro'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In it, this message translates to:
+  /// **'Scuro'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsAccentPalette.
+  ///
+  /// In it, this message translates to:
+  /// **'Colore accento'**
+  String get settingsAccentPalette;
+
+  /// No description provided for @settingsAccentDynamic.
+  ///
+  /// In it, this message translates to:
+  /// **'Dinamico'**
+  String get settingsAccentDynamic;
+
+  /// No description provided for @settingsLanguageRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Lingua dell\'app'**
+  String get settingsLanguageRow;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In it, this message translates to:
+  /// **'Sistema'**
+  String get settingsLanguageSystem;
+
+  /// No description provided for @settingsDebugMode.
+  ///
+  /// In it, this message translates to:
+  /// **'Modalità Debug'**
+  String get settingsDebugMode;
+
+  /// No description provided for @settingsDebugModeSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Abilita funzioni di test e simulazione dati'**
+  String get settingsDebugModeSub;
+
+  /// No description provided for @settingsDebugSeedData.
+  ///
+  /// In it, this message translates to:
+  /// **'Carica dati di test'**
+  String get settingsDebugSeedData;
+
+  /// No description provided for @settingsDebugSeedDataSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisce entrate, spese ed eventi di prova nel ciclo attivo'**
+  String get settingsDebugSeedDataSub;
+
+  /// No description provided for @settingsDebugSeedDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati di test aggiunti al ciclo attivo'**
+  String get settingsDebugSeedDone;
+
+  /// No description provided for @settingsDebugClearData.
+  ///
+  /// In it, this message translates to:
+  /// **'Svuota movimenti e calendario'**
+  String get settingsDebugClearData;
+
+  /// No description provided for @settingsDebugClearDataSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuove tutti i movimenti e gli eventi salvati'**
+  String get settingsDebugClearDataSub;
+
+  /// No description provided for @settingsDebugClearDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Movimenti ed eventi rimossi'**
+  String get settingsDebugClearDone;
+
+  /// No description provided for @settingsDebugResetCategories.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina categorie predefinite'**
+  String get settingsDebugResetCategories;
+
+  /// No description provided for @settingsDebugResetCategoriesSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Riporta le 7 entrate e 10 uscite di base'**
+  String get settingsDebugResetCategoriesSub;
+
+  /// No description provided for @settingsDebugResetCategoriesDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Categorie predefinite ripristinate'**
+  String get settingsDebugResetCategoriesDone;
+
+  /// No description provided for @settingsRestartWizard.
+  ///
+  /// In it, this message translates to:
+  /// **'Riapri wizard iniziale'**
+  String get settingsRestartWizard;
+
+  /// No description provided for @settingsRestartWizardSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Riconfigura profilo, stipendio e preferenze'**
+  String get settingsRestartWizardSub;
+
+  /// No description provided for @settingsVersionInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'Mobile v0.0.1 (build 3) · Autogestione & Finanze'**
+  String get settingsVersionInfo;
+
+  /// No description provided for @presetDiamond.
+  ///
+  /// In it, this message translates to:
+  /// **'Zaffiro'**
+  String get presetDiamond;
+
+  /// No description provided for @presetIndigo.
+  ///
+  /// In it, this message translates to:
+  /// **'Indaco'**
+  String get presetIndigo;
+
+  /// No description provided for @presetAmethyst.
+  ///
+  /// In it, this message translates to:
+  /// **'Ametista'**
+  String get presetAmethyst;
+
+  /// No description provided for @presetEmerald.
+  ///
+  /// In it, this message translates to:
+  /// **'Smeraldo'**
+  String get presetEmerald;
+
+  /// No description provided for @presetAmber.
+  ///
+  /// In it, this message translates to:
+  /// **'Ambra'**
+  String get presetAmber;
+
+  /// No description provided for @presetCoral.
+  ///
+  /// In it, this message translates to:
+  /// **'Corallo'**
+  String get presetCoral;
+
+  /// No description provided for @catIncSalary.
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio'**
+  String get catIncSalary;
+
+  /// No description provided for @catIncGifts.
+  ///
+  /// In it, this message translates to:
+  /// **'Regali'**
+  String get catIncGifts;
+
+  /// No description provided for @catIncOtherIncome.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre entrate'**
+  String get catIncOtherIncome;
+
+  /// No description provided for @catIncLoan.
+  ///
+  /// In it, this message translates to:
+  /// **'Prestito'**
+  String get catIncLoan;
+
+  /// No description provided for @catIncParentalLeave.
+  ///
+  /// In it, this message translates to:
+  /// **'Congedo Parentale'**
+  String get catIncParentalLeave;
+
+  /// No description provided for @catIncInsurance.
+  ///
+  /// In it, this message translates to:
+  /// **'Premio Assicurativo'**
+  String get catIncInsurance;
+
+  /// No description provided for @catIncOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro'**
+  String get catIncOther;
+
+  /// No description provided for @catExpLeisure.
+  ///
+  /// In it, this message translates to:
+  /// **'Svago'**
+  String get catExpLeisure;
+
+  /// No description provided for @catExpHealth.
+  ///
+  /// In it, this message translates to:
+  /// **'Salute'**
+  String get catExpHealth;
+
+  /// No description provided for @catExpShopping.
+  ///
+  /// In it, this message translates to:
+  /// **'Acquisti'**
+  String get catExpShopping;
+
+  /// No description provided for @catExpTransport.
+  ///
+  /// In it, this message translates to:
+  /// **'Trasporti'**
+  String get catExpTransport;
+
+  /// No description provided for @catExpStudy.
+  ///
+  /// In it, this message translates to:
+  /// **'Studio'**
+  String get catExpStudy;
+
+  /// No description provided for @catExpGifts.
+  ///
+  /// In it, this message translates to:
+  /// **'Regali'**
+  String get catExpGifts;
+
+  /// No description provided for @catExpBeauty.
+  ///
+  /// In it, this message translates to:
+  /// **'Bellezza'**
+  String get catExpBeauty;
+
+  /// No description provided for @catExpWork.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavoro'**
+  String get catExpWork;
+
+  /// No description provided for @catExpOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro'**
+  String get catExpOther;
+
+  /// No description provided for @catExpFuel.
+  ///
+  /// In it, this message translates to:
+  /// **'Carburante'**
+  String get catExpFuel;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es', 'it'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'it':
+      return AppLocalizationsIt();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

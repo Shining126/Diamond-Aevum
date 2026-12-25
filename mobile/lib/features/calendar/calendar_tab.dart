@@ -1,0 +1,517 @@
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/icons/pixii_icons.dart';
+import '../../core/models/finance_models.dart';
+import '../../core/state/app_settings_controller.dart';
+import '../../core/state/finance_controller.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/payday_cycle.dart';
+import '../../core/widgets/apple_surface.dart';
+import '../../l10n/app_localizations.dart';
+import '../finance/widgets/transaction_editor_sheet.dart';
+
+/// Sezione **Calendario** (ex Attività):
+/// - Griglia mensile pulita in stile Apple Calendar
+/// - Indicatore ambra sul giorno dello stipendio di ogni mese
+/// - Pallini su giorni con eventi o movimenti finanziari
+/// - CRUD completo per gli impegni del giorno + vista movimenti della data selezionata
+class CalendarTab extends StatefulWidget {
+  const CalendarTab({
+    super.key,
+    required this.settings,
+    required this.finance,
+  });
+
+  final AppSettingsController settings;
+  final FinanceController finance;
+
+  @override
+  State<CalendarTab> createState() => _CalendarTabState();
+}
+
+class _CalendarTabState extends State<CalendarTab> {
+  late DateTime _visibleMonth;
+  late DateTime _selectedDate;
+
+  @override
+  void initState() {
+    super.initState();
+    final DateTime now = PaydayCycle.dateOnly(DateTime.now());
+    _selectedDate = now;
+    _visibleMonth = DateTime(now.year, now.month, 1);
+  }
+
+  void _shiftMonth(int delta) {
+    setState(() {
+      _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month + delta, 1);
+    });
+  }
+
+  Future<void> _openEventEditor({CalendarEvent? existing}) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final TextEditingController titleCtrl =
+        TextEditingController(text: existing?.title ?? '');
+    final TextEditingController timeCtrl =
+        TextEditingController(text: existing?.timeLabel ?? '');
+
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogCtx) {
+        return AlertDialog(
+          title: Text(
+            existing == null ? l10n.calendarAddEvent : l10n.calendarEditEvent,
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              TextField(
+                controller: titleCtrl,
+                autofocus: true,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: l10n.calendarEventTitle,
+                  hintText: l10n.calendarEventTitleHint,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: timeCtrl,
+                decoration: InputDecoration(
+                  labelText: '${l10n.calendarEventTime} (${l10n.commonOptional})',
+                  hintText: '09:30',
+                  prefixIcon: Icon(PixiiIcons.clock, size: 18),
+                ),
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final String title = titleCtrl.text.trim();
+                if (title.isEmpty) return;
+                if (existing == null) {
+                  await widget.finance.addEvent(
+                    title: title,
+                    date: _selectedDate,
+                    timeLabel: timeCtrl.text,
+                  );
+                } else {
+                  await widget.finance.updateEvent(
+                    existing.copyWith(
+                      title: title,
+                      timeLabel: timeCtrl.text.trim(),
+                    ),
+                  );
+                }
+                if (dialogCtx.mounted) Navigator.of(dialogCtx).pop();
+              },
+              child: Text(l10n.commonSave),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final String localeName = Localizations.localeOf(context).toLanguageTag();
+    final String currency = widget.settings.currencySymbol;
+
+    final DateTime today = PaydayCycle.dateOnly(DateTime.now());
+    final int daysInMonth =
+        DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0).day;
+    final int leadingBlanks = (_visibleMonth.weekday - 1) % 7; // Lunedì = 0
+    final int totalCells = ((leadingBlanks + daysInMonth + 6) ~/ 7) * 7;
+
+    final PaydayCycle cycleRef =
+        PaydayCycle.forDate(_selectedDate, widget.settings.paydayDay);
+    final bool isSelectedPayday = cycleRef.isPaydayDate(_selectedDate);
+    final List<CalendarEvent> dayEvents =
+        widget.finance.eventsOnDate(_selectedDate);
+    final List<FinanceTransaction> dayTx =
+        widget.finance.transactionsOnDate(_selectedDate);
+
+    // Intestazioni giorni settimana localizzate (Lun -> Dom)
+    final DateTime mondaySample = DateTime(2026, 1, 5);
+    final List<String> weekdayLabels = List<String>.generate(
+      7,
+      (int i) => DateFormat.E(localeName)
+          .format(mondaySample.add(Duration(days: i)))
+          .substring(0, 2)
+          .toUpperCase(),
+    );
+
+    final Color incomeCol = AppTheme.incomeColor(scheme.brightness);
+    final Color expenseCol = AppTheme.expenseColor(scheme.brightness);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 124),
+      children: <Widget>[
+        EditorialEyebrow(DateFormat.yMMMM(localeName).format(_visibleMonth)),
+        const SizedBox(height: 4),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                l10n.calendarTitle,
+                style: textTheme.headlineMedium?.copyWith(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.9,
+                ),
+              ),
+            ),
+            SoftPillButton(
+              label: l10n.homeQuickAddEvent,
+              icon: PixiiIcons.add,
+              filledDark: true,
+              onTap: () => _openEventEditor(),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Griglia mensile Apple Calendar
+        AppleGroupedCard(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
+          child: Column(
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  IconButton(
+                    onPressed: () => _shiftMonth(-1),
+                    icon: Icon(PixiiIcons.chevronLeft, size: 18),
+                  ),
+                  Expanded(
+                    child: Text(
+                      DateFormat.yMMMM(localeName).format(_visibleMonth),
+                      textAlign: TextAlign.center,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => _shiftMonth(1),
+                    icon: Icon(PixiiIcons.chevronRight, size: 18),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: weekdayLabels
+                    .map(
+                      (String label) => Expanded(
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: 8),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 7,
+                  mainAxisSpacing: 4,
+                  crossAxisSpacing: 4,
+                  childAspectRatio: 0.95,
+                ),
+                itemCount: totalCells,
+                itemBuilder: (BuildContext context, int index) {
+                  final int dayNumber = index - leadingBlanks + 1;
+                  if (dayNumber < 1 || dayNumber > daysInMonth) {
+                    return const SizedBox.shrink();
+                  }
+
+                  final DateTime cellDate = DateTime(
+                    _visibleMonth.year,
+                    _visibleMonth.month,
+                    dayNumber,
+                  );
+                  final bool isSelected = cellDate == _selectedDate;
+                  final bool isToday = cellDate == today;
+                  final bool isPayday = cycleRef.isPaydayDate(cellDate);
+                  final bool hasEvents =
+                      widget.finance.eventsOnDate(cellDate).isNotEmpty;
+                  final bool hasTx =
+                      widget.finance.transactionsOnDate(cellDate).isNotEmpty;
+
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedDate = cellDate),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? scheme.onSurface
+                            : isToday
+                                ? scheme.surfaceContainerHigh
+                                : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Text(
+                            '$dayNumber',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: isSelected || isToday
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? scheme.surface
+                                  : scheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              if (isPayday)
+                                Container(
+                                  width: 5,
+                                  height: 5,
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 1,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? scheme.onPrimary
+                                        : AppTheme.paydayAmber,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              if (hasEvents)
+                                Container(
+                                  width: 5,
+                                  height: 5,
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 1,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? scheme.onPrimary
+                                        : scheme.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              if (hasTx)
+                                Container(
+                                  width: 5,
+                                  height: 5,
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 1,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? scheme.onPrimary
+                                        : incomeCol,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+
+        if (isSelectedPayday) ...<Widget>[
+          const SizedBox(height: 12),
+          AppleGroupedCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Row(
+              children: <Widget>[
+                Icon(PixiiIcons.payday, color: AppTheme.paydayAmber, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '${l10n.calendarPaydayMarker} · ${DateFormat.yMMMd(localeName).format(_selectedDate)}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.paydayAmber,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+
+        // Impegni del giorno selezionato
+        AppleSectionHeader(
+          title:
+              '${l10n.calendarEventsForDay} · ${DateFormat('d MMM', localeName).format(_selectedDate)}',
+        ),
+        if (dayEvents.isEmpty)
+          AppleGroupedCard(
+            tintSoft: true,
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              l10n.calendarNoEventsDay,
+              style: TextStyle(
+                fontSize: 14,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          )
+        else
+          AppleGroupedCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: List<Widget>.generate(dayEvents.length, (int i) {
+                final CalendarEvent ev = dayEvents[i];
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    InkWell(
+                      onTap: () => widget.finance.toggleEvent(ev.id),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 11,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Icon(
+                              ev.completed
+                                  ? PixiiIcons.checkCircle
+                                  : PixiiIcons.circle,
+                              size: 21,
+                              color: ev.completed
+                                  ? scheme.primary
+                                  : scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    ev.title,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      decoration: ev.completed
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                      color: ev.completed
+                                          ? scheme.onSurfaceVariant
+                                          : scheme.onSurface,
+                                    ),
+                                  ),
+                                  if (ev.timeLabel.isNotEmpty)
+                                    Text(
+                                      ev.timeLabel,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => _openEventEditor(existing: ev),
+                              visualDensity: VisualDensity.compact,
+                              icon: Icon(
+                                PixiiIcons.edit,
+                                size: 17,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () =>
+                                  widget.finance.deleteEvent(ev.id),
+                              visualDensity: VisualDensity.compact,
+                              icon: Icon(
+                                PixiiIcons.delete,
+                                size: 17,
+                                color: expenseCol,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (i < dayEvents.length - 1)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 48),
+                        child: Divider(
+                          height: 0.6,
+                          thickness: 0.6,
+                          color: scheme.outlineVariant,
+                        ),
+                      ),
+                  ],
+                );
+              }),
+            ),
+          ),
+
+        // Movimenti finanziari registrati nella data selezionata
+        if (dayTx.isNotEmpty) ...<Widget>[
+          AppleSectionHeader(title: l10n.calendarMovementsForDay),
+          AppleGroupedCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: List<Widget>.generate(dayTx.length, (int i) {
+                final FinanceTransaction tx = dayTx[i];
+                final FinanceCategory? cat =
+                    widget.finance.categoryById(tx.categoryId);
+                final String catLabel =
+                    cat?.localizedName(l10n) ?? l10n.commonCategory;
+                final bool isIncome = tx.kind == TransactionKind.income;
+                return AppleListRow(
+                  icon: PixiiIcons.resolveCategory(cat?.iconKey ?? 'other'),
+                  iconColor: cat?.color ?? scheme.primary,
+                  title: tx.note.isNotEmpty ? tx.note : catLabel,
+                  subtitle: catLabel,
+                  trailing: Text(
+                    '${isIncome ? '+' : '−'}${tx.amount.toStringAsFixed(2)} $currency',
+                    style: tabularAmountStyle(
+                      TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: isIncome ? incomeCol : expenseCol,
+                      ),
+                    ),
+                  ),
+                  showDivider: i < dayTx.length - 1,
+                  onTap: () => showTransactionEditorSheet(
+                    context: context,
+                    finance: widget.finance,
+                    currencySymbol: currency,
+                    existing: tx,
+                  ),
+                );
+              }),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

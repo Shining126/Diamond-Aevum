@@ -1,0 +1,589 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Italian (`it`).
+class AppLocalizationsIt extends AppLocalizations {
+  AppLocalizationsIt([String locale = 'it']) : super(locale);
+
+  @override
+  String get appName => 'Diamond-Aevum';
+
+  @override
+  String get appVersionTag => 'v0.0.1';
+
+  @override
+  String get navFinance => 'Finanza';
+
+  @override
+  String get navBudget => 'Budget';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navCalendar => 'Calendario';
+
+  @override
+  String get navSettings => 'Impostazioni';
+
+  @override
+  String get commonCancel => 'Annulla';
+
+  @override
+  String get commonSave => 'Salva';
+
+  @override
+  String get commonAdd => 'Aggiungi';
+
+  @override
+  String get commonEdit => 'Modifica';
+
+  @override
+  String get commonDelete => 'Elimina';
+
+  @override
+  String get commonContinue => 'Continua';
+
+  @override
+  String get commonBack => 'Indietro';
+
+  @override
+  String get commonSkip => 'Salta';
+
+  @override
+  String get commonDone => 'Fatto';
+
+  @override
+  String get commonOptional => 'Opzionale';
+
+  @override
+  String get commonIncome => 'Entrate';
+
+  @override
+  String get commonExpense => 'Uscite';
+
+  @override
+  String get commonIncomeSingle => 'Entrata';
+
+  @override
+  String get commonExpenseSingle => 'Uscita';
+
+  @override
+  String get commonBalance => 'Saldo';
+
+  @override
+  String get commonCategory => 'Categoria';
+
+  @override
+  String get commonCategories => 'Categorie';
+
+  @override
+  String get commonAmount => 'Importo';
+
+  @override
+  String get commonNote => 'Nota';
+
+  @override
+  String get commonDate => 'Data';
+
+  @override
+  String get commonToday => 'Oggi';
+
+  @override
+  String get commonNoData => 'Nessun movimento in questo ciclo';
+
+  @override
+  String get wizardWelcomeTitle => 'Benvenuto';
+
+  @override
+  String get wizardWelcomeSubtitle =>
+      'Finanze personali, ciclo stipendio reale e calendario in un unico spazio curato.';
+
+  @override
+  String get wizardStart => 'Inizia configurazione';
+
+  @override
+  String get wizardStepIdentityTitle => 'Come ti chiami?';
+
+  @override
+  String get wizardStepIdentitySubtitle =>
+      'Il tuo nome e cognome restano salvati solo sul tuo dispositivo.';
+
+  @override
+  String get wizardFirstName => 'Nome';
+
+  @override
+  String get wizardLastName => 'Cognome';
+
+  @override
+  String get wizardFirstNameHint => 'Es. Stefano';
+
+  @override
+  String get wizardLastNameHint => 'Es. Rossi';
+
+  @override
+  String get wizardStepPersonalTitle => 'Dettagli personali';
+
+  @override
+  String get wizardStepPersonalSubtitle =>
+      'Servono per personalizzare il tuo profilo e le statistiche future.';
+
+  @override
+  String get wizardStepGenderTitle => 'Come ti identifichi?';
+
+  @override
+  String get wizardStepGenderSubtitle =>
+      'Un passaggio rapido e facoltativo per personalizzare il tuo profilo.';
+
+  @override
+  String get wizardStepBirthTitle => 'Quando sei nato?';
+
+  @override
+  String get wizardStepBirthSubtitle =>
+      'La tua data di nascita resta privata e salvata solo sul dispositivo.';
+
+  @override
+  String get wizardStepEmailTitle => 'Qual è la tua email?';
+
+  @override
+  String get wizardStepEmailSubtitle =>
+      'Inserisci un indirizzo email valido per completare il tuo profilo.';
+
+  @override
+  String get wizardStepPaydayTitle => 'Quando arriva lo stipendio?';
+
+  @override
+  String get wizardStepPaydaySubtitle =>
+      'Calcoliamo ogni mese finanziario a partire da questo giorno, così il saldo è sempre reale.';
+
+  @override
+  String get wizardStepAppearanceTitle => 'Scegli la luminosità';
+
+  @override
+  String get wizardStepAppearanceSubtitle =>
+      'Puoi cambiare tra chiaro, scuro o automatico in qualsiasi momento.';
+
+  @override
+  String get wizardGender => 'Sesso';
+
+  @override
+  String get wizardGenderMale => 'Uomo';
+
+  @override
+  String get wizardGenderFemale => 'Donna';
+
+  @override
+  String get wizardGenderOther => 'Altro';
+
+  @override
+  String get wizardGenderPreferNot => 'Preferisco non dirlo';
+
+  @override
+  String get wizardBirthDate => 'Data di nascita';
+
+  @override
+  String get wizardBirthDateSelect => 'Seleziona data';
+
+  @override
+  String get wizardEmail => 'Email';
+
+  @override
+  String get wizardEmailHint => 'nome@esempio.it';
+
+  @override
+  String get wizardStepIncomeTitle => 'Entrate e stipendio';
+
+  @override
+  String get wizardStepIncomeSubtitle =>
+      'Imposta il giorno in cui ricevi lo stipendio per calcolare cicli mensili reali, senza falsare il saldo.';
+
+  @override
+  String get wizardMainIncomeSource => 'Entrata principale';
+
+  @override
+  String get wizardEstimatedIncome => 'Stipendio mensile stimato';
+
+  @override
+  String get wizardPaydayLabel => 'Giorno dello stipendio';
+
+  @override
+  String wizardPaydayHelper(int day) {
+    return 'Il tuo ciclo mensile partirà ogni mese dal giorno $day.';
+  }
+
+  @override
+  String get wizardCurrency => 'Valuta';
+
+  @override
+  String get wizardStepSpendingTitle => 'In cosa spendi di più?';
+
+  @override
+  String get wizardStepSpendingSubtitle =>
+      'Seleziona le tue categorie di spesa più frequenti: potrai sempre modificarle.';
+
+  @override
+  String get wizardTopSpendingLabel => 'In cosa spendi di più?';
+
+  @override
+  String get wizardFinish => 'Entra in Diamond-Aevum';
+
+  @override
+  String get incomeSourceSalary => 'Stipendio';
+
+  @override
+  String get incomeSourceFreelance => 'Libera professione';
+
+  @override
+  String get incomeSourceBusiness => 'Attività propria';
+
+  @override
+  String get incomeSourcePension => 'Pensione';
+
+  @override
+  String get incomeSourceOther => 'Altro';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Ciao, $name';
+  }
+
+  @override
+  String get homeCycleNet => 'Saldo del ciclo';
+
+  @override
+  String homeDaysToPayday(int days) {
+    return '$days giorni al prossimo stipendio';
+  }
+
+  @override
+  String get homeDailyAllowance => 'Disponibile al giorno';
+
+  @override
+  String get homeQuickAddExpense => 'Spesa';
+
+  @override
+  String get homeQuickAddIncome => 'Entrata';
+
+  @override
+  String get homeQuickAddEvent => 'Evento';
+
+  @override
+  String get homeTodayAgenda => 'Oggi in calendario';
+
+  @override
+  String get homeNoEventsToday => 'Nessun impegno programmato oggi.';
+
+  @override
+  String get homeRecentMovements => 'Ultimi movimenti';
+
+  @override
+  String get homeSeeAll => 'Vedi tutto';
+
+  @override
+  String get homeNoMovements =>
+      'Aggiungi manualmente la tua prima entrata o spesa per iniziare.';
+
+  @override
+  String get financeTitle => 'Finanza';
+
+  @override
+  String get financeCycleLabel => 'Ciclo stipendio';
+
+  @override
+  String get financeChartTitle => 'Entrate e uscite a colonne';
+
+  @override
+  String get financeTransactionsTitle => 'Movimenti del ciclo';
+
+  @override
+  String get financeAddTransaction => 'Nuovo movimento';
+
+  @override
+  String get financeEditTransaction => 'Modifica movimento';
+
+  @override
+  String get financeDeleteConfirm => 'Eliminare questo movimento?';
+
+  @override
+  String get financeNoteHint => 'Es. Supermercato, bolletta, stipendio...';
+
+  @override
+  String get financeAllFilter => 'Tutti';
+
+  @override
+  String get budgetTitle => 'Budget';
+
+  @override
+  String get budgetSubtitle =>
+      'Distribuzione di entrate e uscite nel ciclo attivo';
+
+  @override
+  String get budgetTabBoth => 'Entrambi';
+
+  @override
+  String get budgetTabExpenses => 'Uscite';
+
+  @override
+  String get budgetTabIncome => 'Entrate';
+
+  @override
+  String get budgetDetailExpenses => 'Dettaglio uscite';
+
+  @override
+  String get budgetDetailIncome => 'Dettaglio entrate';
+
+  @override
+  String get budgetTotalIncome => 'Totale entrate';
+
+  @override
+  String get budgetTotalExpenses => 'Totale uscite';
+
+  @override
+  String get budgetSavingsRate => 'Risparmio';
+
+  @override
+  String get budgetManageCategories => 'Gestisci categorie';
+
+  @override
+  String get budgetAddCategory => 'Nuova categoria';
+
+  @override
+  String get budgetEditCategory => 'Modifica categoria';
+
+  @override
+  String get budgetCategoryName => 'Nome categoria';
+
+  @override
+  String get budgetCategoryColor => 'Colore';
+
+  @override
+  String get budgetCategoryIcon => 'Icona';
+
+  @override
+  String get budgetDeleteCategoryConfirm => 'Eliminare questa categoria?';
+
+  @override
+  String get budgetNoExpensesCycle =>
+      'Nessuna uscita registrata in questo ciclo.';
+
+  @override
+  String get budgetNoIncomeCycle =>
+      'Nessuna entrata registrata in questo ciclo.';
+
+  @override
+  String get calendarTitle => 'Calendario';
+
+  @override
+  String get calendarAddEvent => 'Nuovo evento';
+
+  @override
+  String get calendarEditEvent => 'Modifica evento';
+
+  @override
+  String get calendarEventTitle => 'Titolo';
+
+  @override
+  String get calendarEventTitleHint => 'Es. Pagamento affitto, palestra...';
+
+  @override
+  String get calendarEventTime => 'Orario';
+
+  @override
+  String get calendarPaydayMarker => 'Giorno stipendio';
+
+  @override
+  String get calendarEventsForDay => 'Impegni del giorno';
+
+  @override
+  String get calendarMovementsForDay => 'Movimenti del giorno';
+
+  @override
+  String get calendarNoEventsDay => 'Nessun impegno in questa data.';
+
+  @override
+  String get settingsTitle => 'Impostazioni';
+
+  @override
+  String get settingsSectionProfile => 'Profilo';
+
+  @override
+  String get settingsSectionFinance => 'Ciclo e Finanze';
+
+  @override
+  String get settingsSectionAppearance => 'Aspetto';
+
+  @override
+  String get settingsSectionLanguage => 'Lingua';
+
+  @override
+  String get settingsSectionApp => 'Applicazione';
+
+  @override
+  String get settingsSectionDebug => 'Strumenti di test (Debug)';
+
+  @override
+  String get settingsEditProfile => 'Modifica profilo';
+
+  @override
+  String get settingsPaydayRow => 'Giorno dello stipendio';
+
+  @override
+  String settingsPaydayValue(int day) {
+    return 'Ogni mese il $day';
+  }
+
+  @override
+  String get settingsEstimatedIncomeRow => 'Entrata mensile stimata';
+
+  @override
+  String get settingsCurrencyRow => 'Valuta';
+
+  @override
+  String get settingsCategoriesRow => 'Gestisci categorie';
+
+  @override
+  String get settingsThemeMode => 'Luminosità';
+
+  @override
+  String get settingsThemeAuto => 'Auto';
+
+  @override
+  String get settingsThemeLight => 'Chiaro';
+
+  @override
+  String get settingsThemeDark => 'Scuro';
+
+  @override
+  String get settingsAccentPalette => 'Colore accento';
+
+  @override
+  String get settingsAccentDynamic => 'Dinamico';
+
+  @override
+  String get settingsLanguageRow => 'Lingua dell\'app';
+
+  @override
+  String get settingsLanguageSystem => 'Sistema';
+
+  @override
+  String get settingsDebugMode => 'Modalità Debug';
+
+  @override
+  String get settingsDebugModeSub =>
+      'Abilita funzioni di test e simulazione dati';
+
+  @override
+  String get settingsDebugSeedData => 'Carica dati di test';
+
+  @override
+  String get settingsDebugSeedDataSub =>
+      'Inserisce entrate, spese ed eventi di prova nel ciclo attivo';
+
+  @override
+  String get settingsDebugSeedDone => 'Dati di test aggiunti al ciclo attivo';
+
+  @override
+  String get settingsDebugClearData => 'Svuota movimenti e calendario';
+
+  @override
+  String get settingsDebugClearDataSub =>
+      'Rimuove tutti i movimenti e gli eventi salvati';
+
+  @override
+  String get settingsDebugClearDone => 'Movimenti ed eventi rimossi';
+
+  @override
+  String get settingsDebugResetCategories => 'Ripristina categorie predefinite';
+
+  @override
+  String get settingsDebugResetCategoriesSub =>
+      'Riporta le 7 entrate e 10 uscite di base';
+
+  @override
+  String get settingsDebugResetCategoriesDone =>
+      'Categorie predefinite ripristinate';
+
+  @override
+  String get settingsRestartWizard => 'Riapri wizard iniziale';
+
+  @override
+  String get settingsRestartWizardSub =>
+      'Riconfigura profilo, stipendio e preferenze';
+
+  @override
+  String get settingsVersionInfo =>
+      'Mobile v0.0.1 (build 3) · Autogestione & Finanze';
+
+  @override
+  String get presetDiamond => 'Zaffiro';
+
+  @override
+  String get presetIndigo => 'Indaco';
+
+  @override
+  String get presetAmethyst => 'Ametista';
+
+  @override
+  String get presetEmerald => 'Smeraldo';
+
+  @override
+  String get presetAmber => 'Ambra';
+
+  @override
+  String get presetCoral => 'Corallo';
+
+  @override
+  String get catIncSalary => 'Stipendio';
+
+  @override
+  String get catIncGifts => 'Regali';
+
+  @override
+  String get catIncOtherIncome => 'Altre entrate';
+
+  @override
+  String get catIncLoan => 'Prestito';
+
+  @override
+  String get catIncParentalLeave => 'Congedo Parentale';
+
+  @override
+  String get catIncInsurance => 'Premio Assicurativo';
+
+  @override
+  String get catIncOther => 'Altro';
+
+  @override
+  String get catExpLeisure => 'Svago';
+
+  @override
+  String get catExpHealth => 'Salute';
+
+  @override
+  String get catExpShopping => 'Acquisti';
+
+  @override
+  String get catExpTransport => 'Trasporti';
+
+  @override
+  String get catExpStudy => 'Studio';
+
+  @override
+  String get catExpGifts => 'Regali';
+
+  @override
+  String get catExpBeauty => 'Bellezza';
+
+  @override
+  String get catExpWork => 'Lavoro';
+
+  @override
+  String get catExpOther => 'Altro';
+
+  @override
+  String get catExpFuel => 'Carburante';
+}

@@ -1,0 +1,42 @@
+# Diamond-Aevum — Workspace Git Ignore
+
+# Cartella di riferimento locale (vecchi progetti, keystore, APK, venv)
+INIT_PROJ/
+
+# IDE & Editor
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Segreti & Configurazioni locali
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+config.toml
+*.pem
+*.p12
+*.mobileprovision
+
+# Build & Artefatti temporanei
+**/build/
+**/.dart_tool/
+**/.packages
+**/.pub-cache/
+**/.pub/
+**/.gradle/
+**/.venv/
+**/__pycache__/
+*.pyc
+*.apk
+*.aab
+*.ipa
+*.log
+*.sqlite3
+*.db

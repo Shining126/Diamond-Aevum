@@ -1,0 +1,415 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../icons/pixii_icons.dart';
+
+/// Sfondo pulito e calmo (senza macchie o bagliori finti: il lusso nasce
+/// dallo spazio bianco, dalla tipografia nitida e dal contrasto reale).
+class PremiumBackdrop extends StatelessWidget {
+  const PremiumBackdrop({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: child,
+    );
+  }
+}
+
+/// Etichetta editoriale monospaziata in stile svizzero/Apple (`START HERE`, `01`, `CICLO ATTIVO`).
+class EditorialEyebrow extends StatelessWidget {
+  const EditorialEyebrow(
+    this.text, {
+    super.key,
+    this.color,
+  });
+
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Text(
+      text.toUpperCase(),
+      style: TextStyle(
+        fontFamily: 'monospace',
+        fontSize: 11,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 1.3,
+        color: color ?? scheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+/// Intestazione di sezione editoriale con etichetta monospaziata e azione discreta.
+class AppleSectionHeader extends StatelessWidget {
+  const AppleSectionHeader({
+    super.key,
+    required this.title,
+    this.trailing,
+  });
+
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
+      child: Row(
+        children: <Widget>[
+          Expanded(child: EditorialEyebrow(title)),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}
+
+/// Card bianca/grafite flottante con ombra sussurrata e bordo quasi impercettibile.
+class AppleGroupedCard extends StatelessWidget {
+  const AppleGroupedCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+    this.tintSoft = false,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  /// Se `true`, usa la superficie morbida `#F2F2F2` / `#161619` (stile callout editoriale).
+  final bool tintSoft;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool isDark = scheme.brightness == Brightness.dark;
+
+    if (tintSoft) {
+      return Container(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: padding, child: child),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: scheme.outlineVariant,
+          width: 0.8,
+        ),
+        boxShadow: isDark
+            ? null
+            : <BoxShadow>[
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: padding,
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Pillola soft cliccabile (stile pulsanti header `Video kit` / `Playbooks`).
+class SoftPillButton extends StatelessWidget {
+  const SoftPillButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.filledDark = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final bool filledDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool isDark = scheme.brightness == Brightness.dark;
+
+    final Color bg = filledDark
+        ? (isDark ? const Color(0xFFF5F5F7) : const Color(0xFF141414))
+        : scheme.surfaceContainerHigh;
+    final Color fg = filledDark
+        ? (isDark ? const Color(0xFF09090B) : const Color(0xFFFFFFFF))
+        : scheme.onSurface;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: filledDark && !isDark
+              ? <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.16),
+                    blurRadius: 14,
+                    offset: const Offset(0, 5),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (icon != null) ...<Widget>[
+              Icon(icon, size: 15, color: fg),
+              const SizedBox(width: 6),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: fg,
+                  letterSpacing: -0.1,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Riga pulita dentro una card raggruppata: icona monocromatica in quadrato morbido `#F2F2F2`,
+/// tipografia sobria e divisore sottile (mai card ridondanti per ogni riga).
+class AppleListRow extends StatelessWidget {
+  const AppleListRow({
+    super.key,
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    this.subtitle,
+    this.trailingText,
+    this.trailing,
+    this.onTap,
+    this.showDivider = false,
+    this.useMonochromeIcon = false,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String? subtitle;
+  final String? trailingText;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool showDivider;
+  final bool useMonochromeIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final Color badgeBg = useMonochromeIcon
+        ? scheme.surfaceContainerHigh
+        : iconColor.withValues(alpha: 0.11);
+    final Color effectiveIconColor =
+        useMonochromeIcon ? scheme.onSurface : iconColor;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13.5),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(icon, size: 18, color: effectiveIconColor),
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      if (subtitle != null && subtitle!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1.5),
+                          child: Text(
+                            subtitle!,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (trailingText != null) ...<Widget>[
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 145),
+                    child: Text(
+                      trailingText!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+                if (trailing != null) ...<Widget>[
+                  const SizedBox(width: 6),
+                  trailing!,
+                ] else if (onTap != null) ...<Widget>[
+                  const SizedBox(width: 4),
+                  Icon(
+                    PixiiIcons.chevronRight,
+                    size: 14,
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.55),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (showDivider)
+          Padding(
+            padding: const EdgeInsets.only(left: 65),
+            child: Divider(
+              height: 0.8,
+              thickness: 0.8,
+              color: scheme.outlineVariant,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Controllo segmentato a capsula piena (identico allo switcher `Ask your AI | Scan it yourself`):
+/// binario neutro `#EFEFEF`, pillola attiva bianca pura flottante con ombra leggerissima.
+class AppleSegmentedControl<T> extends StatelessWidget {
+  const AppleSegmentedControl({
+    super.key,
+    required this.values,
+    required this.selected,
+    required this.labelBuilder,
+    required this.onChanged,
+  });
+
+  final List<T> values;
+  final T selected;
+  final String Function(T value) labelBuilder;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool isDark = scheme.brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        children: values.map((T value) {
+          final bool active = value == selected;
+          return Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onChanged(value),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(vertical: 10.5, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: active
+                      ? (isDark ? const Color(0xFF28282D) : Colors.white)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: active && !isDark
+                      ? <BoxShadow>[
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.08),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
+                ),
+                alignment: Alignment.center,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    labelBuilder(value),
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                      color: active ? scheme.onSurface : scheme.onSurfaceVariant,
+                      letterSpacing: -0.1,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+
+/// Helper per formattare cifre monetarie con cifre tabellari (allineamento preciso).
+TextStyle tabularAmountStyle(TextStyle? base) {
+  return (base ?? const TextStyle()).copyWith(
+    fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+  );
+}

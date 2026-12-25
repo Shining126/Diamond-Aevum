@@ -1,0 +1,1220 @@
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/icons/pixii_icons.dart';
+import '../../core/models/finance_models.dart';
+import '../../core/state/app_settings_controller.dart';
+import '../../core/state/finance_controller.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/payday_cycle.dart';
+import '../../core/widgets/apple_surface.dart';
+import '../../core/widgets/diamond_aevum_logo.dart';
+import '../../l10n/app_localizations.dart';
+
+/// Wizard iniziale moderno, lineare e arioso (un solo argomento per schermata):
+/// - Pagina 0: Benvenuto + lingua rapida
+/// - Step 01/08: Nome e cognome
+/// - Step 02/08: Sesso
+/// - Step 03/08: Data di nascita
+/// - Step 04/08: Email
+/// - Step 05/08: Entrata principale, valuta e stipendio stimato
+/// - Step 06/08: Giorno dello stipendio (griglia 1–31 coerente con Impostazioni)
+/// - Step 07/08: Spese principali
+/// - Step 08/08: Aspetto (Auto / Chiaro / Scuro)
+class OnboardingWizardScreen extends StatefulWidget {
+  const OnboardingWizardScreen({
+    super.key,
+    required this.settings,
+    required this.finance,
+  });
+
+  final AppSettingsController settings;
+  final FinanceController finance;
+
+  @override
+  State<OnboardingWizardScreen> createState() => _OnboardingWizardScreenState();
+}
+
+class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
+  static const int _totalSteps = 8;
+
+  int _pageIndex = 0; // 0 = Welcome, 1..8 = Focused setup steps
+  late final TextEditingController _firstNameCtrl;
+  late final TextEditingController _lastNameCtrl;
+  late final TextEditingController _emailCtrl;
+  late final TextEditingController _incomeCtrl;
+
+  static final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  DateTime? _birthDateDraft;
+  String? _genderDraft;
+  late String _incomeSourceDraft;
+  late double _incomeAmountDraft;
+  int? _paydayDraft;
+
+  static const List<({String symbol, String code})> _currencies =
+      <({String symbol, String code})>[
+    (symbol: '€', code: 'EUR'),
+    (symbol: r'$', code: 'USD'),
+    (symbol: '£', code: 'GBP'),
+    (symbol: 'CHF', code: 'CHF'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final AppSettingsController s = widget.settings;
+    _firstNameCtrl = TextEditingController(text: s.firstName);
+    _lastNameCtrl = TextEditingController(text: s.lastName);
+    _emailCtrl = TextEditingController(text: s.email);
+    _birthDateDraft = s.birthDate;
+    _genderDraft = s.gender.isEmpty ? null : s.gender;
+    _incomeSourceDraft = s.mainIncomeSource;
+    _incomeAmountDraft = s.estimatedMonthlyIncome;
+    _paydayDraft = s.onboardingCompleted ? s.paydayDay : null;
+    _incomeCtrl = TextEditingController(
+      text: _incomeAmountDraft > 0 ? _incomeAmountDraft.round().toString() : '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _firstNameCtrl.dispose();
+    _lastNameCtrl.dispose();
+    _emailCtrl.dispose();
+    _incomeCtrl.dispose();
+    super.dispose();
+  }
+
+  void _goTo(int next) {
+    FocusScope.of(context).unfocus();
+    setState(() => _pageIndex = next);
+  }
+
+  double _parsedIncome() {
+    final double? val =
+        double.tryParse(_incomeCtrl.text.trim().replaceAll(',', '.'));
+    return val ?? 0;
+  }
+
+  bool _canProceedFromStep(int step) {
+    return switch (step) {
+      1 =>
+        _firstNameCtrl.text.trim().isNotEmpty &&
+            _lastNameCtrl.text.trim().isNotEmpty,
+      2 => _genderDraft != null && _genderDraft!.isNotEmpty,
+      3 => _birthDateDraft != null,
+      4 => _emailRegex.hasMatch(_emailCtrl.text.trim()),
+      5 => _incomeSourceDraft.isNotEmpty && _parsedIncome() > 0,
+      6 => _paydayDraft != null && _paydayDraft! >= 1 && _paydayDraft! <= 31,
+      7 => widget.settings.topSpendingCategoryIds.isNotEmpty,
+      _ => true,
+    };
+  }
+
+  Future<void> _persistStepAndAdvance(int step) async {
+    if (!_canProceedFromStep(step)) return;
+    FocusScope.of(context).unfocus();
+    switch (step) {
+      case 1:
+        await widget.settings.updateProfile(
+          firstName: _firstNameCtrl.text,
+          lastName: _lastNameCtrl.text,
+        );
+        _goTo(2);
+      case 2:
+        await widget.settings.updateProfile(gender: _genderDraft);
+        _goTo(3);
+      case 3:
+        await widget.settings.updateProfile(
+          birthDate: _birthDateDraft,
+          clearBirthDate: _birthDateDraft == null,
+        );
+        _goTo(4);
+      case 4:
+        await widget.settings.updateProfile(email: _emailCtrl.text);
+        _goTo(5);
+      case 5:
+        _incomeAmountDraft = _parsedIncome().clamp(0, 1000000);
+        await widget.settings.updateIncomeSetup(
+          mainIncomeSource: _incomeSourceDraft,
+          estimatedMonthlyIncome: _incomeAmountDraft,
+        );
+        _goTo(6);
+      case 6:
+        await widget.settings.updateIncomeSetup(paydayDay: _paydayDraft);
+        _goTo(7);
+      case 7:
+        _goTo(8);
+      default:
+        await _finishWizard();
+    }
+  }
+
+  Future<void> _finishWizard() async {
+    FocusScope.of(context).unfocus();
+    await widget.settings.updateProfile(
+      firstName: _firstNameCtrl.text,
+      lastName: _lastNameCtrl.text,
+      gender: _genderDraft,
+      birthDate: _birthDateDraft,
+      clearBirthDate: _birthDateDraft == null,
+      email: _emailCtrl.text,
+    );
+    await widget.settings.updateIncomeSetup(
+      mainIncomeSource: _incomeSourceDraft,
+      estimatedMonthlyIncome: _parsedIncome().clamp(0, 1000000),
+      paydayDay: _paydayDraft ?? widget.settings.paydayDay,
+    );
+    await widget.settings.completeOnboarding();
+  }
+
+  Future<void> _pickBirthDate() async {
+    final DateTime now = DateTime.now();
+    final DateTime initial =
+        _birthDateDraft ?? DateTime(now.year - 25, now.month, now.day);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(1920),
+      lastDate: now,
+    );
+    if (picked != null) {
+      setState(() => _birthDateDraft = picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: PremiumBackdrop(
+        child: SafeArea(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: _pageIndex == 0
+                ? _buildWelcomePage(context)
+                : _buildStepShell(context),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWelcomePage(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return LayoutBuilder(
+      key: const ValueKey<String>('wizard-welcome'),
+      builder: (BuildContext context, BoxConstraints constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: constraints.maxHeight - 32,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    _LanguageQuickPill(
+                      currentCode: widget.settings.localeCode,
+                      onChanged: widget.settings.setLocaleCode,
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 36),
+                  child: Column(
+                    children: <Widget>[
+                      const DiamondAevumLogo(
+                        size: 86,
+                        showSurfaceTile: true,
+                      ),
+                      const SizedBox(height: 28),
+                      EditorialEyebrow('${l10n.appName} · ${l10n.appVersionTag}'),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.wizardWelcomeTitle,
+                        textAlign: TextAlign.center,
+                        style: textTheme.displaySmall?.copyWith(
+                          fontSize: 36,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 320),
+                        child: Text(
+                          l10n.wizardWelcomeSubtitle,
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    AppleGroupedCard(
+                      tintSoft: true,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 15,
+                      ),
+                      child: _WelcomeHighlight(
+                        icon: PixiiIcons.finance,
+                        color: scheme.onSurface,
+                        text: l10n.wizardStepIncomeSubtitle,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => _goTo(1),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Flexible(
+                            child: Text(
+                              l10n.wizardStart,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(PixiiIcons.arrowRight, size: 18),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildStepShell(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final int step = _pageIndex;
+
+    return Column(
+      key: ValueKey<int>(_pageIndex),
+      children: <Widget>[
+        // Header lineare minimale: Indietro + barra sottile + indice monospace 01/08
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 20, 6),
+          child: Row(
+            children: <Widget>[
+              IconButton(
+                onPressed: () => _goTo(_pageIndex - 1),
+                tooltip: l10n.commonBack,
+                style: IconButton.styleFrom(
+                  backgroundColor: scheme.surfaceContainerHigh,
+                ),
+                icon: Icon(PixiiIcons.arrowLeft, size: 18),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: step / _totalSteps,
+                    minHeight: 4,
+                    backgroundColor: scheme.surfaceContainerHigh,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                '0$step / 0$_totalSteps',
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+            child: switch (step) {
+              1 => _buildStepIdentity(context, l10n),
+              2 => _buildStepGender(context, l10n),
+              3 => _buildStepBirthDate(context, l10n),
+              4 => _buildStepEmail(context, l10n),
+              5 => _buildStepIncome(context, l10n),
+              6 => _buildStepPayday(context, l10n),
+              7 => _buildStepSpending(context, l10n),
+              _ => _buildStepAppearance(context, l10n),
+            },
+          ),
+        ),
+
+        Padding(
+          padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _canProceedFromStep(step)
+                  ? () => _persistStepAndAdvance(step)
+                  : null,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      step < _totalSteps
+                          ? l10n.commonContinue
+                          : l10n.wizardFinish,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    step < _totalSteps
+                        ? PixiiIcons.arrowRight
+                        : PixiiIcons.check,
+                    size: 18,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==================== STEP 1: NOME E COGNOME ====================
+  Widget _buildStepIdentity(BuildContext context, AppLocalizations l10n) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Center(
+          child: Container(
+            width: 74,
+            height: 74,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHigh,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              _draftInitials(),
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: scheme.onSurface,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 22),
+        Text(
+          l10n.wizardStepIdentityTitle,
+          textAlign: TextAlign.center,
+          style: textTheme.headlineSmall?.copyWith(
+            fontSize: 26,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.7,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.wizardStepIdentitySubtitle,
+          textAlign: TextAlign.center,
+          style: textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 28),
+        AppleGroupedCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                l10n.wizardFirstName,
+                style: textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _firstNameCtrl,
+                textCapitalization: TextCapitalization.words,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: l10n.wizardFirstNameHint,
+                  prefixIcon: Icon(PixiiIcons.user, size: 18),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.wizardLastName,
+                style: textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _lastNameCtrl,
+                textCapitalization: TextCapitalization.words,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: l10n.wizardLastNameHint,
+                  prefixIcon: Icon(PixiiIcons.user, size: 18),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==================== STEP 2: SESSO ====================
+  Widget _buildStepGender(BuildContext context, AppLocalizations l10n) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    final List<({String id, String label})> genders =
+        <({String id, String label})>[
+      (id: 'male', label: l10n.wizardGenderMale),
+      (id: 'female', label: l10n.wizardGenderFemale),
+      (id: 'other', label: l10n.wizardGenderOther),
+      (id: 'prefer_not', label: l10n.wizardGenderPreferNot),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        EditorialEyebrow(l10n.wizardGender),
+        const SizedBox(height: 6),
+        Text(
+          l10n.wizardStepGenderTitle,
+          style: textTheme.headlineSmall?.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.8,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.wizardStepGenderSubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 26),
+        AppleGroupedCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: List<Widget>.generate(genders.length, (int i) {
+              final ({String id, String label}) g = genders[i];
+              final bool selected = _genderDraft == g.id;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  InkWell(
+                    onTap: () => setState(() => _genderDraft = g.id),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 16,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              g.label,
+                              style: TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            selected
+                                ? PixiiIcons.checkCircle
+                                : PixiiIcons.circle,
+                            size: 20,
+                            color: selected
+                                ? scheme.onSurface
+                                : scheme.onSurfaceVariant
+                                    .withValues(alpha: 0.45),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (i < genders.length - 1)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 18),
+                      child: Divider(
+                        height: 0.8,
+                        thickness: 0.8,
+                        color: scheme.outlineVariant,
+                      ),
+                    ),
+                ],
+              );
+            }),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==================== STEP 3: DATA DI NASCITA ====================
+  Widget _buildStepBirthDate(BuildContext context, AppLocalizations l10n) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final String localeName = Localizations.localeOf(context).toLanguageTag();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        EditorialEyebrow(l10n.wizardBirthDate),
+        const SizedBox(height: 6),
+        Text(
+          l10n.wizardStepBirthTitle,
+          style: textTheme.headlineSmall?.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.8,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.wizardStepBirthSubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 28),
+        AppleGroupedCard(
+          padding: EdgeInsets.zero,
+          child: AppleListRow(
+            icon: PixiiIcons.cake,
+            iconColor: scheme.onSurface,
+            useMonochromeIcon: true,
+            title: l10n.wizardBirthDate,
+            trailingText: _birthDateDraft != null
+                ? DateFormat.yMMMd(localeName).format(_birthDateDraft!)
+                : l10n.wizardBirthDateSelect,
+            onTap: _pickBirthDate,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==================== STEP 4: EMAIL ====================
+  Widget _buildStepEmail(BuildContext context, AppLocalizations l10n) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        EditorialEyebrow(l10n.wizardEmail),
+        const SizedBox(height: 6),
+        Text(
+          l10n.wizardStepEmailTitle,
+          style: textTheme.headlineSmall?.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.8,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.wizardStepEmailSubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 28),
+        AppleGroupedCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                l10n.wizardEmail,
+                style: textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: l10n.wizardEmailHint,
+                  prefixIcon: Icon(PixiiIcons.mail, size: 18),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==================== STEP 5: ENTRATA PRINCIPALE & STIPENDIO ====================
+  Widget _buildStepIncome(BuildContext context, AppLocalizations l10n) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    final List<({String id, String label})> sources =
+        <({String id, String label})>[
+      (id: 'salary', label: l10n.incomeSourceSalary),
+      (id: 'freelance', label: l10n.incomeSourceFreelance),
+      (id: 'business', label: l10n.incomeSourceBusiness),
+      (id: 'pension', label: l10n.incomeSourcePension),
+      (id: 'other', label: l10n.incomeSourceOther),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        EditorialEyebrow(l10n.commonIncome),
+        const SizedBox(height: 6),
+        Text(
+          l10n.wizardStepIncomeTitle,
+          style: textTheme.headlineSmall?.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.8,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.wizardStepIncomeSubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 22),
+
+        AppleGroupedCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                l10n.wizardMainIncomeSource,
+                style: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  for (final ({String id, String label}) src in sources)
+                    ChoiceChip(
+                      label: Text(src.label),
+                      selected: _incomeSourceDraft == src.id,
+                      onSelected: (_) =>
+                          setState(() => _incomeSourceDraft = src.id),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text(
+                l10n.wizardCurrency,
+                style: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  for (final ({String symbol, String code}) cur in _currencies)
+                    ChoiceChip(
+                      label: Text('${cur.symbol} ${cur.code}'),
+                      selected: widget.settings.currencySymbol == cur.symbol,
+                      onSelected: (_) => widget.settings
+                          .updateIncomeSetup(currencySymbol: cur.symbol),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        AppleGroupedCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      l10n.wizardEstimatedIncome,
+                      style: textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${_incomeAmountDraft.round()} ${widget.settings.currencySymbol}',
+                    style: tabularAmountStyle(
+                      textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _incomeCtrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: false,
+                ),
+                inputFormatters: <TextInputFormatter>[
+                  FilteringTextInputFormatter.allow(
+                    RegExp(r'^\d*[.,]?\d{0,2}'),
+                  ),
+                ],
+                style: tabularAmountStyle(
+                  TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onSurface,
+                  ),
+                ),
+                onChanged: (String val) {
+                  final double? parsed =
+                      double.tryParse(val.trim().replaceAll(',', '.'));
+                  setState(() {
+                    _incomeAmountDraft =
+                        parsed != null ? parsed.clamp(0, 1000000) : 0;
+                  });
+                },
+                decoration: InputDecoration(
+                  hintText: '1600',
+                  prefixIcon: Icon(PixiiIcons.wallet, size: 18),
+                  suffixText: widget.settings.currencySymbol,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==================== STEP 6: GIORNO DELLO STIPENDIO (GRIGLIA 1–31) ====================
+  Widget _buildStepPayday(BuildContext context, AppLocalizations l10n) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final String localeName = Localizations.localeOf(context).toLanguageTag();
+    final PaydayCycle? previewCycle = _paydayDraft != null
+        ? PaydayCycle.forDate(DateTime.now(), _paydayDraft!)
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  EditorialEyebrow(l10n.financeCycleLabel),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.wizardStepPaydayTitle,
+                    style: textTheme.headlineSmall?.copyWith(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.7,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (_paydayDraft != null)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                decoration: BoxDecoration(
+                  color: AppTheme.paydayAmber.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      PixiiIcons.payday,
+                      size: 14,
+                      color: AppTheme.paydayAmber,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '$_paydayDraft',
+                      style: tabularAmountStyle(
+                        const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.paydayAmber,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.wizardStepPaydaySubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 18),
+
+        if (previewCycle != null) ...<Widget>[
+          AppleGroupedCard(
+            tintSoft: true,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  PixiiIcons.calendar,
+                  size: 16,
+                  color: scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${l10n.financeCycleLabel}: ${previewCycle.formatRange(localeName)}',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+
+        AppleGroupedCard(
+          padding: const EdgeInsets.all(14),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              mainAxisSpacing: 6,
+              crossAxisSpacing: 6,
+              childAspectRatio: 1.15,
+            ),
+            itemCount: 31,
+            itemBuilder: (BuildContext _, int index) {
+              final int day = index + 1;
+              final bool selected = day == _paydayDraft;
+              return GestureDetector(
+                onTap: () => setState(() => _paydayDraft = day),
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? scheme.onSurface
+                        : scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '$day',
+                    style: tabularAmountStyle(
+                      TextStyle(
+                        fontSize: 14,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500,
+                        color: selected ? scheme.surface : scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==================== STEP 7: SPESE PRINCIPALI ====================
+  Widget _buildStepSpending(BuildContext context, AppLocalizations l10n) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final List<FinanceCategory> expenseCategories =
+        widget.finance.categoriesByKind(TransactionKind.expense);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        EditorialEyebrow(l10n.commonExpense),
+        const SizedBox(height: 6),
+        Text(
+          l10n.wizardStepSpendingTitle,
+          style: textTheme.headlineSmall?.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.8,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.wizardStepSpendingSubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 24),
+        AppleGroupedCard(
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 10,
+            children: <Widget>[
+              for (final FinanceCategory cat in expenseCategories)
+                Builder(
+                  builder: (BuildContext context) {
+                    final bool isSelected = widget
+                        .settings.topSpendingCategoryIds
+                        .contains(cat.id);
+                    return FilterChip(
+                      label: Text(
+                        cat.localizedName(l10n),
+                        style: TextStyle(
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.w500,
+                          color: isSelected
+                              ? scheme.onPrimary
+                              : scheme.onSurface,
+                        ),
+                      ),
+                      avatar: Icon(
+                        PixiiIcons.resolveCategory(cat.iconKey),
+                        size: 16,
+                        color: isSelected ? scheme.onPrimary : cat.color,
+                      ),
+                      selected: isSelected,
+                      onSelected: (_) =>
+                          widget.settings.toggleTopSpendingCategory(cat.id),
+                    );
+                  },
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==================== STEP 8: ASPETTO ====================
+  Widget _buildStepAppearance(BuildContext context, AppLocalizations l10n) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        EditorialEyebrow(l10n.settingsSectionAppearance),
+        const SizedBox(height: 6),
+        Text(
+          l10n.wizardStepAppearanceTitle,
+          style: textTheme.headlineSmall?.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.8,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.wizardStepAppearanceSubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 28),
+        AppleGroupedCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                l10n.settingsThemeMode,
+                style: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 12),
+              AppleSegmentedControl<ThemeMode>(
+                values: const <ThemeMode>[
+                  ThemeMode.system,
+                  ThemeMode.light,
+                  ThemeMode.dark,
+                ],
+                selected: widget.settings.themeMode,
+                labelBuilder: (ThemeMode m) => switch (m) {
+                  ThemeMode.system => l10n.settingsThemeAuto,
+                  ThemeMode.light => l10n.settingsThemeLight,
+                  ThemeMode.dark => l10n.settingsThemeDark,
+                },
+                onChanged: widget.settings.setThemeMode,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _draftInitials() {
+    final String f = _firstNameCtrl.text.trim();
+    final String l = _lastNameCtrl.text.trim();
+    if (f.isNotEmpty && l.isNotEmpty) return '${f[0]}${l[0]}'.toUpperCase();
+    if (f.isNotEmpty) {
+      return f.length >= 2 ? f.substring(0, 2).toUpperCase() : f.toUpperCase();
+    }
+    return 'DA';
+  }
+}
+
+class _WelcomeHighlight extends StatelessWidget {
+  const _WelcomeHighlight({
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: <Widget>[
+        Container(
+          width: 36,
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Icon(icon, size: 18, color: color),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 13.5,
+              height: 1.4,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LanguageQuickPill extends StatelessWidget {
+  const _LanguageQuickPill({
+    required this.currentCode,
+    required this.onChanged,
+  });
+
+  final String? currentCode;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final String label = switch (currentCode) {
+      'it' => 'IT',
+      'en' => 'EN',
+      'es' => 'ES',
+      _ => Localizations.localeOf(context).languageCode.toUpperCase(),
+    };
+
+    return PopupMenuButton<String?>(
+      onSelected: onChanged,
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<String?>>[
+        const PopupMenuItem<String?>(value: 'it', child: Text('Italiano')),
+        const PopupMenuItem<String?>(value: 'en', child: Text('English')),
+        const PopupMenuItem<String?>(value: 'es', child: Text('Español')),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(PixiiIcons.globe, size: 15, color: scheme.onSurface),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

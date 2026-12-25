@@ -1,0 +1,439 @@
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/icons/pixii_icons.dart';
+import '../../core/models/finance_models.dart';
+import '../../core/state/app_settings_controller.dart';
+import '../../core/state/finance_controller.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/payday_cycle.dart';
+import '../../core/widgets/apple_surface.dart';
+import '../../l10n/app_localizations.dart';
+import 'widgets/cycle_column_chart.dart';
+import 'widgets/transaction_editor_sheet.dart';
+
+enum _TxFilter { all, income, expense }
+
+/// Sezione **Finanza**:
+/// - Ciclo mensile reale ancorato al giorno dello stipendio
+/// - Grafico a **colonne** (Entrate vs Uscite per periodo del ciclo)
+/// - Aggiunta, modifica ed eliminazione manuale di entrate (+) e uscite (-)
+class FinanceTab extends StatefulWidget {
+  const FinanceTab({
+    super.key,
+    required this.settings,
+    required this.finance,
+    required this.cycleOffset,
+    required this.onCycleOffsetChanged,
+  });
+
+  final AppSettingsController settings;
+  final FinanceController finance;
+  final int cycleOffset;
+  final ValueChanged<int> onCycleOffsetChanged;
+
+  @override
+  State<FinanceTab> createState() => _FinanceTabState();
+}
+
+class _FinanceTabState extends State<FinanceTab> {
+  _TxFilter _filter = _TxFilter.all;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final String localeName = Localizations.localeOf(context).toLanguageTag();
+    final String currency = widget.settings.currencySymbol;
+
+    final PaydayCycle cycle = PaydayCycle.forDate(
+      DateTime.now(),
+      widget.settings.paydayDay,
+      monthOffset: widget.cycleOffset,
+    );
+
+    final double totalIncome = widget.finance.totalIncomeInCycle(cycle);
+    final double totalExpense = widget.finance.totalExpenseInCycle(cycle);
+    final double net = totalIncome - totalExpense;
+    final List<CycleColumnBucket> buckets =
+        widget.finance.columnBucketsInCycle(cycle, bucketCount: 5);
+    final List<FinanceTransaction> allTx =
+        widget.finance.transactionsInCycle(cycle);
+    final List<FinanceTransaction> filteredTx = allTx.where((FinanceTransaction t) {
+      return switch (_filter) {
+        _TxFilter.all => true,
+        _TxFilter.income => t.kind == TransactionKind.income,
+        _TxFilter.expense => t.kind == TransactionKind.expense,
+      };
+    }).toList();
+
+    final Color incomeCol = AppTheme.incomeColor(scheme.brightness);
+    final Color expenseCol = AppTheme.expenseColor(scheme.brightness);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 124),
+      children: <Widget>[
+        EditorialEyebrow(l10n.financeCycleLabel),
+        const SizedBox(height: 4),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                l10n.financeTitle,
+                style: textTheme.headlineMedium?.copyWith(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.9,
+                ),
+              ),
+            ),
+            SoftPillButton(
+              label: l10n.commonAdd,
+              icon: PixiiIcons.add,
+              filledDark: true,
+              onTap: () => showTransactionEditorSheet(
+                context: context,
+                finance: widget.finance,
+                currencySymbol: currency,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Selettore Ciclo Stipendio (< 15 Dic – 14 Gen >)
+        AppleGroupedCard(
+          tintSoft: true,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          child: Row(
+            children: <Widget>[
+              IconButton(
+                onPressed: () =>
+                    widget.onCycleOffsetChanged(widget.cycleOffset - 1),
+                icon: Icon(PixiiIcons.chevronLeft, size: 17),
+              ),
+              Expanded(
+                child: Column(
+                  children: <Widget>[
+                    Text(
+                      cycle.formatRange(localeName),
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    Text(
+                      l10n.settingsPaydayValue(widget.settings.paydayDay),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: () =>
+                    widget.onCycleOffsetChanged(widget.cycleOffset + 1),
+                icon: Icon(PixiiIcons.chevronRight, size: 17),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // Card Saldo + Grafico a COLONNE del ciclo
+        AppleGroupedCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              EditorialEyebrow(l10n.financeChartTitle),
+              const SizedBox(height: 6),
+              Text(
+                '${net >= 0 ? '+' : '−'}${net.abs().toStringAsFixed(2)} $currency',
+                style: tabularAmountStyle(
+                  TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -1.1,
+                    color: net >= 0 ? scheme.onSurface : expenseCol,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: _MiniFlowBadge(
+                      icon: PixiiIcons.arrowDownLeft,
+                      label: l10n.commonIncome,
+                      amount: '+${totalIncome.toStringAsFixed(2)} $currency',
+                      color: incomeCol,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _MiniFlowBadge(
+                      icon: PixiiIcons.arrowUpRight,
+                      label: l10n.commonExpense,
+                      amount: '−${totalExpense.toStringAsFixed(2)} $currency',
+                      color: expenseCol,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              CycleColumnChart(
+                buckets: buckets,
+                currencySymbol: currency,
+                incomeLabel: l10n.commonIncome,
+                expenseLabel: l10n.commonExpense,
+              ),
+            ],
+          ),
+        ),
+
+        AppleSectionHeader(
+          title: l10n.financeTransactionsTitle,
+          trailing: Text(
+            '${filteredTx.length}'.padLeft(2, '0'),
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 11.5,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+
+        AppleSegmentedControl<_TxFilter>(
+          values: const <_TxFilter>[
+            _TxFilter.all,
+            _TxFilter.expense,
+            _TxFilter.income,
+          ],
+          selected: _filter,
+          labelBuilder: (_TxFilter f) => switch (f) {
+            _TxFilter.all => l10n.financeAllFilter,
+            _TxFilter.expense => l10n.commonExpense,
+            _TxFilter.income => l10n.commonIncome,
+          },
+          onChanged: (_TxFilter f) => setState(() => _filter = f),
+        ),
+        const SizedBox(height: 14),
+
+        if (filteredTx.isEmpty)
+          AppleGroupedCard(
+            tintSoft: true,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+            child: Column(
+              children: <Widget>[
+                Icon(
+                  PixiiIcons.finance,
+                  size: 28,
+                  color: scheme.onSurfaceVariant,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  l10n.commonNoData,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SoftPillButton(
+                  label: l10n.financeAddTransaction,
+                  icon: PixiiIcons.add,
+                  filledDark: true,
+                  onTap: () => showTransactionEditorSheet(
+                    context: context,
+                    finance: widget.finance,
+                    currencySymbol: currency,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          AppleGroupedCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: List<Widget>.generate(filteredTx.length, (int i) {
+                final FinanceTransaction tx = filteredTx[i];
+                final FinanceCategory? cat =
+                    widget.finance.categoryById(tx.categoryId);
+                final String catLabel =
+                    cat?.localizedName(l10n) ?? l10n.commonCategory;
+                final bool isIncome = tx.kind == TransactionKind.income;
+                final Color amountColor = isIncome ? incomeCol : expenseCol;
+                final String dateLabel =
+                    DateFormat('d MMM', localeName).format(tx.date);
+
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    InkWell(
+                      onTap: () => showTransactionEditorSheet(
+                        context: context,
+                        finance: widget.finance,
+                        currencySymbol: currency,
+                        existing: tx,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 15,
+                          vertical: 12.5,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Container(
+                              width: 36,
+                              height: 36,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: scheme.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Icon(
+                                PixiiIcons.resolveCategory(
+                                  cat?.iconKey ?? 'other',
+                                ),
+                                size: 18,
+                                color: scheme.onSurface,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    tx.note.isNotEmpty ? tx.note : catLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  Text(
+                                    '$catLabel · $dateLabel',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${isIncome ? '+' : '−'}${tx.amount.toStringAsFixed(2)} $currency',
+                              style: tabularAmountStyle(
+                                TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: amountColor,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () =>
+                                  widget.finance.deleteTransaction(tx.id),
+                              tooltip: l10n.commonDelete,
+                              visualDensity: VisualDensity.compact,
+                              icon: Icon(
+                                PixiiIcons.delete,
+                                size: 15,
+                                color: scheme.onSurfaceVariant
+                                    .withValues(alpha: 0.6),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (i < filteredTx.length - 1)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 63),
+                        child: Divider(
+                          height: 0.8,
+                          thickness: 0.8,
+                          color: scheme.outlineVariant,
+                        ),
+                      ),
+                  ],
+                );
+              }),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _MiniFlowBadge extends StatelessWidget {
+  const _MiniFlowBadge({
+    required this.icon,
+    required this.label,
+    required this.amount,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final String amount;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    amount,
+                    style: tabularAmountStyle(
+                      TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: color,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
