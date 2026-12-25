@@ -11,6 +11,9 @@ on:
     paths:
       - 'mobile/**'
 
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   verify:
     name: Analyze & Test (Flutter)
@@ -21,7 +24,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Flutter (stable)
         uses: subosito/flutter-action@v2

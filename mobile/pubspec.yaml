@@ -1,5 +1,5 @@
 name: diamond_aevum
-description: "Diamond-Aevum — Open-source Material You productivity app for Android & iOS."
+description: "Diamond-Aevum — Open-source personal finance and productivity app for Android & iOS."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
