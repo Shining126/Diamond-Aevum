@@ -5,157 +5,144 @@
 <h1 align="center">Diamond-Aevum</h1>
 
 <p align="center">
-  <strong>Versione corrente: <code>0.0.1</code> (build <code>3</code>)</strong><br />
-  Applicazione open-source di autogestione personale, finanze su ciclo stipendio reale e calendario per <strong>Android</strong> e <strong>iOS</strong>, sviluppata in Flutter &amp; Dart.
+  <strong>Current version: <code>0.0.1</code> (build <code>3</code>)</strong><br />
+  Open-source personal productivity, payday-cycle finance, and calendar application for <strong>Android</strong> and <strong>iOS</strong>, built with Flutter &amp; Dart.
 </p>
 
 ---
 
-## Panoramica
+## Overview
 
-**Diamond-Aevum** nasce come spazio personale modulare, leggero e 100% locale per gestire le proprie finanze, monitorare i propri budget mensili e organizzare gli impegni giornalieri senza dipendere da servizi esterni obbligatori.
+**Diamond-Aevum** is a clean, lightweight, offline-first personal management application designed to track personal finances around your real payday cycle, break down monthly budgets, and keep daily schedules organized directly on your device.
 
-Il codice sorgente è aperto sotto licenza **Apache 2.0**: chiunque può clonare, modificare e adattare l'applicazione alle proprie esigenze. Per il dettaglio completo delle novità e dei bug risolti nella prima release pubblica, consulta [RELEASE_NOTES_v0.0.1.md](./RELEASE_NOTES_v0.0.1.md).
+The codebase is open-source under the **Apache License 2.0** — anyone is free to fork, modify, and adapt it to their own workflow. For the full changelog and bug fixes included in this release, see [RELEASE_NOTES_v0.0.1.md](./RELEASE_NOTES_v0.0.1.md).
 
 ---
 
-## Architettura del Repository
+## Repository Structure
 
-Il progetto separa nettamente lo sviluppo **mobile**, **desktop** e **server** in tre directory indipendenti con versionamento centralizzato in `version.json`:
+Development is cleanly separated into three independent workspaces (**mobile**, **desktop**, and **server**) with centralized versioning in `version.json`:
 
 ```text
 Diamond-Aevum/
-├── .github/
-│   └── workflows/
-│       ├── build-android.yml     # Analisi statica, test automatici e build APK release Android
-│       └── build-ios.yml         # Analisi statica, test automatici e build IPA iOS unsigned
-├── mobile/                       # App cross-platform Android & iOS (Flutter & Dart) — v0.0.1+3
-│   ├── android/                  # Configurazione Android, Adaptive Icon vettoriale e monochrome
-│   ├── ios/                      # Configurazione iOS e set completo AppIcon (fino a 1024x1024)
+├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.0.1+3
+│   ├── android/                  # Android project, adaptive vector icon & monochrome icon
+│   ├── ios/                      # iOS project & complete AppIcon asset catalog (up to 1024x1024)
 │   ├── assets/
-│   │   ├── fonts/                # Font Inter (Regular, Medium, SemiBold, Bold) integrato offline
-│   │   └── icon/                 # Icona vettoriale master SVG (diamond_aevum_icon.svg)
-│   ├── hiden_icons/              # Archivio delle icone iniziali generate nel prototipo
+│   │   ├── fonts/                # Bundled Inter font family (Regular, Medium, SemiBold, Bold)
+│   │   └── icon/                 # Master SVG icon (diamond_aevum_icon.svg)
+│   ├── hiden_icons/              # Archived prototype launcher icons
 │   ├── lib/
-│   │   ├── main.dart             # Entrypoint, edge-to-edge e bootstrap degli store locali
-│   │   ├── app/                  # Root app con temi statici in cache e delegati i18n
+│   │   ├── main.dart             # Entrypoint, edge-to-edge UI, and local store bootstrap
+│   │   ├── app/                  # Root application widget, cached themes, and i18n delegates
 │   │   ├── core/
-│   │   │   ├── icons/            # Registro centralizzato icone UI e categorie
-│   │   │   ├── models/           # Modelli dati: FinanceCategory, FinanceTransaction, CalendarEvent
-│   │   │   ├── state/            # AppSettingsController e FinanceController (SharedPreferences)
-│   │   │   ├── theme/            # Sistema cromatico Light/Dark ad alto contrasto e tipografia Inter
-│   │   │   ├── utils/            # Motore PaydayCycle (cicli mensili ancorati al giorno stipendio)
-│   │   │   └── widgets/          # Componenti UI riusabili e logo vettoriale DiamondAevumLogo
+│   │   │   ├── icons/            # Centralized UI and category icon registry
+│   │   │   ├── models/           # FinanceCategory, FinanceTransaction, and CalendarEvent models
+│   │   │   ├── state/            # AppSettingsController and FinanceController (SharedPreferences)
+│   │   │   ├── theme/            # High-contrast Light/Dark themes and Inter typography
+│   │   │   ├── utils/            # PaydayCycle engine (custom payday financial months)
+│   │   │   └── widgets/          # Reusable UI primitives and DiamondAevumLogo painter
 │   │   ├── features/
-│   │   │   ├── onboarding/       # Wizard iniziale obbligatorio a 8 passaggi con validazione
-│   │   │   ├── shell/            # Shell principale e barra di navigazione flottante a capsula
-│   │   │   ├── home/             # Hub centrale con saldo ciclo, budget/giorno, agenda e movimenti
-│   │   │   ├── finance/          # Grafico a colonne, filtri e CRUD movimenti (+/-)
-│   │   │   ├── budget/           # 3 grafici a torta con percentuali e gestione CRUD categorie
-│   │   │   ├── calendar/         # Griglia mensile con indicatore stipendio ed eventi del giorno
-│   │   │   └── settings/         # Profilo, ciclo stipendio, valuta, lingua, luminosità e Debug Mode
-│   │   └── l10n/                 # Pacchetti multilingua .arb (it, en, es) e codice generato
-│   ├── test/                     # Unit test e widget test end-to-end
-│   ├── l10n.yaml                 # Configurazione ufficiale Flutter gen-l10n
-│   └── pubspec.yaml              # Dipendenze, asset font e versione (0.0.1+3)
-├── desktop/                      # Spazio predisposto per il futuro client Desktop
-├── server/                       # Spazio predisposto per il futuro backend / sync server
-├── version.json                  # Metadati versione e build number del progetto
-├── RELEASE_NOTES_v0.0.1.md       # Note di rilascio dettagliate della versione 0.0.1
+│   │   │   ├── onboarding/       # Mandatory 8-step setup wizard with per-step validation
+│   │   │   ├── shell/            # Main navigation shell and floating pill navigation bar
+│   │   │   ├── home/             # Central hub: cycle balance, daily allowance, agenda & activity
+│   │   │   ├── finance/          # Interactive column chart, filters, and transaction CRUD (+/-)
+│   │   │   ├── budget/           # 3 pie-chart views with on-slice percentages & category CRUD
+│   │   │   ├── calendar/         # Monthly grid with payday marker, day events & transactions
+│   │   │   └── settings/         # Profile, payday, currency, categories, language, brightness & Debug Mode
+│   │   └── l10n/                 # .arb localization bundles (it, en, es) and generated bindings
+│   ├── test/                     # Unit and end-to-end widget tests
+│   ├── l10n.yaml                 # Flutter gen-l10n configuration
+│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.0.1+3)
+├── desktop/                      # Reserved workspace for the future Desktop client
+├── server/                       # Reserved workspace for the future Backend / Sync server
+├── version.json                  # Project-wide version and build metadata
+├── RELEASE_NOTES_v0.0.1.md       # Detailed release notes for v0.0.1
 ├── LICENSE                       # Apache License 2.0
 └── README.md
 ```
 
 ---
 
-## Funzionalità Principali (`v0.0.1`, build `3`)
+## Key Features (`v0.0.1`, build `3`)
 
-### 1. Ciclo Stipendio Reale (`PaydayCycle`)
-Invece di vincolare i conteggi dal 1° al 30/31 del mese solare, Diamond-Aevum consente di impostare il proprio **giorno di arrivo dello stipendio (`1–31`)**. Ogni periodo finanziario (es. dal **15 Dic** al **14 Gen**) viene calcolato automaticamente gestendo anche i mesi più corti (come febbraio), garantendo saldo, grafici e budget giornaliero sempre coerenti con il flusso reale.
+### 1. Real Payday Cycle Engine (`PaydayCycle`)
+Instead of forcing finances into rigid calendar months (`1st → 30th/31st`), Diamond-Aevum anchors every financial period to your **actual payday (`1–31`)**. For example, if your salary arrives on the 15th, each cycle runs cleanly from the **15th to the 14th of the following month** (automatically handling shorter months such as February), keeping balances, charts, and daily budgets accurate.
 
-### 2. Wizard Iniziale Guidato a 8 Passaggi Obbligatori
-La configurazione iniziale accompagna l'utente passo dopo passo con un singolo argomento per schermata e validazione obbligatoria dei campi (non è possibile saltare il wizard né proseguire con campi vuoti o email non valide):
-1. **Identità**: Nome e Cognome (con anteprima iniziali)
-2. **Sesso**: scelta del profilo
-3. **Data di nascita**: selettore calendario
-4. **Email**: validazione formale dell'indirizzo
-5. **Entrate**: fonte principale, valuta (`€`, `$`, `£`, `CHF`) e stipendio mensile stimato (solo numerico)
-6. **Giorno dello stipendio**: griglia `1–31` con anteprima immediata dell'intervallo del ciclo attivo
-7. **Spese principali**: selezione multipla delle categorie di spesa più frequenti
-8. **Aspetto**: scelta della luminosità (`Auto / Chiaro / Scuro`)
+### 2. Mandatory 8-Step Setup Wizard
+Each step focuses on a single topic with strict field validation (no skipping and no advancing with empty or invalid fields):
+1. **Identity**: First name and last name (with live initials avatar)
+2. **Gender**: Profile selection
+3. **Date of birth**: Dedicated date picker
+4. **Email**: Validated email address
+5. **Income**: Primary income source, currency (`€`, `$`, `£`, `CHF`), and estimated monthly income (numeric-only)
+6. **Payday**: Interactive `1–31` day grid with live active cycle preview
+7. **Top spending**: Multi-select of your most frequent expense categories
+8. **Appearance**: Brightness mode (`Auto / Light / Dark`)
 
-Al termine della configurazione, il portafoglio parte sempre pulito (`0,00`) così da lasciare all'utente il pieno controllo sull'inserimento manuale di entrate e uscite.
+After setup completes, your wallet starts clean (`0.00`) so you stay in full control of manually entering real income and expenses.
 
-### 3. Navigazione a 5 Sezioni con `Home` al Centro
-La barra inferiore flottante a capsula organizza le aree operative attorno alla **Home**:
-- **Finanza**: selettore di ciclo (`< >`), grafico a **colonne** interattivo (Entrate vs Uscite suddivise in 5 intervalli del ciclo con ispezione al tocco), filtro *Tutti / Uscite / Entrate* e aggiunta, modifica o eliminazione manuale dei movimenti (`+` / `-`) con input strettamente numerico.
-- **Budget**: 3 modalità di grafico a torta/ciambella (**Entrambi**, **Uscite**, **Entrate**) con **percentuali disegnate direttamente sulle fette**, tasso di risparmio, ripartizione dettagliata e gestore completo delle categorie (aggiungi, modifica nome/icona/colore, elimina).
-  - **7 Categorie Entrate di base**: *Stipendio, Regali, Altre entrate, Prestito, Congedo Parentale, Premio Assicurativo, Altro*
-  - **10 Categorie Uscite di base**: *Svago, Salute, Acquisti, Trasporti, Studio, Regali, Bellezza, Lavoro, Altro, Carburante*
-- **Home** *(centro)*: riepilogo saldo netto del ciclo, giorni al prossimo stipendio, budget giornaliero consigliato, azioni rapide (`+ Spesa`, `+ Entrata`, `+ Evento`), impegni di oggi e ultimi movimenti.
-- **Calendario**: griglia mensile con marcatore ambra sul giorno dello stipendio, indicatori per eventi e movimenti, gestione completa (crea, completa, modifica, elimina) degli impegni giornalieri e lista dei movimenti della data selezionata.
-- **Impostazioni**: modifica profilo, configurazione giorno stipendio (`1–31`), valuta, gestione categorie, cambio lingua live, selettore luminosità istantaneo (`Auto / Chiaro / Scuro`) e toggle **Modalità Debug**.
+### 3. Five-Section Navigation Centered on `Home`
+- **Finance**: Payday cycle switcher (`< >`), interactive **column chart** comparing income vs. expenses across 5 intervals of the active cycle, transaction filters (*All / Expenses / Income*), and full manual add/edit/delete support (`+` / `-`) with strict numeric input.
+- **Budget**: Three donut/pie chart views (**Both**, **Expenses**, **Income**) with **percentages rendered directly on the slices**, savings rate, detailed category breakdowns, and full category management (add, edit name/icon/color, delete).
+  - **7 Default Income Categories**: *Salary, Gifts, Other income, Loan, Parental Leave, Insurance Bonus, Other*
+  - **10 Default Expense Categories**: *Leisure, Health, Shopping, Transport, Study, Gifts, Beauty, Work, Other, Fuel*
+- **Home** *(center)*: Active cycle net balance, countdown to next payday, daily spending allowance, quick action pills (`+ Expense`, `+ Income`, `+ Event`), today's schedule, and recent transactions.
+- **Calendar**: Monthly calendar grid with an amber marker on every payday, indicators for events and financial transactions, full daily event CRUD, and a per-day transaction list.
+- **Settings**: Dedicated bottom sheets for profile editing and payday selection (`1–31`), currency selector, category manager, live language switcher, instant Light/Dark/Auto toggle, and **Debug Mode**.
 
-### 4. Multilingua Nativo (`.arb`)
-L'app utilizza il sistema standard di localizzazione Flutter (`flutter_localizations` + `intl` + `gen-l10n`) con file `.arb` dedicati:
-- `mobile/lib/l10n/app_it.arb` — Italiano
-- `mobile/lib/l10n/app_en.arb` — English
-- `mobile/lib/l10n/app_es.arb` — Español
+### 4. Multi-Language Support (`.arb`)
+Built on Flutter's standard localization pipeline (`flutter_localizations` + `intl` + `gen-l10n`) with `.arb` bundles in `mobile/lib/l10n/`:
+- `app_it.arb` — Italian
+- `app_en.arb` — English
+- `app_es.arb` — Spanish
 
-Anche tutte le **17 categorie finanziarie predefinite** si traducono automaticamente al cambio lingua, preservando eventuali nomi rinominati manualmente dall'utente.
+All 17 built-in financial categories automatically translate when switching languages, while user-renamed or custom categories keep their custom titles.
 
-### 5. Modalità Debug
-Le funzioni di test e simulazione (caricamento dati demo nel ciclo attivo, svuotamento movimenti/calendario, ripristino categorie di base e riavvio del wizard iniziale) sono nascoste di default e diventano accessibili solo attivando il toggle **Modalità Debug** nelle Impostazioni.
+### 5. Debug Mode
+All test utilities (loading sample cycle data, clearing transactions/events, restoring default categories, and replaying the initial wizard) remain hidden by default and are unlocked only when **Debug Mode** is enabled in Settings.
 
 ---
 
-## Prerequisiti di Sviluppo
+## Development Prerequisites
 
-| Strumento | Versione consigliata | Utilizzo |
+| Tool | Recommended Version | Purpose |
 | :--- | :--- | :--- |
-| **Flutter SDK** | `stable` (`3.50+`) | Framework UI Android & iOS |
-| **Dart SDK** | `3.14+` *(incluso in Flutter)* | Linguaggio e tooling |
-| **Java JDK** | `21` (Temurin / OpenJDK) | Compilazione Gradle Android |
-| **Android SDK & NDK** | API `35/36`, NDK `28.2+` | Build APK ed emulatore Android |
-| **Xcode** *(solo su macOS)* | Ultima stabile | Compilazione e firma locale iOS |
+| **Flutter SDK** | `stable` (`3.50+`) | Cross-platform Android & iOS UI framework |
+| **Dart SDK** | `3.14+` *(bundled with Flutter)* | Language & CLI tooling |
+| **Java JDK** | `21` (Temurin / OpenJDK) | Android Gradle builds |
+| **Android SDK & NDK** | API `35/36`, NDK `28.2+` | Android APK builds & emulator |
+| **Xcode** *(macOS only)* | Latest stable | Local iOS signing & builds |
 
 ---
 
-## Installazione e Avvio Locale (`mobile/`)
+## Local Setup & Commands (`mobile/`)
 
 ```powershell
-# 1. Entra nella cartella mobile
+# 1. Enter the mobile workspace
 cd mobile
 
-# 2. Scarica le dipendenze e genera le traduzioni (.arb)
+# 2. Fetch dependencies and generate localization files (.arb)
 flutter pub get
 flutter gen-l10n
 
-# 3. Verifica analisi statica e suite di test
+# 3. Run static analysis and test suite
 flutter analyze
 flutter test
 
-# 4. Avvia su emulatore o dispositivo connesso
+# 4. Run on a connected device or emulator
 flutter run
 ```
 
-### Compilazione APK Android Release
+### Build Android Release APK Locally
 ```powershell
 cd mobile
 flutter build apk --release
 ```
-L'APK compilato verrà generato in `mobile/build/app/outputs/flutter-apk/app-release.apk`.
+The output APK is written to `mobile/build/app/outputs/flutter-apk/app-release.apk`.
 
 ---
 
-## Compilazione Automatica (CI/CD)
+## License
 
-Il repository include due workflow in `.github/workflows/`:
-- **`Build Android APK & CI`** (`build-android.yml`): esegue `flutter analyze`, `flutter test` e produce l'artifact `app-release.apk` ad ogni push/PR su `main` o su avvio manuale.
-- **`Build iOS IPA (Unsigned for Sideload)`** (`build-ios.yml`): esegue analisi, test e compila su runner `macos-latest` il pacchetto **`Diamond-Aevum-iOS-unsigned.ipa`** scaricabile dalla sezione *Actions* per l'installazione su dispositivi iOS tramite strumenti di firma/sideload da Windows o macOS.
-
----
-
-## Licenza
-
-Distribuito sotto **Apache License 2.0** — consulta il file [LICENSE](./LICENSE) per i dettagli completi.
+Licensed under the **Apache License 2.0** — see [LICENSE](./LICENSE) for full details.
