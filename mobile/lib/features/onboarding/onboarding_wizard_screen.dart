@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,12 +37,12 @@ class OnboardingWizardScreen extends StatefulWidget {
 
 class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   static const int _totalSteps = 8;
+  static const double _maxSliderIncome = 10000;
 
   int _pageIndex = 0; // 0 = Welcome, 1..8 = Focused setup steps
   late final TextEditingController _firstNameCtrl;
   late final TextEditingController _lastNameCtrl;
   late final TextEditingController _emailCtrl;
-  late final TextEditingController _incomeCtrl;
 
   static final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -71,11 +70,8 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     _birthDateDraft = s.birthDate;
     _genderDraft = s.gender.isEmpty ? null : s.gender;
     _incomeSourceDraft = s.mainIncomeSource;
-    _incomeAmountDraft = s.estimatedMonthlyIncome;
+    _incomeAmountDraft = s.estimatedMonthlyIncome.clamp(0, _maxSliderIncome);
     _paydayDraft = s.onboardingCompleted ? s.paydayDay : null;
-    _incomeCtrl = TextEditingController(
-      text: _incomeAmountDraft > 0 ? _incomeAmountDraft.round().toString() : '',
-    );
   }
 
   @override
@@ -83,19 +79,12 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     _firstNameCtrl.dispose();
     _lastNameCtrl.dispose();
     _emailCtrl.dispose();
-    _incomeCtrl.dispose();
     super.dispose();
   }
 
   void _goTo(int next) {
     FocusScope.of(context).unfocus();
     setState(() => _pageIndex = next);
-  }
-
-  double _parsedIncome() {
-    final double? val =
-        double.tryParse(_incomeCtrl.text.trim().replaceAll(',', '.'));
-    return val ?? 0;
   }
 
   bool _canProceedFromStep(int step) {
@@ -106,7 +95,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
       2 => _genderDraft != null && _genderDraft!.isNotEmpty,
       3 => _birthDateDraft != null,
       4 => _emailRegex.hasMatch(_emailCtrl.text.trim()),
-      5 => _incomeSourceDraft.isNotEmpty && _parsedIncome() > 0,
+      5 => _incomeSourceDraft.isNotEmpty && _incomeAmountDraft > 0,
       6 => _paydayDraft != null && _paydayDraft! >= 1 && _paydayDraft! <= 31,
       7 => widget.settings.topSpendingCategoryIds.isNotEmpty,
       _ => true,
@@ -136,7 +125,6 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         await widget.settings.updateProfile(email: _emailCtrl.text);
         _goTo(5);
       case 5:
-        _incomeAmountDraft = _parsedIncome().clamp(0, 1000000);
         await widget.settings.updateIncomeSetup(
           mainIncomeSource: _incomeSourceDraft,
           estimatedMonthlyIncome: _incomeAmountDraft,
@@ -164,7 +152,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
     await widget.settings.updateIncomeSetup(
       mainIncomeSource: _incomeSourceDraft,
-      estimatedMonthlyIncome: _parsedIncome().clamp(0, 1000000),
+      estimatedMonthlyIncome: _incomeAmountDraft,
       paydayDay: _paydayDraft ?? widget.settings.paydayDay,
     );
     await widget.settings.completeOnboarding();
@@ -795,44 +783,57 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                   Text(
                     '${_incomeAmountDraft.round()} ${widget.settings.currencySymbol}',
                     style: tabularAmountStyle(
-                      textTheme.titleMedium?.copyWith(
+                      textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
+                        letterSpacing: -0.5,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _incomeCtrl,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: false,
+              const SizedBox(height: 12),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 6,
+                  activeTrackColor: scheme.onSurface,
+                  inactiveTrackColor: scheme.surfaceContainerHigh,
+                  thumbColor: scheme.onSurface,
+                  overlayColor: scheme.onSurface.withValues(alpha: 0.12),
+                  tickMarkShape: SliderTickMarkShape.noTickMark,
+                  trackShape: const RoundedRectSliderTrackShape(),
                 ),
-                inputFormatters: <TextInputFormatter>[
-                  FilteringTextInputFormatter.allow(
-                    RegExp(r'^\d*[.,]?\d{0,2}'),
-                  ),
-                ],
-                style: tabularAmountStyle(
-                  TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: scheme.onSurface,
-                  ),
+                child: Slider(
+                  value: _incomeAmountDraft.clamp(0, _maxSliderIncome),
+                  min: 0,
+                  max: _maxSliderIncome,
+                  divisions: 200,
+                  onChanged: (double v) {
+                    setState(() => _incomeAmountDraft = v);
+                  },
                 ),
-                onChanged: (String val) {
-                  final double? parsed =
-                      double.tryParse(val.trim().replaceAll(',', '.'));
-                  setState(() {
-                    _incomeAmountDraft =
-                        parsed != null ? parsed.clamp(0, 1000000) : 0;
-                  });
-                },
-                decoration: InputDecoration(
-                  hintText: '1600',
-                  prefixIcon: Icon(PixiiIcons.wallet, size: 18),
-                  suffixText: widget.settings.currencySymbol,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text(
+                      '0 ${widget.settings.currencySymbol}',
+                      style: tabularAmountStyle(
+                        textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '10.000 ${widget.settings.currencySymbol}',
+                      style: tabularAmountStyle(
+                        textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

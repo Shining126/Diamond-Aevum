@@ -133,13 +133,16 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 05: Entrate & stipendio stimato > 0 obbligatorio
+      // Step 05: Entrate & stipendio stimato > 0 obbligatorio tramite slider
       expect(find.text('Entrate e stipendio'), findsOneWidget);
+      expect(find.byType(Slider), findsOneWidget);
       await tester.tap(find.text('Continua'));
       await tester.pump();
       expect(find.text('Entrate e stipendio'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), '1800');
+      await tester.ensureVisible(find.byType(Slider));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Slider));
       await tester.pump();
       await tester.tap(find.text('Continua'));
       await tester.pump();

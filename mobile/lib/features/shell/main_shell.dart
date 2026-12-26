@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/icons/pixii_icons.dart';
@@ -11,6 +12,7 @@ import '../finance/finance_tab.dart';
 import '../home/home_tab.dart';
 import '../settings/settings_tab.dart';
 import 'widgets/floating_nav_bar.dart';
+import 'widgets/native_ios_tab_bar.dart';
 
 /// Shell principale **Diamond-Aevum v0.0.3**:
 /// `[ Finanza | Budget | HOME (centro) | Calendario | Impostazioni ]`
@@ -130,6 +132,37 @@ class _MainShellState extends State<MainShell> {
       ),
     ];
 
+    final bool useNativeIosTabBar =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+    final List<NativeIosTabItem> iosNavItems = <NativeIosTabItem>[
+      NativeIosTabItem(
+        label: l10n.navFinance,
+        sfSymbol: 'chart.bar',
+        selectedSfSymbol: 'chart.bar.fill',
+      ),
+      NativeIosTabItem(
+        label: l10n.navBudget,
+        sfSymbol: 'chart.pie',
+        selectedSfSymbol: 'chart.pie.fill',
+      ),
+      NativeIosTabItem(
+        label: l10n.navHome,
+        sfSymbol: 'house',
+        selectedSfSymbol: 'house.fill',
+      ),
+      NativeIosTabItem(
+        label: l10n.navCalendar,
+        sfSymbol: 'calendar',
+        selectedSfSymbol: 'calendar',
+      ),
+      NativeIosTabItem(
+        label: l10n.navSettings,
+        sfSymbol: 'gearshape',
+        selectedSfSymbol: 'gearshape.fill',
+      ),
+    ];
+
     return AnimatedBuilder(
       animation: widget.finance,
       builder: (BuildContext context, Widget? _) {
@@ -173,11 +206,17 @@ class _MainShellState extends State<MainShell> {
               ),
             ),
           ),
-          bottomNavigationBar: FloatingPillNavBar(
-            items: navItems,
-            selectedIndex: _selectedIndex,
-            onSelect: _selectTab,
-          ),
+          bottomNavigationBar: useNativeIosTabBar
+              ? NativeIosTabBar(
+                  items: iosNavItems,
+                  selectedIndex: _selectedIndex,
+                  onSelect: _selectTab,
+                )
+              : FloatingPillNavBar(
+                  items: navItems,
+                  selectedIndex: _selectedIndex,
+                  onSelect: _selectTab,
+                ),
         );
       },
     );
