@@ -1,7 +1,7 @@
 {
   "@@locale": "it",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.0.4",
+  "appVersionTag": "v0.1.0",
   "navFinance": "Finanza",
   "navBudget": "Grafico",
   "navHome": "Home",
@@ -17,6 +17,7 @@
   "commonBack": "Indietro",
   "commonSkip": "Salta",
   "commonDone": "Fatto",
+  "commonOk": "OK",
   "commonOptional": "Opzionale",
   "commonIncome": "Entrate",
   "commonExpense": "Uscite",
@@ -230,7 +231,7 @@
   "settingsDebugResetCategoriesDone": "Categorie predefinite ripristinate",
   "settingsRestartWizard": "Riapri wizard iniziale",
   "settingsRestartWizardSub": "Riconfigura profilo, stipendio e preferenze",
-  "settingsVersionInfo": "Mobile v0.0.4 (build 6) · Autogestione & Finanze",
+  "settingsVersionInfo": "Mobile v0.1.0 (build 7) · Autogestione & Finanze",
 
   "settingsSectionPro": "PRO",
   "settingsProServerRow": "Account & Server personale",
@@ -273,7 +274,126 @@
   "settingsUpdatesSection": "Aggiornamenti",
   "settingsUpdatesRow": "Aggiornamenti app",
   "settingsUpdatesRowSub": "Controlla nuove versioni su Android",
-  "settingsUpdatesChannel": "Canale stabile · Build 6",
+  "settingsUpdatesChannel": "Canale stabile · Build 7",
+
+  "wizardStepPasscodeTitle": "Proteggi con un codice",
+  "wizardStepPasscodeSubtitle": "Puoi impostare subito un codice di accesso a 4 o 6 cifre oppure configurarlo più tardi in Sicurezza.",
+
+  "securitySectionTitle": "Sicurezza",
+  "securityPasscodeRow": "Codice di accesso",
+  "securityPasscodeActive": "Codice di accesso attivo",
+  "securityPasscodeActiveShort": "Attivo",
+  "securityPasscodeNotSet": "Nessun codice impostato",
+  "securitySetPasscode": "Imposta codice",
+  "securityChangePasscode": "Modifica codice",
+  "securityRemovePasscode": "Rimuovi codice",
+  "securityCreatePinTitle": "Crea un codice a 4 cifre",
+  "securityCreatePinDynamic": "Crea un codice a {digits} cifre",
+  "@securityCreatePinDynamic": {
+    "placeholders": {
+      "digits": { "type": "int" }
+    }
+  },
+  "securityPinDigitsOption": "{digits} cifre",
+  "@securityPinDigitsOption": {
+    "placeholders": {
+      "digits": { "type": "int" }
+    }
+  },
+  "securityVerifyCurrentPinTitle": "Inserisci il codice attuale",
+  "securityVerifyToRemoveTitle": "Conferma il codice per rimuoverlo",
+  "securityTimeoutRow": "Richiedi codice",
+  "securityTimeoutImmediate": "Appena uscito",
+  "securityTimeout1Min": "Dopo 1 minuto",
+  "securityTimeoutMinutes": "Dopo {minutes} minuti",
+  "@securityTimeoutMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "securityConfirmPinTitle": "Conferma il codice",
+  "securityEnterPinTitle": "Inserisci il codice",
+  "securityPinWrong": "Codice errato, riprova",
+  "securityPinMismatch": "I codici non coincidono",
+  "securityPasscodeSavedToast": "Codice di accesso salvato",
+  "securityPasscodeRemovedToast": "Codice di accesso rimosso",
+  "securityBiometricLabel": "Sblocco biometrico",
+  "securityFingerprintLabel": "Impronta digitale",
+  "securityBiometricNotEnrolledToast": "Registra prima un'impronta digitale o un volto nelle impostazioni del dispositivo",
+  "securityBiometricSub": "Sblocca rapidamente l'app con il tuo volto o impronta",
+  "securityBiometricReason": "Autenticati per sbloccare Diamond-Aevum",
+  "securityShakeToHideRow": "Scuoti per nascondere importi",
+  "securityShakeToHideSub": "Agita il dispositivo per oscurare o mostrare gli importi",
+  "securityHideAmountsRow": "Nascondi importi",
+  "securityHideAmountsSub": "Oscura tutti i saldi e i movimenti nelle schermate",
+
+  "exportRowTitle": "Esporta dati",
+  "exportRowSub": "Salva i movimenti in formato CSV o Excel (.xlsx)",
+  "importRowTitle": "Importa dati",
+  "importRowSub": "Carica movimenti da un file CSV o Excel (.xlsx)",
+  "exportSheetTitle": "Esporta movimenti",
+  "exportFormatLabel": "Formato file",
+  "exportPeriodLabel": "Periodo da esportare",
+  "exportRange30": "Ultimi 30 giorni",
+  "exportRange60": "Ultimi 60 giorni",
+  "exportRange365": "Ultimi 365 giorni",
+  "exportRangeAll": "Tutto",
+  "exportRangeCustom": "Personalizzato",
+  "exportDateFrom": "Dal",
+  "exportDateTo": "Al",
+  "exportCountPreview": "{count} movimenti selezionati per l'esportazione",
+  "@exportCountPreview": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "exportActionButton": "Esporta file",
+  "exportNoTransactions": "Nessun movimento nel periodo selezionato.",
+  "exportSuccessMessage": "Esportati {count} movimenti",
+  "@exportSuccessMessage": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importSuccessMessage": "Importati {count} movimenti",
+  "@importSuccessMessage": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importEmptyMessage": "Nessun nuovo movimento trovato nel file.",
+
+  "avatarPickerTitle": "Foto profilo",
+  "avatarChangePhoto": "Cambia foto profilo",
+  "avatarChooseGallery": "Galleria",
+  "avatarTakePhoto": "Scatta foto",
+  "avatarCameraErrorToast": "Impossibile aprire la fotocamera su questo dispositivo",
+  "debugLogsTitle": "Log di sistema",
+  "debugLogsSub": "Visualizza ed esporta i log salvati localmente",
+  "debugLogsExportAction": "Esporta",
+  "debugLogsClearAction": "Svuota log",
+  "debugLogsExportedToast": "File di log esportato",
+  "debugLogsClearedToast": "Log svuotati",
+  "debugLogsEmpty": "Nessun log per il filtro selezionato",
+  "debugDistributionTitle": "Canale Android (ANDROID_DISTRIBUTION)",
+  "debugDistributionSub": "Simula versione scaricata online (Standalone) o Play Store",
+  "debugTestUpdatePrompt": "Testa prompt aggiornamento",
+  "debugTestUpdatePromptSub": "Mostra il messaggio di aggiornamento per il canale attuale",
+  "updatePromptTitle": "Aggiornamento disponibile",
+  "updatePromptIosBody": "È disponibile una nuova versione di Diamond-Aevum. Aggiorna l'app per ricevere le ultime novità e miglioramenti.",
+  "updatePromptPlayStoreBody": "È disponibile una nuova versione di Diamond-Aevum su Google Play. Aggiorna l'app dallo store per ottenere le ultime novità.",
+  "updatePromptStandaloneBody": "È disponibile una nuova versione standalone. Puoi scaricarla e aggiornarla direttamente dall'app.",
+  "updateStandaloneDownloadAction": "Scarica e aggiorna",
+  "updateStandaloneReadyBody": "Download completato (anteprima illustrativa): pronto per l'installazione.",
+  "permissionCameraGrantedToast": "Accesso alla fotocamera attivato",
+  "permissionCameraDeniedToast": "Accesso alla fotocamera non consentito",
+  "permissionGalleryGrantedToast": "Accesso alla galleria attivato",
+  "permissionGalleryDeniedToast": "Accesso alla galleria non consentito",
+  "avatarResetDefault": "Predefinito",
+  "avatarTabMesh": "Stili Mesh",
+  "avatarTabPalettes": "Palette Colore",
+  "avatarCropSquareTitle": "Ritaglia quadrato 1:1",
+  "avatarCropSquareHint": "Pizzica o trascina l'immagine nel quadrato: verrà mostrata tonda nel profilo.",
   "settingsThemePaletteLabel": "Tema colore",
   "settingsThemesLightGroup": "Temi chiari",
   "settingsThemesDarkGroup": "Temi scuri",

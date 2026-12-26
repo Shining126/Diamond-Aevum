@@ -5,7 +5,7 @@
 <h1 align="center">Diamond-Aevum</h1>
 
 <p align="center">
-  <strong>Current version: <code>0.0.4</code> (build <code>6</code>)</strong><br />
+  <strong>Current version: <code>0.1.0</code> (build <code>7</code>)</strong><br />
   Open-source personal productivity, payday-cycle finance, and calendar application for <strong>Android</strong> and <strong>iOS</strong>, built with Flutter &amp; Dart.
 </p>
 
@@ -25,9 +25,9 @@ Development is cleanly separated into two independent workspaces (**mobile** and
 
 ```text
 Diamond-Aevum/
-├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.0.4+6
-│   ├── android/                  # Android project, adaptive icon & native notification bridge
-│   ├── ios/                      # iOS project, native UITabBar & notification bridge, AppIcon catalog
+├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.1.0+7
+│   ├── android/                  # Android project, adaptive icon, biometric/shake/SAF native bridges
+│   ├── ios/                      # iOS project, Liquid Glass UITabBar, LocalAuth/PHPicker/Share bridges
 │   ├── assets/
 │   │   ├── fonts/                # Bundled Inter font family (Regular, Medium, SemiBold, Bold)
 │   │   └── icon/                 # Master SVG icon (diamond_aevum_icon.svg)
@@ -37,25 +37,27 @@ Diamond-Aevum/
 │   │   ├── app/                  # Root application widget, RouteObserver, cached themes & i18n
 │   │   ├── core/
 │   │   │   ├── icons/            # Centralized UI and category icon registry
-│   │   │   ├── models/           # FinanceCategory, FinanceTransaction, and CalendarEvent models
-│   │   │   ├── services/         # Native OS notification permission bridge (iOS & Android)
+│   │   │   ├── models/           # Finance models & 46 procedural avatar presets (mesh + palettes)
+│   │   │   ├── services/         # Native notifications, security, files & pure-Dart CSV/XLSX engine
 │   │   │   ├── state/            # AppSettingsController and FinanceController (SharedPreferences)
 │   │   │   ├── theme/            # 9 Light & 9 Dark static cached palettes + Inter typography
 │   │   │   ├── utils/            # PaydayCycle engine (custom payday financial months)
-│   │   │   └── widgets/          # Reusable UI primitives, adaptive date picker & DiamondAevumLogo
+│   │   │   └── widgets/          # UI primitives, UserAvatar, top toast & adaptive date picker
 │   │   ├── features/
-│   │   │   ├── onboarding/       # Mandatory 8-step setup wizard with per-step validation
+│   │   │   ├── onboarding/       # 9-step setup wizard (mandatory profile/payday + optional PIN)
 │   │   │   ├── notifications/    # Pre-permission notifications screen triggering native OS prompts
+│   │   │   ├── security/         # 4-digit PIN lock screen, passcode setup & biometric unlock
+│   │   │   ├── profile/          # 46 SVG-derived avatar presets + 1:1 square gallery photo cropper
 │   │   │   ├── shell/            # RouteAware shell, floating pill bar (Android) & native UITabBar (iOS)
-│   │   │   ├── home/             # Central hub: cycle balance, activity count, agenda & movements
+│   │   │   ├── home/             # Central hub: availability, payday countdown, previous-cycle delta & agenda
 │   │   │   ├── finance/          # Interactive column chart, filters, and transaction CRUD (+/-)
 │   │   │   ├── budget/           # Chart views + dedicated Budget limits screen (cycle & month)
 │   │   │   ├── calendar/         # Monthly grid with payday marker, day events & transactions
-│   │   │   └── settings/         # Profile, payday, calendar sync preview, notifications, updates (Android) & Debug Mode
+│   │   │   └── settings/         # Profile, Finance, PRO, Calendar, Language, Themes, Permissions, Security, Advanced & Info
 │   │   └── l10n/                 # .arb localization bundles (it, en, es) and generated bindings
 │   ├── test/                     # Unit and end-to-end widget tests
 │   ├── l10n.yaml                 # Flutter gen-l10n configuration
-│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.0.4+6)
+│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.1.0+7)
 ├── desktop/                      # Reserved workspace for the future Desktop client
 ├── version.json                  # Project-wide version and build metadata
 ├── LICENSE                       # Apache License 2.0
@@ -64,21 +66,22 @@ Diamond-Aevum/
 
 ---
 
-## Key Features (`v0.0.4`, build `6`)
+## Key Features (`v0.1.0`, build `7`)
 
 ### 1. Real Payday Cycle Engine (`PaydayCycle`)
 Instead of forcing finances into rigid calendar months (`1st → 30th/31st`), Diamond-Aevum anchors every financial period to your **actual payday (`1–31`)**. For example, if your salary arrives on the 15th, each cycle runs cleanly from the **15th to the 14th of the following month** (automatically handling shorter months such as February), keeping balances, charts, and daily budgets accurate.
 
-### 2. Mandatory 8-Step Setup Wizard
+### 2. 9-Step Setup Wizard
 Each step focuses on a single topic with strict field validation (no skipping and no advancing with empty or invalid fields):
-1. **Identity**: First name and last name (with live initials avatar)
+1. **Identity & Avatar**: First name, last name, and optional profile photo (46 presets, gallery crop, or camera capture)
 2. **Gender**: Profile selection
 3. **Date of birth**: Platform-adaptive date picker (native iOS wheel picker on iOS, Material picker on Android)
-4. **Email**: Validated email address
+4. **Email**: Validated email address with native email autofill support
 5. **Income**: Primary income source, currency (`€`, `$`, `£`, `CHF`), and estimated monthly income via adaptive slider (native iOS slider on iOS)
 6. **Payday**: Interactive `1–31` day grid with live active cycle preview
 7. **Top spending**: Multi-select of your most frequent expense categories
-8. **Appearance**: Brightness mode (`Auto / Light / Dark`)
+8. **Passcode *(optional)***: Optional 4 or 6-digit PIN + lock timeout (`Immediately`, `1/2/5/10/20/30 min`)
+9. **Appearance**: Brightness mode (`Auto / Light / Dark`)
 
 After setup completes, your wallet starts clean (`0.00`) so you stay in full control of manually entering real income and expenses.
 
@@ -90,7 +93,10 @@ On **iOS**, the app uses the native UIKit `UITabBar` (with iOS 26 Liquid Glass a
   - **10 Default Expense Categories**: *Leisure, Health, Shopping, Transport, Study, Gifts, Beauty, Work, Other, Fuel*
 - **Home** *(center)*: Minimal top bar with app icon and profile avatar, active cycle availability (`Available`), countdown to next payday, conditional comparison versus the previous cycle (shown only when prior cycle data exists), today's schedule, and recent transactions.
 - **Calendar**: Monthly calendar grid with an amber marker on every payday, indicators for events and financial transactions, full daily event CRUD, and a per-day transaction list.
-- **Settings**: Organized into Profile, Finance (payday `1–31`, estimated monthly income slider, category budgets, currency, categories), **PRO** (UI preview for self-hosted personal server sync and AI receipt scanning via Gemini/Claude/ChatGPT API keys), Calendar (external calendar accounts UI preview), Language, Appearance (Auto/Light/Dark + 9 Light themes from Classic White & 9 Dark themes from Classic Dark), Permissions (Notifications with native OS prompt screen, plus Camera & Gallery UI preview), Advanced (Android-only app updates + Debug Mode), and Info (app name, version, author, and Apache 2.0 license).
+- **Security & Privacy**: Optional 4 or 6-digit passcode lock (with configurable lock timeout and current-PIN verification before modification/removal), native biometric unlock (Face ID / Touch ID on iOS, Fingerprint / BiometricPrompt on Android where supported), and Shake-to-Hide monetary amounts across every screen.
+- **Data Export & Import**: Export transactions in **CSV** or native **Excel (`.xlsx`)** for the last 30, 60, 365 days, all time, or a custom date range, and re-import CSV/Excel files with automatic duplicate avoidance.
+- **Custom Profile Avatars & Native Permissions**: Choose from **46 curated gradient presets** (11 Mesh Styles + 35 Color Palettes with your initials overlaid), pick a photo from your library, or take a new photo directly with the camera, all cropped in **1:1 square** format and rendered as a clean circle.
+- **Persistent System Logs & Debug Mode**: Diagnostic logs are stored locally in the background and can be filtered and exported (`.log`) when **Debug Mode** is enabled, alongside test data utilities and Android distribution channel simulation (`Standalone` vs `Play Store`).
 
 ### 4. Multi-Language Support (`.arb`)
 Built on Flutter's standard localization pipeline (`flutter_localizations` + `intl` + `gen-l10n`) with `.arb` bundles in `mobile/lib/l10n/`:
@@ -135,15 +141,21 @@ flutter test
 flutter run
 ```
 
-### Build Android Release APK Locally
+### Build Android Release Locally
 ```powershell
 cd mobile
-flutter build apk --release
+# Standalone APK (default — includes in-app update controls)
+flutter build apk --release --dart-define=ANDROID_DISTRIBUTION=standalone
+
+# Google Play Store App Bundle (hides standalone updater, uses store prompt)
+flutter build appbundle --release --dart-define=ANDROID_DISTRIBUTION=playstore
 ```
 The output APK is written to `mobile/build/app/outputs/flutter-apk/app-release.apk`.
 
 ---
 
-## License
+## Author & License
+
+Created by **Shining126 - Luis Stefano Pislaru**.
 
 Licensed under the **Apache License 2.0** — see [LICENSE](./LICENSE) for full details.

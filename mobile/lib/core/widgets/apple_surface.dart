@@ -417,3 +417,12 @@ TextStyle tabularAmountStyle(TextStyle? base) {
     fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
   );
 }
+
+/// Maschera un importo formattato quando è attiva la modalità privacy (es. shake-to-hide).
+String formatPrivateAmount(
+  String formatted, {
+  required bool hidden,
+  required String currency,
+}) {
+  return hidden ? '•••• $currency' : formatted;
+}

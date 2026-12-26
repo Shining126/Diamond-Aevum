@@ -9,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
 import '../finance/widgets/transaction_editor_sheet.dart';
 
@@ -101,23 +102,7 @@ class HomeTab extends StatelessWidget {
                 ],
                 GestureDetector(
                   onTap: () => onNavigateToTab(4),
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHigh,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      settings.initials,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                  ),
+                  child: UserAvatar(settings: settings, size: 36),
                 ),
               ],
             ),
@@ -149,6 +134,18 @@ class HomeTab extends StatelessWidget {
               Row(
                 children: <Widget>[
                   Expanded(child: EditorialEyebrow(l10n.homeCycleNet)),
+                  if (settings.amountsHidden)
+                    GestureDetector(
+                      onTap: settings.toggleAmountsHidden,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Icon(
+                          PixiiIcons.eyeSlash,
+                          size: 15,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                   Container(
                     width: 8,
                     height: 8,
@@ -161,13 +158,19 @@ class HomeTab extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                '${balance >= 0 ? '' : '−'}${balance.abs().toStringAsFixed(2)} $currency',
+                formatPrivateAmount(
+                  '${balance >= 0 ? '' : '−'}${balance.abs().toStringAsFixed(2)} $currency',
+                  hidden: settings.amountsHidden,
+                  currency: currency,
+                ),
                 style: tabularAmountStyle(
                   TextStyle(
                     fontSize: 38,
                     fontWeight: FontWeight.w600,
                     letterSpacing: -1.4,
-                    color: balance >= 0 ? scheme.onSurface : expenseCol,
+                    color: settings.amountsHidden || balance >= 0
+                        ? scheme.onSurface
+                        : expenseCol,
                   ),
                 ),
               ),
@@ -185,9 +188,14 @@ class HomeTab extends StatelessWidget {
                     Expanded(
                       child: _EditorialStatPill(
                         label: l10n.homeVsLastMonth,
-                        value:
-                            '${diffVsPrev >= 0 ? '+' : '−'}${diffVsPrev.abs().toStringAsFixed(2)} $currency',
-                        valueColor: diffVsPrev >= 0 ? incomeCol : expenseCol,
+                        value: formatPrivateAmount(
+                          '${diffVsPrev >= 0 ? '+' : '−'}${diffVsPrev.abs().toStringAsFixed(2)} $currency',
+                          hidden: settings.amountsHidden,
+                          currency: currency,
+                        ),
+                        valueColor: settings.amountsHidden
+                            ? scheme.onSurface
+                            : (diffVsPrev >= 0 ? incomeCol : expenseCol),
                       ),
                     ),
                   ],
@@ -199,7 +207,11 @@ class HomeTab extends StatelessWidget {
                   Icon(PixiiIcons.arrowDownLeft, size: 14, color: incomeCol),
                   const SizedBox(width: 4),
                   Text(
-                    '+${income.toStringAsFixed(2)} $currency',
+                    formatPrivateAmount(
+                      '+${income.toStringAsFixed(2)} $currency',
+                      hidden: settings.amountsHidden,
+                      currency: currency,
+                    ),
                     style: tabularAmountStyle(
                       TextStyle(
                         fontSize: 13,
@@ -212,7 +224,11 @@ class HomeTab extends StatelessWidget {
                   Icon(PixiiIcons.arrowUpRight, size: 14, color: expenseCol),
                   const SizedBox(width: 4),
                   Text(
-                    '−${expense.toStringAsFixed(2)} $currency',
+                    formatPrivateAmount(
+                      '−${expense.toStringAsFixed(2)} $currency',
+                      hidden: settings.amountsHidden,
+                      currency: currency,
+                    ),
                     style: tabularAmountStyle(
                       TextStyle(
                         fontSize: 13,
@@ -363,7 +379,11 @@ class HomeTab extends StatelessWidget {
                       title: tx.note.isNotEmpty ? tx.note : catLabel,
                       subtitle: DateFormat('d MMM', localeName).format(tx.date),
                       trailing: Text(
-                        '${isIncome ? '+' : '−'}${tx.amount.toStringAsFixed(2)} $currency',
+                        formatPrivateAmount(
+                          '${isIncome ? '+' : '−'}${tx.amount.toStringAsFixed(2)} $currency',
+                          hidden: settings.amountsHidden,
+                          currency: currency,
+                        ),
                         style: tabularAmountStyle(
                           TextStyle(
                             fontSize: 14.5,

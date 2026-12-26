@@ -1,10 +1,33 @@
+import AVFoundation
 import Flutter
+import LocalAuthentication
+import Photos
+import PhotosUI
 import UIKit
+import UniformTypeIdentifiers
 import UserNotifications
+
+private extension Notification.Name {
+  static let diamondAevumShakeDetected = Notification.Name("diamondAevumShakeDetected")
+}
+
+extension UIWindow {
+  open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+    super.motionEnded(motion, with: event)
+    if motion == .motionShake {
+      NotificationCenter.default.post(name: .diamondAevumShakeDetected, object: nil)
+    }
+  }
+}
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var notificationChannel: FlutterMethodChannel?
+  private var permissionsChannel: FlutterMethodChannel?
+  private var securityChannel: FlutterMethodChannel?
+  private var filesChannel: FlutterMethodChannel?
+  private var filesBridge: NativeIosFilesBridge?
+  private var shakeObserver: NSObjectProtocol?
 
   override func application(
     _ application: UIApplication,
@@ -13,14 +36,22 @@ import UserNotifications
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
+  deinit {
+    if let observer = shakeObserver {
+      NotificationCenter.default.removeObserver(observer)
+    }
+  }
+
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
+    // 1. Native iOS 26 Liquid Glass UITabBar
     if let tabRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumNativeTabBar") {
       let factory = NativeIosTabBarFactory(messenger: tabRegistrar.messenger())
       tabRegistrar.register(factory, withId: "diamond_aevum/ios_tab_bar")
     }
 
+    // 2. Native OS Notifications
     if let notifRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumNotifications") {
       let channel = FlutterMethodChannel(
         name: "diamond_aevum/notifications",
@@ -52,6 +83,345 @@ import UserNotifications
       }
       self.notificationChannel = channel
     }
+
+    // 2b. Native Camera & Photo Library Permissions
+    if let permRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumPermissions") {
+      let channel = FlutterMethodChannel(
+        name: "diamond_aevum/permissions",
+        binaryMessenger: permRegistrar.messenger()
+      )
+      channel.setMethodCallHandler { call, result in
+        switch call.method {
+        case "getCameraStatus":
+          let status = AVCaptureDevice.authorizationStatus(for: .video)
+          result(status == .authorized)
+        case "requestCameraPermission":
+          let status = AVCaptureDevice.authorizationStatus(for: .video)
+          if status == .authorized {
+            result(true)
+          } else if status == .notDetermined {
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+              DispatchQueue.main.async {
+                result(granted)
+              }
+            }
+          } else {
+            result(false)
+          }
+        case "getGalleryStatus":
+          let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+          result(status == .authorized || status == .limited)
+        case "requestGalleryPermission":
+          let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+          if status == .authorized || status == .limited {
+            result(true)
+          } else if status == .notDetermined {
+            PHPhotoLibrary.requestAuthorization(for: .readWrite) { newStatus in
+              DispatchQueue.main.async {
+                result(newStatus == .authorized || newStatus == .limited)
+              }
+            }
+          } else {
+            result(false)
+          }
+        default:
+          result(FlutterMethodNotImplemented)
+        }
+      }
+      self.permissionsChannel = channel
+    }
+
+    // 3. Native Security (Face ID / Touch ID + Shake detection)
+    if let secRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumSecurity") {
+      let channel = FlutterMethodChannel(
+        name: "diamond_aevum/security",
+        binaryMessenger: secRegistrar.messenger()
+      )
+      channel.setMethodCallHandler { call, result in
+        switch call.method {
+        case "getCapabilities":
+          let context = LAContext()
+          var authError: NSError?
+          let available = context.canEvaluatePolicy(
+            .deviceOwnerAuthenticationWithBiometrics,
+            error: &authError
+          )
+          let laCode = (authError as? LAError)?.code
+          let notEnrolled = laCode == .biometryNotEnrolled
+          let supported = available || notEnrolled || context.biometryType != .none
+          let biometryType: String
+          switch context.biometryType {
+          case .faceID:
+            biometryType = "faceId"
+          case .touchID:
+            biometryType = "touchId"
+          default:
+            biometryType = supported ? "biometric" : "none"
+          }
+          let statusLabel: String
+          if available {
+            statusLabel = "BIOMETRIC_SUCCESS"
+          } else if notEnrolled {
+            statusLabel = "BIOMETRIC_ERROR_NONE_ENROLLED"
+          } else if let err = authError {
+            statusLabel = "LAERROR_\(err.code)"
+          } else {
+            statusLabel = "BIOMETRIC_UNAVAILABLE"
+          }
+          result([
+            "biometricsSupported": supported,
+            "biometricsAvailable": available,
+            "biometricsEnrolled": available,
+            "biometryType": biometryType,
+            "biometricStatus": statusLabel,
+            "shakeSupported": true,
+          ])
+        case "authenticate":
+          let args = call.arguments as? [String: Any]
+          let reason = args?["reason"] as? String ?? "Unlock Diamond-Aevum"
+          let context = LAContext()
+          var authError: NSError?
+          guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &authError) else {
+            result(false)
+            return
+          }
+          context.evaluatePolicy(
+            .deviceOwnerAuthenticationWithBiometrics,
+            localizedReason: reason
+          ) { success, _ in
+            DispatchQueue.main.async {
+              result(success)
+            }
+          }
+        default:
+          result(FlutterMethodNotImplemented)
+        }
+      }
+      self.securityChannel = channel
+
+      if let existing = shakeObserver {
+        NotificationCenter.default.removeObserver(existing)
+      }
+      shakeObserver = NotificationCenter.default.addObserver(
+        forName: .diamondAevumShakeDetected,
+        object: nil,
+        queue: .main
+      ) { [weak channel] _ in
+        channel?.invokeMethod("onShake", arguments: nil)
+      }
+    }
+
+    // 4. Native Files (Export CSV/XLSX share sheet, Import document picker, Gallery PHPicker)
+    if let filesRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumFiles") {
+      let bridge = NativeIosFilesBridge()
+      let channel = FlutterMethodChannel(
+        name: "diamond_aevum/files",
+        binaryMessenger: filesRegistrar.messenger()
+      )
+      channel.setMethodCallHandler { [weak bridge] call, result in
+        guard let bridge = bridge else {
+          result(nil)
+          return
+        }
+        bridge.handle(call: call, result: result)
+      }
+      self.filesBridge = bridge
+      self.filesChannel = channel
+    }
+  }
+}
+
+private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PHPickerViewControllerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+  private var pendingImportResult: FlutterResult?
+  private var pendingGalleryResult: FlutterResult?
+  private var pendingCameraResult: FlutterResult?
+
+  private func topViewController() -> UIViewController? {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    let window = scenes.flatMap { $0.windows }.first(where: { $0.isKeyWindow })
+      ?? scenes.flatMap { $0.windows }.first
+    var vc = window?.rootViewController
+    while let presented = vc?.presentedViewController {
+      vc = presented
+    }
+    return vc
+  }
+
+  func handle(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    switch call.method {
+    case "getAppDocumentsDir":
+      let dir = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first
+      result(dir)
+
+    case "exportFile":
+      guard
+        let args = call.arguments as? [String: Any],
+        let fileName = args["fileName"] as? String,
+        let typedData = args["bytes"] as? FlutterStandardTypedData,
+        let presenter = topViewController()
+      else {
+        result(false)
+        return
+      }
+      let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+      do {
+        try typedData.data.write(to: tempURL, options: .atomic)
+        let activityVC = UIActivityViewController(
+          activityItems: [tempURL],
+          applicationActivities: nil
+        )
+        if let popover = activityVC.popoverPresentationController {
+          popover.sourceView = presenter.view
+          popover.sourceRect = CGRect(
+            x: presenter.view.bounds.midX,
+            y: presenter.view.bounds.midY,
+            width: 1,
+            height: 1
+          )
+        }
+        presenter.present(activityVC, animated: true) {
+          result(true)
+        }
+      } catch {
+        result(false)
+      }
+
+    case "pickImportFile":
+      guard let presenter = topViewController() else {
+        result(nil)
+        return
+      }
+      pendingImportResult = result
+      var contentTypes: [UTType] = [.commaSeparatedText, .plainText]
+      if let xlsxType = UTType(filenameExtension: "xlsx") {
+        contentTypes.append(xlsxType)
+      }
+      let picker = UIDocumentPickerViewController(
+        forOpeningContentTypes: contentTypes,
+        asCopy: true
+      )
+      picker.delegate = self
+      picker.allowsMultipleSelection = false
+      presenter.present(picker, animated: true)
+
+    case "pickGalleryImage":
+      guard let presenter = topViewController() else {
+        result(nil)
+        return
+      }
+      pendingGalleryResult = result
+      var config = PHPickerConfiguration(photoLibrary: .shared())
+      config.filter = .images
+      config.selectionLimit = 1
+      let picker = PHPickerViewController(configuration: config)
+      picker.delegate = self
+      presenter.present(picker, animated: true)
+
+    case "takeCameraPhoto":
+      guard let presenter = topViewController(),
+        UIImagePickerController.isSourceTypeAvailable(.camera)
+      else {
+        result(
+          FlutterError(
+            code: "CAMERA_UNAVAILABLE",
+            message: "Camera is not available on this device",
+            details: nil
+          )
+        )
+        return
+      }
+      pendingCameraResult = result
+      let picker = UIImagePickerController()
+      picker.sourceType = .camera
+      if UIImagePickerController.isCameraDeviceAvailable(.front) {
+        picker.cameraDevice = .front
+      }
+      picker.allowsEditing = false
+      picker.delegate = self
+      presenter.present(picker, animated: true)
+
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    guard let url = urls.first, let data = try? Data(contentsOf: url) else {
+      pendingImportResult?(nil)
+      pendingImportResult = nil
+      return
+    }
+    pendingImportResult?([
+      "name": url.lastPathComponent,
+      "bytes": FlutterStandardTypedData(bytes: data),
+    ])
+    pendingImportResult = nil
+  }
+
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    pendingImportResult?(nil)
+    pendingImportResult = nil
+  }
+
+  func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+    picker.dismiss(animated: true)
+    guard let provider = results.first?.itemProvider,
+      provider.canLoadObject(ofClass: UIImage.self)
+    else {
+      pendingGalleryResult?(nil)
+      pendingGalleryResult = nil
+      return
+    }
+    provider.loadObject(ofClass: UIImage.self) { [weak self] object, _ in
+      DispatchQueue.main.async {
+        guard let self = self else { return }
+        guard let image = object as? UIImage, let jpeg = image.jpegData(compressionQuality: 0.92) else {
+          self.pendingGalleryResult?(nil)
+          self.pendingGalleryResult = nil
+          return
+        }
+        let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(
+          "diamond_aevum_picked_\(Int(Date().timeIntervalSince1970)).jpg"
+        )
+        do {
+          try jpeg.write(to: tempURL, options: .atomic)
+          self.pendingGalleryResult?(tempURL.path)
+        } catch {
+          self.pendingGalleryResult?(nil)
+        }
+        self.pendingGalleryResult = nil
+      }
+    }
+  }
+
+  func imagePickerController(
+    _ picker: UIImagePickerController,
+    didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+  ) {
+    picker.dismiss(animated: true)
+    guard let image = info[.originalImage] as? UIImage,
+      let jpeg = image.jpegData(compressionQuality: 0.92)
+    else {
+      pendingCameraResult?(nil)
+      pendingCameraResult = nil
+      return
+    }
+    let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(
+      "diamond_aevum_camera_\(Int(Date().timeIntervalSince1970)).jpg"
+    )
+    do {
+      try jpeg.write(to: tempURL, options: .atomic)
+      pendingCameraResult?(tempURL.path)
+    } catch {
+      pendingCameraResult?(nil)
+    }
+    pendingCameraResult = nil
+  }
+
+  func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+    picker.dismiss(animated: true)
+    pendingCameraResult?(nil)
+    pendingCameraResult = nil
   }
 }
 
@@ -115,6 +485,8 @@ private final class NativeIosTabBarPlatformView: NSObject, FlutterPlatformView, 
     tabBar = UITabBar()
     tabBar.translatesAutoresizingMaskIntoConstraints = false
     tabBar.tintColor = .label
+    // Forza distribuzione equa (20% ciascuno): Home resta perfettamente al centro.
+    tabBar.itemPositioning = .fill
 
     channel = FlutterMethodChannel(
       name: "diamond_aevum/ios_tab_bar_\(viewId)",

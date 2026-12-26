@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.0.4';
+  String get appVersionTag => 'v0.1.0';
 
   @override
   String get navFinance => 'Finance';
@@ -56,6 +56,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonDone => 'Done';
+
+  @override
+  String get commonOk => 'OK';
 
   @override
   String get commonOptional => 'Optional';
@@ -594,7 +597,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.0.4 (build 6) · Self-Management & Finance';
+      'Mobile v0.1.0 (build 7) · Self-Management & Finance';
 
   @override
   String get settingsSectionPro => 'PRO';
@@ -724,7 +727,288 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsUpdatesRowSub => 'Check for new releases on Android';
 
   @override
-  String get settingsUpdatesChannel => 'Stable channel · Build 6';
+  String get settingsUpdatesChannel => 'Stable channel · Build 7';
+
+  @override
+  String get wizardStepPasscodeTitle => 'Protect with a passcode';
+
+  @override
+  String get wizardStepPasscodeSubtitle =>
+      'Set a 4 or 6-digit passcode now or skip and configure it later under Security.';
+
+  @override
+  String get securitySectionTitle => 'Security';
+
+  @override
+  String get securityPasscodeRow => 'Passcode lock';
+
+  @override
+  String get securityPasscodeActive => 'Passcode enabled';
+
+  @override
+  String get securityPasscodeActiveShort => 'On';
+
+  @override
+  String get securityPasscodeNotSet => 'No passcode set';
+
+  @override
+  String get securitySetPasscode => 'Set passcode';
+
+  @override
+  String get securityChangePasscode => 'Change passcode';
+
+  @override
+  String get securityRemovePasscode => 'Remove passcode';
+
+  @override
+  String get securityCreatePinTitle => 'Create a 4-digit passcode';
+
+  @override
+  String securityCreatePinDynamic(int digits) {
+    return 'Create a $digits-digit passcode';
+  }
+
+  @override
+  String securityPinDigitsOption(int digits) {
+    return '$digits digits';
+  }
+
+  @override
+  String get securityVerifyCurrentPinTitle => 'Enter current passcode';
+
+  @override
+  String get securityVerifyToRemoveTitle => 'Enter passcode to remove it';
+
+  @override
+  String get securityTimeoutRow => 'Require passcode';
+
+  @override
+  String get securityTimeoutImmediate => 'Immediately';
+
+  @override
+  String get securityTimeout1Min => 'After 1 minute';
+
+  @override
+  String securityTimeoutMinutes(int minutes) {
+    return 'After $minutes minutes';
+  }
+
+  @override
+  String get securityConfirmPinTitle => 'Confirm passcode';
+
+  @override
+  String get securityEnterPinTitle => 'Enter passcode';
+
+  @override
+  String get securityPinWrong => 'Incorrect passcode, try again';
+
+  @override
+  String get securityPinMismatch => 'Passcodes do not match';
+
+  @override
+  String get securityPasscodeSavedToast => 'Passcode saved';
+
+  @override
+  String get securityPasscodeRemovedToast => 'Passcode removed';
+
+  @override
+  String get securityBiometricLabel => 'Biometric unlock';
+
+  @override
+  String get securityFingerprintLabel => 'Fingerprint';
+
+  @override
+  String get securityBiometricNotEnrolledToast =>
+      'Enroll a fingerprint or face in device settings first';
+
+  @override
+  String get securityBiometricSub =>
+      'Quickly unlock the app using your face or fingerprint';
+
+  @override
+  String get securityBiometricReason => 'Authenticate to unlock Diamond-Aevum';
+
+  @override
+  String get securityShakeToHideRow => 'Shake to hide amounts';
+
+  @override
+  String get securityShakeToHideSub =>
+      'Shake your device to hide or reveal monetary amounts';
+
+  @override
+  String get securityHideAmountsRow => 'Hide amounts';
+
+  @override
+  String get securityHideAmountsSub =>
+      'Mask balances and transactions across all screens';
+
+  @override
+  String get exportRowTitle => 'Export data';
+
+  @override
+  String get exportRowSub => 'Save transactions as CSV or Excel (.xlsx)';
+
+  @override
+  String get importRowTitle => 'Import data';
+
+  @override
+  String get importRowSub =>
+      'Load transactions from a CSV or Excel (.xlsx) file';
+
+  @override
+  String get exportSheetTitle => 'Export transactions';
+
+  @override
+  String get exportFormatLabel => 'File format';
+
+  @override
+  String get exportPeriodLabel => 'Date range';
+
+  @override
+  String get exportRange30 => 'Last 30 days';
+
+  @override
+  String get exportRange60 => 'Last 60 days';
+
+  @override
+  String get exportRange365 => 'Last 365 days';
+
+  @override
+  String get exportRangeAll => 'All time';
+
+  @override
+  String get exportRangeCustom => 'Custom';
+
+  @override
+  String get exportDateFrom => 'From';
+
+  @override
+  String get exportDateTo => 'To';
+
+  @override
+  String exportCountPreview(int count) {
+    return '$count transactions selected for export';
+  }
+
+  @override
+  String get exportActionButton => 'Export file';
+
+  @override
+  String get exportNoTransactions => 'No transactions in the selected period.';
+
+  @override
+  String exportSuccessMessage(int count) {
+    return 'Exported $count transactions';
+  }
+
+  @override
+  String importSuccessMessage(int count) {
+    return 'Imported $count transactions';
+  }
+
+  @override
+  String get importEmptyMessage => 'No new transactions found in the file.';
+
+  @override
+  String get avatarPickerTitle => 'Profile photo';
+
+  @override
+  String get avatarChangePhoto => 'Change profile photo';
+
+  @override
+  String get avatarChooseGallery => 'Gallery';
+
+  @override
+  String get avatarTakePhoto => 'Take photo';
+
+  @override
+  String get avatarCameraErrorToast =>
+      'Unable to open the camera on this device';
+
+  @override
+  String get debugLogsTitle => 'System logs';
+
+  @override
+  String get debugLogsSub => 'View and export locally saved logs';
+
+  @override
+  String get debugLogsExportAction => 'Export';
+
+  @override
+  String get debugLogsClearAction => 'Clear logs';
+
+  @override
+  String get debugLogsExportedToast => 'Log file exported';
+
+  @override
+  String get debugLogsClearedToast => 'Logs cleared';
+
+  @override
+  String get debugLogsEmpty => 'No logs for the selected filter';
+
+  @override
+  String get debugDistributionTitle => 'Android channel (ANDROID_DISTRIBUTION)';
+
+  @override
+  String get debugDistributionSub =>
+      'Simulate online standalone APK or Google Play Store build';
+
+  @override
+  String get debugTestUpdatePrompt => 'Test update prompt';
+
+  @override
+  String get debugTestUpdatePromptSub =>
+      'Preview the update prompt for the active platform/channel';
+
+  @override
+  String get updatePromptTitle => 'Update available';
+
+  @override
+  String get updatePromptIosBody =>
+      'A new version of Diamond-Aevum is available. Update the app to get the latest features and improvements.';
+
+  @override
+  String get updatePromptPlayStoreBody =>
+      'A new version of Diamond-Aevum is available on Google Play. Please update the app from the store.';
+
+  @override
+  String get updatePromptStandaloneBody =>
+      'A new standalone build is available. You can download and update directly inside the app.';
+
+  @override
+  String get updateStandaloneDownloadAction => 'Download & update';
+
+  @override
+  String get updateStandaloneReadyBody =>
+      'Download complete (illustrative preview): ready to install.';
+
+  @override
+  String get permissionCameraGrantedToast => 'Camera access enabled';
+
+  @override
+  String get permissionCameraDeniedToast => 'Camera access denied';
+
+  @override
+  String get permissionGalleryGrantedToast => 'Photo library access enabled';
+
+  @override
+  String get permissionGalleryDeniedToast => 'Photo library access denied';
+
+  @override
+  String get avatarResetDefault => 'Default';
+
+  @override
+  String get avatarTabMesh => 'Mesh Styles';
+
+  @override
+  String get avatarTabPalettes => 'Color Palettes';
+
+  @override
+  String get avatarCropSquareTitle => 'Square crop 1:1';
+
+  @override
+  String get avatarCropSquareHint =>
+      'Pinch or drag inside the square: it will appear circular on your profile.';
 
   @override
   String get settingsThemePaletteLabel => 'Color theme';

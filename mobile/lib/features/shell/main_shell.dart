@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/diamond_aevum_app.dart';
 import '../../core/icons/pixii_icons.dart';
 import '../../core/services/native_notifications_service.dart';
+import '../../core/services/update_check_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/widgets/apple_surface.dart';
@@ -52,6 +53,11 @@ class _MainShellState extends State<MainShell> with RouteAware {
     NativeNotificationsService.getStatus().then((bool enabled) {
       if (mounted && enabled != widget.settings.notificationsEnabled) {
         widget.settings.setNotificationsEnabled(enabled);
+      }
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        UpdateCheckService.checkOnStartup(context, widget.settings);
       }
     });
   }

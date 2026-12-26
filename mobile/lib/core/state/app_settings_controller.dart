@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../config/app_distribution.dart';
 
 /// Controller persistente delle preferenze di Diamond-Aevum (`v0.0.3`):
 /// profilo completo (nome, cognome, sesso, data di nascita, email),
@@ -24,6 +27,19 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyAutoCheckUpdates = 'android_auto_check_updates_v1';
   static const String _keyLightThemeId = 'app_light_theme_id_v1';
   static const String _keyDarkThemeId = 'app_dark_theme_id_v1';
+  static const String _keyPasscodeHash = 'security_passcode_hash_v1';
+  static const String _keyPasscodeLength = 'security_passcode_length_v1';
+  static const String _keyPasscodeTimeout = 'security_passcode_timeout_v1';
+  static const String _keyBiometricsEnabled = 'security_biometrics_v1';
+  static const String _keyShakeToHide = 'security_shake_to_hide_v1';
+  static const String _keyAmountsHidden = 'privacy_amounts_hidden_v1';
+  static const String _keyAvatarPresetId = 'profile_avatar_preset_v1';
+  static const String _keyAvatarImagePath = 'profile_avatar_image_path_v1';
+  static const String _keyCameraAsked = 'perm_camera_asked_v1';
+  static const String _keyCameraGranted = 'perm_camera_granted_v1';
+  static const String _keyGalleryAsked = 'perm_gallery_asked_v1';
+  static const String _keyGalleryGranted = 'perm_gallery_granted_v1';
+  static const String _keyDebugDistribution = 'debug_android_distribution_v1';
 
   SharedPreferences? _prefs;
 
@@ -50,6 +66,19 @@ class AppSettingsController extends ChangeNotifier {
   bool _autoCheckUpdates = true;
   String _lightThemeId = 'default_light';
   String _darkThemeId = 'default_dark';
+  String? _passcodeHash;
+  int _passcodeLength = 4;
+  int _passcodeTimeoutSeconds = 0; // 0 = Appena uscito
+  bool _biometricsEnabled = false;
+  bool _shakeToHideEnabled = false;
+  bool _amountsHidden = false;
+  String? _avatarPresetId;
+  String? _avatarImagePath;
+  bool _cameraPermissionAsked = false;
+  bool _cameraPermissionGranted = false;
+  bool _galleryPermissionAsked = false;
+  bool _galleryPermissionGranted = false;
+  String? _debugDistributionOverride; // 'standalone' | 'playstore' | null
 
   bool get isLoaded => _loaded;
   bool get onboardingCompleted => _onboardingCompleted;
@@ -83,6 +112,40 @@ class AppSettingsController extends ChangeNotifier {
   bool get autoCheckUpdates => _autoCheckUpdates;
   String get lightThemeId => _lightThemeId;
   String get darkThemeId => _darkThemeId;
+  bool get hasPasscode => _passcodeHash != null && _passcodeHash!.isNotEmpty;
+  int get passcodeLength => _passcodeLength;
+  int get passcodeTimeoutSeconds => _passcodeTimeoutSeconds;
+  bool get biometricsEnabled => _biometricsEnabled;
+  bool get shakeToHideEnabled => _shakeToHideEnabled;
+  bool get amountsHidden => _amountsHidden;
+  String? get avatarPresetId => _avatarPresetId;
+  String? get avatarImagePath => _avatarImagePath;
+  bool get cameraPermissionAsked => _cameraPermissionAsked;
+  bool get cameraPermissionGranted => _cameraPermissionGranted;
+  bool get galleryPermissionAsked => _galleryPermissionAsked;
+  bool get galleryPermissionGranted => _galleryPermissionGranted;
+
+  /// Canale di distribuzione Android effettivo:
+  /// in produzione usa la variabile compile-time `ANDROID_DISTRIBUTION` (`standalone` / `playstore`);
+  /// in **Modalità Debug** può essere sovrascritto al volo per testare entrambi i comportamenti.
+  AndroidDistributionChannel get effectiveAndroidDistribution {
+    if (_debugMode && _debugDistributionOverride != null) {
+      return _debugDistributionOverride == 'playstore'
+          ? AndroidDistributionChannel.playstore
+          : AndroidDistributionChannel.standalone;
+    }
+    return AppDistribution.buildChannel;
+  }
+
+  bool get isPlayStoreBuild =>
+      effectiveAndroidDistribution == AndroidDistributionChannel.playstore;
+
+  /// Mostra la voce "Aggiornamenti app" nelle Impostazioni SOLO su Android
+  /// scaricata online (`standalone`), nascondendola sulla build Play Store e su iOS.
+  bool get showStandaloneAndroidUpdates =>
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.android &&
+      !isPlayStoreBuild;
 
   String get initials {
     final String f = _firstName.trim();
@@ -126,6 +189,20 @@ class AppSettingsController extends ChangeNotifier {
     _autoCheckUpdates = _prefs?.getBool(_keyAutoCheckUpdates) ?? true;
     _lightThemeId = _prefs?.getString(_keyLightThemeId) ?? 'default_light';
     _darkThemeId = _prefs?.getString(_keyDarkThemeId) ?? 'default_dark';
+    _passcodeHash = _prefs?.getString(_keyPasscodeHash);
+    _passcodeLength =
+        (_prefs?.getInt(_keyPasscodeLength) ?? 4) == 6 ? 6 : 4;
+    _passcodeTimeoutSeconds = _prefs?.getInt(_keyPasscodeTimeout) ?? 0;
+    _biometricsEnabled = _prefs?.getBool(_keyBiometricsEnabled) ?? false;
+    _shakeToHideEnabled = _prefs?.getBool(_keyShakeToHide) ?? false;
+    _amountsHidden = _prefs?.getBool(_keyAmountsHidden) ?? false;
+    _avatarPresetId = _prefs?.getString(_keyAvatarPresetId);
+    _avatarImagePath = _prefs?.getString(_keyAvatarImagePath);
+    _cameraPermissionAsked = _prefs?.getBool(_keyCameraAsked) ?? false;
+    _cameraPermissionGranted = _prefs?.getBool(_keyCameraGranted) ?? false;
+    _galleryPermissionAsked = _prefs?.getBool(_keyGalleryAsked) ?? false;
+    _galleryPermissionGranted = _prefs?.getBool(_keyGalleryGranted) ?? false;
+    _debugDistributionOverride = _prefs?.getString(_keyDebugDistribution);
 
     final String savedMode = _prefs?.getString(_keyThemeMode) ?? 'system';
     _themeMode = switch (savedMode) {
@@ -237,6 +314,18 @@ class AppSettingsController extends ChangeNotifier {
     await _prefs?.setBool(_keyDebugMode, enabled);
   }
 
+  Future<void> setDebugAndroidDistribution(
+    AndroidDistributionChannel? channel,
+  ) async {
+    _debugDistributionOverride = channel?.name;
+    notifyListeners();
+    if (channel == null) {
+      await _prefs?.remove(_keyDebugDistribution);
+    } else {
+      await _prefs?.setString(_keyDebugDistribution, channel.name);
+    }
+  }
+
   Future<void> markNotificationPromptSeen({required bool granted}) async {
     _notificationPromptSeen = true;
     _notificationsEnabled = granted;
@@ -271,6 +360,114 @@ class AppSettingsController extends ChangeNotifier {
     notifyListeners();
     await _prefs?.setString(_keyDarkThemeId, id);
     await _prefs?.setString(_keyThemeMode, 'dark');
+  }
+
+  /// Hash deterministico salato per salvare il codice di accesso senza esporlo in chiaro.
+  static String _hashPin(String pin) {
+    int h1 = 0x811C9DC5;
+    int h2 = 0x9E3779B9;
+    final String salted = 'da_v1_pin:$pin:aevum';
+    for (int i = 0; i < salted.length; i++) {
+      final int code = salted.codeUnitAt(i);
+      h1 = ((h1 ^ code) * 0x01000193) & 0xFFFFFFFF;
+      h2 = ((h2 + code * 31) ^ (h1 >>> 5)) & 0xFFFFFFFF;
+    }
+    return '${h1.toRadixString(16).padLeft(8, '0')}${h2.toRadixString(16).padLeft(8, '0')}';
+  }
+
+  bool verifyPasscode(String pin) {
+    if (!hasPasscode) return true;
+    return _hashPin(pin) == _passcodeHash;
+  }
+
+  Future<void> setPasscode(String? pin) async {
+    if (pin == null || pin.isEmpty) {
+      _passcodeHash = null;
+      _passcodeLength = 4;
+      _biometricsEnabled = false;
+      notifyListeners();
+      await _prefs?.remove(_keyPasscodeHash);
+      await _prefs?.remove(_keyPasscodeLength);
+      await _prefs?.setBool(_keyBiometricsEnabled, false);
+    } else {
+      _passcodeLength = pin.length == 6 ? 6 : 4;
+      _passcodeHash = _hashPin(pin);
+      notifyListeners();
+      await _prefs?.setString(_keyPasscodeHash, _passcodeHash!);
+      await _prefs?.setInt(_keyPasscodeLength, _passcodeLength);
+    }
+  }
+
+  Future<void> setPasscodeTimeoutSeconds(int seconds) async {
+    if (_passcodeTimeoutSeconds == seconds) return;
+    _passcodeTimeoutSeconds = seconds;
+    notifyListeners();
+    await _prefs?.setInt(_keyPasscodeTimeout, seconds);
+  }
+
+  Future<void> saveCameraPermission({required bool granted}) async {
+    _cameraPermissionAsked = true;
+    _cameraPermissionGranted = granted;
+    notifyListeners();
+    await _prefs?.setBool(_keyCameraAsked, true);
+    await _prefs?.setBool(_keyCameraGranted, granted);
+  }
+
+  Future<void> saveGalleryPermission({required bool granted}) async {
+    _galleryPermissionAsked = true;
+    _galleryPermissionGranted = granted;
+    notifyListeners();
+    await _prefs?.setBool(_keyGalleryAsked, true);
+    await _prefs?.setBool(_keyGalleryGranted, granted);
+  }
+
+  Future<void> setBiometricsEnabled(bool enabled) async {
+    _biometricsEnabled = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_keyBiometricsEnabled, enabled);
+  }
+
+  Future<void> setShakeToHideEnabled(bool enabled) async {
+    _shakeToHideEnabled = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_keyShakeToHide, enabled);
+  }
+
+  Future<void> toggleAmountsHidden() async {
+    _amountsHidden = !_amountsHidden;
+    notifyListeners();
+    await _prefs?.setBool(_keyAmountsHidden, _amountsHidden);
+  }
+
+  Future<void> setAmountsHidden(bool hidden) async {
+    if (_amountsHidden == hidden) return;
+    _amountsHidden = hidden;
+    notifyListeners();
+    await _prefs?.setBool(_keyAmountsHidden, hidden);
+  }
+
+  Future<void> setAvatarPreset(String presetId) async {
+    _avatarPresetId = presetId;
+    _avatarImagePath = null;
+    notifyListeners();
+    await _prefs?.setString(_keyAvatarPresetId, presetId);
+    await _prefs?.remove(_keyAvatarImagePath);
+  }
+
+  Future<void> setCustomAvatarImage(String path) async {
+    _avatarImagePath = path;
+    _avatarPresetId = null;
+    notifyListeners();
+    await _prefs?.setString(_keyAvatarImagePath, path);
+    await _prefs?.remove(_keyAvatarPresetId);
+  }
+
+  Future<void> clearAvatar() async {
+    _avatarImagePath = null;
+    _avatarPresetId = null;
+    notifyListeners();
+    await _prefs?.remove(_keyAvatarImagePath);
+    await _prefs?.remove(_keyAvatarPresetId);
   }
 
   Future<void> completeOnboarding() async {

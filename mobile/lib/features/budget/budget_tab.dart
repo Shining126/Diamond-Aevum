@@ -110,11 +110,23 @@ class _BudgetTabState extends State<BudgetTab> {
       _BudgetChartMode.income => buildCategorySlices(sortedIncomes),
     };
 
+    final bool hideAmounts = widget.settings.amountsHidden;
     final String centerTitle = switch (_mode) {
-      _BudgetChartMode.both =>
-        '${net >= 0 ? '+' : '−'}${net.abs().toStringAsFixed(0)} $currency',
-      _BudgetChartMode.expenses => '${totalExpense.toStringAsFixed(0)} $currency',
-      _BudgetChartMode.income => '${totalIncome.toStringAsFixed(0)} $currency',
+      _BudgetChartMode.both => formatPrivateAmount(
+          '${net >= 0 ? '+' : '−'}${net.abs().toStringAsFixed(0)} $currency',
+          hidden: hideAmounts,
+          currency: currency,
+        ),
+      _BudgetChartMode.expenses => formatPrivateAmount(
+          '${totalExpense.toStringAsFixed(0)} $currency',
+          hidden: hideAmounts,
+          currency: currency,
+        ),
+      _BudgetChartMode.income => formatPrivateAmount(
+          '${totalIncome.toStringAsFixed(0)} $currency',
+          hidden: hideAmounts,
+          currency: currency,
+        ),
     };
 
     final String centerSubtitle = switch (_mode) {
@@ -233,21 +245,29 @@ class _BudgetTabState extends State<BudgetTab> {
                   Expanded(
                     child: _BudgetMetric(
                       label: l10n.budgetTotalIncome,
-                      value: '+${totalIncome.toStringAsFixed(0)} $currency',
+                      value: formatPrivateAmount(
+                        '+${totalIncome.toStringAsFixed(0)} $currency',
+                        hidden: hideAmounts,
+                        currency: currency,
+                      ),
                       color: incomeCol,
                     ),
                   ),
                   Expanded(
                     child: _BudgetMetric(
                       label: l10n.budgetTotalExpenses,
-                      value: '−${totalExpense.toStringAsFixed(0)} $currency',
+                      value: formatPrivateAmount(
+                        '−${totalExpense.toStringAsFixed(0)} $currency',
+                        hidden: hideAmounts,
+                        currency: currency,
+                      ),
                       color: expenseCol,
                     ),
                   ),
                   Expanded(
                     child: _BudgetMetric(
                       label: l10n.budgetSavingsRate,
-                      value: '${savingsRate.round()}%',
+                      value: hideAmounts ? '••%' : '${savingsRate.round()}%',
                       color: scheme.onSurface,
                     ),
                   ),
@@ -264,6 +284,7 @@ class _BudgetTabState extends State<BudgetTab> {
             total: totalIncome,
             finance: widget.finance,
             currency: currency,
+            hideAmounts: hideAmounts,
             emptyText: l10n.budgetNoIncomeCycle,
           ),
         ] else if (_mode == _BudgetChartMode.expenses) ...<Widget>[
@@ -273,6 +294,7 @@ class _BudgetTabState extends State<BudgetTab> {
             total: totalExpense,
             finance: widget.finance,
             currency: currency,
+            hideAmounts: hideAmounts,
             emptyText: l10n.budgetNoExpensesCycle,
           ),
         ] else ...<Widget>[
@@ -282,6 +304,7 @@ class _BudgetTabState extends State<BudgetTab> {
             total: totalIncome,
             finance: widget.finance,
             currency: currency,
+            hideAmounts: hideAmounts,
             emptyText: l10n.budgetNoIncomeCycle,
           ),
           AppleSectionHeader(title: l10n.budgetDetailExpenses),
@@ -290,6 +313,7 @@ class _BudgetTabState extends State<BudgetTab> {
             total: totalExpense,
             finance: widget.finance,
             currency: currency,
+            hideAmounts: hideAmounts,
             emptyText: l10n.budgetNoExpensesCycle,
           ),
         ],
@@ -304,6 +328,7 @@ class _CategoryBreakdownCard extends StatelessWidget {
     required this.total,
     required this.finance,
     required this.currency,
+    required this.hideAmounts,
     required this.emptyText,
   });
 
@@ -311,6 +336,7 @@ class _CategoryBreakdownCard extends StatelessWidget {
   final double total;
   final FinanceController finance;
   final String currency;
+  final bool hideAmounts;
   final String emptyText;
 
   @override
@@ -381,7 +407,11 @@ class _CategoryBreakdownCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      '${entry.value.toStringAsFixed(2)} $currency',
+                      formatPrivateAmount(
+                        '${entry.value.toStringAsFixed(2)} $currency',
+                        hidden: hideAmounts,
+                        currency: currency,
+                      ),
                       style: tabularAmountStyle(
                         const TextStyle(
                           fontSize: 14.5,

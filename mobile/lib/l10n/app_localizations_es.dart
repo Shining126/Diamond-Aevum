@@ -13,7 +13,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.0.4';
+  String get appVersionTag => 'v0.1.0';
 
   @override
   String get navFinance => 'Finanzas';
@@ -56,6 +56,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get commonDone => 'Listo';
+
+  @override
+  String get commonOk => 'OK';
 
   @override
   String get commonOptional => 'Opcional';
@@ -596,7 +599,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.0.4 (build 6) · Autogestión y Finanzas';
+      'Mobile v0.1.0 (build 7) · Autogestión y Finanzas';
 
   @override
   String get settingsSectionPro => 'PRO';
@@ -727,7 +730,293 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsUpdatesRowSub => 'Comprobar nuevas versiones en Android';
 
   @override
-  String get settingsUpdatesChannel => 'Canal estable · Build 6';
+  String get settingsUpdatesChannel => 'Canal estable · Build 7';
+
+  @override
+  String get wizardStepPasscodeTitle => 'Protege con un código';
+
+  @override
+  String get wizardStepPasscodeSubtitle =>
+      'Puedes configurar un código de 4 o 6 dígitos ahora o más adelante en Seguridad.';
+
+  @override
+  String get securitySectionTitle => 'Seguridad';
+
+  @override
+  String get securityPasscodeRow => 'Código de acceso';
+
+  @override
+  String get securityPasscodeActive => 'Código de acceso activo';
+
+  @override
+  String get securityPasscodeActiveShort => 'Activo';
+
+  @override
+  String get securityPasscodeNotSet => 'Sin código configurado';
+
+  @override
+  String get securitySetPasscode => 'Configurar código';
+
+  @override
+  String get securityChangePasscode => 'Cambiar código';
+
+  @override
+  String get securityRemovePasscode => 'Eliminar código';
+
+  @override
+  String get securityCreatePinTitle => 'Crea un código de 4 dígitos';
+
+  @override
+  String securityCreatePinDynamic(int digits) {
+    return 'Crea un código de $digits dígitos';
+  }
+
+  @override
+  String securityPinDigitsOption(int digits) {
+    return '$digits dígitos';
+  }
+
+  @override
+  String get securityVerifyCurrentPinTitle => 'Introduce el código actual';
+
+  @override
+  String get securityVerifyToRemoveTitle =>
+      'Confirma el código para eliminarlo';
+
+  @override
+  String get securityTimeoutRow => 'Solicitar código';
+
+  @override
+  String get securityTimeoutImmediate => 'Al salir de la app';
+
+  @override
+  String get securityTimeout1Min => 'Tras 1 minuto';
+
+  @override
+  String securityTimeoutMinutes(int minutes) {
+    return 'Tras $minutes minutos';
+  }
+
+  @override
+  String get securityConfirmPinTitle => 'Confirma el código';
+
+  @override
+  String get securityEnterPinTitle => 'Introduce el código';
+
+  @override
+  String get securityPinWrong => 'Código incorrecto, inténtalo de nuevo';
+
+  @override
+  String get securityPinMismatch => 'Los códigos no coinciden';
+
+  @override
+  String get securityPasscodeSavedToast => 'Código de acceso guardado';
+
+  @override
+  String get securityPasscodeRemovedToast => 'Código de acceso eliminado';
+
+  @override
+  String get securityBiometricLabel => 'Desbloqueo biométrico';
+
+  @override
+  String get securityFingerprintLabel => 'Huella digital';
+
+  @override
+  String get securityBiometricNotEnrolledToast =>
+      'Configura primero una huella o rostro en los ajustes del dispositivo';
+
+  @override
+  String get securityBiometricSub =>
+      'Desbloquea la app rápidamente con tu rostro o huella';
+
+  @override
+  String get securityBiometricReason =>
+      'Autentícate para desbloquear Diamond-Aevum';
+
+  @override
+  String get securityShakeToHideRow => 'Agitar para ocultar importes';
+
+  @override
+  String get securityShakeToHideSub =>
+      'Agita el dispositivo para ocultar o mostrar los importes';
+
+  @override
+  String get securityHideAmountsRow => 'Ocultar importes';
+
+  @override
+  String get securityHideAmountsSub =>
+      'Oculta saldos y movimientos en todas las pantallas';
+
+  @override
+  String get exportRowTitle => 'Exportar datos';
+
+  @override
+  String get exportRowSub => 'Guarda tus movimientos en CSV o Excel (.xlsx)';
+
+  @override
+  String get importRowTitle => 'Importar datos';
+
+  @override
+  String get importRowSub =>
+      'Carga movimientos desde un archivo CSV o Excel (.xlsx)';
+
+  @override
+  String get exportSheetTitle => 'Exportar movimientos';
+
+  @override
+  String get exportFormatLabel => 'Formato de archivo';
+
+  @override
+  String get exportPeriodLabel => 'Período a exportar';
+
+  @override
+  String get exportRange30 => 'Últimos 30 días';
+
+  @override
+  String get exportRange60 => 'Últimos 60 días';
+
+  @override
+  String get exportRange365 => 'Últimos 365 días';
+
+  @override
+  String get exportRangeAll => 'Todo';
+
+  @override
+  String get exportRangeCustom => 'Personalizado';
+
+  @override
+  String get exportDateFrom => 'Desde';
+
+  @override
+  String get exportDateTo => 'Hasta';
+
+  @override
+  String exportCountPreview(int count) {
+    return '$count movimientos seleccionados para exportar';
+  }
+
+  @override
+  String get exportActionButton => 'Exportar archivo';
+
+  @override
+  String get exportNoTransactions =>
+      'No hay movimientos en el período seleccionado.';
+
+  @override
+  String exportSuccessMessage(int count) {
+    return 'Exportados $count movimientos';
+  }
+
+  @override
+  String importSuccessMessage(int count) {
+    return 'Importados $count movimientos';
+  }
+
+  @override
+  String get importEmptyMessage =>
+      'No se encontraron movimientos nuevos en el archivo.';
+
+  @override
+  String get avatarPickerTitle => 'Foto de perfil';
+
+  @override
+  String get avatarChangePhoto => 'Cambiar foto de perfil';
+
+  @override
+  String get avatarChooseGallery => 'Galería';
+
+  @override
+  String get avatarTakePhoto => 'Hacer foto';
+
+  @override
+  String get avatarCameraErrorToast =>
+      'No se pudo abrir la cámara en este dispositivo';
+
+  @override
+  String get debugLogsTitle => 'Registros del sistema';
+
+  @override
+  String get debugLogsSub =>
+      'Ver y exportar los registros guardados localmente';
+
+  @override
+  String get debugLogsExportAction => 'Exportar';
+
+  @override
+  String get debugLogsClearAction => 'Borrar registros';
+
+  @override
+  String get debugLogsExportedToast => 'Archivo de registros exportado';
+
+  @override
+  String get debugLogsClearedToast => 'Registros borrados';
+
+  @override
+  String get debugLogsEmpty => 'No hay registros para el filtro seleccionado';
+
+  @override
+  String get debugDistributionTitle => 'Canal Android (ANDROID_DISTRIBUTION)';
+
+  @override
+  String get debugDistributionSub =>
+      'Simula la versión descargada online (Standalone) o Play Store';
+
+  @override
+  String get debugTestUpdatePrompt => 'Probar aviso de actualización';
+
+  @override
+  String get debugTestUpdatePromptSub =>
+      'Muestra el aviso de actualización para el canal activo';
+
+  @override
+  String get updatePromptTitle => 'Actualización disponible';
+
+  @override
+  String get updatePromptIosBody =>
+      'Hay una nueva versión de Diamond-Aevum disponible. Actualiza la app para obtener las últimas novedades y mejoras.';
+
+  @override
+  String get updatePromptPlayStoreBody =>
+      'Hay una nueva versión de Diamond-Aevum en Google Play. Actualiza la app desde la tienda.';
+
+  @override
+  String get updatePromptStandaloneBody =>
+      'Hay una nueva versión standalone disponible. Puedes descargarla y actualizar directamente desde la app.';
+
+  @override
+  String get updateStandaloneDownloadAction => 'Descargar y actualizar';
+
+  @override
+  String get updateStandaloneReadyBody =>
+      'Descarga completada (vista previa ilustrativa): lista para instalar.';
+
+  @override
+  String get permissionCameraGrantedToast => 'Acceso a la cámara activado';
+
+  @override
+  String get permissionCameraDeniedToast => 'Acceso a la cámara denegado';
+
+  @override
+  String get permissionGalleryGrantedToast => 'Acceso a la galería activado';
+
+  @override
+  String get permissionGalleryDeniedToast => 'Acceso a la galería denegado';
+
+  @override
+  String get avatarResetDefault => 'Predeterminado';
+
+  @override
+  String get avatarTabMesh => 'Estilos Mesh';
+
+  @override
+  String get avatarTabPalettes => 'Paletas de color';
+
+  @override
+  String get avatarCropSquareTitle => 'Recorte cuadrado 1:1';
+
+  @override
+  String get avatarCropSquareHint =>
+      'Ajusta la imagen dentro del cuadrado: se mostrará redonda en tu perfil.';
 
   @override
   String get settingsThemePaletteLabel => 'Tema de color';

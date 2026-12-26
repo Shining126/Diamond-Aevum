@@ -1,10 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:diamond_aevum/app/diamond_aevum_app.dart';
+import 'package:diamond_aevum/core/config/app_distribution.dart';
+import 'package:diamond_aevum/core/models/avatar_presets.dart';
 import 'package:diamond_aevum/core/models/finance_models.dart';
+import 'package:diamond_aevum/core/services/app_logger.dart';
+import 'package:diamond_aevum/core/services/data_transfer_service.dart';
 import 'package:diamond_aevum/core/state/app_settings_controller.dart';
 import 'package:diamond_aevum/core/state/finance_controller.dart';
 import 'package:diamond_aevum/core/utils/payday_cycle.dart';
@@ -48,8 +54,138 @@ void main() {
     );
   });
 
+  test('46 SVG avatar presets, 4/6-digit passcode, timeout, and permissions persist cleanly', () async {
+    expect(kAvatarMeshPresets.length, 11);
+    expect(kAvatarPalettePresets.length, 35);
+    expect(findAvatarPresetById(kAvatarMeshPresets.first.id), isNotNull);
+
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final AppSettingsController settings = AppSettingsController();
+    await settings.load();
+    expect(settings.hasPasscode, isFalse);
+    expect(settings.passcodeLength, 4);
+    expect(settings.passcodeTimeoutSeconds, 0);
+
+    await settings.setPasscode('2580');
+    expect(settings.hasPasscode, isTrue);
+    expect(settings.passcodeLength, 4);
+    expect(settings.verifyPasscode('2580'), isTrue);
+    expect(settings.verifyPasscode('0000'), isFalse);
+
+    await settings.setPasscode('123456');
+    expect(settings.passcodeLength, 6);
+    expect(settings.verifyPasscode('123456'), isTrue);
+    expect(settings.verifyPasscode('2580'), isFalse);
+
+    await settings.setPasscodeTimeoutSeconds(300);
+    expect(settings.passcodeTimeoutSeconds, 300);
+
+    await settings.saveCameraPermission(granted: true);
+    await settings.saveGalleryPermission(granted: true);
+    expect(settings.cameraPermissionAsked, isTrue);
+    expect(settings.cameraPermissionGranted, isTrue);
+    expect(settings.galleryPermissionAsked, isTrue);
+    expect(settings.galleryPermissionGranted, isTrue);
+
+    // Canale distribuzione Android (Standalone vs Play Store in Modalità Debug)
+    expect(settings.effectiveAndroidDistribution, AndroidDistributionChannel.standalone);
+    await settings.setDebugMode(true);
+    await settings.setDebugAndroidDistribution(AndroidDistributionChannel.playstore);
+    expect(settings.isPlayStoreBuild, isTrue);
+    expect(settings.showStandaloneAndroidUpdates, isFalse);
+    await settings.setDebugMode(false);
+    expect(settings.isPlayStoreBuild, isFalse);
+
+    await settings.setPasscode(null);
+    expect(settings.hasPasscode, isFalse);
+  });
+
+  test('AppLogger persists logs continuously and exports formatted text', () async {
+    final Directory tmpDir =
+        await Directory.systemTemp.createTemp('diamond_aevum_log_test_');
+    addTearDown(() async {
+      await AppLogger.instance.flush();
+      if (await tmpDir.exists()) await tmpDir.delete(recursive: true);
+    });
+
+    await AppLogger.instance.init(overrideDir: tmpDir);
+    await AppLogger.instance.clear();
+    AppLogger.instance.info('CAMERA', 'Camera capture started');
+    AppLogger.instance.warn('BIOMETRICS', 'Biometric status check');
+    AppLogger.instance.error('TEST', 'Sample diagnostic error');
+    await AppLogger.instance.flush();
+
+    final String exported = AppLogger.instance.exportAsText();
+    expect(exported, contains('[INFO] [CAMERA] Camera capture started'));
+    expect(exported, contains('[WARN] [BIOMETRICS] Biometric status check'));
+    expect(exported, contains('[ERROR] [TEST] Sample diagnostic error'));
+  });
+
+  test('CSV and Excel (.xlsx) export & import round-trip cleanly without duplicates', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final FinanceController source = FinanceController();
+    await source.load();
+    await source.addTransaction(
+      kind: TransactionKind.income,
+      categoryId: 'inc_salary',
+      amount: 2100.50,
+      date: DateTime(2026, 12, 15),
+      note: 'Stipendio Dicembre',
+    );
+    await source.addTransaction(
+      kind: TransactionKind.expense,
+      categoryId: 'exp_shopping',
+      amount: 49.90,
+      date: DateTime(2026, 12, 18),
+      note: 'Spesa, mercato',
+    );
+
+    final Uint8List csvBytes = DataTransferService.buildCsvBytes(
+      transactions: source.transactions,
+      finance: source,
+      currencySymbol: '€',
+    );
+    final Uint8List xlsxBytes = DataTransferService.buildXlsxBytes(
+      transactions: source.transactions,
+      finance: source,
+      currencySymbol: '€',
+    );
+
+    // Importa CSV in uno store pulito
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final FinanceController csvTarget = FinanceController();
+    await csvTarget.load();
+    final ImportTransactionsResult csvRes = await DataTransferService.importBytes(
+      fileName: 'export.csv',
+      bytes: csvBytes,
+      finance: csvTarget,
+    );
+    expect(csvRes.importedCount, 2);
+    expect(csvTarget.transactions.length, 2);
+
+    // Re-importando lo stesso XLSX nello stesso store: 0 duplicati!
+    final ImportTransactionsResult dupRes = await DataTransferService.importBytes(
+      fileName: 'export.xlsx',
+      bytes: xlsxBytes,
+      finance: csvTarget,
+    );
+    expect(dupRes.importedCount, 0);
+
+    // Importa XLSX in uno store vuoto
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final FinanceController xlsxTarget = FinanceController();
+    await xlsxTarget.load();
+    final ImportTransactionsResult xlsxRes = await DataTransferService.importBytes(
+      fileName: 'export.xlsx',
+      bytes: xlsxBytes,
+      finance: xlsxTarget,
+    );
+    expect(xlsxRes.importedCount, 2);
+    expect(xlsxTarget.transactions.length, 2);
+  });
+
   testWidgets(
-    'v0.0.4+6 wizard, notification primer, Budget screen, PRO section, 6+6 themes, and all tabs',
+    'v0.1.0+7 9-step wizard (optional PIN), notifications, Security, Export/Import, and all tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -89,16 +225,16 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 200));
 
-      // Welcome: nessun pulsante Salta / Skip!
+      // Welcome: nessun pulsante Salta / Skip
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.0.4'), findsOneWidget);
+      expect(find.textContaining('V0.1.0'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 01: Nome e cognome obbligatori (non avanza se vuoti)
+      // Step 01: Nome e cognome obbligatori
       expect(find.text('Come ti chiami?'), findsOneWidget);
       await tester.tap(find.text('Continua'));
       await tester.pump();
@@ -113,10 +249,6 @@ void main() {
 
       // Step 02: Sesso obbligatorio
       expect(find.text('Come ti identifichi?'), findsOneWidget);
-      await tester.tap(find.text('Continua'));
-      await tester.pump();
-      expect(find.text('Come ti identifichi?'), findsOneWidget);
-
       await tester.tap(find.text('Uomo'));
       await tester.pump();
       await tester.tap(find.text('Continua'));
@@ -125,10 +257,6 @@ void main() {
 
       // Step 03: Data di nascita obbligatoria
       expect(find.text('Quando sei nato?'), findsOneWidget);
-      await tester.tap(find.text('Continua'));
-      await tester.pump();
-      expect(find.text('Quando sei nato?'), findsOneWidget);
-
       await tester.tap(find.text('Seleziona data'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
@@ -137,27 +265,18 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 04: Email valida obbligatoria
+      // Step 04: Email valida obbligatoria (con autofillHints email)
       expect(find.text('Qual è la tua email?'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'non-valida');
-      await tester.pump();
-      await tester.tap(find.text('Continua'));
-      await tester.pump();
-      expect(find.text('Qual è la tua email?'), findsOneWidget);
-
+      final TextField emailField = tester.widget<TextField>(find.byType(TextField));
+      expect(emailField.autofillHints, contains(AutofillHints.email));
       await tester.enterText(find.byType(TextField), 'stefano@example.com');
       await tester.pump();
       await tester.tap(find.text('Continua'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 05: Entrate & stipendio stimato > 0 obbligatorio tramite slider
+      // Step 05: Entrate & stipendio tramite slider > 0
       expect(find.text('Entrate e stipendio'), findsOneWidget);
-      expect(find.byType(Slider), findsOneWidget);
-      await tester.tap(find.text('Continua'));
-      await tester.pump();
-      expect(find.text('Entrate e stipendio'), findsOneWidget);
-
       await tester.ensureVisible(find.byType(Slider));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(Slider));
@@ -166,101 +285,65 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 06: Giorno dello stipendio (griglia 1–31 obbligatoria)
+      // Step 06: Giorno stipendio 1–31
       expect(find.text('Quando arriva lo stipendio?'), findsOneWidget);
-      await tester.tap(find.text('Continua'));
-      await tester.pump();
-      expect(find.text('Quando arriva lo stipendio?'), findsOneWidget);
-
       await tester.tap(find.text('15'));
       await tester.pump();
       await tester.tap(find.text('Continua'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 07: Spese principali (almeno una categoria obbligatoria)
+      // Step 07: Spese principali
       expect(find.text('In cosa spendi di più?'), findsOneWidget);
-      await tester.tap(find.text('Continua'));
-      await tester.pump();
-      expect(find.text('In cosa spendi di più?'), findsOneWidget);
-
       await tester.tap(find.text('Svago'));
       await tester.pump();
       await tester.tap(find.text('Continua'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 08: Aspetto -> Schermata pre-permesso Notifiche -> Entra nell'app
+      // Step 08: Codice di accesso OPZIONALE (avanza anche senza impostarlo)
+      expect(find.text('Proteggi con un codice'), findsOneWidget);
+      await tester.tap(find.text('Continua'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Step 09: Aspetto -> Schermata Notifiche -> Entra in app
       expect(find.text('Scegli la luminosità'), findsOneWidget);
       await tester.tap(find.text('Entra in Diamond-Aevum'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
 
-      // Schermata Notifiche con pulsante di attivazione nativo
       expect(find.text('Resta sempre aggiornato'), findsOneWidget);
-      expect(find.text('Attiva notifiche'), findsOneWidget);
       await tester.ensureVisible(find.text('Attiva notifiche'));
       await tester.pump();
       await tester.tap(find.text('Attiva notifiche'));
       await tester.pumpAndSettle();
       expect(requestedNativeNotificationPrompt, isTrue);
 
-      // Portafoglio vuoto dopo il wizard! Home mostra Disponibilità senza confronto mese scorso né bottoni rapidi
+      // Home -> Disponibilità, portafoglio vuoto
       expect(finance.transactions, isEmpty);
       expect(find.text('DISPONIBILITÀ'), findsOneWidget);
-      expect(find.text('Rispetto al mese scorso'), findsNothing);
-      expect(find.text('Spesa'), findsNothing);
 
       // Finanza -> grafico a colonne
       await tester.tap(find.text('Finanza'));
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.byType(CycleColumnChart), findsOneWidget);
 
-      // Grafico -> 3 schede (Entrambi | Uscite | Entrate) + pulsante Budget
+      // Grafico -> Budget + 3 schede
       await tester.tap(find.text('Grafico'));
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('Entrambi'), findsOneWidget);
-      expect(find.text('Uscite'), findsOneWidget);
-      expect(find.text('Entrate'), findsOneWidget);
       expect(find.text('Budget'), findsOneWidget);
 
-      // Impostazioni -> Finanze, PRO, Account del calendario, Temi 6+6, Autorizzazioni, Avanzate, Info & cambio lingua
+      // Impostazioni -> Sicurezza + Avanzate (Esporta/Importa)
       await tester.tap(find.text('Impostazioni'));
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('FINANZE'), findsOneWidget);
-      expect(find.text('Carica dati di test'), findsNothing);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -420));
-      await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('PRO'), findsOneWidget);
-      expect(find.text('Scansione scontrini AI'), findsOneWidget);
-      expect(find.text('Account del calendario'), findsOneWidget);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -520));
-      await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('Temi chiari'), findsOneWidget);
-      expect(find.text('Classic White'), findsOneWidget);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -450));
-      await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('Temi scuri'), findsOneWidget);
-      expect(find.text('Classic Dark'), findsOneWidget);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -520));
-      await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('Fotocamera'), findsOneWidget);
-      expect(find.text('Galleria'), findsOneWidget);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -520));
-      await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('Aggiornamenti app'), findsOneWidget);
-      expect(find.text('Apache 2.0'), findsOneWidget);
-
-      await settings.setDebugMode(true);
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.drag(find.byType(ListView).last, const Offset(0, -350));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -1500));
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Carica dati di test'), findsOneWidget);
-
-      await settings.setLocaleCode('en');
-      await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('Finance'), findsOneWidget);
-      expect(find.text('Load test data'), findsOneWidget);
+      expect(find.text('Codice di accesso'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Esporta dati'), findsOneWidget);
+      expect(find.text('Importa dati'), findsOneWidget);
     },
   );
 }

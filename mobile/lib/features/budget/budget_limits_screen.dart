@@ -404,8 +404,11 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
                                 text: TextSpan(
                                   children: <InlineSpan>[
                                     TextSpan(
-                                      text:
-                                          '${totalSpentOnBudgeted.toStringAsFixed(2)} $currency',
+                                      text: formatPrivateAmount(
+                                        '${totalSpentOnBudgeted.toStringAsFixed(2)} $currency',
+                                        hidden: widget.settings.amountsHidden,
+                                        currency: currency,
+                                      ),
                                       style: tabularAmountStyle(
                                         TextStyle(
                                           fontFamily: AppTheme.fontFamily,
@@ -417,8 +420,9 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
                                       ),
                                     ),
                                     TextSpan(
-                                      text:
-                                          '  /  ${totalLimit.toStringAsFixed(0)} $currency',
+                                      text: widget.settings.amountsHidden
+                                          ? '  /  •••• $currency'
+                                          : '  /  ${totalLimit.toStringAsFixed(0)} $currency',
                                       style: tabularAmountStyle(
                                         TextStyle(
                                           fontFamily: AppTheme.fontFamily,
@@ -534,9 +538,11 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
                                                 const SizedBox(height: 2),
                                                 Text(
                                                   hasLimit
-                                                      ? '${spent.toStringAsFixed(2)} $currency / ${limit.toStringAsFixed(0)} $currency'
+                                                      ? (widget.settings.amountsHidden
+                                                          ? '•••• $currency / •••• $currency'
+                                                          : '${spent.toStringAsFixed(2)} $currency / ${limit.toStringAsFixed(0)} $currency')
                                                       : spent > 0
-                                                          ? '${spent.toStringAsFixed(2)} $currency · ${l10n.budgetNoLimitSet}'
+                                                          ? '${formatPrivateAmount('${spent.toStringAsFixed(2)} $currency', hidden: widget.settings.amountsHidden, currency: currency)} · ${l10n.budgetNoLimitSet}'
                                                           : l10n
                                                               .budgetTapToSetLimit,
                                                   style: tabularAmountStyle(

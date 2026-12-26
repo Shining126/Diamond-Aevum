@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.0.4",
+  "appVersionTag": "v0.1.0",
   "navFinance": "Finance",
   "navBudget": "Chart",
   "navHome": "Home",
@@ -17,6 +17,7 @@
   "commonBack": "Back",
   "commonSkip": "Skip",
   "commonDone": "Done",
+  "commonOk": "OK",
   "commonOptional": "Optional",
   "commonIncome": "Income",
   "commonExpense": "Expenses",
@@ -230,7 +231,7 @@
   "settingsDebugResetCategoriesDone": "Default categories restored",
   "settingsRestartWizard": "Replay initial wizard",
   "settingsRestartWizardSub": "Reconfigure profile, payday and preferences",
-  "settingsVersionInfo": "Mobile v0.0.4 (build 6) · Self-Management & Finance",
+  "settingsVersionInfo": "Mobile v0.1.0 (build 7) · Self-Management & Finance",
 
   "settingsSectionPro": "PRO",
   "settingsProServerRow": "Personal Server & Account",
@@ -273,7 +274,126 @@
   "settingsUpdatesSection": "Updates",
   "settingsUpdatesRow": "App updates",
   "settingsUpdatesRowSub": "Check for new releases on Android",
-  "settingsUpdatesChannel": "Stable channel · Build 6",
+  "settingsUpdatesChannel": "Stable channel · Build 7",
+
+  "wizardStepPasscodeTitle": "Protect with a passcode",
+  "wizardStepPasscodeSubtitle": "Set a 4 or 6-digit passcode now or skip and configure it later under Security.",
+
+  "securitySectionTitle": "Security",
+  "securityPasscodeRow": "Passcode lock",
+  "securityPasscodeActive": "Passcode enabled",
+  "securityPasscodeActiveShort": "On",
+  "securityPasscodeNotSet": "No passcode set",
+  "securitySetPasscode": "Set passcode",
+  "securityChangePasscode": "Change passcode",
+  "securityRemovePasscode": "Remove passcode",
+  "securityCreatePinTitle": "Create a 4-digit passcode",
+  "securityCreatePinDynamic": "Create a {digits}-digit passcode",
+  "@securityCreatePinDynamic": {
+    "placeholders": {
+      "digits": { "type": "int" }
+    }
+  },
+  "securityPinDigitsOption": "{digits} digits",
+  "@securityPinDigitsOption": {
+    "placeholders": {
+      "digits": { "type": "int" }
+    }
+  },
+  "securityVerifyCurrentPinTitle": "Enter current passcode",
+  "securityVerifyToRemoveTitle": "Enter passcode to remove it",
+  "securityTimeoutRow": "Require passcode",
+  "securityTimeoutImmediate": "Immediately",
+  "securityTimeout1Min": "After 1 minute",
+  "securityTimeoutMinutes": "After {minutes} minutes",
+  "@securityTimeoutMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "securityConfirmPinTitle": "Confirm passcode",
+  "securityEnterPinTitle": "Enter passcode",
+  "securityPinWrong": "Incorrect passcode, try again",
+  "securityPinMismatch": "Passcodes do not match",
+  "securityPasscodeSavedToast": "Passcode saved",
+  "securityPasscodeRemovedToast": "Passcode removed",
+  "securityBiometricLabel": "Biometric unlock",
+  "securityFingerprintLabel": "Fingerprint",
+  "securityBiometricNotEnrolledToast": "Enroll a fingerprint or face in device settings first",
+  "securityBiometricSub": "Quickly unlock the app using your face or fingerprint",
+  "securityBiometricReason": "Authenticate to unlock Diamond-Aevum",
+  "securityShakeToHideRow": "Shake to hide amounts",
+  "securityShakeToHideSub": "Shake your device to hide or reveal monetary amounts",
+  "securityHideAmountsRow": "Hide amounts",
+  "securityHideAmountsSub": "Mask balances and transactions across all screens",
+
+  "exportRowTitle": "Export data",
+  "exportRowSub": "Save transactions as CSV or Excel (.xlsx)",
+  "importRowTitle": "Import data",
+  "importRowSub": "Load transactions from a CSV or Excel (.xlsx) file",
+  "exportSheetTitle": "Export transactions",
+  "exportFormatLabel": "File format",
+  "exportPeriodLabel": "Date range",
+  "exportRange30": "Last 30 days",
+  "exportRange60": "Last 60 days",
+  "exportRange365": "Last 365 days",
+  "exportRangeAll": "All time",
+  "exportRangeCustom": "Custom",
+  "exportDateFrom": "From",
+  "exportDateTo": "To",
+  "exportCountPreview": "{count} transactions selected for export",
+  "@exportCountPreview": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "exportActionButton": "Export file",
+  "exportNoTransactions": "No transactions in the selected period.",
+  "exportSuccessMessage": "Exported {count} transactions",
+  "@exportSuccessMessage": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importSuccessMessage": "Imported {count} transactions",
+  "@importSuccessMessage": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importEmptyMessage": "No new transactions found in the file.",
+
+  "avatarPickerTitle": "Profile photo",
+  "avatarChangePhoto": "Change profile photo",
+  "avatarChooseGallery": "Gallery",
+  "avatarTakePhoto": "Take photo",
+  "avatarCameraErrorToast": "Unable to open the camera on this device",
+  "debugLogsTitle": "System logs",
+  "debugLogsSub": "View and export locally saved logs",
+  "debugLogsExportAction": "Export",
+  "debugLogsClearAction": "Clear logs",
+  "debugLogsExportedToast": "Log file exported",
+  "debugLogsClearedToast": "Logs cleared",
+  "debugLogsEmpty": "No logs for the selected filter",
+  "debugDistributionTitle": "Android channel (ANDROID_DISTRIBUTION)",
+  "debugDistributionSub": "Simulate online standalone APK or Google Play Store build",
+  "debugTestUpdatePrompt": "Test update prompt",
+  "debugTestUpdatePromptSub": "Preview the update prompt for the active platform/channel",
+  "updatePromptTitle": "Update available",
+  "updatePromptIosBody": "A new version of Diamond-Aevum is available. Update the app to get the latest features and improvements.",
+  "updatePromptPlayStoreBody": "A new version of Diamond-Aevum is available on Google Play. Please update the app from the store.",
+  "updatePromptStandaloneBody": "A new standalone build is available. You can download and update directly inside the app.",
+  "updateStandaloneDownloadAction": "Download & update",
+  "updateStandaloneReadyBody": "Download complete (illustrative preview): ready to install.",
+  "permissionCameraGrantedToast": "Camera access enabled",
+  "permissionCameraDeniedToast": "Camera access denied",
+  "permissionGalleryGrantedToast": "Photo library access enabled",
+  "permissionGalleryDeniedToast": "Photo library access denied",
+  "avatarResetDefault": "Default",
+  "avatarTabMesh": "Mesh Styles",
+  "avatarTabPalettes": "Color Palettes",
+  "avatarCropSquareTitle": "Square crop 1:1",
+  "avatarCropSquareHint": "Pinch or drag inside the square: it will appear circular on your profile.",
   "settingsThemePaletteLabel": "Color theme",
   "settingsThemesLightGroup": "Light themes",
   "settingsThemesDarkGroup": "Dark themes",

@@ -6,6 +6,9 @@ INIT_PROJ/
 # Cartella export locale (note di rilascio e file esportati solo in locale)
 mobile/export/
 
+# Sorgenti SVG di riferimento locali (già compilati in Dart in avatar_presets.dart)
+svg-profile-export/
+
 # IDE & Editor
 .idea/
 .vscode/

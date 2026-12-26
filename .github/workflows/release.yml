@@ -14,7 +14,7 @@ on:
         description: 'Mark as pre-release'
         required: false
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write
@@ -68,7 +68,7 @@ jobs:
           flutter test
 
       - name: Build Android Release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=ANDROID_DISTRIBUTION=standalone
 
       - name: Prepare Android release artifact
         run: |
@@ -145,6 +145,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Resolve release metadata
         id: meta
@@ -156,7 +159,7 @@ jobs:
           else
             TAG="${GITHUB_REF_NAME}"
             PRERELEASE="false"
-            if [[ "$TAG" == v0.* ]] || [[ "$TAG" == *-* ]]; then
+            if [[ "$TAG" == *-* ]]; then
               PRERELEASE="true"
             fi
           fi
@@ -165,7 +168,13 @@ jobs:
           if [ -f "RELEASE_NOTES_${TAG}.md" ]; then
             echo "notes_file=RELEASE_NOTES_${TAG}.md" >> "$GITHUB_OUTPUT"
           else
-            echo "notes_file=" >> "$GITHUB_OUTPUT"
+            TAG_BODY="$(git tag -l --format='%(contents)' "$TAG" || true)"
+            if [ -n "$TAG_BODY" ]; then
+              printf '%s\n' "$TAG_BODY" > /tmp/tag_release_notes.md
+              echo "notes_file=/tmp/tag_release_notes.md" >> "$GITHUB_OUTPUT"
+            else
+              echo "notes_file=" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
       - name: Download Android & iOS artifacts

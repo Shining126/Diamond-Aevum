@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.0.4'**
+  /// **'v0.1.0'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -192,6 +192,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Fatto'**
   String get commonDone;
+
+  /// No description provided for @commonOk.
+  ///
+  /// In it, this message translates to:
+  /// **'OK'**
+  String get commonOk;
 
   /// No description provided for @commonOptional.
   ///
@@ -1198,7 +1204,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.0.4 (build 6) · Autogestione & Finanze'**
+  /// **'Mobile v0.1.0 (build 7) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionPro.
@@ -1432,8 +1438,518 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdatesChannel.
   ///
   /// In it, this message translates to:
-  /// **'Canale stabile · Build 6'**
+  /// **'Canale stabile · Build 7'**
   String get settingsUpdatesChannel;
+
+  /// No description provided for @wizardStepPasscodeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Proteggi con un codice'**
+  String get wizardStepPasscodeTitle;
+
+  /// No description provided for @wizardStepPasscodeSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi impostare subito un codice di accesso a 4 o 6 cifre oppure configurarlo più tardi in Sicurezza.'**
+  String get wizardStepPasscodeSubtitle;
+
+  /// No description provided for @securitySectionTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Sicurezza'**
+  String get securitySectionTitle;
+
+  /// No description provided for @securityPasscodeRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Codice di accesso'**
+  String get securityPasscodeRow;
+
+  /// No description provided for @securityPasscodeActive.
+  ///
+  /// In it, this message translates to:
+  /// **'Codice di accesso attivo'**
+  String get securityPasscodeActive;
+
+  /// No description provided for @securityPasscodeActiveShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Attivo'**
+  String get securityPasscodeActiveShort;
+
+  /// No description provided for @securityPasscodeNotSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun codice impostato'**
+  String get securityPasscodeNotSet;
+
+  /// No description provided for @securitySetPasscode.
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta codice'**
+  String get securitySetPasscode;
+
+  /// No description provided for @securityChangePasscode.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica codice'**
+  String get securityChangePasscode;
+
+  /// No description provided for @securityRemovePasscode.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi codice'**
+  String get securityRemovePasscode;
+
+  /// No description provided for @securityCreatePinTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea un codice a 4 cifre'**
+  String get securityCreatePinTitle;
+
+  /// No description provided for @securityCreatePinDynamic.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea un codice a {digits} cifre'**
+  String securityCreatePinDynamic(int digits);
+
+  /// No description provided for @securityPinDigitsOption.
+  ///
+  /// In it, this message translates to:
+  /// **'{digits} cifre'**
+  String securityPinDigitsOption(int digits);
+
+  /// No description provided for @securityVerifyCurrentPinTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci il codice attuale'**
+  String get securityVerifyCurrentPinTitle;
+
+  /// No description provided for @securityVerifyToRemoveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Conferma il codice per rimuoverlo'**
+  String get securityVerifyToRemoveTitle;
+
+  /// No description provided for @securityTimeoutRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Richiedi codice'**
+  String get securityTimeoutRow;
+
+  /// No description provided for @securityTimeoutImmediate.
+  ///
+  /// In it, this message translates to:
+  /// **'Appena uscito'**
+  String get securityTimeoutImmediate;
+
+  /// No description provided for @securityTimeout1Min.
+  ///
+  /// In it, this message translates to:
+  /// **'Dopo 1 minuto'**
+  String get securityTimeout1Min;
+
+  /// No description provided for @securityTimeoutMinutes.
+  ///
+  /// In it, this message translates to:
+  /// **'Dopo {minutes} minuti'**
+  String securityTimeoutMinutes(int minutes);
+
+  /// No description provided for @securityConfirmPinTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Conferma il codice'**
+  String get securityConfirmPinTitle;
+
+  /// No description provided for @securityEnterPinTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci il codice'**
+  String get securityEnterPinTitle;
+
+  /// No description provided for @securityPinWrong.
+  ///
+  /// In it, this message translates to:
+  /// **'Codice errato, riprova'**
+  String get securityPinWrong;
+
+  /// No description provided for @securityPinMismatch.
+  ///
+  /// In it, this message translates to:
+  /// **'I codici non coincidono'**
+  String get securityPinMismatch;
+
+  /// No description provided for @securityPasscodeSavedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Codice di accesso salvato'**
+  String get securityPasscodeSavedToast;
+
+  /// No description provided for @securityPasscodeRemovedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Codice di accesso rimosso'**
+  String get securityPasscodeRemovedToast;
+
+  /// No description provided for @securityBiometricLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Sblocco biometrico'**
+  String get securityBiometricLabel;
+
+  /// No description provided for @securityFingerprintLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Impronta digitale'**
+  String get securityFingerprintLabel;
+
+  /// No description provided for @securityBiometricNotEnrolledToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Registra prima un\'impronta digitale o un volto nelle impostazioni del dispositivo'**
+  String get securityBiometricNotEnrolledToast;
+
+  /// No description provided for @securityBiometricSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Sblocca rapidamente l\'app con il tuo volto o impronta'**
+  String get securityBiometricSub;
+
+  /// No description provided for @securityBiometricReason.
+  ///
+  /// In it, this message translates to:
+  /// **'Autenticati per sbloccare Diamond-Aevum'**
+  String get securityBiometricReason;
+
+  /// No description provided for @securityShakeToHideRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Scuoti per nascondere importi'**
+  String get securityShakeToHideRow;
+
+  /// No description provided for @securityShakeToHideSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Agita il dispositivo per oscurare o mostrare gli importi'**
+  String get securityShakeToHideSub;
+
+  /// No description provided for @securityHideAmountsRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi importi'**
+  String get securityHideAmountsRow;
+
+  /// No description provided for @securityHideAmountsSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Oscura tutti i saldi e i movimenti nelle schermate'**
+  String get securityHideAmountsSub;
+
+  /// No description provided for @exportRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta dati'**
+  String get exportRowTitle;
+
+  /// No description provided for @exportRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva i movimenti in formato CSV o Excel (.xlsx)'**
+  String get exportRowSub;
+
+  /// No description provided for @importRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Importa dati'**
+  String get importRowTitle;
+
+  /// No description provided for @importRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Carica movimenti da un file CSV o Excel (.xlsx)'**
+  String get importRowSub;
+
+  /// No description provided for @exportSheetTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta movimenti'**
+  String get exportSheetTitle;
+
+  /// No description provided for @exportFormatLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Formato file'**
+  String get exportFormatLabel;
+
+  /// No description provided for @exportPeriodLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Periodo da esportare'**
+  String get exportPeriodLabel;
+
+  /// No description provided for @exportRange30.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi 30 giorni'**
+  String get exportRange30;
+
+  /// No description provided for @exportRange60.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi 60 giorni'**
+  String get exportRange60;
+
+  /// No description provided for @exportRange365.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi 365 giorni'**
+  String get exportRange365;
+
+  /// No description provided for @exportRangeAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto'**
+  String get exportRangeAll;
+
+  /// No description provided for @exportRangeCustom.
+  ///
+  /// In it, this message translates to:
+  /// **'Personalizzato'**
+  String get exportRangeCustom;
+
+  /// No description provided for @exportDateFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal'**
+  String get exportDateFrom;
+
+  /// No description provided for @exportDateTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Al'**
+  String get exportDateTo;
+
+  /// No description provided for @exportCountPreview.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} movimenti selezionati per l\'esportazione'**
+  String exportCountPreview(int count);
+
+  /// No description provided for @exportActionButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta file'**
+  String get exportActionButton;
+
+  /// No description provided for @exportNoTransactions.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun movimento nel periodo selezionato.'**
+  String get exportNoTransactions;
+
+  /// No description provided for @exportSuccessMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Esportati {count} movimenti'**
+  String exportSuccessMessage(int count);
+
+  /// No description provided for @importSuccessMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Importati {count} movimenti'**
+  String importSuccessMessage(int count);
+
+  /// No description provided for @importEmptyMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun nuovo movimento trovato nel file.'**
+  String get importEmptyMessage;
+
+  /// No description provided for @avatarPickerTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto profilo'**
+  String get avatarPickerTitle;
+
+  /// No description provided for @avatarChangePhoto.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia foto profilo'**
+  String get avatarChangePhoto;
+
+  /// No description provided for @avatarChooseGallery.
+  ///
+  /// In it, this message translates to:
+  /// **'Galleria'**
+  String get avatarChooseGallery;
+
+  /// No description provided for @avatarTakePhoto.
+  ///
+  /// In it, this message translates to:
+  /// **'Scatta foto'**
+  String get avatarTakePhoto;
+
+  /// No description provided for @avatarCameraErrorToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile aprire la fotocamera su questo dispositivo'**
+  String get avatarCameraErrorToast;
+
+  /// No description provided for @debugLogsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Log di sistema'**
+  String get debugLogsTitle;
+
+  /// No description provided for @debugLogsSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Visualizza ed esporta i log salvati localmente'**
+  String get debugLogsSub;
+
+  /// No description provided for @debugLogsExportAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta'**
+  String get debugLogsExportAction;
+
+  /// No description provided for @debugLogsClearAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Svuota log'**
+  String get debugLogsClearAction;
+
+  /// No description provided for @debugLogsExportedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'File di log esportato'**
+  String get debugLogsExportedToast;
+
+  /// No description provided for @debugLogsClearedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Log svuotati'**
+  String get debugLogsClearedToast;
+
+  /// No description provided for @debugLogsEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun log per il filtro selezionato'**
+  String get debugLogsEmpty;
+
+  /// No description provided for @debugDistributionTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Canale Android (ANDROID_DISTRIBUTION)'**
+  String get debugDistributionTitle;
+
+  /// No description provided for @debugDistributionSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Simula versione scaricata online (Standalone) o Play Store'**
+  String get debugDistributionSub;
+
+  /// No description provided for @debugTestUpdatePrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Testa prompt aggiornamento'**
+  String get debugTestUpdatePrompt;
+
+  /// No description provided for @debugTestUpdatePromptSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra il messaggio di aggiornamento per il canale attuale'**
+  String get debugTestUpdatePromptSub;
+
+  /// No description provided for @updatePromptTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiornamento disponibile'**
+  String get updatePromptTitle;
+
+  /// No description provided for @updatePromptIosBody.
+  ///
+  /// In it, this message translates to:
+  /// **'È disponibile una nuova versione di Diamond-Aevum. Aggiorna l\'app per ricevere le ultime novità e miglioramenti.'**
+  String get updatePromptIosBody;
+
+  /// No description provided for @updatePromptPlayStoreBody.
+  ///
+  /// In it, this message translates to:
+  /// **'È disponibile una nuova versione di Diamond-Aevum su Google Play. Aggiorna l\'app dallo store per ottenere le ultime novità.'**
+  String get updatePromptPlayStoreBody;
+
+  /// No description provided for @updatePromptStandaloneBody.
+  ///
+  /// In it, this message translates to:
+  /// **'È disponibile una nuova versione standalone. Puoi scaricarla e aggiornarla direttamente dall\'app.'**
+  String get updatePromptStandaloneBody;
+
+  /// No description provided for @updateStandaloneDownloadAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica e aggiorna'**
+  String get updateStandaloneDownloadAction;
+
+  /// No description provided for @updateStandaloneReadyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Download completato (anteprima illustrativa): pronto per l\'installazione.'**
+  String get updateStandaloneReadyBody;
+
+  /// No description provided for @permissionCameraGrantedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso alla fotocamera attivato'**
+  String get permissionCameraGrantedToast;
+
+  /// No description provided for @permissionCameraDeniedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso alla fotocamera non consentito'**
+  String get permissionCameraDeniedToast;
+
+  /// No description provided for @permissionGalleryGrantedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso alla galleria attivato'**
+  String get permissionGalleryGrantedToast;
+
+  /// No description provided for @permissionGalleryDeniedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso alla galleria non consentito'**
+  String get permissionGalleryDeniedToast;
+
+  /// No description provided for @avatarResetDefault.
+  ///
+  /// In it, this message translates to:
+  /// **'Predefinito'**
+  String get avatarResetDefault;
+
+  /// No description provided for @avatarTabMesh.
+  ///
+  /// In it, this message translates to:
+  /// **'Stili Mesh'**
+  String get avatarTabMesh;
+
+  /// No description provided for @avatarTabPalettes.
+  ///
+  /// In it, this message translates to:
+  /// **'Palette Colore'**
+  String get avatarTabPalettes;
+
+  /// No description provided for @avatarCropSquareTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ritaglia quadrato 1:1'**
+  String get avatarCropSquareTitle;
+
+  /// No description provided for @avatarCropSquareHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Pizzica o trascina l\'immagine nel quadrato: verrà mostrata tonda nel profilo.'**
+  String get avatarCropSquareHint;
 
   /// No description provided for @settingsThemePaletteLabel.
   ///

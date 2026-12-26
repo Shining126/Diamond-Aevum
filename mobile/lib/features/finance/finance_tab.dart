@@ -153,13 +153,19 @@ class _FinanceTabState extends State<FinanceTab> {
               EditorialEyebrow(l10n.financeChartTitle),
               const SizedBox(height: 6),
               Text(
-                '${net >= 0 ? '+' : '−'}${net.abs().toStringAsFixed(2)} $currency',
+                formatPrivateAmount(
+                  '${net >= 0 ? '+' : '−'}${net.abs().toStringAsFixed(2)} $currency',
+                  hidden: widget.settings.amountsHidden,
+                  currency: currency,
+                ),
                 style: tabularAmountStyle(
                   TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w600,
                     letterSpacing: -1.1,
-                    color: net >= 0 ? scheme.onSurface : expenseCol,
+                    color: widget.settings.amountsHidden || net >= 0
+                        ? scheme.onSurface
+                        : expenseCol,
                   ),
                 ),
               ),
@@ -170,7 +176,11 @@ class _FinanceTabState extends State<FinanceTab> {
                     child: _MiniFlowBadge(
                       icon: PixiiIcons.arrowDownLeft,
                       label: l10n.commonIncome,
-                      amount: '+${totalIncome.toStringAsFixed(2)} $currency',
+                      amount: formatPrivateAmount(
+                        '+${totalIncome.toStringAsFixed(2)} $currency',
+                        hidden: widget.settings.amountsHidden,
+                        currency: currency,
+                      ),
                       color: incomeCol,
                     ),
                   ),
@@ -179,7 +189,11 @@ class _FinanceTabState extends State<FinanceTab> {
                     child: _MiniFlowBadge(
                       icon: PixiiIcons.arrowUpRight,
                       label: l10n.commonExpense,
-                      amount: '−${totalExpense.toStringAsFixed(2)} $currency',
+                      amount: formatPrivateAmount(
+                        '−${totalExpense.toStringAsFixed(2)} $currency',
+                        hidden: widget.settings.amountsHidden,
+                        currency: currency,
+                      ),
                       color: expenseCol,
                     ),
                   ),
@@ -332,7 +346,11 @@ class _FinanceTabState extends State<FinanceTab> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '${isIncome ? '+' : '−'}${tx.amount.toStringAsFixed(2)} $currency',
+                              formatPrivateAmount(
+                                '${isIncome ? '+' : '−'}${tx.amount.toStringAsFixed(2)} $currency',
+                                hidden: widget.settings.amountsHidden,
+                                currency: currency,
+                              ),
                               style: tabularAmountStyle(
                                 TextStyle(
                                   fontSize: 14.5,

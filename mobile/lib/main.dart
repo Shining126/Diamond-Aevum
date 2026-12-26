@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/diamond_aevum_app.dart';
+import 'core/services/app_logger.dart';
 import 'core/state/app_settings_controller.dart';
 import 'core/state/finance_controller.dart';
 
@@ -9,12 +11,36 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
+  await AppLogger.instance.init();
+  AppLogger.instance.info(
+    'APP',
+    'Launch Diamond-Aevum v0.1.0+7 on ${defaultTargetPlatform.name}',
+  );
+
+  FlutterError.onError = (FlutterErrorDetails details) {
+    AppLogger.instance.error(
+      'FLUTTER',
+      details.exceptionAsString(),
+    );
+    FlutterError.presentError(details);
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    AppLogger.instance.error('RUNTIME', error.toString());
+    return false;
+  };
+
   final AppSettingsController settings = AppSettingsController();
   final FinanceController finance = FinanceController();
   await Future.wait<void>(<Future<void>>[
     settings.load(),
     finance.load(),
   ]);
+
+  AppLogger.instance.info(
+    'APP',
+    'State loaded: onboarding=${settings.onboardingCompleted}, hasPin=${settings.hasPasscode}(${settings.passcodeLength}d), timeout=${settings.passcodeTimeoutSeconds}s, bio=${settings.biometricsEnabled}, debug=${settings.debugMode}',
+  );
 
   runApp(
     DiamondAevumApp(

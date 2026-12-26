@@ -67,6 +67,14 @@ class PixiiIcons {
   static IconData get server => CupertinoIcons.desktopcomputer;
   static IconData get receiptScan => CupertinoIcons.doc_text_viewfinder;
   static IconData get budgetGoal => CupertinoIcons.gauge;
+  static IconData get lock => CupertinoIcons.lock;
+  static IconData get lockShield => CupertinoIcons.lock_shield;
+  static IconData get biometric => Icons.fingerprint_rounded;
+  static IconData get eye => CupertinoIcons.eye;
+  static IconData get eyeSlash => CupertinoIcons.eye_slash;
+  static IconData get backspace => CupertinoIcons.delete_left;
+  static IconData get exportFile => CupertinoIcons.share;
+  static IconData get importFile => CupertinoIcons.arrow_down_doc;
 
   /// Catalogo icone selezionabili dall'utente per le categorie Entrate / Uscite.
   static final Map<String, IconData> categoryIcons = <String, IconData>{

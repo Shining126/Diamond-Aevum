@@ -2,7 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_distribution.dart';
 import '../../core/icons/pixii_icons.dart';
+import '../../core/services/app_logger.dart';
+import '../../core/services/data_transfer_service.dart';
+import '../../core/services/native_file_service.dart';
+import '../../core/services/native_permissions_service.dart';
+import '../../core/services/native_security_service.dart';
+import '../../core/services/update_check_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
@@ -11,15 +18,20 @@ import '../../core/widgets/adaptive_date_picker.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
 import '../budget/budget_limits_screen.dart';
 import '../budget/widgets/category_manager_sheet.dart';
 import '../notifications/notification_permission_screen.dart';
+import '../profile/avatar_picker_sheet.dart';
+import '../security/app_lock_screen.dart';
+import 'debug_logs_screen.dart';
+import 'widgets/data_export_sheet.dart';
 
 /// Sezione **Impostazioni** in stile Apple InsetGrouped:
-/// Profilo completo, Ciclo Stipendio & Finanze, Categorie, Aspetto (senza
-/// riferimenti testuali a Material You), Lingua (.arb) e riavvio Wizard.
-class SettingsTab extends StatelessWidget {
+/// Profilo (con Avatar preset/galleria), Finanze, PRO, Calendario, Lingua,
+/// Aspetto (9+9 temi), Autorizzazioni, Sicurezza, Avanzate (Export/Import CSV & Excel) e Info.
+class SettingsTab extends StatefulWidget {
   const SettingsTab({
     super.key,
     required this.settings,
@@ -28,6 +40,56 @@ class SettingsTab extends StatelessWidget {
 
   final AppSettingsController settings;
   final FinanceController finance;
+
+  @override
+  State<SettingsTab> createState() => _SettingsTabState();
+}
+
+class _SettingsTabState extends State<SettingsTab>
+    with WidgetsBindingObserver {
+  DeviceSecurityCapabilities _securityCaps =
+      DeviceSecurityCapabilities.unsupported;
+
+  AppSettingsController get settings => widget.settings;
+  FinanceController get finance => widget.finance;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refreshNativeStates();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshNativeStates();
+    }
+  }
+
+  void _refreshNativeStates() {
+    NativeSecurityService.getCapabilities().then((
+      DeviceSecurityCapabilities caps,
+    ) {
+      if (mounted) setState(() => _securityCaps = caps);
+    });
+    NativePermissionsService.getCameraStatus().then((bool granted) {
+      if (granted != settings.cameraPermissionGranted) {
+        settings.saveCameraPermission(granted: granted);
+      }
+    });
+    NativePermissionsService.getGalleryStatus().then((bool granted) {
+      if (granted != settings.galleryPermissionGranted) {
+        settings.saveGalleryPermission(granted: granted);
+      }
+    });
+  }
 
   String _languageLabel(AppLocalizations l10n, String? code) {
     return switch (code) {
@@ -81,6 +143,32 @@ class SettingsTab extends StatelessWidget {
                         letterSpacing: -0.5,
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    Center(
+                      child: GestureDetector(
+                        onTap: () async {
+                          await showAvatarPickerSheet(
+                            context: ctx,
+                            settings: settings,
+                          );
+                          setLocal(() {});
+                        },
+                        child: Column(
+                          children: <Widget>[
+                            UserAvatar(settings: settings, size: 70),
+                            const SizedBox(height: 6),
+                            Text(
+                              l10n.avatarChangePhoto,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: scheme.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 18),
                     Text(
                       l10n.wizardFirstName,
@@ -122,11 +210,17 @@ class SettingsTab extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    TextField(
-                      controller: emailCtrl,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: InputDecoration(
-                        hintText: l10n.wizardEmailHint,
+                    AutofillGroup(
+                      child: TextField(
+                        controller: emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        autofillHints: const <String>[AutofillHints.email],
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        textInputAction: TextInputAction.done,
+                        decoration: InputDecoration(
+                          hintText: l10n.wizardEmailHint,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -1184,6 +1278,181 @@ class SettingsTab extends StatelessWidget {
     );
   }
 
+  String _biometricLabel(AppLocalizations l10n) {
+    return switch (_securityCaps.biometryType) {
+      'faceId' => 'Face ID',
+      'touchId' => 'Touch ID',
+      'fingerprint' => l10n.securityFingerprintLabel,
+      _ => l10n.securityBiometricLabel,
+    };
+  }
+
+  Future<void> _openPasscodeOptionsSheet(BuildContext context) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    if (!settings.hasPasscode) {
+      final String? pin = await showPasscodeSetupSheet(
+        context: context,
+        initialLength: settings.passcodeLength,
+      );
+      if (pin != null) {
+        await settings.setPasscode(pin);
+        if (context.mounted) {
+          showAppToast(
+            context,
+            l10n.securityPasscodeSavedToast,
+            icon: PixiiIcons.lockShield,
+          );
+        }
+      }
+      return;
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext sheetCtx) {
+        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                EditorialEyebrow(l10n.securitySectionTitle),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.securityPasscodeRow,
+                  style: Theme.of(sheetCtx).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () async {
+                    Navigator.of(sheetCtx).pop();
+                    final bool verified = await showPasscodeVerifySheet(
+                      context: context,
+                      settings: settings,
+                      titleOverride: l10n.securityVerifyCurrentPinTitle,
+                    );
+                    if (!verified || !context.mounted) return;
+                    final String? pin = await showPasscodeSetupSheet(
+                      context: context,
+                      titleOverride: l10n.securityChangePasscode,
+                      initialLength: settings.passcodeLength,
+                    );
+                    if (pin != null) {
+                      await settings.setPasscode(pin);
+                      if (context.mounted) {
+                        showAppToast(
+                          context,
+                          l10n.securityPasscodeSavedToast,
+                          icon: PixiiIcons.lockShield,
+                        );
+                      }
+                    }
+                  },
+                  child: Text(l10n.securityChangePasscode),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () async {
+                    Navigator.of(sheetCtx).pop();
+                    final bool verified = await showPasscodeVerifySheet(
+                      context: context,
+                      settings: settings,
+                      titleOverride: l10n.securityVerifyToRemoveTitle,
+                    );
+                    if (!verified || !context.mounted) return;
+                    await settings.setPasscode(null);
+                    if (context.mounted) {
+                      showAppToast(
+                        context,
+                        l10n.securityPasscodeRemovedToast,
+                        icon: PixiiIcons.lock,
+                      );
+                    }
+                  },
+                  child: Text(
+                    l10n.securityRemovePasscode,
+                    style: TextStyle(
+                      color: AppTheme.expenseColor(scheme.brightness),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _toggleBiometrics(BuildContext context, bool enable) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    if (!enable) {
+      await settings.setBiometricsEnabled(false);
+      AppLogger.instance.info('SECURITY', 'Biometric unlock disabled');
+      return;
+    }
+    final DeviceSecurityCapabilities freshCaps =
+        await NativeSecurityService.getCapabilities();
+    if (mounted) setState(() => _securityCaps = freshCaps);
+    if (!context.mounted) return;
+
+    if (!freshCaps.biometricsAvailable || !freshCaps.biometricsEnrolled) {
+      AppLogger.instance.warn(
+        'BIOMETRICS',
+        'Enable requested but not enrolled/available (${freshCaps.biometricStatus})',
+      );
+      showAppToast(
+        context,
+        l10n.securityBiometricNotEnrolledToast,
+        icon: PixiiIcons.biometric,
+      );
+      return;
+    }
+
+    if (!settings.hasPasscode) {
+      final String? pin = await showPasscodeSetupSheet(
+        context: context,
+        initialLength: settings.passcodeLength,
+      );
+      if (pin == null) return;
+      await settings.setPasscode(pin);
+    }
+    final bool ok = await NativeSecurityService.authenticate(
+      reason: l10n.securityBiometricReason,
+      cancelLabel: l10n.commonCancel,
+    );
+    if (ok) {
+      await settings.setBiometricsEnabled(true);
+      AppLogger.instance.info('SECURITY', 'Biometric unlock enabled');
+    }
+  }
+
+  Future<void> _handleImportData(BuildContext context) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final PickedFilePayload? picked = await NativeFileService.pickImportFile();
+    if (picked == null || !context.mounted) return;
+    final ImportTransactionsResult res = await DataTransferService.importBytes(
+      fileName: picked.name,
+      bytes: picked.bytes,
+      finance: finance,
+      l10n: l10n,
+    );
+    if (!context.mounted) return;
+    if (res.importedCount > 0) {
+      showAppToast(
+        context,
+        l10n.importSuccessMessage(res.importedCount),
+        icon: PixiiIcons.check,
+      );
+    } else {
+      showAppToast(context, l10n.importEmptyMessage);
+    }
+  }
+
   Future<void> _openLanguageSheet(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<({String? code, String label})> options =
@@ -1319,16 +1588,12 @@ class SettingsTab extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: <Widget>[
-                  CircleAvatar(
-                    radius: 25,
-                    backgroundColor: scheme.surfaceContainerHigh,
-                    foregroundColor: scheme.onSurface,
-                    child: Text(
-                      settings.initials,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  GestureDetector(
+                    onTap: () => showAvatarPickerSheet(
+                      context: context,
+                      settings: settings,
                     ),
+                    child: UserAvatar(settings: settings, size: 50),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -1528,7 +1793,7 @@ class SettingsTab extends StatelessWidget {
           ),
         ),
 
-        // Autorizzazioni (Notifiche + Fotocamera e Galleria solo estetiche)
+        // Autorizzazioni (Notifiche, Fotocamera e Galleria con prompt nativi OS)
         AppleSectionHeader(title: l10n.settingsSectionPermissions),
         AppleGroupedCard(
           padding: EdgeInsets.zero,
@@ -1559,12 +1824,22 @@ class SettingsTab extends StatelessWidget {
                 iconColor: scheme.onSurface,
                 useMonochromeIcon: true,
                 title: l10n.settingsCameraRow,
-                trailingText: l10n.settingsCalendarSyncBadge,
-                onTap: () {
-                  showAppToast(
-                    context,
-                    l10n.settingsPermissionPreviewNotice,
-                  );
+                trailingText: settings.cameraPermissionGranted
+                    ? l10n.settingsNotificationsOn
+                    : l10n.settingsNotificationsOff,
+                onTap: () async {
+                  final bool granted =
+                      await NativePermissionsService.requestCameraPermission();
+                  await settings.saveCameraPermission(granted: granted);
+                  if (context.mounted) {
+                    showAppToast(
+                      context,
+                      granted
+                          ? l10n.permissionCameraGrantedToast
+                          : l10n.permissionCameraDeniedToast,
+                      icon: PixiiIcons.camera,
+                    );
+                  }
                 },
                 showDivider: true,
               ),
@@ -1573,25 +1848,146 @@ class SettingsTab extends StatelessWidget {
                 iconColor: scheme.onSurface,
                 useMonochromeIcon: true,
                 title: l10n.settingsGalleryRow,
-                trailingText: l10n.settingsCalendarSyncBadge,
-                onTap: () {
-                  showAppToast(
-                    context,
-                    l10n.settingsPermissionPreviewNotice,
-                  );
+                trailingText: settings.galleryPermissionGranted
+                    ? l10n.settingsNotificationsOn
+                    : l10n.settingsNotificationsOff,
+                onTap: () async {
+                  final bool granted =
+                      await NativePermissionsService.requestGalleryPermission();
+                  await settings.saveGalleryPermission(granted: granted);
+                  if (context.mounted) {
+                    showAppToast(
+                      context,
+                      granted
+                          ? l10n.permissionGalleryGrantedToast
+                          : l10n.permissionGalleryDeniedToast,
+                      icon: PixiiIcons.gallery,
+                    );
+                  }
                 },
               ),
             ],
           ),
         ),
 
-        // Avanzate (Aggiornamenti solo su Android + Modalità Debug)
+        // Sicurezza (PIN 4/6 cifre, Tempo richiesta, Face ID / Touch ID / Biometria, Scuoti)
+        AppleSectionHeader(title: l10n.securitySectionTitle),
+        AppleGroupedCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: <Widget>[
+              AppleListRow(
+                icon: settings.hasPasscode
+                    ? PixiiIcons.lockShield
+                    : PixiiIcons.lock,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.securityPasscodeRow,
+                trailingText: settings.hasPasscode
+                    ? l10n.securityPinDigitsOption(settings.passcodeLength)
+                    : l10n.settingsNotificationsOff,
+                onTap: () => _openPasscodeOptionsSheet(context),
+                showDivider: true,
+              ),
+              if (settings.hasPasscode)
+                AppleListRow(
+                  icon: PixiiIcons.clock,
+                  iconColor: scheme.onSurface,
+                  useMonochromeIcon: true,
+                  title: l10n.securityTimeoutRow,
+                  trailingText: formatPasscodeTimeoutLabel(
+                    l10n,
+                    settings.passcodeTimeoutSeconds,
+                  ),
+                  onTap: () async {
+                    final int? picked = await showPasscodeTimeoutSheet(
+                      context: context,
+                      currentSeconds: settings.passcodeTimeoutSeconds,
+                    );
+                    if (picked != null) {
+                      await settings.setPasscodeTimeoutSeconds(picked);
+                    }
+                  },
+                  showDivider: true,
+                ),
+              if (_securityCaps.biometricsSupported ||
+                  _securityCaps.biometricsAvailable)
+                AppleListRow(
+                  icon: PixiiIcons.biometric,
+                  iconColor: scheme.onSurface,
+                  useMonochromeIcon: true,
+                  title: _biometricLabel(l10n),
+                  subtitle: l10n.securityBiometricSub,
+                  trailing: Switch.adaptive(
+                    value: settings.biometricsEnabled,
+                    onChanged: (bool v) => _toggleBiometrics(context, v),
+                  ),
+                  onTap: () =>
+                      _toggleBiometrics(context, !settings.biometricsEnabled),
+                  showDivider: true,
+                ),
+              if (_securityCaps.shakeSupported)
+                AppleListRow(
+                  icon: PixiiIcons.eyeSlash,
+                  iconColor: scheme.onSurface,
+                  useMonochromeIcon: true,
+                  title: l10n.securityShakeToHideRow,
+                  subtitle: l10n.securityShakeToHideSub,
+                  trailing: Switch.adaptive(
+                    value: settings.shakeToHideEnabled,
+                    onChanged: settings.setShakeToHideEnabled,
+                  ),
+                  onTap: () => settings
+                      .setShakeToHideEnabled(!settings.shakeToHideEnabled),
+                  showDivider: true,
+                ),
+              AppleListRow(
+                icon: settings.amountsHidden
+                    ? PixiiIcons.eyeSlash
+                    : PixiiIcons.eye,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.securityHideAmountsRow,
+                subtitle: l10n.securityHideAmountsSub,
+                trailing: Switch.adaptive(
+                  value: settings.amountsHidden,
+                  onChanged: settings.setAmountsHidden,
+                ),
+                onTap: settings.toggleAmountsHidden,
+              ),
+            ],
+          ),
+        ),
+
+        // Avanzate (Export/Import CSV & Excel, Aggiornamenti solo su Android Standalone + Modalità Debug)
         AppleSectionHeader(title: l10n.settingsSectionAdvanced),
         AppleGroupedCard(
           padding: EdgeInsets.zero,
           child: Column(
             children: <Widget>[
-              if (isAndroid)
+              AppleListRow(
+                icon: PixiiIcons.exportFile,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.exportRowTitle,
+                subtitle: l10n.exportRowSub,
+                onTap: () => showDataExportSheet(
+                  context: context,
+                  settings: settings,
+                  finance: finance,
+                ),
+                showDivider: true,
+              ),
+              AppleListRow(
+                icon: PixiiIcons.importFile,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.importRowTitle,
+                subtitle: l10n.importRowSub,
+                onTap: () => _handleImportData(context),
+                showDivider: true,
+              ),
+              if (settings.showStandaloneAndroidUpdates)
                 AppleListRow(
                   icon: PixiiIcons.download,
                   iconColor: scheme.onSurface,
@@ -1625,6 +2021,87 @@ class SettingsTab extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: <Widget>[
+                AnimatedBuilder(
+                  animation: AppLogger.instance,
+                  builder: (BuildContext ctx, Widget? _) {
+                    return AppleListRow(
+                      icon: PixiiIcons.license,
+                      iconColor: scheme.onSurface,
+                      useMonochromeIcon: true,
+                      title: l10n.debugLogsTitle,
+                      subtitle: l10n.debugLogsSub,
+                      trailingText: '${AppLogger.instance.count}',
+                      showDivider: true,
+                      onTap: () {
+                        Navigator.of(context).push<void>(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const DebugLogsScreen(),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+                if (isAndroid)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l10n.debugDistributionTitle,
+                          style: textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.debugDistributionSub,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        AppleSegmentedControl<AndroidDistributionChannel>(
+                          values: const <AndroidDistributionChannel>[
+                            AndroidDistributionChannel.standalone,
+                            AndroidDistributionChannel.playstore,
+                          ],
+                          selected: settings.effectiveAndroidDistribution,
+                          labelBuilder: (AndroidDistributionChannel c) =>
+                              c == AndroidDistributionChannel.standalone
+                                  ? 'Standalone'
+                                  : 'Play Store',
+                          onChanged: (AndroidDistributionChannel c) {
+                            settings.setDebugAndroidDistribution(c);
+                            AppLogger.instance.info(
+                              'UPDATES',
+                              'Debug Android distribution switched to ${c.name}',
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                if (isAndroid)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 16),
+                    child: Divider(
+                      height: 0.6,
+                      thickness: 0.6,
+                      color: scheme.outlineVariant,
+                    ),
+                  ),
+                AppleListRow(
+                  icon: PixiiIcons.download,
+                  iconColor: scheme.onSurface,
+                  useMonochromeIcon: true,
+                  title: l10n.debugTestUpdatePrompt,
+                  subtitle: l10n.debugTestUpdatePromptSub,
+                  showDivider: true,
+                  onTap: () =>
+                      UpdateCheckService.showUpdatePrompt(context, settings),
+                ),
                 AppleListRow(
                   icon: PixiiIcons.sparkles,
                   iconColor: AppTheme.incomeColor(scheme.brightness),
@@ -1729,7 +2206,7 @@ class SettingsTab extends StatelessWidget {
                 iconColor: scheme.onSurface,
                 useMonochromeIcon: true,
                 title: l10n.settingsAuthorRow,
-                trailingText: 'Shining126',
+                subtitle: 'Shining126 - Luis Stefano Pislaru',
                 showDivider: true,
               ),
               AppleListRow(

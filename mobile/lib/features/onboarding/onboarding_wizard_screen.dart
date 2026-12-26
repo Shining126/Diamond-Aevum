@@ -10,7 +10,10 @@ import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/adaptive_date_picker.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
+import '../profile/avatar_picker_sheet.dart';
+import '../security/app_lock_screen.dart';
 
 /// Wizard iniziale moderno, lineare e arioso (un solo argomento per schermata):
 /// - Pagina 0: Benvenuto + lingua rapida
@@ -37,7 +40,7 @@ class OnboardingWizardScreen extends StatefulWidget {
 }
 
 class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
-  static const int _totalSteps = 8;
+  static const int _totalSteps = 9;
   static const double _maxSliderIncome = 10000;
 
   int _pageIndex = 0; // 0 = Welcome, 1..8 = Focused setup steps
@@ -136,6 +139,8 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         _goTo(7);
       case 7:
         _goTo(8);
+      case 8:
+        _goTo(9);
       default:
         await _finishWizard();
     }
@@ -352,6 +357,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
               5 => _buildStepIncome(context, l10n),
               6 => _buildStepPayday(context, l10n),
               7 => _buildStepSpending(context, l10n),
+              8 => _buildStepPasscode(context, l10n),
               _ => _buildStepAppearance(context, l10n),
             },
           ),
@@ -401,20 +407,39 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Center(
-          child: Container(
-            width: 74,
-            height: 74,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHigh,
-              shape: BoxShape.circle,
+          child: GestureDetector(
+            onTap: () => showAvatarPickerSheet(
+              context: context,
+              settings: widget.settings,
             ),
-            child: Text(
-              _draftInitials(),
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: scheme.onSurface,
-              ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                UserAvatar(
+                  settings: widget.settings,
+                  size: 76,
+                  overrideInitials: _draftInitials(),
+                ),
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: scheme.surface, width: 2),
+                    ),
+                    child: Icon(
+                      PixiiIcons.camera,
+                      size: 13,
+                      color: scheme.onPrimary,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -664,13 +689,19 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              TextField(
-                controller: _emailCtrl,
-                keyboardType: TextInputType.emailAddress,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: l10n.wizardEmailHint,
-                  prefixIcon: Icon(PixiiIcons.mail, size: 18),
+              AutofillGroup(
+                child: TextField(
+                  controller: _emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const <String>[AutofillHints.email],
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  textInputAction: TextInputAction.done,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: l10n.wizardEmailHint,
+                    prefixIcon: Icon(PixiiIcons.mail, size: 18),
+                  ),
                 ),
               ),
             ],
@@ -1059,7 +1090,152 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 8: ASPETTO ====================
+  // ==================== STEP 8: CODICE DI ACCESSO (OPZIONALE) ====================
+  Widget _buildStepPasscode(BuildContext context, AppLocalizations l10n) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool hasPin = widget.settings.hasPasscode;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        EditorialEyebrow(
+          '${l10n.securitySectionTitle} · ${l10n.commonOptional}',
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.wizardStepPasscodeTitle,
+          style: textTheme.headlineSmall?.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.8,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.wizardStepPasscodeSubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 28),
+        AppleGroupedCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: <Widget>[
+              Container(
+                width: 60,
+                height: 60,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Icon(
+                  hasPin ? PixiiIcons.lockShield : PixiiIcons.lock,
+                  size: 28,
+                  color: hasPin
+                      ? AppTheme.incomeColor(scheme.brightness)
+                      : scheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                hasPin
+                    ? '${l10n.securityPasscodeActive} · ${l10n.securityPinDigitsOption(widget.settings.passcodeLength)}'
+                    : l10n.securityPasscodeNotSet,
+                textAlign: TextAlign.center,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () async {
+                    if (hasPin) {
+                      final bool verified = await showPasscodeVerifySheet(
+                        context: context,
+                        settings: widget.settings,
+                        titleOverride: l10n.securityVerifyCurrentPinTitle,
+                      );
+                      if (!verified || !context.mounted) return;
+                    }
+                    final String? pin = await showPasscodeSetupSheet(
+                      context: context,
+                      titleOverride:
+                          hasPin ? l10n.securityChangePasscode : null,
+                      initialLength: widget.settings.passcodeLength,
+                    );
+                    if (pin != null) {
+                      await widget.settings.setPasscode(pin);
+                      if (mounted) setState(() {});
+                    }
+                  },
+                  child: Text(
+                    hasPin
+                        ? l10n.securityChangePasscode
+                        : l10n.securitySetPasscode,
+                  ),
+                ),
+              ),
+              if (hasPin) ...<Widget>[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () async {
+                    final bool verified = await showPasscodeVerifySheet(
+                      context: context,
+                      settings: widget.settings,
+                      titleOverride: l10n.securityVerifyToRemoveTitle,
+                    );
+                    if (!verified || !context.mounted) return;
+                    await widget.settings.setPasscode(null);
+                    if (mounted) setState(() {});
+                  },
+                  child: Text(
+                    l10n.securityRemovePasscode,
+                    style: TextStyle(
+                      color: AppTheme.expenseColor(scheme.brightness),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (hasPin) ...<Widget>[
+          const SizedBox(height: 14),
+          AppleGroupedCard(
+            padding: EdgeInsets.zero,
+            child: AppleListRow(
+              icon: PixiiIcons.clock,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.securityTimeoutRow,
+              trailingText: formatPasscodeTimeoutLabel(
+                l10n,
+                widget.settings.passcodeTimeoutSeconds,
+              ),
+              onTap: () async {
+                final int? picked = await showPasscodeTimeoutSheet(
+                  context: context,
+                  currentSeconds: widget.settings.passcodeTimeoutSeconds,
+                );
+                if (picked != null) {
+                  await widget.settings.setPasscodeTimeoutSeconds(picked);
+                  if (mounted) setState(() {});
+                }
+              },
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  // ==================== STEP 9: ASPETTO ====================
   Widget _buildStepAppearance(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;

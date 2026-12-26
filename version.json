@@ -1,12 +1,12 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.0.4",
-  "buildNumber": 6,
+  "version": "0.1.0",
+  "buildNumber": 7,
   "components": {
     "mobile": {
-      "version": "0.0.4",
+      "version": "0.1.0",
       "framework": "Flutter (Android & iOS)",
-      "status": "alpha"
+      "status": "beta"
     },
     "desktop": {
       "version": "0.0.0",

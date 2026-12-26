@@ -1,11 +1,16 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/services/app_logger.dart';
+import '../core/services/native_file_service.dart';
+import '../core/services/native_permissions_service.dart';
+import '../core/services/native_security_service.dart';
 import '../core/state/app_settings_controller.dart';
 import '../core/state/finance_controller.dart';
 import '../core/theme/app_theme.dart';
 import '../features/notifications/notification_permission_screen.dart';
 import '../features/onboarding/onboarding_wizard_screen.dart';
+import '../features/security/app_lock_screen.dart';
 import '../features/shell/main_shell.dart';
 import '../l10n/app_localizations.dart';
 
@@ -15,11 +20,10 @@ import '../l10n/app_localizations.dart';
 final RouteObserver<ModalRoute<void>> appRouteObserver =
     RouteObserver<ModalRoute<void>>();
 
-/// Root widget di **Diamond-Aevum v0.0.3**:
-/// - Usa temi statici in cache (`AppTheme.light` / `AppTheme.dark`) con font **Inter**
-/// - `themeAnimationDuration: Duration.zero` per cambio istantaneo Chiaro/Scuro senza lag
-/// - Ascolta solo `_settings` a livello di `MaterialApp` (le modifiche ai dati finanziari
-///   aggiornano solo `MainShell` senza ricostruire l'albero principale).
+/// Root widget di **Diamond-Aevum v0.1.0**:
+/// - 9 temi Chiari + 9 temi Scuri in cache statica (cambio istantaneo zero lag)
+/// - Gestione blocco PIN / Face ID / Touch ID all'avvio e al ritorno dal background
+/// - Ascolto shake nativo per nascondere/mostrare gli importi
 class DiamondAevumApp extends StatefulWidget {
   const DiamondAevumApp({
     super.key,
@@ -34,25 +38,95 @@ class DiamondAevumApp extends StatefulWidget {
   State<DiamondAevumApp> createState() => _DiamondAevumAppState();
 }
 
-class _DiamondAevumAppState extends State<DiamondAevumApp> {
+class _DiamondAevumAppState extends State<DiamondAevumApp>
+    with WidgetsBindingObserver {
   late final AppSettingsController _settings;
   late final FinanceController _finance;
   late final bool _ownsSettings;
   late final bool _ownsFinance;
 
+  bool _locked = false;
+  bool _initialLockEvaluated = false;
+  DateTime? _backgroundedAt;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ownsSettings = widget.settingsController == null;
     _ownsFinance = widget.financeController == null;
     _settings = widget.settingsController ?? AppSettingsController();
     _finance = widget.financeController ?? FinanceController();
-    if (!_settings.isLoaded) _settings.load();
+    _settings.addListener(_onSettingsChanged);
+    if (!_settings.isLoaded) {
+      _settings.load();
+    } else {
+      _evaluateInitialLock();
+    }
     if (!_finance.isLoaded) _finance.load();
+    NativeSecurityService.addShakeListener(_handleShake);
+  }
+
+  void _onSettingsChanged() {
+    if (_settings.isLoaded && !_initialLockEvaluated) {
+      _evaluateInitialLock();
+    }
+  }
+
+  void _evaluateInitialLock() {
+    _initialLockEvaluated = true;
+    if (_settings.onboardingCompleted && _settings.hasPasscode && !_locked) {
+      if (mounted) {
+        setState(() => _locked = true);
+      } else {
+        _locked = true;
+      }
+    }
+  }
+
+  void _handleShake() {
+    if (!_settings.isLoaded || !_settings.onboardingCompleted) return;
+    if (_locked || !_settings.shakeToHideEnabled) return;
+    HapticFeedback.mediumImpact();
+    _settings.toggleAmountsHidden();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!_settings.onboardingCompleted || !_settings.hasPasscode) return;
+    if (NativeFileService.isExternalFlowActive ||
+        NativePermissionsService.isRequestingPermission) {
+      return;
+    }
+
+    if (state == AppLifecycleState.paused) {
+      _backgroundedAt = DateTime.now();
+      if (_settings.passcodeTimeoutSeconds == 0) {
+        AppLogger.instance.info('SECURITY', 'App locked immediately on pause');
+        setState(() => _locked = true);
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      final DateTime? pausedAt = _backgroundedAt;
+      _backgroundedAt = null;
+      if (pausedAt != null) {
+        final int elapsedSec = DateTime.now().difference(pausedAt).inSeconds;
+        if (_settings.passcodeTimeoutSeconds == 0 ||
+            elapsedSec >= _settings.passcodeTimeoutSeconds) {
+          AppLogger.instance.info(
+            'SECURITY',
+            'App locked on resume (elapsed=${elapsedSec}s, timeout=${_settings.passcodeTimeoutSeconds}s)',
+          );
+          setState(() => _locked = true);
+        }
+      }
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    NativeSecurityService.removeShakeListener(_handleShake);
+    _settings.removeListener(_onSettingsChanged);
     if (_ownsSettings) _settings.dispose();
     if (_ownsFinance) _finance.dispose();
     super.dispose();
@@ -64,6 +138,10 @@ class _DiamondAevumAppState extends State<DiamondAevumApp> {
       animation: _settings,
       builder: (BuildContext context, Widget? _) {
         final bool ready = _settings.isLoaded;
+        final bool showLock = ready &&
+            _settings.onboardingCompleted &&
+            _settings.hasPasscode &&
+            _locked;
 
         return MaterialApp(
           title: 'Diamond Aevum',
@@ -97,22 +175,28 @@ class _DiamondAevumAppState extends State<DiamondAevumApp> {
               ? const Scaffold(
                   body: Center(child: CircularProgressIndicator()),
                 )
-              : !_settings.onboardingCompleted
-                  ? OnboardingWizardScreen(
-                      key: const ValueKey<String>('onboarding-wizard'),
+              : showLock
+                  ? AppLockScreen(
+                      key: const ValueKey<String>('app-lock'),
                       settings: _settings,
-                      finance: _finance,
+                      onUnlocked: () => setState(() => _locked = false),
                     )
-                  : !_settings.notificationPromptSeen
-                      ? NotificationPermissionScreen(
-                          key: const ValueKey<String>('notification-primer'),
-                          settings: _settings,
-                        )
-                      : MainShell(
-                          key: const ValueKey<String>('main-shell'),
+                  : !_settings.onboardingCompleted
+                      ? OnboardingWizardScreen(
+                          key: const ValueKey<String>('onboarding-wizard'),
                           settings: _settings,
                           finance: _finance,
-                        ),
+                        )
+                      : !_settings.notificationPromptSeen
+                          ? NotificationPermissionScreen(
+                              key: const ValueKey<String>('notification-primer'),
+                              settings: _settings,
+                            )
+                          : MainShell(
+                              key: const ValueKey<String>('main-shell'),
+                              settings: _settings,
+                              finance: _finance,
+                            ),
         );
       },
     );

@@ -26,6 +26,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Use Face ID to quickly unlock Diamond-Aevum and protect your financial data.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Select a photo from your library to use as your Diamond-Aevum profile picture.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo with your camera to use as your Diamond-Aevum profile picture.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

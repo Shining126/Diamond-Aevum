@@ -536,7 +536,11 @@ class _CalendarTabState extends State<CalendarTab> {
                   title: tx.note.isNotEmpty ? tx.note : catLabel,
                   subtitle: catLabel,
                   trailing: Text(
-                    '${isIncome ? '+' : '−'}${tx.amount.toStringAsFixed(2)} $currency',
+                    formatPrivateAmount(
+                      '${isIncome ? '+' : '−'}${tx.amount.toStringAsFixed(2)} $currency',
+                      hidden: widget.settings.amountsHidden,
+                      currency: currency,
+                    ),
                     style: tabularAmountStyle(
                       TextStyle(
                         fontWeight: FontWeight.w700,
