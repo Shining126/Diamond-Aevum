@@ -15,7 +15,7 @@
 
 **Diamond-Aevum** is a clean, lightweight, offline-first personal management application designed to track personal finances around your real payday cycle, break down monthly budgets, and keep daily schedules organized directly on your device.
 
-The codebase is open-source under the **Apache License 2.0** — anyone is free to fork, modify, and adapt it to their own workflow. For the full changelog and bug fixes included in this release, see [RELEASE_NOTES_v0.0.3.md](./RELEASE_NOTES_v0.0.3.md).
+The codebase is open-source under the **Apache License 2.0** — anyone is free to fork, modify, and adapt it to their own workflow.
 
 ---
 
@@ -58,7 +58,6 @@ Diamond-Aevum/
 │   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.0.3+5)
 ├── desktop/                      # Reserved workspace for the future Desktop client
 ├── version.json                  # Project-wide version and build metadata
-├── RELEASE_NOTES_v0.0.3.md       # Detailed release notes for v0.0.3
 ├── LICENSE                       # Apache License 2.0
 └── README.md
 ```

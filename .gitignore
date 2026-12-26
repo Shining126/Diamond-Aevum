@@ -3,6 +3,9 @@
 # Cartella di riferimento locale (vecchi progetti, keystore, APK, venv)
 INIT_PROJ/
 
+# Cartella export locale (note di rilascio e file esportati solo in locale)
+mobile/export/
+
 # IDE & Editor
 .idea/
 .vscode/
