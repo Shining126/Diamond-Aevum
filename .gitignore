@@ -23,6 +23,8 @@ desktop.ini
 *.jks
 *.keystore
 keystore.properties
+key.properties
+**/key.properties
 .env
 .env.*
 config.toml
