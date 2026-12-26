@@ -6,6 +6,7 @@ import '../../../core/icons/pixii_icons.dart';
 import '../../../core/models/finance_models.dart';
 import '../../../core/state/finance_controller.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/adaptive_date_picker.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../budget/widgets/category_manager_sheet.dart';
@@ -94,7 +95,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
   }
 
   Future<void> _pickDate() async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showAdaptiveDatePicker(
       context: context,
       initialDate: _date,
       firstDate: DateTime(2000),

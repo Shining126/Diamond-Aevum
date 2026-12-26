@@ -1,9 +1,9 @@
 {
   "@@locale": "es",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.0.1",
+  "appVersionTag": "v0.0.2",
   "navFinance": "Finanzas",
-  "navBudget": "Presupuesto",
+  "navBudget": "Gráfico",
   "navHome": "Inicio",
   "navCalendar": "Calendario",
   "navSettings": "Ajustes",
@@ -101,6 +101,14 @@
     }
   },
   "homeDailyAllowance": "Disponible al día",
+  "homeCycleMovements": "Movimientos del ciclo",
+  "homeNextPaydayLabel": "Próximo cobro",
+  "commonDaysShort": "{days} d",
+  "@commonDaysShort": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
   "homeQuickAddExpense": "Gasto",
   "homeQuickAddIncome": "Ingreso",
   "homeQuickAddEvent": "Evento",
@@ -120,7 +128,7 @@
   "financeNoteHint": "Ej. Supermercado, alquiler, nómina...",
   "financeAllFilter": "Todos",
 
-  "budgetTitle": "Presupuesto",
+  "budgetTitle": "Gráfico",
   "budgetSubtitle": "Distribución de ingresos y gastos del ciclo activo",
   "budgetTabBoth": "Ambos",
   "budgetTabExpenses": "Gastos",
@@ -190,7 +198,7 @@
   "settingsDebugResetCategoriesDone": "Categorías base restauradas",
   "settingsRestartWizard": "Repetir asistente inicial",
   "settingsRestartWizardSub": "Reconfigura perfil, día de cobro y preferencias",
-  "settingsVersionInfo": "Mobile v0.0.1 (build 3) · Autogestión y Finanzas",
+  "settingsVersionInfo": "Mobile v0.0.2 (build 4) · Autogestión y Finanzas",
 
   "presetDiamond": "Zafiro",
   "presetIndigo": "Índigo",

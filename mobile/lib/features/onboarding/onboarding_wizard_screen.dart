@@ -7,6 +7,7 @@ import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
+import '../../core/widgets/adaptive_date_picker.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
 import '../../l10n/app_localizations.dart';
@@ -162,7 +163,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     final DateTime now = DateTime.now();
     final DateTime initial =
         _birthDateDraft ?? DateTime(now.year - 25, now.month, now.day);
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showAdaptiveDatePicker(
       context: context,
       initialDate: initial,
       firstDate: DateTime(1920),
@@ -802,7 +803,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                   tickMarkShape: SliderTickMarkShape.noTickMark,
                   trackShape: const RoundedRectSliderTrackShape(),
                 ),
-                child: Slider(
+                child: Slider.adaptive(
                   value: _incomeAmountDraft.clamp(0, _maxSliderIncome),
                   min: 0,
                   max: _maxSliderIncome,

@@ -6,6 +6,7 @@ import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
+import '../../core/widgets/adaptive_date_picker.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
 import '../../l10n/app_localizations.dart';
@@ -125,6 +126,14 @@ class SettingsTab extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 14),
+                    Text(
+                      l10n.wizardBirthDate,
+                      style: textTheme.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
                     AppleGroupedCard(
                       tintSoft: true,
                       padding: EdgeInsets.zero,
@@ -132,13 +141,13 @@ class SettingsTab extends StatelessWidget {
                         icon: PixiiIcons.cake,
                         iconColor: scheme.onSurface,
                         useMonochromeIcon: true,
-                        title: l10n.wizardBirthDate,
-                        trailingText: birth != null
+                        title: birth != null
                             ? DateFormat.yMMMd(localeName).format(birth!)
                             : l10n.wizardBirthDateSelect,
                         onTap: () async {
                           final DateTime now = DateTime.now();
-                          final DateTime? picked = await showDatePicker(
+                          final DateTime? picked =
+                              await showAdaptiveDatePicker(
                             context: ctx,
                             initialDate: birth ?? DateTime(now.year - 25),
                             firstDate: DateTime(1920),
@@ -326,6 +335,120 @@ class SettingsTab extends StatelessWidget {
                     FilledButton(
                       onPressed: () async {
                         await settings.updateIncomeSetup(paydayDay: payday);
+                        if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                      },
+                      child: Text(l10n.commonSave),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _openEstimatedIncomeDialog(BuildContext context) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    double incomeDraft = settings.estimatedMonthlyIncome.clamp(0, 10000);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (BuildContext sheetCtx) {
+        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
+        final TextTheme textTheme = Theme.of(sheetCtx).textTheme;
+
+        return StatefulBuilder(
+          builder: (BuildContext ctx, StateSetter setLocal) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              EditorialEyebrow(l10n.settingsSectionFinance),
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.settingsEstimatedIncomeRow,
+                                style: textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          '${incomeDraft.round()} ${settings.currencySymbol}',
+                          style: tabularAmountStyle(
+                            textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    SliderTheme(
+                      data: SliderTheme.of(ctx).copyWith(
+                        trackHeight: 6,
+                        activeTrackColor: scheme.onSurface,
+                        inactiveTrackColor: scheme.surfaceContainerHigh,
+                        thumbColor: scheme.onSurface,
+                        overlayColor: scheme.onSurface.withValues(alpha: 0.12),
+                        tickMarkShape: SliderTickMarkShape.noTickMark,
+                        trackShape: const RoundedRectSliderTrackShape(),
+                      ),
+                      child: Slider.adaptive(
+                        value: incomeDraft,
+                        min: 0,
+                        max: 10000,
+                        divisions: 200,
+                        onChanged: (double v) =>
+                            setLocal(() => incomeDraft = v),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            '0 ${settings.currencySymbol}',
+                            style: tabularAmountStyle(
+                              textTheme.labelSmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '10.000 ${settings.currencySymbol}',
+                            style: tabularAmountStyle(
+                              textTheme.labelSmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      onPressed: () async {
+                        await settings.updateIncomeSetup(
+                          estimatedMonthlyIncome: incomeDraft,
+                        );
                         if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
                       },
                       child: Text(l10n.commonSave),
@@ -530,6 +653,16 @@ class SettingsTab extends StatelessWidget {
                 title: l10n.settingsPaydayRow,
                 trailingText: l10n.settingsPaydayValue(settings.paydayDay),
                 onTap: () => _openPaydayDialog(context),
+                showDivider: true,
+              ),
+              AppleListRow(
+                icon: PixiiIcons.finance,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.settingsEstimatedIncomeRow,
+                trailingText:
+                    '${settings.estimatedMonthlyIncome.round()} ${settings.currencySymbol}',
+                onTap: () => _openEstimatedIncomeDialog(context),
                 showDivider: true,
               ),
               AppleListRow(

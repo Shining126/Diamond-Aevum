@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.0.1'**
+  /// **'v0.0.2'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -118,7 +118,7 @@ abstract class AppLocalizations {
   /// No description provided for @navBudget.
   ///
   /// In it, this message translates to:
-  /// **'Budget'**
+  /// **'Grafico'**
   String get navBudget;
 
   /// No description provided for @navHome.
@@ -571,6 +571,24 @@ abstract class AppLocalizations {
   /// **'Disponibile al giorno'**
   String get homeDailyAllowance;
 
+  /// No description provided for @homeCycleMovements.
+  ///
+  /// In it, this message translates to:
+  /// **'Movimenti del ciclo'**
+  String get homeCycleMovements;
+
+  /// No description provided for @homeNextPaydayLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo stipendio'**
+  String get homeNextPaydayLabel;
+
+  /// No description provided for @commonDaysShort.
+  ///
+  /// In it, this message translates to:
+  /// **'{days} gg'**
+  String commonDaysShort(int days);
+
   /// No description provided for @homeQuickAddExpense.
   ///
   /// In it, this message translates to:
@@ -676,7 +694,7 @@ abstract class AppLocalizations {
   /// No description provided for @budgetTitle.
   ///
   /// In it, this message translates to:
-  /// **'Budget'**
+  /// **'Grafico'**
   String get budgetTitle;
 
   /// No description provided for @budgetSubtitle.
@@ -1054,7 +1072,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.0.1 (build 3) · Autogestione & Finanze'**
+  /// **'Mobile v0.0.2 (build 4) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @presetDiamond.

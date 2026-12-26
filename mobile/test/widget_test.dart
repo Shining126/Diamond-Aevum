@@ -48,7 +48,7 @@ void main() {
   });
 
   testWidgets(
-    'v0.0.1+3 mandatory 8-step wizard blocks empty fields, leaves wallet empty, and verifies all tabs',
+    'v0.0.2+4 mandatory 8-step wizard blocks empty fields, leaves wallet empty, and verifies all tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -74,7 +74,7 @@ void main() {
       // Welcome: nessun pulsante Salta / Skip!
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.0.1'), findsOneWidget);
+      expect(find.textContaining('V0.0.2'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();
@@ -186,8 +186,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.byType(CycleColumnChart), findsOneWidget);
 
-      // Budget -> 3 schede (Entrambi | Uscite | Entrate)
-      await tester.tap(find.text('Budget'));
+      // Grafico -> 3 schede (Entrambi | Uscite | Entrate)
+      await tester.tap(find.text('Grafico'));
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Entrambi'), findsOneWidget);
       expect(find.text('Uscite'), findsOneWidget);

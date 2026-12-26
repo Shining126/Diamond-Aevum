@@ -40,16 +40,16 @@ class HomeTab extends StatelessWidget {
 
     final DateTime now = DateTime.now();
     final PaydayCycle cycle = PaydayCycle.forDate(now, settings.paydayDay);
+    final List<FinanceTransaction> cycleTransactions =
+        finance.transactionsInCycle(cycle);
     final double income = finance.totalIncomeInCycle(cycle);
     final double expense = finance.totalExpenseInCycle(cycle);
     final double balance = income - expense;
     final int daysLeft = cycle.daysRemainingFrom(now);
-    final double dailyAllowance =
-        daysLeft > 0 ? (balance > 0 ? balance / daysLeft : 0) : 0;
 
     final List<CalendarEvent> todayEvents = finance.eventsOnDate(now);
     final List<FinanceTransaction> recentTx =
-        finance.transactionsInCycle(cycle).take(4).toList();
+        cycleTransactions.take(4).toList();
 
     final Color incomeCol = AppTheme.incomeColor(scheme.brightness);
     final Color expenseCol = AppTheme.expenseColor(scheme.brightness);
@@ -57,60 +57,58 @@ class HomeTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 124),
       children: <Widget>[
-        // Top bar editoriale: logo a sinistra, stato/profilo a destra
+        // Top bar editoriale: solo icona dell'app a sinistra e profilo a destra
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
             const DiamondAevumLogo(size: 36, showSurfaceTile: true),
-            const SizedBox(width: 8),
-            const Spacer(),
-            if (settings.debugMode) ...<Widget>[
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.paydayAmber.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Text(
-                  'DEBUG',
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: AppTheme.paydayAmber,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (settings.debugMode) ...<Widget>[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.paydayAmber.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Text(
+                      'DEBUG',
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                        color: AppTheme.paydayAmber,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                GestureDetector(
+                  onTap: () => onNavigateToTab(4),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerHigh,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      settings.initials,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-            ],
-            Flexible(
-              flex: 4,
-              child: SoftPillButton(
-                label: cycle.formatRange(localeName),
-                icon: PixiiIcons.payday,
-                onTap: () => onNavigateToTab(0),
-              ),
-            ),
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: () => onNavigateToTab(4),
-              child: Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHigh,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  settings.initials,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: scheme.onSurface,
-                  ),
-                ),
-              ),
+              ],
             ),
           ],
         ),
@@ -167,16 +165,16 @@ class HomeTab extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: _EditorialStatPill(
-                      label: l10n.homeDailyAllowance,
-                      value: '${dailyAllowance.toStringAsFixed(1)} $currency',
+                      label: l10n.homeCycleMovements,
+                      value: '${cycleTransactions.length}',
                       indexTag: '01',
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _EditorialStatPill(
-                      label: l10n.homeDaysToPayday(daysLeft),
-                      value: '$daysLeft gg',
+                      label: l10n.homeNextPaydayLabel,
+                      value: l10n.commonDaysShort(daysLeft),
                       indexTag: '02',
                     ),
                   ),

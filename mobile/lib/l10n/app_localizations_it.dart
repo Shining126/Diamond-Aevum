@@ -13,13 +13,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.0.1';
+  String get appVersionTag => 'v0.0.2';
 
   @override
   String get navFinance => 'Finanza';
 
   @override
-  String get navBudget => 'Budget';
+  String get navBudget => 'Grafico';
 
   @override
   String get navHome => 'Home';
@@ -263,6 +263,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeDailyAllowance => 'Disponibile al giorno';
 
   @override
+  String get homeCycleMovements => 'Movimenti del ciclo';
+
+  @override
+  String get homeNextPaydayLabel => 'Prossimo stipendio';
+
+  @override
+  String commonDaysShort(int days) {
+    return '$days gg';
+  }
+
+  @override
   String get homeQuickAddExpense => 'Spesa';
 
   @override
@@ -315,7 +326,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get financeAllFilter => 'Tutti';
 
   @override
-  String get budgetTitle => 'Budget';
+  String get budgetTitle => 'Grafico';
 
   @override
   String get budgetSubtitle =>
@@ -516,7 +527,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.0.1 (build 3) · Autogestione & Finanze';
+      'Mobile v0.0.2 (build 4) · Autogestione & Finanze';
 
   @override
   String get presetDiamond => 'Zaffiro';

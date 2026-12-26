@@ -1,9 +1,9 @@
 {
   "@@locale": "en",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.0.1",
+  "appVersionTag": "v0.0.2",
   "navFinance": "Finance",
-  "navBudget": "Budget",
+  "navBudget": "Chart",
   "navHome": "Home",
   "navCalendar": "Calendar",
   "navSettings": "Settings",
@@ -101,6 +101,14 @@
     }
   },
   "homeDailyAllowance": "Daily allowance",
+  "homeCycleMovements": "Cycle activity",
+  "homeNextPaydayLabel": "Next payday",
+  "commonDaysShort": "{days} d",
+  "@commonDaysShort": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
   "homeQuickAddExpense": "Expense",
   "homeQuickAddIncome": "Income",
   "homeQuickAddEvent": "Event",
@@ -120,7 +128,7 @@
   "financeNoteHint": "e.g. Groceries, rent, salary...",
   "financeAllFilter": "All",
 
-  "budgetTitle": "Budget",
+  "budgetTitle": "Chart",
   "budgetSubtitle": "Income & expense breakdown for the active cycle",
   "budgetTabBoth": "Both",
   "budgetTabExpenses": "Expenses",
@@ -190,7 +198,7 @@
   "settingsDebugResetCategoriesDone": "Default categories restored",
   "settingsRestartWizard": "Replay initial wizard",
   "settingsRestartWizardSub": "Reconfigure profile, payday and preferences",
-  "settingsVersionInfo": "Mobile v0.0.1 (build 3) · Self-Management & Finance",
+  "settingsVersionInfo": "Mobile v0.0.2 (build 4) · Self-Management & Finance",
 
   "presetDiamond": "Sapphire",
   "presetIndigo": "Indigo",
