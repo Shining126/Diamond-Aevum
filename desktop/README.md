@@ -1,9 +1,7 @@
 # Diamond-Aevum — Desktop
 
-Cartella dedicata esclusivamente allo sviluppo del client **Desktop** (Windows / macOS / Linux), separata dall'app mobile (`../mobile`) e dal backend (`../server`).
+Dedicated workspace for the **Diamond-Aevum Desktop** client (Windows, macOS, Linux), isolated from the mobile application (`../mobile`).
 
-## Stato
-- **Versione:** `0.0.0` (predisposta)
-- **Prossimi passi:** scegliere se inizializzare qui un client dedicato in Flutter Desktop, Tauri o Web/Electron, mantenendo il codice e le dipendenze completamente isolati da `mobile/`.
-
-> Questa directory è progettata per vivere comodamente sia in questo monorepo sia, un domani, come repository Git indipendente (es. tramite `git subtree split`).
+## Status
+- **Version:** `0.0.0` (planned)
+- **Next steps:** initialize the standalone Desktop client here while keeping its dependencies and build configuration completely separate from `mobile/`.

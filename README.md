@@ -21,7 +21,7 @@ The codebase is open-source under the **Apache License 2.0** — anyone is free 
 
 ## Repository Structure
 
-Development is cleanly separated into three independent workspaces (**mobile**, **desktop**, and **server**) with centralized versioning in `version.json`:
+Development is cleanly separated into two independent workspaces (**mobile** and **desktop**) with centralized versioning in `version.json`:
 
 ```text
 Diamond-Aevum/
@@ -57,7 +57,6 @@ Diamond-Aevum/
 │   ├── l10n.yaml                 # Flutter gen-l10n configuration
 │   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.0.3+5)
 ├── desktop/                      # Reserved workspace for the future Desktop client
-├── server/                       # Reserved workspace for the future Backend / Sync server
 ├── version.json                  # Project-wide version and build metadata
 ├── RELEASE_NOTES_v0.0.3.md       # Detailed release notes for v0.0.3
 ├── LICENSE                       # Apache License 2.0
