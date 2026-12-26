@@ -28,6 +28,10 @@ extension UIWindow {
   private var filesChannel: FlutterMethodChannel?
   private var filesBridge: NativeIosFilesBridge?
   private var shakeObserver: NSObjectProtocol?
+  private var resignActiveObserver: NSObjectProtocol?
+  private var becomeActiveObserver: NSObjectProtocol?
+  private var privacyShieldEnabled: Bool = false
+  private var privacyShieldView: UIVisualEffectView?
 
   override func application(
     _ application: UIApplication,
@@ -40,6 +44,47 @@ extension UIWindow {
     if let observer = shakeObserver {
       NotificationCenter.default.removeObserver(observer)
     }
+    if let observer = resignActiveObserver {
+      NotificationCenter.default.removeObserver(observer)
+    }
+    if let observer = becomeActiveObserver {
+      NotificationCenter.default.removeObserver(observer)
+    }
+  }
+
+  private func keyWindow() -> UIWindow? {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    return scenes.flatMap { $0.windows }.first(where: { $0.isKeyWindow })
+      ?? scenes.flatMap { $0.windows }.first
+  }
+
+  private func showPrivacyShield() {
+    guard privacyShieldEnabled, privacyShieldView == nil, let window = keyWindow() else {
+      return
+    }
+    let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterial))
+    blur.frame = window.bounds
+    blur.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    blur.tag = 99421
+
+    let iconConfig = UIImage.SymbolConfiguration(pointSize: 42, weight: .medium)
+    let iconView = UIImageView(image: UIImage(systemName: "lock.shield.fill", withConfiguration: iconConfig))
+    iconView.tintColor = .secondaryLabel
+    iconView.translatesAutoresizingMaskIntoConstraints = false
+    blur.contentView.addSubview(iconView)
+    NSLayoutConstraint.activate([
+      iconView.centerXAnchor.constraint(equalTo: blur.contentView.centerXAnchor),
+      iconView.centerYAnchor.constraint(equalTo: blur.contentView.centerYAnchor),
+    ])
+
+    window.addSubview(blur)
+    privacyShieldView = blur
+  }
+
+  private func hidePrivacyShield() {
+    guard let shield = privacyShieldView else { return }
+    privacyShieldView = nil
+    shield.removeFromSuperview()
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
@@ -193,6 +238,14 @@ extension UIWindow {
               result(success)
             }
           }
+        case "setPrivacyShieldEnabled":
+          let args = call.arguments as? [String: Any]
+          let enabled = args?["enabled"] as? Bool ?? false
+          self.privacyShieldEnabled = enabled
+          if !enabled {
+            self.hidePrivacyShield()
+          }
+          result(nil)
         default:
           result(FlutterMethodNotImplemented)
         }
@@ -208,6 +261,28 @@ extension UIWindow {
         queue: .main
       ) { [weak channel] _ in
         channel?.invokeMethod("onShake", arguments: nil)
+      }
+
+      if let existing = resignActiveObserver {
+        NotificationCenter.default.removeObserver(existing)
+      }
+      resignActiveObserver = NotificationCenter.default.addObserver(
+        forName: UIApplication.willResignActiveNotification,
+        object: nil,
+        queue: .main
+      ) { [weak self] _ in
+        self?.showPrivacyShield()
+      }
+
+      if let existing = becomeActiveObserver {
+        NotificationCenter.default.removeObserver(existing)
+      }
+      becomeActiveObserver = NotificationCenter.default.addObserver(
+        forName: UIApplication.didBecomeActiveNotification,
+        object: nil,
+        queue: .main
+      ) { [weak self] _ in
+        self?.hidePrivacyShield()
       }
     }
 
@@ -470,6 +545,7 @@ private final class NativeIosTabBarPlatformView: NSObject, FlutterPlatformView, 
   private let container: PassthroughTabContainerView
   private let tabBar: UITabBar
   private let channel: FlutterMethodChannel
+  private var lastRawLabels: [String] = []
 
   init(
     frame: CGRect,
@@ -527,6 +603,37 @@ private final class NativeIosTabBarPlatformView: NSObject, FlutterPlatformView, 
     return container
   }
 
+  /// Bilancia simmetricamente le larghezze tipografiche delle coppie speculari
+  /// `(0, 4)` e `(1, 3)` attorno a **Home (2)** usando spazi sottili `\u{2009}`
+  /// racchiusi in word-joiner `\u{2060}` (non rimossi da UIKit): così la capsula
+  /// Liquid Glass di iOS 26 mantiene Home perfettamente centrata sull'asse dello schermo.
+  private func symmetricallyBalancedLabels(_ rawLabels: [String]) -> [String] {
+    guard rawLabels.count == 5 else { return rawLabels }
+    let font = UIFont.systemFont(ofSize: 10.0, weight: .medium)
+    let attrs: [NSAttributedString.Key: Any] = [.font: font]
+    let widths = rawLabels.map { ($0 as NSString).size(withAttributes: attrs).width }
+    let thinSpaceWidth = max(("\u{2009}" as NSString).size(withAttributes: attrs).width, 1.5)
+
+    func padLabel(_ text: String, currentWidth: CGFloat, targetWidth: CGFloat) -> String {
+      let diff = targetWidth - currentWidth
+      guard diff > thinSpaceWidth else { return text }
+      let halfCount = Int(round((diff / 2.0) / thinSpaceWidth))
+      guard halfCount > 0 else { return text }
+      let pad = String(repeating: "\u{2009}", count: halfCount)
+      return "\u{2060}\(pad)\(text)\(pad)\u{2060}"
+    }
+
+    let outerTarget = max(widths[0], widths[4])
+    let innerTarget = max(widths[1], widths[3])
+    return [
+      padLabel(rawLabels[0], currentWidth: widths[0], targetWidth: outerTarget),
+      padLabel(rawLabels[1], currentWidth: widths[1], targetWidth: innerTarget),
+      rawLabels[2],
+      padLabel(rawLabels[3], currentWidth: widths[3], targetWidth: innerTarget),
+      padLabel(rawLabels[4], currentWidth: widths[4], targetWidth: outerTarget),
+    ]
+  }
+
   private func applyParams(_ params: [String: Any]) {
     if let isDark = params["isDark"] as? Bool {
       container.overrideUserInterfaceStyle = isDark ? .dark : .light
@@ -544,11 +651,10 @@ private final class NativeIosTabBarPlatformView: NSObject, FlutterPlatformView, 
     let selectedIndex = params["selectedIndex"] as? Int ?? 0
 
     if !labels.isEmpty {
-      let currentItems = tabBar.items ?? []
-      let needsRebuild =
-        currentItems.count != labels.count
-        || zip(currentItems, labels).contains { $0.0.title != $0.1 }
+      let needsRebuild = lastRawLabels != labels || (tabBar.items?.count ?? 0) != labels.count
       if needsRebuild {
+        lastRawLabels = labels
+        let displayLabels = symmetricallyBalancedLabels(labels)
         var newItems: [UITabBarItem] = []
         for index in 0..<labels.count {
           let symbolName = index < symbols.count ? symbols[index] : "circle"
@@ -557,10 +663,11 @@ private final class NativeIosTabBarPlatformView: NSObject, FlutterPlatformView, 
           let image = UIImage(systemName: symbolName)
           let selectedImage = UIImage(systemName: selectedSymbolName)
           let item = UITabBarItem(
-            title: labels[index],
+            title: displayLabels[index],
             image: image,
             selectedImage: selectedImage
           )
+          item.accessibilityLabel = labels[index]
           item.tag = index
           newItems.append(item)
         }

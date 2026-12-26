@@ -6,6 +6,7 @@ import '../../core/services/native_security_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/apple_surface.dart';
+import '../../core/widgets/biometric_icon.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -33,7 +34,9 @@ String formatPasscodeTimeoutLabel(AppLocalizations l10n, int seconds) {
   };
 }
 
-/// Schermata di sblocco a schermo intero con **PIN a 4 o 6 cifre** + **Face ID / Touch ID / Biometria**.
+/// Schermata di sblocco **a tutto schermo** con **PIN a 4 o 6 cifre** +
+/// sblocco automatico **Face ID / Touch ID / Impronta digitale** all'avvio
+/// e a ogni ritorno in primo piano.
 class AppLockScreen extends StatefulWidget {
   const AppLockScreen({
     super.key,
@@ -48,41 +51,90 @@ class AppLockScreen extends StatefulWidget {
   State<AppLockScreen> createState() => _AppLockScreenState();
 }
 
-class _AppLockScreenState extends State<AppLockScreen> {
+class _AppLockScreenState extends State<AppLockScreen>
+    with WidgetsBindingObserver {
   String _entered = '';
   bool _error = false;
   DeviceSecurityCapabilities _caps = DeviceSecurityCapabilities.unsupported;
-  bool _autoBiometricTried = false;
+  bool _capsLoaded = false;
+  bool _promptedThisForeground = false;
+  bool _bioInFlight = false;
 
   int get _pinLength => widget.settings.passcodeLength;
 
   @override
   void initState() {
     super.initState();
-    _initCapabilities();
+    WidgetsBinding.instance.addObserver(this);
+    _loadCapsAndPromptIfForeground();
   }
 
-  Future<void> _initCapabilities() async {
-    final DeviceSecurityCapabilities caps =
-        await NativeSecurityService.getCapabilities();
-    if (!mounted) return;
-    setState(() => _caps = caps);
-    if (!_autoBiometricTried &&
-        widget.settings.biometricsEnabled &&
-        caps.biometricsAvailable) {
-      _autoBiometricTried = true;
-      await _triggerBiometrics();
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      _promptedThisForeground = false;
+    } else if (state == AppLifecycleState.resumed) {
+      _scheduleAutoBiometricPrompt();
     }
   }
 
+  Future<void> _loadCapsAndPromptIfForeground() async {
+    final DeviceSecurityCapabilities caps =
+        await NativeSecurityService.getCapabilities();
+    if (!mounted) return;
+    setState(() {
+      _caps = caps;
+      _capsLoaded = true;
+    });
+    _scheduleAutoBiometricPrompt();
+  }
+
+  void _scheduleAutoBiometricPrompt() {
+    if (!_capsLoaded || _promptedThisForeground || _bioInFlight) return;
+    if (!widget.settings.biometricsEnabled || !_caps.biometricsAvailable) return;
+
+    final AppLifecycleState? life = WidgetsBinding.instance.lifecycleState;
+    if (life != null && life != AppLifecycleState.resumed) {
+      // L'app è ancora in background (es. blocco attivato su pause):
+      // attenderà automaticamente `resumed` per aprire Face ID / Impronta.
+      return;
+    }
+
+    _promptedThisForeground = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future<void>.delayed(const Duration(milliseconds: 260), () {
+        if (!mounted || _bioInFlight) return;
+        final AppLifecycleState? currentLife =
+            WidgetsBinding.instance.lifecycleState;
+        if (currentLife != null && currentLife != AppLifecycleState.resumed) {
+          _promptedThisForeground = false;
+          return;
+        }
+        _triggerBiometrics();
+      });
+    });
+  }
+
   Future<void> _triggerBiometrics() async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool ok = await NativeSecurityService.authenticate(
-      reason: l10n.securityBiometricReason,
-      cancelLabel: l10n.commonCancel,
-    );
-    if (ok && mounted) {
-      widget.onUnlocked();
+    if (_bioInFlight || !mounted) return;
+    _bioInFlight = true;
+    try {
+      final AppLocalizations l10n = AppLocalizations.of(context);
+      final bool ok = await NativeSecurityService.authenticate(
+        reason: l10n.securityBiometricReason,
+        cancelLabel: l10n.commonCancel,
+      );
+      if (ok && mounted) {
+        widget.onUnlocked();
+      }
+    } finally {
+      _bioInFlight = false;
     }
   }
 
@@ -138,8 +190,8 @@ class _AppLockScreenState extends State<AppLockScreen> {
               children: <Widget>[
                 Column(
                   children: <Widget>[
-                    const SizedBox(height: 18),
-                    const DiamondAevumLogo(size: 62, showSurfaceTile: true),
+                    const SizedBox(height: 22),
+                    const DiamondAevumLogo(size: 64, showSurfaceTile: true),
                     const SizedBox(height: 22),
                     EditorialEyebrow(l10n.securitySectionTitle),
                     const SizedBox(height: 6),
@@ -151,7 +203,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
                         letterSpacing: -0.6,
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 24),
                     _PinDots(
                       length: _pinLength,
                       filledCount: _entered.length,
@@ -174,11 +226,20 @@ class _AppLockScreenState extends State<AppLockScreen> {
                   ],
                 ),
 
-                _PinKeypad(
-                  onDigit: _onDigit,
-                  onBackspace: _onBackspace,
-                  leftActionIcon: showBioBtn ? PixiiIcons.biometric : null,
-                  onLeftAction: showBioBtn ? _triggerBiometrics : null,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _PinKeypad(
+                    onDigit: _onDigit,
+                    onBackspace: _onBackspace,
+                    leftActionWidget: showBioBtn
+                        ? BiometricIcon(
+                            biometryType: _caps.biometryType,
+                            size: 28,
+                            color: scheme.onSurface,
+                          )
+                        : null,
+                    onLeftAction: showBioBtn ? _triggerBiometrics : null,
+                  ),
                 ),
               ],
             ),
@@ -189,27 +250,28 @@ class _AppLockScreenState extends State<AppLockScreen> {
   }
 }
 
-/// Foglio modale obbligatorio per **verificare il codice attuale** prima di
-/// rimuovere o modificare il codice di accesso.
+/// Schermata **a tutto schermo** obbligatoria per verificare il codice attuale
+/// prima di rimuovere o modificare il codice di accesso.
 Future<bool> showPasscodeVerifySheet({
   required BuildContext context,
   required AppSettingsController settings,
   String? titleOverride,
 }) async {
-  final bool? verified = await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (BuildContext sheetCtx) => _PasscodeVerifySheet(
-      settings: settings,
-      titleOverride: titleOverride,
+  final bool? verified =
+      await Navigator.of(context, rootNavigator: true).push<bool>(
+    MaterialPageRoute<bool>(
+      fullscreenDialog: true,
+      builder: (_) => _PasscodeVerifyScreen(
+        settings: settings,
+        titleOverride: titleOverride,
+      ),
     ),
   );
   return verified ?? false;
 }
 
-class _PasscodeVerifySheet extends StatefulWidget {
-  const _PasscodeVerifySheet({
+class _PasscodeVerifyScreen extends StatefulWidget {
+  const _PasscodeVerifyScreen({
     required this.settings,
     this.titleOverride,
   });
@@ -218,10 +280,10 @@ class _PasscodeVerifySheet extends StatefulWidget {
   final String? titleOverride;
 
   @override
-  State<_PasscodeVerifySheet> createState() => _PasscodeVerifySheetState();
+  State<_PasscodeVerifyScreen> createState() => _PasscodeVerifyScreenState();
 }
 
-class _PasscodeVerifySheetState extends State<_PasscodeVerifySheet> {
+class _PasscodeVerifyScreenState extends State<_PasscodeVerifyScreen> {
   String _entered = '';
   bool _error = false;
 
@@ -267,75 +329,98 @@ class _PasscodeVerifySheetState extends State<_PasscodeVerifySheet> {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 6, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            EditorialEyebrow(l10n.securitySectionTitle),
-            const SizedBox(height: 6),
-            Text(
-              widget.titleOverride ?? l10n.securityVerifyCurrentPinTitle,
-              textAlign: TextAlign.center,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.5,
-              ),
-            ),
-            const SizedBox(height: 18),
-            _PinDots(
-              length: _pinLength,
-              filledCount: _entered.length,
-              isError: _error,
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 18,
-              child: _error
-                  ? Text(
-                      l10n.securityPinWrong,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.expenseColor(scheme.brightness),
+    return Scaffold(
+      body: PremiumBackdrop(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Column(
+                  children: <Widget>[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        onPressed: () => Navigator.of(context).pop(false),
+                        icon: Icon(PixiiIcons.close, size: 20),
+                        style: IconButton.styleFrom(
+                          backgroundColor: scheme.surfaceContainerHigh,
+                        ),
                       ),
-                    )
-                  : null,
+                    ),
+                    const SizedBox(height: 16),
+                    const DiamondAevumLogo(size: 56, showSurfaceTile: true),
+                    const SizedBox(height: 20),
+                    EditorialEyebrow(l10n.securitySectionTitle),
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.titleOverride ?? l10n.securityVerifyCurrentPinTitle,
+                      textAlign: TextAlign.center,
+                      style: textTheme.headlineSmall?.copyWith(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.6,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    _PinDots(
+                      length: _pinLength,
+                      filledCount: _entered.length,
+                      isError: _error,
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 20,
+                      child: _error
+                          ? Text(
+                              l10n.securityPinWrong,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.expenseColor(scheme.brightness),
+                              ),
+                            )
+                          : null,
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _PinKeypad(
+                    onDigit: _onDigit,
+                    onBackspace: _onBackspace,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            _PinKeypad(
-              onDigit: _onDigit,
-              onBackspace: _onBackspace,
-              compact: true,
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Foglio modale a 2 step per impostare o modificare il codice di accesso
-/// scegliendo tra **4 cifre** o **6 cifre**.
+/// Schermata **a tutto schermo** a 2 step per impostare o modificare il codice
+/// di accesso scegliendo tra **4 cifre** o **6 cifre**.
 Future<String?> showPasscodeSetupSheet({
   required BuildContext context,
   String? titleOverride,
   int initialLength = 4,
 }) {
-  return showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (BuildContext sheetCtx) => _PasscodeSetupSheet(
-      titleOverride: titleOverride,
-      initialLength: initialLength,
+  return Navigator.of(context, rootNavigator: true).push<String>(
+    MaterialPageRoute<String>(
+      fullscreenDialog: true,
+      builder: (_) => _PasscodeSetupScreen(
+        titleOverride: titleOverride,
+        initialLength: initialLength,
+      ),
     ),
   );
 }
 
-class _PasscodeSetupSheet extends StatefulWidget {
-  const _PasscodeSetupSheet({
+class _PasscodeSetupScreen extends StatefulWidget {
+  const _PasscodeSetupScreen({
     this.titleOverride,
     this.initialLength = 4,
   });
@@ -344,10 +429,10 @@ class _PasscodeSetupSheet extends StatefulWidget {
   final int initialLength;
 
   @override
-  State<_PasscodeSetupSheet> createState() => _PasscodeSetupSheetState();
+  State<_PasscodeSetupScreen> createState() => _PasscodeSetupScreenState();
 }
 
-class _PasscodeSetupSheetState extends State<_PasscodeSetupSheet> {
+class _PasscodeSetupScreenState extends State<_PasscodeSetupScreen> {
   late int _pinLength;
   String _firstPin = '';
   String _current = '';
@@ -410,72 +495,96 @@ class _PasscodeSetupSheetState extends State<_PasscodeSetupSheet> {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 6, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            EditorialEyebrow(l10n.securitySectionTitle),
-            const SizedBox(height: 6),
-            Text(
-              _confirming
-                  ? l10n.securityConfirmPinTitle
-                  : (widget.titleOverride ??
-                      l10n.securityCreatePinDynamic(_pinLength)),
-              textAlign: TextAlign.center,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.5,
-              ),
-            ),
-            if (!_confirming) ...<Widget>[
-              const SizedBox(height: 14),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 260),
-                child: AppleSegmentedControl<int>(
-                  values: const <int>[4, 6],
-                  selected: _pinLength,
-                  labelBuilder: (int len) => l10n.securityPinDigitsOption(len),
-                  onChanged: (int len) {
-                    if (len == _pinLength) return;
-                    setState(() {
-                      _pinLength = len;
-                      _current = '';
-                      _firstPin = '';
-                      _mismatch = false;
-                    });
-                  },
-                ),
-              ),
-            ],
-            const SizedBox(height: 18),
-            _PinDots(
-              length: _pinLength,
-              filledCount: _current.length,
-              isError: _mismatch,
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 18,
-              child: _mismatch
-                  ? Text(
-                      l10n.securityPinMismatch,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.expenseColor(scheme.brightness),
+    return Scaffold(
+      body: PremiumBackdrop(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Column(
+                  children: <Widget>[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(PixiiIcons.close, size: 20),
+                        style: IconButton.styleFrom(
+                          backgroundColor: scheme.surfaceContainerHigh,
+                        ),
                       ),
-                    )
-                  : null,
+                    ),
+                    const SizedBox(height: 12),
+                    const DiamondAevumLogo(size: 56, showSurfaceTile: true),
+                    const SizedBox(height: 18),
+                    EditorialEyebrow(l10n.securitySectionTitle),
+                    const SizedBox(height: 6),
+                    Text(
+                      _confirming
+                          ? l10n.securityConfirmPinTitle
+                          : (widget.titleOverride ??
+                              l10n.securityCreatePinDynamic(_pinLength)),
+                      textAlign: TextAlign.center,
+                      style: textTheme.headlineSmall?.copyWith(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.6,
+                      ),
+                    ),
+                    if (!_confirming) ...<Widget>[
+                      const SizedBox(height: 16),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 260),
+                        child: AppleSegmentedControl<int>(
+                          values: const <int>[4, 6],
+                          selected: _pinLength,
+                          labelBuilder: (int len) =>
+                              l10n.securityPinDigitsOption(len),
+                          onChanged: (int len) {
+                            if (len == _pinLength) return;
+                            setState(() {
+                              _pinLength = len;
+                              _current = '';
+                              _firstPin = '';
+                              _mismatch = false;
+                            });
+                          },
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 22),
+                    _PinDots(
+                      length: _pinLength,
+                      filledCount: _current.length,
+                      isError: _mismatch,
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 20,
+                      child: _mismatch
+                          ? Text(
+                              l10n.securityPinMismatch,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.expenseColor(scheme.brightness),
+                              ),
+                            )
+                          : null,
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _PinKeypad(
+                    onDigit: _onDigit,
+                    onBackspace: _onBackspace,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            _PinKeypad(
-              onDigit: _onDigit,
-              onBackspace: _onBackspace,
-              compact: true,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -581,22 +690,20 @@ class _PinKeypad extends StatelessWidget {
   const _PinKeypad({
     required this.onDigit,
     required this.onBackspace,
-    this.leftActionIcon,
+    this.leftActionWidget,
     this.onLeftAction,
-    this.compact = false,
   });
 
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
-  final IconData? leftActionIcon;
+  final Widget? leftActionWidget;
   final VoidCallback? onLeftAction;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final double keySize = compact ? 64 : 74;
-    final double gap = compact ? 12 : 16;
+    const double keySize = 74;
+    const double gap = 16;
 
     Widget digitButton(String label) {
       return GestureDetector(
@@ -613,7 +720,7 @@ class _PinKeypad extends StatelessWidget {
             label,
             style: tabularAmountStyle(
               TextStyle(
-                fontSize: compact ? 24 : 27,
+                fontSize: 27,
                 fontWeight: FontWeight.w500,
                 color: scheme.onSurface,
               ),
@@ -623,9 +730,9 @@ class _PinKeypad extends StatelessWidget {
       );
     }
 
-    Widget actionButton(IconData? icon, VoidCallback? onTap) {
-      if (icon == null || onTap == null) {
-        return SizedBox(width: keySize, height: keySize);
+    Widget actionButton(Widget? child, VoidCallback? onTap) {
+      if (child == null || onTap == null) {
+        return const SizedBox(width: keySize, height: keySize);
       }
       return GestureDetector(
         onTap: onTap,
@@ -634,7 +741,7 @@ class _PinKeypad extends StatelessWidget {
           height: keySize,
           alignment: Alignment.center,
           decoration: const BoxDecoration(shape: BoxShape.circle),
-          child: Icon(icon, size: 24, color: scheme.onSurface),
+          child: child,
         ),
       );
     }
@@ -646,43 +753,46 @@ class _PinKeypad extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             digitButton('1'),
-            SizedBox(width: gap),
+            const SizedBox(width: gap),
             digitButton('2'),
-            SizedBox(width: gap),
+            const SizedBox(width: gap),
             digitButton('3'),
           ],
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             digitButton('4'),
-            SizedBox(width: gap),
+            const SizedBox(width: gap),
             digitButton('5'),
-            SizedBox(width: gap),
+            const SizedBox(width: gap),
             digitButton('6'),
           ],
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             digitButton('7'),
-            SizedBox(width: gap),
+            const SizedBox(width: gap),
             digitButton('8'),
-            SizedBox(width: gap),
+            const SizedBox(width: gap),
             digitButton('9'),
           ],
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            actionButton(leftActionIcon, onLeftAction),
-            SizedBox(width: gap),
+            actionButton(leftActionWidget, onLeftAction),
+            const SizedBox(width: gap),
             digitButton('0'),
-            SizedBox(width: gap),
-            actionButton(PixiiIcons.backspace, onBackspace),
+            const SizedBox(width: gap),
+            actionButton(
+              Icon(PixiiIcons.backspace, size: 24, color: scheme.onSurface),
+              onBackspace,
+            ),
           ],
         ),
       ],

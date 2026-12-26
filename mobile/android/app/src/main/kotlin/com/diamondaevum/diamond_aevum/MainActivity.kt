@@ -19,6 +19,7 @@ import android.os.CancellationSignal
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.Log
+import android.view.WindowManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -176,6 +177,17 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                     val reason = call.argument<String>("reason") ?: "Unlock Diamond-Aevum"
                     val cancelLabel = call.argument<String>("cancelLabel") ?: "Cancel"
                     authenticateBiometric(reason, cancelLabel, result)
+                }
+                "setPrivacyShieldEnabled" -> {
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    runOnUiThread {
+                        if (enabled) {
+                            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        } else {
+                            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        }
+                    }
+                    result.success(null)
                 }
                 else -> result.notImplemented()
             }

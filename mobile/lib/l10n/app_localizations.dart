@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.1.0'**
+  /// **'v0.1.1'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -1204,7 +1204,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.1.0 (build 7) · Autogestione & Finanze'**
+  /// **'Mobile v0.1.1 (build 8) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionPro.
@@ -1438,7 +1438,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdatesChannel.
   ///
   /// In it, this message translates to:
-  /// **'Canale stabile · Build 7'**
+  /// **'Canale stabile · Build 8'**
   String get settingsUpdatesChannel;
 
   /// No description provided for @wizardStepPasscodeTitle.

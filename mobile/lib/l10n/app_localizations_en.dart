@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.1.0';
+  String get appVersionTag => 'v0.1.1';
 
   @override
   String get navFinance => 'Finance';
@@ -597,7 +597,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.1.0 (build 7) · Self-Management & Finance';
+      'Mobile v0.1.1 (build 8) · Self-Management & Finance';
 
   @override
   String get settingsSectionPro => 'PRO';
@@ -727,7 +727,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsUpdatesRowSub => 'Check for new releases on Android';
 
   @override
-  String get settingsUpdatesChannel => 'Stable channel · Build 7';
+  String get settingsUpdatesChannel => 'Stable channel · Build 8';
 
   @override
   String get wizardStepPasscodeTitle => 'Protect with a passcode';

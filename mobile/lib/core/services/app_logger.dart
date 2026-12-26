@@ -177,7 +177,7 @@ class AppLogger extends ChangeNotifier {
   String exportAsText() {
     final StringBuffer sb = StringBuffer()
       ..writeln('=== Diamond-Aevum Diagnostic Logs ===')
-      ..writeln('App Version: v0.1.0 (build 7)')
+      ..writeln('App Version: v0.1.1 (build 8)')
       ..writeln('Platform: ${defaultTargetPlatform.name}')
       ..writeln('Generated: ${DateTime.now().toIso8601String()}')
       ..writeln('Entries: ${_entries.length}')

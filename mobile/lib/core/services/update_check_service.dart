@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,15 +14,30 @@ import '../widgets/apple_surface.dart';
 import '../widgets/diamond_aevum_logo.dart';
 import 'app_logger.dart';
 
-/// Gestisce il controllo aggiornamenti all'avvio e il prompt nativo in base
-/// alla piattaforma e al canale di distribuzione:
-/// - **iOS**: prompt di sistema (`CupertinoAlertDialog`) con solo pulsante `OK`
-///   (al momento a scopo illustrativo).
+class RemoteVersionInfo {
+  const RemoteVersionInfo({
+    required this.version,
+    required this.buildNumber,
+  });
+
+  final String version;
+  final int buildNumber;
+}
+
+/// Gestisce il controllo aggiornamenti reale contro `version.json` sul repository
+/// e mostra il prompt nativo SOLO quando è effettivamente disponibile una versione
+/// più recente rispetto a quella installata (oppure su richiesta in Modalità Debug):
+/// - **iOS**: prompt di sistema (`CupertinoAlertDialog`) con solo pulsante `OK`.
 /// - **Android `playstore`**: prompt di sistema (`AlertDialog`) con solo pulsante `OK`
 ///   e nessuna voce "Aggiornamenti app" nelle Impostazioni.
 /// - **Android `standalone`**: download e aggiornamento diretto in-app (illustrativo).
 class UpdateCheckService {
   UpdateCheckService._();
+
+  static const String kCurrentVersion = '0.1.1';
+  static const int kCurrentBuildNumber = 8;
+  static const String _versionJsonUrl =
+      'https://raw.githubusercontent.com/Shining126/Diamond-Aevum/main/version.json';
 
   static bool _startupChecked = false;
 
@@ -27,7 +45,73 @@ class UpdateCheckService {
     _startupChecked = false;
   }
 
+  /// Confronta `remoteVersion` / `remoteBuild` con la versione installata.
+  static bool isRemoteNewer({
+    required String remoteVersion,
+    required int remoteBuild,
+    String localVersion = kCurrentVersion,
+    int localBuild = kCurrentBuildNumber,
+  }) {
+    final List<int> r = _parseSemver(remoteVersion);
+    final List<int> l = _parseSemver(localVersion);
+    for (int i = 0; i < 3; i++) {
+      if (r[i] > l[i]) return true;
+      if (r[i] < l[i]) return false;
+    }
+    return remoteBuild > localBuild;
+  }
+
+  static List<int> _parseSemver(String raw) {
+    final String cleaned = raw.trim().replaceFirst(RegExp(r'^v'), '').split('-').first;
+    final List<String> parts = cleaned.split('.');
+    return List<int>.generate(
+      3,
+      (int i) => i < parts.length ? (int.tryParse(parts[i]) ?? 0) : 0,
+    );
+  }
+
+  /// Legge `version.json` da GitHub (timeout 4s). Restituisce `null` se offline.
+  static Future<RemoteVersionInfo?> fetchRemoteVersion() async {
+    if (kIsWeb) return null;
+    final HttpClient client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 4);
+    try {
+      final HttpClientRequest req =
+          await client.getUrl(Uri.parse(_versionJsonUrl));
+      req.headers.set(HttpHeaders.userAgentHeader, 'Diamond-Aevum/$kCurrentVersion');
+      final HttpClientResponse res =
+          await req.close().timeout(const Duration(seconds: 4));
+      if (res.statusCode != 200) return null;
+      final String body = await res.transform(utf8.decoder).join();
+      final Object? decoded = jsonDecode(body);
+      if (decoded is! Map<String, dynamic>) return null;
+      final Map<String, dynamic>? components =
+          decoded['components'] as Map<String, dynamic>?;
+      final Map<String, dynamic>? mobile =
+          components?['mobile'] as Map<String, dynamic>?;
+      final String remoteVersion = (mobile?['version'] as String?) ??
+          (decoded['version'] as String?) ??
+          '';
+      final int remoteBuild = (decoded['buildNumber'] as num?)?.toInt() ?? 0;
+      if (remoteVersion.isEmpty) return null;
+      return RemoteVersionInfo(
+        version: remoteVersion,
+        buildNumber: remoteBuild,
+      );
+    } catch (e) {
+      AppLogger.instance.info(
+        'UPDATES',
+        'Remote version check skipped/offline: $e',
+      );
+      return null;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
   /// Eseguito una volta per sessione all'ingresso in `MainShell`.
+  /// Mostra il prompt di aggiornamento SOLO se è davvero disponibile una
+  /// versione più recente rispetto a `0.1.1+8`.
   static Future<void> checkOnStartup(
     BuildContext context,
     AppSettingsController settings,
@@ -35,22 +119,33 @@ class UpdateCheckService {
     if (_startupChecked) return;
     _startupChecked = true;
 
-    final bool isIos = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
-    final bool isAndroid =
-        !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final AndroidDistributionChannel channel =
         settings.effectiveAndroidDistribution;
+    final bool isAndroid =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
     AppLogger.instance.info(
       'UPDATES',
-      'Startup update check: platform=${defaultTargetPlatform.name}, androidChannel=${channel.name}, autoCheck=${settings.autoCheckUpdates}',
+      'Startup check: local=$kCurrentVersion+$kCurrentBuildNumber, platform=${defaultTargetPlatform.name}, androidChannel=${channel.name}',
     );
 
-    // Su iOS (a scopo illustrativo) e su Android Play Store mostriamo il prompt
-    // informativo di sistema con solo "OK".
-    if (isIos || (isAndroid && settings.isPlayStoreBuild)) {
-      await Future<void>.delayed(const Duration(milliseconds: 550));
-      if (!context.mounted) return;
+    if (isAndroid && !settings.isPlayStoreBuild && !settings.autoCheckUpdates) {
+      return;
+    }
+
+    final RemoteVersionInfo? remote = await fetchRemoteVersion();
+    if (remote == null || !context.mounted) return;
+
+    final bool hasUpdate = isRemoteNewer(
+      remoteVersion: remote.version,
+      remoteBuild: remote.buildNumber,
+    );
+    AppLogger.instance.info(
+      'UPDATES',
+      'Remote=${remote.version}+${remote.buildNumber} -> updateAvailable=$hasUpdate',
+    );
+
+    if (hasUpdate && context.mounted) {
       await showUpdatePrompt(context, settings);
     }
   }
@@ -67,7 +162,7 @@ class UpdateCheckService {
     if (isIos) {
       AppLogger.instance.info(
         'UPDATES',
-        'Showing illustrative iOS system update prompt (OK only)',
+        'Showing iOS system update prompt (OK only)',
       );
       await showCupertinoDialog<void>(
         context: context,
@@ -95,7 +190,7 @@ class UpdateCheckService {
     if (settings.isPlayStoreBuild) {
       AppLogger.instance.info(
         'UPDATES',
-        'Showing illustrative Android Play Store update prompt (OK only)',
+        'Showing Android Play Store update prompt (OK only)',
       );
       await showDialog<void>(
         context: context,
@@ -119,7 +214,7 @@ class UpdateCheckService {
     // Android Standalone (versione scaricata online): download & aggiornamento diretto
     AppLogger.instance.info(
       'UPDATES',
-      'Showing illustrative Android Standalone direct update sheet',
+      'Showing Android Standalone direct update sheet',
     );
     await _showStandaloneUpdateSheet(context);
   }

@@ -17,6 +17,7 @@ import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/adaptive_date_picker.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
+import '../../core/widgets/biometric_icon.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
@@ -1914,6 +1915,11 @@ class _SettingsTabState extends State<SettingsTab>
                   _securityCaps.biometricsAvailable)
                 AppleListRow(
                   icon: PixiiIcons.biometric,
+                  leadingIcon: BiometricIcon(
+                    biometryType: _securityCaps.biometryType,
+                    size: 19,
+                    color: scheme.onSurface,
+                  ),
                   iconColor: scheme.onSurface,
                   useMonochromeIcon: true,
                   title: _biometricLabel(l10n),

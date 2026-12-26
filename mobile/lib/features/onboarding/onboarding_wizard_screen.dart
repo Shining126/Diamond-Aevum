@@ -3,12 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/icons/pixii_icons.dart';
 import '../../core/models/finance_models.dart';
+import '../../core/services/native_security_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/adaptive_date_picker.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
+import '../../core/widgets/biometric_icon.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
@@ -55,6 +58,8 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   late String _incomeSourceDraft;
   late double _incomeAmountDraft;
   int? _paydayDraft;
+  DeviceSecurityCapabilities _securityCaps =
+      DeviceSecurityCapabilities.unsupported;
 
   static const List<({String symbol, String code})> _currencies =
       <({String symbol, String code})>[
@@ -76,6 +81,49 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     _incomeSourceDraft = s.mainIncomeSource;
     _incomeAmountDraft = s.estimatedMonthlyIncome.clamp(0, _maxSliderIncome);
     _paydayDraft = s.onboardingCompleted ? s.paydayDay : null;
+    NativeSecurityService.getCapabilities().then((
+      DeviceSecurityCapabilities caps,
+    ) {
+      if (mounted) setState(() => _securityCaps = caps);
+    });
+  }
+
+  String _biometricLabel(AppLocalizations l10n) {
+    return switch (_securityCaps.biometryType) {
+      'faceId' => 'Face ID',
+      'touchId' => 'Touch ID',
+      'fingerprint' => l10n.securityFingerprintLabel,
+      _ => l10n.securityBiometricLabel,
+    };
+  }
+
+  Future<void> _toggleWizardBiometrics(BuildContext context, bool enable) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    if (!enable) {
+      await widget.settings.setBiometricsEnabled(false);
+      if (mounted) setState(() {});
+      return;
+    }
+    final DeviceSecurityCapabilities fresh =
+        await NativeSecurityService.getCapabilities();
+    if (mounted) setState(() => _securityCaps = fresh);
+    if (!context.mounted) return;
+    if (!fresh.biometricsAvailable || !fresh.biometricsEnrolled) {
+      showAppToast(
+        context,
+        l10n.securityBiometricNotEnrolledToast,
+        icon: PixiiIcons.biometric,
+      );
+      return;
+    }
+    final bool ok = await NativeSecurityService.authenticate(
+      reason: l10n.securityBiometricReason,
+      cancelLabel: l10n.commonCancel,
+    );
+    if (ok) {
+      await widget.settings.setBiometricsEnabled(true);
+      if (mounted) setState(() {});
+    }
   }
 
   @override
@@ -1209,25 +1257,54 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
           const SizedBox(height: 14),
           AppleGroupedCard(
             padding: EdgeInsets.zero,
-            child: AppleListRow(
-              icon: PixiiIcons.clock,
-              iconColor: scheme.onSurface,
-              useMonochromeIcon: true,
-              title: l10n.securityTimeoutRow,
-              trailingText: formatPasscodeTimeoutLabel(
-                l10n,
-                widget.settings.passcodeTimeoutSeconds,
-              ),
-              onTap: () async {
-                final int? picked = await showPasscodeTimeoutSheet(
-                  context: context,
-                  currentSeconds: widget.settings.passcodeTimeoutSeconds,
-                );
-                if (picked != null) {
-                  await widget.settings.setPasscodeTimeoutSeconds(picked);
-                  if (mounted) setState(() {});
-                }
-              },
+            child: Column(
+              children: <Widget>[
+                AppleListRow(
+                  icon: PixiiIcons.clock,
+                  iconColor: scheme.onSurface,
+                  useMonochromeIcon: true,
+                  title: l10n.securityTimeoutRow,
+                  trailingText: formatPasscodeTimeoutLabel(
+                    l10n,
+                    widget.settings.passcodeTimeoutSeconds,
+                  ),
+                  showDivider: _securityCaps.biometricsSupported ||
+                      _securityCaps.biometricsAvailable,
+                  onTap: () async {
+                    final int? picked = await showPasscodeTimeoutSheet(
+                      context: context,
+                      currentSeconds: widget.settings.passcodeTimeoutSeconds,
+                    );
+                    if (picked != null) {
+                      await widget.settings.setPasscodeTimeoutSeconds(picked);
+                      if (mounted) setState(() {});
+                    }
+                  },
+                ),
+                if (_securityCaps.biometricsSupported ||
+                    _securityCaps.biometricsAvailable)
+                  AppleListRow(
+                    icon: PixiiIcons.biometric,
+                    leadingIcon: BiometricIcon(
+                      biometryType: _securityCaps.biometryType,
+                      size: 19,
+                      color: scheme.onSurface,
+                    ),
+                    iconColor: scheme.onSurface,
+                    useMonochromeIcon: true,
+                    title: _biometricLabel(l10n),
+                    subtitle: l10n.securityBiometricSub,
+                    trailing: Switch.adaptive(
+                      value: widget.settings.biometricsEnabled,
+                      onChanged: (bool v) =>
+                          _toggleWizardBiometrics(context, v),
+                    ),
+                    onTap: () => _toggleWizardBiometrics(
+                      context,
+                      !widget.settings.biometricsEnabled,
+                    ),
+                  ),
+              ],
             ),
           ),
         ],

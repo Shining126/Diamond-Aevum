@@ -14,7 +14,7 @@ Future<void> main() async {
   await AppLogger.instance.init();
   AppLogger.instance.info(
     'APP',
-    'Launch Diamond-Aevum v0.1.0+7 on ${defaultTargetPlatform.name}',
+    'Launch Diamond-Aevum v0.1.1+8 on ${defaultTargetPlatform.name}',
   );
 
   FlutterError.onError = (FlutterErrorDetails details) {

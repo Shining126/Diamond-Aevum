@@ -208,6 +208,7 @@ class AppleListRow extends StatelessWidget {
     required this.icon,
     required this.iconColor,
     required this.title,
+    this.leadingIcon,
     this.subtitle,
     this.trailingText,
     this.trailing,
@@ -217,6 +218,7 @@ class AppleListRow extends StatelessWidget {
   });
 
   final IconData icon;
+  final Widget? leadingIcon;
   final Color iconColor;
   final String title;
   final String? subtitle;
@@ -252,7 +254,8 @@ class AppleListRow extends StatelessWidget {
                     color: badgeBg,
                     borderRadius: BorderRadius.circular(11),
                   ),
-                  child: Icon(icon, size: 18, color: effectiveIconColor),
+                  child: leadingIcon ??
+                      Icon(icon, size: 18, color: effectiveIconColor),
                 ),
                 const SizedBox(width: 13),
                 Expanded(

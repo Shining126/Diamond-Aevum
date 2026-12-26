@@ -11,6 +11,7 @@ import 'package:diamond_aevum/core/models/avatar_presets.dart';
 import 'package:diamond_aevum/core/models/finance_models.dart';
 import 'package:diamond_aevum/core/services/app_logger.dart';
 import 'package:diamond_aevum/core/services/data_transfer_service.dart';
+import 'package:diamond_aevum/core/services/update_check_service.dart';
 import 'package:diamond_aevum/core/state/app_settings_controller.dart';
 import 'package:diamond_aevum/core/state/finance_controller.dart';
 import 'package:diamond_aevum/core/utils/payday_cycle.dart';
@@ -121,6 +122,45 @@ void main() {
     expect(exported, contains('[ERROR] [TEST] Sample diagnostic error'));
   });
 
+  test('UpdateCheckService only triggers update when remote version/build is strictly newer', () {
+    expect(
+      UpdateCheckService.isRemoteNewer(
+        remoteVersion: '0.1.1',
+        remoteBuild: 8,
+        localVersion: '0.1.1',
+        localBuild: 8,
+      ),
+      isFalse,
+    );
+    expect(
+      UpdateCheckService.isRemoteNewer(
+        remoteVersion: '0.1.0',
+        remoteBuild: 7,
+        localVersion: '0.1.1',
+        localBuild: 8,
+      ),
+      isFalse,
+    );
+    expect(
+      UpdateCheckService.isRemoteNewer(
+        remoteVersion: '0.1.2',
+        remoteBuild: 9,
+        localVersion: '0.1.1',
+        localBuild: 8,
+      ),
+      isTrue,
+    );
+    expect(
+      UpdateCheckService.isRemoteNewer(
+        remoteVersion: '0.1.1',
+        remoteBuild: 9,
+        localVersion: '0.1.1',
+        localBuild: 8,
+      ),
+      isTrue,
+    );
+  });
+
   test('CSV and Excel (.xlsx) export & import round-trip cleanly without duplicates', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final FinanceController source = FinanceController();
@@ -185,7 +225,7 @@ void main() {
   });
 
   testWidgets(
-    'v0.1.0+7 9-step wizard (optional PIN), notifications, Security, Export/Import, and all tabs',
+    'v0.1.1+8 9-step wizard (optional PIN & biometrics), notifications, Security, Export/Import, and all tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -228,7 +268,7 @@ void main() {
       // Welcome: nessun pulsante Salta / Skip
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.1.0'), findsOneWidget);
+      expect(find.textContaining('V0.1.1'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();

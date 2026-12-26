@@ -1,7 +1,7 @@
 {
   "@@locale": "it",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.1.0",
+  "appVersionTag": "v0.1.1",
   "navFinance": "Finanza",
   "navBudget": "Grafico",
   "navHome": "Home",
@@ -231,7 +231,7 @@
   "settingsDebugResetCategoriesDone": "Categorie predefinite ripristinate",
   "settingsRestartWizard": "Riapri wizard iniziale",
   "settingsRestartWizardSub": "Riconfigura profilo, stipendio e preferenze",
-  "settingsVersionInfo": "Mobile v0.1.0 (build 7) · Autogestione & Finanze",
+  "settingsVersionInfo": "Mobile v0.1.1 (build 8) · Autogestione & Finanze",
 
   "settingsSectionPro": "PRO",
   "settingsProServerRow": "Account & Server personale",
@@ -274,7 +274,7 @@
   "settingsUpdatesSection": "Aggiornamenti",
   "settingsUpdatesRow": "Aggiornamenti app",
   "settingsUpdatesRowSub": "Controlla nuove versioni su Android",
-  "settingsUpdatesChannel": "Canale stabile · Build 7",
+  "settingsUpdatesChannel": "Canale stabile · Build 8",
 
   "wizardStepPasscodeTitle": "Proteggi con un codice",
   "wizardStepPasscodeSubtitle": "Puoi impostare subito un codice di accesso a 4 o 6 cifre oppure configurarlo più tardi in Sicurezza.",

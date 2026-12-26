@@ -47,6 +47,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
 
   bool _locked = false;
   bool _initialLockEvaluated = false;
+  bool? _lastPrivacyShieldState;
   DateTime? _backgroundedAt;
 
   @override
@@ -71,10 +72,23 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     if (_settings.isLoaded && !_initialLockEvaluated) {
       _evaluateInitialLock();
     }
+    _syncPrivacyShield();
+  }
+
+  void _syncPrivacyShield() {
+    if (!_settings.isLoaded) return;
+    final bool shouldShield = _settings.onboardingCompleted &&
+        _settings.hasPasscode &&
+        _settings.passcodeTimeoutSeconds == 0;
+    if (_lastPrivacyShieldState != shouldShield) {
+      _lastPrivacyShieldState = shouldShield;
+      NativeSecurityService.setPrivacyShieldEnabled(shouldShield);
+    }
   }
 
   void _evaluateInitialLock() {
     _initialLockEvaluated = true;
+    _syncPrivacyShield();
     if (_settings.onboardingCompleted && _settings.hasPasscode && !_locked) {
       if (mounted) {
         setState(() => _locked = true);
@@ -94,14 +108,25 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!_settings.onboardingCompleted || !_settings.hasPasscode) return;
-    if (NativeFileService.isExternalFlowActive ||
+    if (NativeSecurityService.isAuthenticating ||
+        NativeFileService.isExternalFlowActive ||
         NativePermissionsService.isRequestingPermission) {
       return;
     }
 
-    if (state == AppLifecycleState.paused) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      if (_settings.passcodeTimeoutSeconds == 0 && !_locked) {
+        _backgroundedAt ??= DateTime.now();
+        AppLogger.instance.info(
+          'SECURITY',
+          'App locked immediately on ${state.name}',
+        );
+        setState(() => _locked = true);
+      }
+    } else if (state == AppLifecycleState.paused) {
       _backgroundedAt = DateTime.now();
-      if (_settings.passcodeTimeoutSeconds == 0) {
+      if (_settings.passcodeTimeoutSeconds == 0 && !_locked) {
         AppLogger.instance.info('SECURITY', 'App locked immediately on pause');
         setState(() => _locked = true);
       }
@@ -116,7 +141,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
             'SECURITY',
             'App locked on resume (elapsed=${elapsedSec}s, timeout=${_settings.passcodeTimeoutSeconds}s)',
           );
-          setState(() => _locked = true);
+          if (!_locked) setState(() => _locked = true);
         }
       }
     }

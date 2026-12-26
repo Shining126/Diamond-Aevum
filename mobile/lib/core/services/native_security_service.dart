@@ -51,6 +51,10 @@ class NativeSecurityService {
       MethodChannel('diamond_aevum/security');
   static final List<VoidCallback> _shakeListeners = <VoidCallback>[];
   static bool _handlerRegistered = false;
+  static int _activeAuthCount = 0;
+
+  /// `true` mentre è attivo il prompt di sistema Face ID / Touch ID / BiometricPrompt.
+  static bool get isAuthenticating => _activeAuthCount > 0;
 
   static void _ensureHandler() {
     if (_handlerRegistered) return;
@@ -114,10 +118,24 @@ class NativeSecurityService {
     }
   }
 
+  static Future<void> setPrivacyShieldEnabled(bool enabled) async {
+    try {
+      await _channel.invokeMethod<void>(
+        'setPrivacyShieldEnabled',
+        <String, Object>{'enabled': enabled},
+      );
+    } on MissingPluginException {
+      // Ignora su piattaforme di test
+    } on PlatformException {
+      // Ignora
+    }
+  }
+
   static Future<bool> authenticate({
     required String reason,
     required String cancelLabel,
   }) async {
+    _activeAuthCount++;
     try {
       AppLogger.instance.info('BIOMETRICS', 'Prompting biometric authentication');
       final bool? ok = await _channel.invokeMethod<bool>(
@@ -138,6 +156,8 @@ class NativeSecurityService {
         'authenticate PlatformException: ${e.code} ${e.message}',
       );
       return false;
+    } finally {
+      _activeAuthCount--;
     }
   }
 }
