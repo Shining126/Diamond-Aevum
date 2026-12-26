@@ -64,6 +64,9 @@ class PixiiIcons {
   static IconData get gallery => CupertinoIcons.photo;
   static IconData get author => CupertinoIcons.person_crop_circle;
   static IconData get license => CupertinoIcons.doc_text;
+  static IconData get server => CupertinoIcons.desktopcomputer;
+  static IconData get receiptScan => CupertinoIcons.doc_text_viewfinder;
+  static IconData get budgetGoal => CupertinoIcons.gauge;
 
   /// Catalogo icone selezionabili dall'utente per le categorie Entrate / Uscite.
   static final Map<String, IconData> categoryIcons = <String, IconData>{

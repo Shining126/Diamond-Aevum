@@ -13,7 +13,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.0.3';
+  String get appVersionTag => 'v0.0.4';
 
   @override
   String get navFinance => 'Finanzas';
@@ -389,6 +389,47 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay ingresos registrados en este ciclo.';
 
   @override
+  String get budgetPageTitle => 'Presupuesto';
+
+  @override
+  String get budgetPeriodCycle => 'Ciclo de cobro';
+
+  @override
+  String get budgetPeriodMonth => 'Mes';
+
+  @override
+  String get budgetOverallTitle => 'Resumen de presupuesto';
+
+  @override
+  String get budgetEmptyHint =>
+      'Toca una categoría abajo para fijar el límite de gasto que deseas mantener.';
+
+  @override
+  String budgetRemainingLabel(String amount) {
+    return 'Restantes $amount';
+  }
+
+  @override
+  String budgetExceededLabel(String amount) {
+    return 'Presupuesto superado en $amount';
+  }
+
+  @override
+  String get budgetCategoriesHeader => 'Límites por categoría';
+
+  @override
+  String get budgetLimitAmountLabel => 'Límite de gasto';
+
+  @override
+  String get budgetRemoveLimit => 'Quitar límite';
+
+  @override
+  String get budgetNoLimitSet => 'Sin límite';
+
+  @override
+  String get budgetTapToSetLimit => 'Toca para fijar un presupuesto';
+
+  @override
   String get calendarTitle => 'Calendario';
 
   @override
@@ -555,13 +596,66 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.0.3 (build 5) · Autogestión y Finanzas';
+      'Mobile v0.0.4 (build 6) · Autogestión y Finanzas';
+
+  @override
+  String get settingsSectionPro => 'PRO';
+
+  @override
+  String get settingsProServerRow => 'Cuenta y Servidor personal';
+
+  @override
+  String get settingsProServerRowSub =>
+      'Conecta un servidor personal para sincronización y copias';
+
+  @override
+  String get settingsProServerSubtitle =>
+      'Vincula tu cuenta a un servidor propio para sincronizar tus datos y copias de seguridad.';
+
+  @override
+  String get settingsProServerUrlLabel => 'URL del servidor';
+
+  @override
+  String get settingsProServerTokenLabel => 'Cuenta / Token';
+
+  @override
+  String get settingsProAiRow => 'Escaneo de recibos IA';
+
+  @override
+  String get settingsProAiRowSub =>
+      'API Key gratuita de Gemini, Claude o ChatGPT';
+
+  @override
+  String get settingsProAiSubtitle =>
+      'Detecta automáticamente importe, fecha y categoría en tus recibos usando tu propia clave API.';
+
+  @override
+  String get settingsProAiFreeBadge => 'API gratis';
+
+  @override
+  String get settingsProAiGeminiDesc =>
+      'Soporte de API Key gratuita para lectura de recibos';
+
+  @override
+  String get settingsProAiClaudeDesc =>
+      'Reconocimiento de recibos con tu clave API personal';
+
+  @override
+  String get settingsProAiChatGptDesc =>
+      'Extracción automática de gastos con tu clave API';
+
+  @override
+  String get settingsProAiApiKeyLabel => 'Clave API (vista previa)';
+
+  @override
+  String get settingsProUnavailableNotice =>
+      'Función PRO aún no disponible: llegará en una próxima actualización.';
 
   @override
   String get settingsSectionCalendar => 'Calendario';
 
   @override
-  String get settingsCalendarSyncRow => 'Sincronización de cuentas';
+  String get settingsCalendarSyncRow => 'Cuentas de calendario';
 
   @override
   String get settingsCalendarSyncRowSub => 'Conecta tus calendarios externos';
@@ -633,7 +727,73 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsUpdatesRowSub => 'Comprobar nuevas versiones en Android';
 
   @override
-  String get settingsUpdatesChannel => 'Canal estable · Build 5';
+  String get settingsUpdatesChannel => 'Canal estable · Build 6';
+
+  @override
+  String get settingsThemePaletteLabel => 'Tema de color';
+
+  @override
+  String get settingsThemesLightGroup => 'Temas claros';
+
+  @override
+  String get settingsThemesDarkGroup => 'Temas oscuros';
+
+  @override
+  String get themeDefault => 'Predeterminado';
+
+  @override
+  String get themeClassicWhite => 'Classic White';
+
+  @override
+  String get themeClassicDark => 'Classic Dark';
+
+  @override
+  String get themeLightPorcelain => 'Porcelana';
+
+  @override
+  String get themeLightGlacier => 'Glaciar';
+
+  @override
+  String get themeLightCashmere => 'Cashmere';
+
+  @override
+  String get themeLightRoseQuartz => 'Cuarzo';
+
+  @override
+  String get themeLightBotanical => 'Salvia';
+
+  @override
+  String get themeLightBordeaux => 'Marfil';
+
+  @override
+  String get themeLightPeachAqua => 'Melocotón';
+
+  @override
+  String get themeLightSkyCream => 'Cielo';
+
+  @override
+  String get themeDarkObsidian => 'Ámbar';
+
+  @override
+  String get themeDarkNightfall => 'Medianoche';
+
+  @override
+  String get themeDarkPinewood => 'Bosque';
+
+  @override
+  String get themeDarkVelvetPlum => 'Rubí';
+
+  @override
+  String get themeDarkTwilight => 'Lavanda';
+
+  @override
+  String get themeDarkMochaGold => 'Champán';
+
+  @override
+  String get themeDarkCobalt => 'Cobalto';
+
+  @override
+  String get themeDarkEmerald => 'Esmeralda';
 
   @override
   String get settingsUpdatesAutoCheck => 'Comprobación automática';

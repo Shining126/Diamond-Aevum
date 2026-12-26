@@ -8,9 +8,11 @@ import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/adaptive_date_picker.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
 import '../../l10n/app_localizations.dart';
+import '../budget/budget_limits_screen.dart';
 import '../budget/widgets/category_manager_sheet.dart';
 import '../notifications/notification_permission_screen.dart';
 
@@ -592,12 +594,9 @@ class SettingsTab extends StatelessWidget {
                           ),
                           showDivider: i < providers.length - 1,
                           onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  l10n.settingsCalendarSyncPreviewNotice,
-                                ),
-                              ),
+                            showAppToast(
+                              context,
+                              l10n.settingsCalendarSyncPreviewNotice,
                             );
                           },
                         );
@@ -626,6 +625,434 @@ class SettingsTab extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _openProServerSheet(BuildContext context) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (BuildContext sheetCtx) {
+        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
+        final TextTheme textTheme = Theme.of(sheetCtx).textTheme;
+
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            EditorialEyebrow(l10n.settingsSectionPro),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.settingsProServerRow,
+                              style: textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.paydayAmber.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          l10n.settingsCalendarSyncBadge,
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.paydayAmber,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.settingsProServerSubtitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  AppleGroupedCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l10n.settingsProServerUrlLabel,
+                          style: textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        TextField(
+                          enabled: false,
+                          decoration: InputDecoration(
+                            hintText: 'https://sync.example.org',
+                            prefixIcon: Icon(PixiiIcons.server, size: 18),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          l10n.settingsProServerTokenLabel,
+                          style: textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        TextField(
+                          enabled: false,
+                          decoration: InputDecoration(
+                            hintText: '••••••••••••••••',
+                            prefixIcon: Icon(PixiiIcons.user, size: 18),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  AppleGroupedCard(
+                    tintSoft: true,
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          PixiiIcons.info,
+                          size: 17,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            l10n.settingsProUnavailableNotice,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openProAiReceiptsSheet(BuildContext context) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<({String name, String badge, String desc})> agents =
+        <({String name, String badge, String desc})>[
+      (
+        name: 'Gemini',
+        badge: l10n.settingsProAiFreeBadge,
+        desc: l10n.settingsProAiGeminiDesc,
+      ),
+      (
+        name: 'Claude',
+        badge: 'API Key',
+        desc: l10n.settingsProAiClaudeDesc,
+      ),
+      (
+        name: 'ChatGPT',
+        badge: 'API Key',
+        desc: l10n.settingsProAiChatGptDesc,
+      ),
+    ];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (BuildContext sheetCtx) {
+        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
+        final TextTheme textTheme = Theme.of(sheetCtx).textTheme;
+
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            EditorialEyebrow(l10n.settingsSectionPro),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.settingsProAiRow,
+                              style: textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.paydayAmber.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          l10n.settingsCalendarSyncBadge,
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.paydayAmber,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.settingsProAiSubtitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  AppleGroupedCard(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: List<Widget>.generate(agents.length, (int i) {
+                        final ({String name, String badge, String desc}) agent =
+                            agents[i];
+                        return AppleListRow(
+                          icon: PixiiIcons.sparkles,
+                          iconColor: scheme.onSurface,
+                          useMonochromeIcon: true,
+                          title: agent.name,
+                          subtitle: agent.desc,
+                          trailing: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainerHigh,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              agent.badge,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          showDivider: i < agents.length - 1,
+                          onTap: () {
+                            showAppToast(
+                              context,
+                              l10n.settingsProUnavailableNotice,
+                            );
+                          },
+                        );
+                      }),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  AppleGroupedCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l10n.settingsProAiApiKeyLabel,
+                          style: textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        TextField(
+                          enabled: false,
+                          decoration: InputDecoration(
+                            hintText: 'AIzaSy••••••••••••••••••••',
+                            prefixIcon: Icon(PixiiIcons.receiptScan, size: 18),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  String _paletteName(AppLocalizations l10n, String id) {
+    return switch (id) {
+      'default_light' => l10n.themeClassicWhite,
+      'default_dark' => l10n.themeClassicDark,
+      'porcelain' => l10n.themeLightPorcelain,
+      'glacier' => l10n.themeLightGlacier,
+      'cashmere' => l10n.themeLightCashmere,
+      'rose_quartz' => l10n.themeLightRoseQuartz,
+      'botanical' => l10n.themeLightBotanical,
+      'bordeaux' => l10n.themeLightBordeaux,
+      'peach_aqua' => l10n.themeLightPeachAqua,
+      'sky_cream' => l10n.themeLightSkyCream,
+      'obsidian' => l10n.themeDarkObsidian,
+      'nightfall' => l10n.themeDarkNightfall,
+      'pinewood' => l10n.themeDarkPinewood,
+      'velvet_plum' => l10n.themeDarkVelvetPlum,
+      'twilight' => l10n.themeDarkTwilight,
+      'mocha_gold' => l10n.themeDarkMochaGold,
+      'cobalt' => l10n.themeDarkCobalt,
+      'emerald_lime' => l10n.themeDarkEmerald,
+      _ => id,
+    };
+  }
+
+  Widget _buildPaletteGroup({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required String groupTitle,
+    required List<AppPalettePreset> presets,
+    required String? activeId,
+    required ValueChanged<String> onSelect,
+  }) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final int rowCount = (presets.length / 3).ceil();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          groupTitle,
+          style: textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Column(
+          children: List<Widget>.generate(rowCount, (int rowIdx) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: rowIdx < rowCount - 1 ? 8 : 0),
+              child: Row(
+                children: List<Widget>.generate(3, (int colIdx) {
+                  final int index = rowIdx * 3 + colIdx;
+                  if (index >= presets.length) {
+                    return const Expanded(child: SizedBox.shrink());
+                  }
+                  final AppPalettePreset preset = presets[index];
+                  final bool selected =
+                      activeId != null && preset.id == activeId;
+
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: colIdx < 2 ? 8 : 0),
+                      child: GestureDetector(
+                        onTap: () => onSelect(preset.id),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? scheme.surfaceContainerHighest
+                                : scheme.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: selected
+                                  ? scheme.primary
+                                  : scheme.outlineVariant,
+                              width: selected ? 1.7 : 0.9,
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Row(
+                                children: <Widget>[
+                                  for (final Color c in preset.swatches)
+                                    Container(
+                                      width: 13,
+                                      height: 13,
+                                      margin: const EdgeInsets.only(right: 4),
+                                      decoration: BoxDecoration(
+                                        color: c,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: scheme.onSurface
+                                              .withValues(alpha: 0.20),
+                                          width: 0.6,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                _paletteName(l10n, preset.id),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 
@@ -971,6 +1398,26 @@ class SettingsTab extends StatelessWidget {
                 showDivider: true,
               ),
               AppleListRow(
+                icon: PixiiIcons.budgetGoal,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.budgetPageTitle,
+                trailingText: finance.categoryBudgets.isEmpty
+                    ? l10n.budgetNoLimitSet
+                    : '${finance.categoryBudgets.length}',
+                onTap: () {
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => BudgetLimitsScreen(
+                        settings: settings,
+                        finance: finance,
+                      ),
+                    ),
+                  );
+                },
+                showDivider: true,
+              ),
+              AppleListRow(
                 icon: PixiiIcons.tag,
                 iconColor: scheme.onSurface,
                 useMonochromeIcon: true,
@@ -980,6 +1427,34 @@ class SettingsTab extends StatelessWidget {
                   context: context,
                   finance: finance,
                 ),
+              ),
+            ],
+          ),
+        ),
+
+        // PRO (prima di Calendario — solo anteprima estetica)
+        AppleSectionHeader(title: l10n.settingsSectionPro),
+        AppleGroupedCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: <Widget>[
+              AppleListRow(
+                icon: PixiiIcons.server,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.settingsProServerRow,
+                subtitle: l10n.settingsProServerRowSub,
+                trailingText: l10n.settingsCalendarSyncBadge,
+                onTap: () => _openProServerSheet(context),
+                showDivider: true,
+              ),
+              AppleListRow(
+                icon: PixiiIcons.receiptScan,
+                iconColor: AppTheme.paydayAmber,
+                title: l10n.settingsProAiRow,
+                subtitle: l10n.settingsProAiRowSub,
+                trailingText: l10n.settingsCalendarSyncBadge,
+                onTap: () => _openProAiReceiptsSheet(context),
               ),
             ],
           ),
@@ -1014,34 +1489,42 @@ class SettingsTab extends StatelessWidget {
           ),
         ),
 
-        // Aspetto (solo luminosità Auto / Chiaro / Scuro — istantaneo senza lag)
+        // Aspetto: selezione diretta tra 9 Temi Chiari e 9 Temi Scuri (un solo tema attivo)
         AppleSectionHeader(title: l10n.settingsSectionAppearance),
         AppleGroupedCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                l10n.settingsThemeMode,
-                style: textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 10),
-              AppleSegmentedControl<ThemeMode>(
-                values: const <ThemeMode>[
-                  ThemeMode.system,
-                  ThemeMode.light,
-                  ThemeMode.dark,
+          child: Builder(
+            builder: (BuildContext ctx) {
+              final bool isDarkActive =
+                  Theme.of(ctx).brightness == Brightness.dark;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildPaletteGroup(
+                    context: ctx,
+                    l10n: l10n,
+                    groupTitle: l10n.settingsThemesLightGroup,
+                    presets: AppTheme.lightPresets,
+                    activeId: isDarkActive ? null : settings.lightThemeId,
+                    onSelect: settings.setLightThemeId,
+                  ),
+                  const SizedBox(height: 20),
+                  Divider(
+                    height: 0.8,
+                    thickness: 0.8,
+                    color: scheme.outlineVariant,
+                  ),
+                  const SizedBox(height: 18),
+                  _buildPaletteGroup(
+                    context: ctx,
+                    l10n: l10n,
+                    groupTitle: l10n.settingsThemesDarkGroup,
+                    presets: AppTheme.darkPresets,
+                    activeId: isDarkActive ? settings.darkThemeId : null,
+                    onSelect: settings.setDarkThemeId,
+                  ),
                 ],
-                selected: settings.themeMode,
-                labelBuilder: (ThemeMode m) => switch (m) {
-                  ThemeMode.system => l10n.settingsThemeAuto,
-                  ThemeMode.light => l10n.settingsThemeLight,
-                  ThemeMode.dark => l10n.settingsThemeDark,
-                },
-                onChanged: settings.setThemeMode,
-              ),
-            ],
+              );
+            },
           ),
         ),
 
@@ -1078,10 +1561,9 @@ class SettingsTab extends StatelessWidget {
                 title: l10n.settingsCameraRow,
                 trailingText: l10n.settingsCalendarSyncBadge,
                 onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.settingsPermissionPreviewNotice),
-                    ),
+                  showAppToast(
+                    context,
+                    l10n.settingsPermissionPreviewNotice,
                   );
                 },
                 showDivider: true,
@@ -1093,10 +1575,9 @@ class SettingsTab extends StatelessWidget {
                 title: l10n.settingsGalleryRow,
                 trailingText: l10n.settingsCalendarSyncBadge,
                 onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.settingsPermissionPreviewNotice),
-                    ),
+                  showAppToast(
+                    context,
+                    l10n.settingsPermissionPreviewNotice,
                   );
                 },
               ),
@@ -1156,9 +1637,7 @@ class SettingsTab extends StatelessWidget {
                       estimatedIncome: settings.estimatedMonthlyIncome,
                     );
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.settingsDebugSeedDone)),
-                      );
+                      showAppToast(context, l10n.settingsDebugSeedDone);
                     }
                   },
                 ),
@@ -1171,9 +1650,7 @@ class SettingsTab extends StatelessWidget {
                   onTap: () async {
                     await finance.clearAllTransactionsAndEvents();
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.settingsDebugClearDone)),
-                      );
+                      showAppToast(context, l10n.settingsDebugClearDone);
                     }
                   },
                 ),
@@ -1186,10 +1663,9 @@ class SettingsTab extends StatelessWidget {
                   onTap: () async {
                     await finance.resetCategoriesToDefaults();
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(l10n.settingsDebugResetCategoriesDone),
-                        ),
+                      showAppToast(
+                        context,
+                        l10n.settingsDebugResetCategoriesDone,
                       );
                     }
                   },

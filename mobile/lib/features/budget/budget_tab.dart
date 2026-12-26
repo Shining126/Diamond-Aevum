@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
+import 'budget_limits_screen.dart';
 import 'widgets/category_manager_sheet.dart';
 import 'widgets/donut_pie_chart.dart';
 
@@ -139,6 +140,22 @@ class _BudgetTabState extends State<BudgetTab> {
                 ),
               ),
             ),
+            SoftPillButton(
+              label: l10n.budgetPageTitle,
+              icon: PixiiIcons.budgetGoal,
+              filledDark: true,
+              onTap: () {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => BudgetLimitsScreen(
+                      settings: widget.settings,
+                      finance: widget.finance,
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 8),
             SoftPillButton(
               label: l10n.commonCategories,
               icon: PixiiIcons.tag,

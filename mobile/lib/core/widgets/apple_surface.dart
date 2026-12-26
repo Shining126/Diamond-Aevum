@@ -153,12 +153,8 @@ class SoftPillButton extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final bool isDark = scheme.brightness == Brightness.dark;
 
-    final Color bg = filledDark
-        ? (isDark ? const Color(0xFFF5F5F7) : const Color(0xFF141414))
-        : scheme.surfaceContainerHigh;
-    final Color fg = filledDark
-        ? (isDark ? const Color(0xFF09090B) : const Color(0xFFFFFFFF))
-        : scheme.onSurface;
+    final Color bg = filledDark ? scheme.primary : scheme.surfaceContainerHigh;
+    final Color fg = filledDark ? scheme.onPrimary : scheme.onSurface;
 
     return GestureDetector(
       onTap: onTap,
@@ -371,9 +367,17 @@ class AppleSegmentedControl<T> extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10.5, horizontal: 8),
                 decoration: BoxDecoration(
                   color: active
-                      ? (isDark ? const Color(0xFF28282D) : Colors.white)
+                      ? (isDark
+                          ? scheme.surfaceContainerHighest
+                          : scheme.surfaceContainerLowest)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(999),
+                  border: active
+                      ? Border.all(
+                          color: scheme.outlineVariant,
+                          width: 0.7,
+                        )
+                      : null,
                   boxShadow: active && !isDark
                       ? <BoxShadow>[
                           BoxShadow(

@@ -28,6 +28,7 @@ class FinanceController extends ChangeNotifier {
   static const String _keyCategories = 'finance_categories_v3';
   static const String _keyTransactions = 'finance_transactions_v3';
   static const String _keyEvents = 'calendar_events_v3';
+  static const String _keyCategoryBudgets = 'finance_category_budgets_v1';
 
   SharedPreferences? _prefs;
   bool _loaded = false;
@@ -35,6 +36,7 @@ class FinanceController extends ChangeNotifier {
   List<FinanceCategory> _categories = FinanceCategory.defaults();
   List<FinanceTransaction> _transactions = <FinanceTransaction>[];
   List<CalendarEvent> _events = <CalendarEvent>[];
+  Map<String, double> _categoryBudgets = <String, double>{};
 
   bool get isLoaded => _loaded;
   List<FinanceCategory> get categories =>
@@ -42,6 +44,13 @@ class FinanceController extends ChangeNotifier {
   List<FinanceTransaction> get transactions =>
       List<FinanceTransaction>.unmodifiable(_transactions);
   List<CalendarEvent> get events => List<CalendarEvent>.unmodifiable(_events);
+  Map<String, double> get categoryBudgets =>
+      Map<String, double>.unmodifiable(_categoryBudgets);
+
+  double? budgetForCategory(String categoryId) => _categoryBudgets[categoryId];
+
+  double get totalBudgetLimit => _categoryBudgets.values
+      .fold<double>(0, (double acc, double v) => acc + v);
 
   List<FinanceCategory> categoriesByKind(TransactionKind kind) =>
       _categories.where((FinanceCategory c) => c.kind == kind).toList();
@@ -84,6 +93,17 @@ class FinanceController extends ChangeNotifier {
           .map((dynamic e) => CalendarEvent.fromJson(e as Map<String, dynamic>))
           .toList()
         ..sort((CalendarEvent a, CalendarEvent b) => a.date.compareTo(b.date));
+    }
+
+    final String? rawBudgets = _prefs?.getString(_keyCategoryBudgets);
+    if (rawBudgets != null && rawBudgets.isNotEmpty) {
+      final Map<String, dynamic> decoded =
+          jsonDecode(rawBudgets) as Map<String, dynamic>;
+      _categoryBudgets = <String, double>{
+        for (final MapEntry<String, dynamic> e in decoded.entries)
+          if ((e.value as num).toDouble() > 0)
+            e.key: (e.value as num).toDouble(),
+      };
     }
 
     _loaded = true;
@@ -238,8 +258,28 @@ class FinanceController extends ChangeNotifier {
 
   Future<void> deleteCategory(String id) async {
     _categories = _categories.where((FinanceCategory c) => c.id != id).toList();
+    _categoryBudgets.remove(id);
     notifyListeners();
-    await _saveCategories();
+    await Future.wait<void>(<Future<void>>[
+      _saveCategories(),
+      _saveCategoryBudgets(),
+    ]);
+  }
+
+  Future<void> setCategoryBudget(String categoryId, double? limit) async {
+    final Map<String, double> next = Map<String, double>.from(_categoryBudgets);
+    if (limit == null || limit <= 0) {
+      next.remove(categoryId);
+    } else {
+      next[categoryId] = limit;
+    }
+    _categoryBudgets = next;
+    notifyListeners();
+    await _saveCategoryBudgets();
+  }
+
+  Future<void> _saveCategoryBudgets() async {
+    await _prefs?.setString(_keyCategoryBudgets, jsonEncode(_categoryBudgets));
   }
 
   Future<void> _saveCategories() async {
@@ -334,6 +374,31 @@ class FinanceController extends ChangeNotifier {
   ) {
     final Map<String, double> map = <String, double>{};
     for (final FinanceTransaction t in transactionsInCycle(cycle)) {
+      if (t.kind != kind) continue;
+      map[t.categoryId] = (map[t.categoryId] ?? 0) + t.amount;
+    }
+    return map;
+  }
+
+  List<FinanceTransaction> transactionsInMonth(int year, int month) {
+    return _transactions.where((FinanceTransaction t) {
+      return t.date.year == year && t.date.month == month;
+    }).toList();
+  }
+
+  double totalExpenseInMonth(int year, int month) {
+    return transactionsInMonth(year, month)
+        .where((FinanceTransaction t) => t.kind == TransactionKind.expense)
+        .fold<double>(0, (double acc, FinanceTransaction t) => acc + t.amount);
+  }
+
+  Map<String, double> totalsByCategoryInMonth(
+    int year,
+    int month,
+    TransactionKind kind,
+  ) {
+    final Map<String, double> map = <String, double>{};
+    for (final FinanceTransaction t in transactionsInMonth(year, month)) {
       if (t.kind != kind) continue;
       map[t.categoryId] = (map[t.categoryId] ?? 0) + t.amount;
     }

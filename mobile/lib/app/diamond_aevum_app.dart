@@ -73,8 +73,8 @@ class _DiamondAevumAppState extends State<DiamondAevumApp> {
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           themeMode: _settings.themeMode,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
+          theme: AppTheme.lightFor(_settings.lightThemeId),
+          darkTheme: AppTheme.darkFor(_settings.darkThemeId),
           themeAnimationDuration: Duration.zero,
           builder: (BuildContext context, Widget? child) {
             final Brightness brightness = Theme.of(context).brightness;

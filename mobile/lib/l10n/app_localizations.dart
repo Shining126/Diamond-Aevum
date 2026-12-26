@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.0.3'**
+  /// **'v0.0.4'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -811,6 +811,78 @@ abstract class AppLocalizations {
   /// **'Nessuna entrata registrata in questo ciclo.'**
   String get budgetNoIncomeCycle;
 
+  /// No description provided for @budgetPageTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Budget'**
+  String get budgetPageTitle;
+
+  /// No description provided for @budgetPeriodCycle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ciclo di pagamento'**
+  String get budgetPeriodCycle;
+
+  /// No description provided for @budgetPeriodMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Mese'**
+  String get budgetPeriodMonth;
+
+  /// No description provided for @budgetOverallTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Riepilogo budget'**
+  String get budgetOverallTitle;
+
+  /// No description provided for @budgetEmptyHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca una categoria qui sotto per impostare il limite di spesa che vuoi rispettare.'**
+  String get budgetEmptyHint;
+
+  /// No description provided for @budgetRemainingLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimanenti {amount}'**
+  String budgetRemainingLabel(String amount);
+
+  /// No description provided for @budgetExceededLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Budget superato di {amount}'**
+  String budgetExceededLabel(String amount);
+
+  /// No description provided for @budgetCategoriesHeader.
+  ///
+  /// In it, this message translates to:
+  /// **'Limiti per categoria'**
+  String get budgetCategoriesHeader;
+
+  /// No description provided for @budgetLimitAmountLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Limite di spesa'**
+  String get budgetLimitAmountLabel;
+
+  /// No description provided for @budgetRemoveLimit.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi limite'**
+  String get budgetRemoveLimit;
+
+  /// No description provided for @budgetNoLimitSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun limite'**
+  String get budgetNoLimitSet;
+
+  /// No description provided for @budgetTapToSetLimit.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca per impostare un budget'**
+  String get budgetTapToSetLimit;
+
   /// No description provided for @calendarTitle.
   ///
   /// In it, this message translates to:
@@ -1126,8 +1198,98 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.0.3 (build 5) · Autogestione & Finanze'**
+  /// **'Mobile v0.0.4 (build 6) · Autogestione & Finanze'**
   String get settingsVersionInfo;
+
+  /// No description provided for @settingsSectionPro.
+  ///
+  /// In it, this message translates to:
+  /// **'PRO'**
+  String get settingsSectionPro;
+
+  /// No description provided for @settingsProServerRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Account & Server personale'**
+  String get settingsProServerRow;
+
+  /// No description provided for @settingsProServerRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega un server personale per sincronizzazione e backup'**
+  String get settingsProServerRowSub;
+
+  /// No description provided for @settingsProServerSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega il tuo account a un server self-hosted personale per sincronizzare dati e backup tra i tuoi dispositivi.'**
+  String get settingsProServerSubtitle;
+
+  /// No description provided for @settingsProServerUrlLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo server'**
+  String get settingsProServerUrlLabel;
+
+  /// No description provided for @settingsProServerTokenLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Account / Token'**
+  String get settingsProServerTokenLabel;
+
+  /// No description provided for @settingsProAiRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Scansione scontrini AI'**
+  String get settingsProAiRow;
+
+  /// No description provided for @settingsProAiRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Gemini API Key gratuita, Claude o ChatGPT'**
+  String get settingsProAiRowSub;
+
+  /// No description provided for @settingsProAiSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Riconosci automaticamente importo, data e categoria dagli scontrini utilizzando la tua API Key personale.'**
+  String get settingsProAiSubtitle;
+
+  /// No description provided for @settingsProAiFreeBadge.
+  ///
+  /// In it, this message translates to:
+  /// **'API gratuita'**
+  String get settingsProAiFreeBadge;
+
+  /// No description provided for @settingsProAiGeminiDesc.
+  ///
+  /// In it, this message translates to:
+  /// **'Supporto API Key gratuita per scansione scontrini'**
+  String get settingsProAiGeminiDesc;
+
+  /// No description provided for @settingsProAiClaudeDesc.
+  ///
+  /// In it, this message translates to:
+  /// **'Riconoscimento scontrini con API Key personale'**
+  String get settingsProAiClaudeDesc;
+
+  /// No description provided for @settingsProAiChatGptDesc.
+  ///
+  /// In it, this message translates to:
+  /// **'Estrazione automatica spese con API Key personale'**
+  String get settingsProAiChatGptDesc;
+
+  /// No description provided for @settingsProAiApiKeyLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave API (anteprima)'**
+  String get settingsProAiApiKeyLabel;
+
+  /// No description provided for @settingsProUnavailableNotice.
+  ///
+  /// In it, this message translates to:
+  /// **'Funzionalità PRO non ancora attiva: sarà disponibile in un prossimo aggiornamento.'**
+  String get settingsProUnavailableNotice;
 
   /// No description provided for @settingsSectionCalendar.
   ///
@@ -1138,7 +1300,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCalendarSyncRow.
   ///
   /// In it, this message translates to:
-  /// **'Sincronizzazione account'**
+  /// **'Account del calendario'**
   String get settingsCalendarSyncRow;
 
   /// No description provided for @settingsCalendarSyncRowSub.
@@ -1270,8 +1432,140 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdatesChannel.
   ///
   /// In it, this message translates to:
-  /// **'Canale stabile · Build 5'**
+  /// **'Canale stabile · Build 6'**
   String get settingsUpdatesChannel;
+
+  /// No description provided for @settingsThemePaletteLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Tema colore'**
+  String get settingsThemePaletteLabel;
+
+  /// No description provided for @settingsThemesLightGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'Temi chiari'**
+  String get settingsThemesLightGroup;
+
+  /// No description provided for @settingsThemesDarkGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'Temi scuri'**
+  String get settingsThemesDarkGroup;
+
+  /// No description provided for @themeDefault.
+  ///
+  /// In it, this message translates to:
+  /// **'Predefinito'**
+  String get themeDefault;
+
+  /// No description provided for @themeClassicWhite.
+  ///
+  /// In it, this message translates to:
+  /// **'Classic White'**
+  String get themeClassicWhite;
+
+  /// No description provided for @themeClassicDark.
+  ///
+  /// In it, this message translates to:
+  /// **'Classic Dark'**
+  String get themeClassicDark;
+
+  /// No description provided for @themeLightPorcelain.
+  ///
+  /// In it, this message translates to:
+  /// **'Porcellana'**
+  String get themeLightPorcelain;
+
+  /// No description provided for @themeLightGlacier.
+  ///
+  /// In it, this message translates to:
+  /// **'Ghiaccio'**
+  String get themeLightGlacier;
+
+  /// No description provided for @themeLightCashmere.
+  ///
+  /// In it, this message translates to:
+  /// **'Cashmere'**
+  String get themeLightCashmere;
+
+  /// No description provided for @themeLightRoseQuartz.
+  ///
+  /// In it, this message translates to:
+  /// **'Quarzo'**
+  String get themeLightRoseQuartz;
+
+  /// No description provided for @themeLightBotanical.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvia'**
+  String get themeLightBotanical;
+
+  /// No description provided for @themeLightBordeaux.
+  ///
+  /// In it, this message translates to:
+  /// **'Avorio'**
+  String get themeLightBordeaux;
+
+  /// No description provided for @themeLightPeachAqua.
+  ///
+  /// In it, this message translates to:
+  /// **'Pesca'**
+  String get themeLightPeachAqua;
+
+  /// No description provided for @themeLightSkyCream.
+  ///
+  /// In it, this message translates to:
+  /// **'Cielo'**
+  String get themeLightSkyCream;
+
+  /// No description provided for @themeDarkObsidian.
+  ///
+  /// In it, this message translates to:
+  /// **'Ambra'**
+  String get themeDarkObsidian;
+
+  /// No description provided for @themeDarkNightfall.
+  ///
+  /// In it, this message translates to:
+  /// **'Mezzanotte'**
+  String get themeDarkNightfall;
+
+  /// No description provided for @themeDarkPinewood.
+  ///
+  /// In it, this message translates to:
+  /// **'Foresta'**
+  String get themeDarkPinewood;
+
+  /// No description provided for @themeDarkVelvetPlum.
+  ///
+  /// In it, this message translates to:
+  /// **'Rubino'**
+  String get themeDarkVelvetPlum;
+
+  /// No description provided for @themeDarkTwilight.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavanda'**
+  String get themeDarkTwilight;
+
+  /// No description provided for @themeDarkMochaGold.
+  ///
+  /// In it, this message translates to:
+  /// **'Champagne'**
+  String get themeDarkMochaGold;
+
+  /// No description provided for @themeDarkCobalt.
+  ///
+  /// In it, this message translates to:
+  /// **'Cobalto'**
+  String get themeDarkCobalt;
+
+  /// No description provided for @themeDarkEmerald.
+  ///
+  /// In it, this message translates to:
+  /// **'Smeraldo'**
+  String get themeDarkEmerald;
 
   /// No description provided for @settingsUpdatesAutoCheck.
   ///

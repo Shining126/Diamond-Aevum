@@ -35,10 +35,8 @@ Future<DateTime?> showAdaptiveDatePicker({
   return showCupertinoModalPopup<DateTime>(
     context: context,
     builder: (BuildContext popupCtx) {
-      final Color sheetBg =
-          isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
-      final Color barBg =
-          isDark ? const Color(0xFF242426) : const Color(0xFFFFFFFF);
+      final Color sheetBg = scheme.surfaceContainerLow;
+      final Color barBg = scheme.surfaceContainerHigh;
 
       return CupertinoTheme(
         data: CupertinoThemeData(

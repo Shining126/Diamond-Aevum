@@ -49,7 +49,7 @@ void main() {
   });
 
   testWidgets(
-    'v0.0.3+5 mandatory 8-step wizard, notification primer, calendar sync, Android updates, and all tabs',
+    'v0.0.4+6 wizard, notification primer, Budget screen, PRO section, 6+6 themes, and all tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -92,7 +92,7 @@ void main() {
       // Welcome: nessun pulsante Salta / Skip!
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.0.3'), findsOneWidget);
+      expect(find.textContaining('V0.0.4'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();
@@ -216,26 +216,37 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.byType(CycleColumnChart), findsOneWidget);
 
-      // Grafico -> 3 schede (Entrambi | Uscite | Entrate)
+      // Grafico -> 3 schede (Entrambi | Uscite | Entrate) + pulsante Budget
       await tester.tap(find.text('Grafico'));
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Entrambi'), findsOneWidget);
       expect(find.text('Uscite'), findsOneWidget);
       expect(find.text('Entrate'), findsOneWidget);
+      expect(find.text('Budget'), findsOneWidget);
 
-      // Impostazioni -> Finanze, Sincronizzazione calendario, Autorizzazioni, Avanzate (Aggiornamenti Android + Debug Mode), Info & cambio lingua
+      // Impostazioni -> Finanze, PRO, Account del calendario, Temi 6+6, Autorizzazioni, Avanzate, Info & cambio lingua
       await tester.tap(find.text('Impostazioni'));
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('FINANZE'), findsOneWidget);
       expect(find.text('Carica dati di test'), findsNothing);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -350));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -420));
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('Sincronizzazione account'), findsOneWidget);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+      expect(find.text('PRO'), findsOneWidget);
+      expect(find.text('Scansione scontrini AI'), findsOneWidget);
+      expect(find.text('Account del calendario'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -520));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Temi chiari'), findsOneWidget);
+      expect(find.text('Classic White'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -450));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Temi scuri'), findsOneWidget);
+      expect(find.text('Classic Dark'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -520));
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Fotocamera'), findsOneWidget);
       expect(find.text('Galleria'), findsOneWidget);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -450));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -520));
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Aggiornamenti app'), findsOneWidget);
       expect(find.text('Apache 2.0'), findsOneWidget);

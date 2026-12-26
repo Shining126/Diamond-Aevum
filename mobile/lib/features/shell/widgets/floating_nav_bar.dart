@@ -41,15 +41,11 @@ class FloatingPillNavBar extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
         decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0xFF161619).withValues(alpha: 0.96)
-              : Colors.white.withValues(alpha: 0.96),
+          color: scheme.surfaceContainerLowest.withValues(alpha: 0.96),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.10)
-                : Colors.black.withValues(alpha: 0.06),
-            width: 0.8,
+            color: scheme.outlineVariant,
+            width: 0.85,
           ),
           boxShadow: <BoxShadow>[
             BoxShadow(
@@ -87,9 +83,9 @@ class FloatingPillNavBar extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: selected
-                          ? (isDark
-                              ? Colors.white.withValues(alpha: 0.11)
-                              : Colors.black.withValues(alpha: 0.065))
+                          ? scheme.primary.withValues(
+                              alpha: isDark ? 0.16 : 0.10,
+                            )
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(999),
                     ),
@@ -100,7 +96,7 @@ class FloatingPillNavBar extends StatelessWidget {
                           selected ? item.selectedIcon : item.icon,
                           size: item.isCenterHighlight ? 22.5 : 20.5,
                           color: selected
-                              ? scheme.onSurface
+                              ? scheme.primary
                               : scheme.onSurfaceVariant,
                         ),
                         const SizedBox(height: 3),
@@ -114,7 +110,7 @@ class FloatingPillNavBar extends StatelessWidget {
                               fontWeight:
                                   selected ? FontWeight.w600 : FontWeight.w500,
                               color: selected
-                                  ? scheme.onSurface
+                                  ? scheme.primary
                                   : scheme.onSurfaceVariant,
                               letterSpacing: -0.1,
                             ),

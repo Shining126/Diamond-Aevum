@@ -22,6 +22,8 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyNotifPromptSeen = 'notification_prompt_seen_v1';
   static const String _keyNotifEnabled = 'notifications_enabled_v1';
   static const String _keyAutoCheckUpdates = 'android_auto_check_updates_v1';
+  static const String _keyLightThemeId = 'app_light_theme_id_v1';
+  static const String _keyDarkThemeId = 'app_dark_theme_id_v1';
 
   SharedPreferences? _prefs;
 
@@ -46,6 +48,8 @@ class AppSettingsController extends ChangeNotifier {
   bool _notificationPromptSeen = false;
   bool _notificationsEnabled = false;
   bool _autoCheckUpdates = true;
+  String _lightThemeId = 'default_light';
+  String _darkThemeId = 'default_dark';
 
   bool get isLoaded => _loaded;
   bool get onboardingCompleted => _onboardingCompleted;
@@ -77,6 +81,8 @@ class AppSettingsController extends ChangeNotifier {
   bool get notificationPromptSeen => _notificationPromptSeen;
   bool get notificationsEnabled => _notificationsEnabled;
   bool get autoCheckUpdates => _autoCheckUpdates;
+  String get lightThemeId => _lightThemeId;
+  String get darkThemeId => _darkThemeId;
 
   String get initials {
     final String f = _firstName.trim();
@@ -118,6 +124,8 @@ class AppSettingsController extends ChangeNotifier {
     _notificationPromptSeen = _prefs?.getBool(_keyNotifPromptSeen) ?? false;
     _notificationsEnabled = _prefs?.getBool(_keyNotifEnabled) ?? false;
     _autoCheckUpdates = _prefs?.getBool(_keyAutoCheckUpdates) ?? true;
+    _lightThemeId = _prefs?.getString(_keyLightThemeId) ?? 'default_light';
+    _darkThemeId = _prefs?.getString(_keyDarkThemeId) ?? 'default_dark';
 
     final String savedMode = _prefs?.getString(_keyThemeMode) ?? 'system';
     _themeMode = switch (savedMode) {
@@ -247,6 +255,22 @@ class AppSettingsController extends ChangeNotifier {
     _autoCheckUpdates = enabled;
     notifyListeners();
     await _prefs?.setBool(_keyAutoCheckUpdates, enabled);
+  }
+
+  Future<void> setLightThemeId(String id) async {
+    _lightThemeId = id;
+    _themeMode = ThemeMode.light;
+    notifyListeners();
+    await _prefs?.setString(_keyLightThemeId, id);
+    await _prefs?.setString(_keyThemeMode, 'light');
+  }
+
+  Future<void> setDarkThemeId(String id) async {
+    _darkThemeId = id;
+    _themeMode = ThemeMode.dark;
+    notifyListeners();
+    await _prefs?.setString(_keyDarkThemeId, id);
+    await _prefs?.setString(_keyThemeMode, 'dark');
   }
 
   Future<void> completeOnboarding() async {
