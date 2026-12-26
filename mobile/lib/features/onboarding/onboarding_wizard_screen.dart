@@ -947,6 +947,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         AppleGroupedCard(
           padding: const EdgeInsets.all(14),
           child: GridView.builder(
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

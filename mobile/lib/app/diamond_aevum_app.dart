@@ -4,9 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../core/state/app_settings_controller.dart';
 import '../core/state/finance_controller.dart';
 import '../core/theme/app_theme.dart';
+import '../features/notifications/notification_permission_screen.dart';
 import '../features/onboarding/onboarding_wizard_screen.dart';
 import '../features/shell/main_shell.dart';
 import '../l10n/app_localizations.dart';
+
+/// Osservatore globale delle route: permette a `MainShell` di nascondere
+/// istantaneamente la `UITabBar` nativa iOS Liquid Glass ogni volta che viene
+/// aperto un modal bottom sheet, un picker, un dialog o una schermata sopra.
+final RouteObserver<ModalRoute<void>> appRouteObserver =
+    RouteObserver<ModalRoute<void>>();
 
 /// Root widget di **Diamond-Aevum v0.0.3**:
 /// - Usa temi statici in cache (`AppTheme.light` / `AppTheme.dark`) con font **Inter**
@@ -61,6 +68,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp> {
         return MaterialApp(
           title: 'Diamond Aevum',
           debugShowCheckedModeBanner: false,
+          navigatorObservers: <NavigatorObserver>[appRouteObserver],
           locale: _settings.locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -89,17 +97,22 @@ class _DiamondAevumAppState extends State<DiamondAevumApp> {
               ? const Scaffold(
                   body: Center(child: CircularProgressIndicator()),
                 )
-              : _settings.onboardingCompleted
-                  ? MainShell(
-                      key: const ValueKey<String>('main-shell'),
-                      settings: _settings,
-                      finance: _finance,
-                    )
-                  : OnboardingWizardScreen(
+              : !_settings.onboardingCompleted
+                  ? OnboardingWizardScreen(
                       key: const ValueKey<String>('onboarding-wizard'),
                       settings: _settings,
                       finance: _finance,
-                    ),
+                    )
+                  : !_settings.notificationPromptSeen
+                      ? NotificationPermissionScreen(
+                          key: const ValueKey<String>('notification-primer'),
+                          settings: _settings,
+                        )
+                      : MainShell(
+                          key: const ValueKey<String>('main-shell'),
+                          settings: _settings,
+                          finance: _finance,
+                        ),
         );
       },
     );

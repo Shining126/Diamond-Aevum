@@ -13,7 +13,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.0.2';
+  String get appVersionTag => 'v0.0.3';
 
   @override
   String get navFinance => 'Finanzas';
@@ -252,7 +252,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get homeCycleNet => 'Saldo del ciclo';
+  String get homeCycleNet => 'Disponible';
+
+  @override
+  String get homeVsLastMonth => 'vs. mes anterior';
 
   @override
   String homeDaysToPayday(int days) {
@@ -434,6 +437,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSectionApp => 'Aplicación';
 
   @override
+  String get settingsSectionPermissions => 'Permisos';
+
+  @override
+  String get settingsSectionAdvanced => 'Avanzado';
+
+  @override
+  String get settingsSectionInfo => 'Información';
+
+  @override
+  String get settingsCameraRow => 'Cámara';
+
+  @override
+  String get settingsGalleryRow => 'Galería';
+
+  @override
+  String get settingsPermissionPreviewNotice =>
+      'Permiso disponible en una próxima actualización.';
+
+  @override
+  String get settingsAuthorRow => 'Autor';
+
+  @override
+  String get settingsLicenseRow => 'Licencia';
+
+  @override
   String get settingsSectionDebug => 'Herramientas de prueba (Debug)';
 
   @override
@@ -527,7 +555,98 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.0.2 (build 4) · Autogestión y Finanzas';
+      'Mobile v0.0.3 (build 5) · Autogestión y Finanzas';
+
+  @override
+  String get settingsSectionCalendar => 'Calendario';
+
+  @override
+  String get settingsCalendarSyncRow => 'Sincronización de cuentas';
+
+  @override
+  String get settingsCalendarSyncRowSub => 'Conecta tus calendarios externos';
+
+  @override
+  String get settingsCalendarSyncBadge => 'Pronto';
+
+  @override
+  String get settingsCalendarSyncSubtitle =>
+      'Elige con qué servicios sincronizar tus eventos y recordatorios. Las integraciones estarán disponibles en una próxima actualización.';
+
+  @override
+  String get settingsCalendarSyncComingSoon => 'Disponible próximamente';
+
+  @override
+  String get settingsCalendarConnect => 'Conectar';
+
+  @override
+  String get settingsCalendarTwoWaySync => 'Sincronización bidireccional';
+
+  @override
+  String get settingsCalendarSyncPreviewNotice =>
+      'La sincronización de cuentas estará disponible próximamente.';
+
+  @override
+  String get settingsNotificationsRow => 'Notificaciones';
+
+  @override
+  String get settingsNotificationsOn => 'Activas';
+
+  @override
+  String get settingsNotificationsOff => 'Desactivadas';
+
+  @override
+  String get notificationsEyebrow => 'Notificaciones';
+
+  @override
+  String get notificationsTitle => 'Mantente siempre al día';
+
+  @override
+  String get notificationsSubtitle =>
+      'Activa las notificaciones para recibir recordatorios del día de cobro y de tus eventos del calendario.';
+
+  @override
+  String get notificationsBenefitPayday =>
+      'Aviso el día de cobro y al iniciar un nuevo ciclo';
+
+  @override
+  String get notificationsBenefitCalendar =>
+      'Recordatorios para tus eventos y citas del calendario';
+
+  @override
+  String get notificationsBenefitCycle =>
+      'Resumen rápido del progreso de tu ciclo financiero';
+
+  @override
+  String get notificationsAllowButton => 'Activar notificaciones';
+
+  @override
+  String get notificationsLaterButton => 'Ahora no';
+
+  @override
+  String get settingsUpdatesSection => 'Actualizaciones';
+
+  @override
+  String get settingsUpdatesRow => 'Actualizaciones de la app';
+
+  @override
+  String get settingsUpdatesRowSub => 'Comprobar nuevas versiones en Android';
+
+  @override
+  String get settingsUpdatesChannel => 'Canal estable · Build 5';
+
+  @override
+  String get settingsUpdatesAutoCheck => 'Comprobación automática';
+
+  @override
+  String get settingsUpdatesAutoCheckSub =>
+      'Buscar nuevas versiones al abrir la aplicación';
+
+  @override
+  String get settingsUpdatesCheckNow => 'Buscar actualizaciones';
+
+  @override
+  String get settingsUpdatesUpToDate => 'Diamond-Aevum está actualizada';
 
   @override
   String get presetDiamond => 'Zafiro';

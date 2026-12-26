@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.0.2'**
+  /// **'v0.0.3'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -556,8 +556,14 @@ abstract class AppLocalizations {
   /// No description provided for @homeCycleNet.
   ///
   /// In it, this message translates to:
-  /// **'Saldo del ciclo'**
+  /// **'Disponibilità'**
   String get homeCycleNet;
+
+  /// No description provided for @homeVsLastMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Rispetto al mese scorso'**
+  String get homeVsLastMonth;
 
   /// No description provided for @homeDaysToPayday.
   ///
@@ -880,7 +886,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionFinance.
   ///
   /// In it, this message translates to:
-  /// **'Ciclo e Finanze'**
+  /// **'Finanze'**
   String get settingsSectionFinance;
 
   /// No description provided for @settingsSectionAppearance.
@@ -900,6 +906,54 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Applicazione'**
   String get settingsSectionApp;
+
+  /// No description provided for @settingsSectionPermissions.
+  ///
+  /// In it, this message translates to:
+  /// **'Autorizzazioni'**
+  String get settingsSectionPermissions;
+
+  /// No description provided for @settingsSectionAdvanced.
+  ///
+  /// In it, this message translates to:
+  /// **'Avanzate'**
+  String get settingsSectionAdvanced;
+
+  /// No description provided for @settingsSectionInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'Info'**
+  String get settingsSectionInfo;
+
+  /// No description provided for @settingsCameraRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Fotocamera'**
+  String get settingsCameraRow;
+
+  /// No description provided for @settingsGalleryRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Galleria'**
+  String get settingsGalleryRow;
+
+  /// No description provided for @settingsPermissionPreviewNotice.
+  ///
+  /// In it, this message translates to:
+  /// **'Autorizzazione disponibile in un prossimo aggiornamento.'**
+  String get settingsPermissionPreviewNotice;
+
+  /// No description provided for @settingsAuthorRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Autore'**
+  String get settingsAuthorRow;
+
+  /// No description provided for @settingsLicenseRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Licenza'**
+  String get settingsLicenseRow;
 
   /// No description provided for @settingsSectionDebug.
   ///
@@ -1072,8 +1126,176 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.0.2 (build 4) · Autogestione & Finanze'**
+  /// **'Mobile v0.0.3 (build 5) · Autogestione & Finanze'**
   String get settingsVersionInfo;
+
+  /// No description provided for @settingsSectionCalendar.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendario'**
+  String get settingsSectionCalendar;
+
+  /// No description provided for @settingsCalendarSyncRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione account'**
+  String get settingsCalendarSyncRow;
+
+  /// No description provided for @settingsCalendarSyncRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega i tuoi calendari esterni'**
+  String get settingsCalendarSyncRowSub;
+
+  /// No description provided for @settingsCalendarSyncBadge.
+  ///
+  /// In it, this message translates to:
+  /// **'Presto'**
+  String get settingsCalendarSyncBadge;
+
+  /// No description provided for @settingsCalendarSyncSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli i servizi con cui sincronizzare i tuoi eventi e promemoria. Le integrazioni account saranno attive in un prossimo aggiornamento.'**
+  String get settingsCalendarSyncSubtitle;
+
+  /// No description provided for @settingsCalendarSyncComingSoon.
+  ///
+  /// In it, this message translates to:
+  /// **'Disponibile prossimamente'**
+  String get settingsCalendarSyncComingSoon;
+
+  /// No description provided for @settingsCalendarConnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega'**
+  String get settingsCalendarConnect;
+
+  /// No description provided for @settingsCalendarTwoWaySync.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione bidirezionale'**
+  String get settingsCalendarTwoWaySync;
+
+  /// No description provided for @settingsCalendarSyncPreviewNotice.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione account disponibile in un prossimo aggiornamento.'**
+  String get settingsCalendarSyncPreviewNotice;
+
+  /// No description provided for @settingsNotificationsRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche'**
+  String get settingsNotificationsRow;
+
+  /// No description provided for @settingsNotificationsOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Attive'**
+  String get settingsNotificationsOn;
+
+  /// No description provided for @settingsNotificationsOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Disattivate'**
+  String get settingsNotificationsOff;
+
+  /// No description provided for @notificationsEyebrow.
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche'**
+  String get notificationsEyebrow;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta sempre aggiornato'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Attiva le notifiche per ricevere promemoria puntuali sullo stipendio e sugli impegni in calendario.'**
+  String get notificationsSubtitle;
+
+  /// No description provided for @notificationsBenefitPayday.
+  ///
+  /// In it, this message translates to:
+  /// **'Avviso nel giorno dello stipendio e all\'avvio del nuovo ciclo'**
+  String get notificationsBenefitPayday;
+
+  /// No description provided for @notificationsBenefitCalendar.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria per gli eventi e le scadenze in calendario'**
+  String get notificationsBenefitCalendar;
+
+  /// No description provided for @notificationsBenefitCycle.
+  ///
+  /// In it, this message translates to:
+  /// **'Riepilogo rapido dell\'andamento del tuo ciclo finanziario'**
+  String get notificationsBenefitCycle;
+
+  /// No description provided for @notificationsAllowButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Attiva notifiche'**
+  String get notificationsAllowButton;
+
+  /// No description provided for @notificationsLaterButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ora'**
+  String get notificationsLaterButton;
+
+  /// No description provided for @settingsUpdatesSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiornamenti'**
+  String get settingsUpdatesSection;
+
+  /// No description provided for @settingsUpdatesRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiornamenti app'**
+  String get settingsUpdatesRow;
+
+  /// No description provided for @settingsUpdatesRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla nuove versioni su Android'**
+  String get settingsUpdatesRowSub;
+
+  /// No description provided for @settingsUpdatesChannel.
+  ///
+  /// In it, this message translates to:
+  /// **'Canale stabile · Build 5'**
+  String get settingsUpdatesChannel;
+
+  /// No description provided for @settingsUpdatesAutoCheck.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo automatico'**
+  String get settingsUpdatesAutoCheck;
+
+  /// No description provided for @settingsUpdatesAutoCheckSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Verifica la disponibilità di nuove versioni all\'avvio'**
+  String get settingsUpdatesAutoCheckSub;
+
+  /// No description provided for @settingsUpdatesCheckNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Verifica aggiornamenti'**
+  String get settingsUpdatesCheckNow;
+
+  /// No description provided for @settingsUpdatesUpToDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Diamond-Aevum è aggiornata all\'ultima versione'**
+  String get settingsUpdatesUpToDate;
 
   /// No description provided for @presetDiamond.
   ///

@@ -55,6 +55,15 @@ class PixiiIcons {
   static IconData get repeat => CupertinoIcons.arrow_2_circlepath;
   static IconData get info => CupertinoIcons.info_circle;
   static IconData get payday => CupertinoIcons.star_fill;
+  static IconData get bell => CupertinoIcons.bell;
+  static IconData get bellFill => CupertinoIcons.bell_fill;
+  static IconData get download => CupertinoIcons.arrow_down_circle;
+  static IconData get cloud => CupertinoIcons.cloud;
+  static IconData get link => CupertinoIcons.link;
+  static IconData get camera => CupertinoIcons.camera;
+  static IconData get gallery => CupertinoIcons.photo;
+  static IconData get author => CupertinoIcons.person_crop_circle;
+  static IconData get license => CupertinoIcons.doc_text;
 
   /// Catalogo icone selezionabili dall'utente per le categorie Entrate / Uscite.
   static final Map<String, IconData> categoryIcons = <String, IconData>{

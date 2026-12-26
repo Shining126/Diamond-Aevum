@@ -17,17 +17,21 @@ class NativeIosTabItem {
 /// Ospita la vera `UITabBar` nativa di iOS tramite `UiKitView`.
 /// Compilata con iOS 26 SDK, eredita automaticamente il **Liquid Glass**
 /// di sistema, la rifrazione dinamica e le animazioni native della lente.
+/// Quando `hidden` è `true` (es. durante modali, bottom sheet, picker o tastiera),
+/// nasconde nativamente la `UITabBar` così non traspare mai sopra altri layer.
 class NativeIosTabBar extends StatefulWidget {
   const NativeIosTabBar({
     super.key,
     required this.items,
     required this.selectedIndex,
     required this.onSelect,
+    this.hidden = false,
   });
 
   final List<NativeIosTabItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelect;
+  final bool hidden;
 
   @override
   State<NativeIosTabBar> createState() => _NativeIosTabBarState();
@@ -45,6 +49,7 @@ class _NativeIosTabBarState extends State<NativeIosTabBar> {
           widget.items.map((NativeIosTabItem i) => i.selectedSfSymbol).toList(),
       'selectedIndex': widget.selectedIndex,
       'isDark': isDark,
+      'hidden': widget.hidden,
     };
   }
 
@@ -61,6 +66,7 @@ class _NativeIosTabBarState extends State<NativeIosTabBar> {
           (int i) => oldWidget.items[i].label != widget.items[i].label,
         );
     if (oldWidget.selectedIndex != widget.selectedIndex ||
+        oldWidget.hidden != widget.hidden ||
         _lastIsDark != isDark ||
         labelsChanged) {
       _lastIsDark = isDark;
@@ -91,23 +97,28 @@ class _NativeIosTabBarState extends State<NativeIosTabBar> {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final double bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    return SizedBox(
-      height: 76 + bottomInset,
-      width: double.infinity,
-      child: UiKitView(
-        viewType: 'diamond_aevum/ios_tab_bar',
-        creationParams: _buildPayload(isDark),
-        creationParamsCodec: const StandardMessageCodec(),
-        onPlatformViewCreated: (int viewId) {
-          final MethodChannel channel =
-              MethodChannel('diamond_aevum/ios_tab_bar_$viewId');
-          channel.setMethodCallHandler((MethodCall call) async {
-            if (call.method == 'onSelect' && call.arguments is int) {
-              widget.onSelect(call.arguments as int);
-            }
-          });
-          _channel = channel;
-        },
+    return IgnorePointer(
+      ignoring: widget.hidden,
+      child: SizedBox(
+        height: 76 + bottomInset,
+        width: double.infinity,
+        child: UiKitView(
+          viewType: 'diamond_aevum/ios_tab_bar',
+          creationParams: _buildPayload(isDark),
+          creationParamsCodec: const StandardMessageCodec(),
+          onPlatformViewCreated: (int viewId) {
+            final MethodChannel channel =
+                MethodChannel('diamond_aevum/ios_tab_bar_$viewId');
+            channel.setMethodCallHandler((MethodCall call) async {
+              if (call.method == 'onSelect' && call.arguments is int) {
+                widget.onSelect(call.arguments as int);
+              }
+            });
+            _channel = channel;
+            // Sincronizza subito in caso hidden/tema siano cambiati durante il mount
+            _syncToNative(isDark);
+          },
+        ),
       ),
     );
   }

@@ -55,64 +55,96 @@ class _CalendarTabState extends State<CalendarTab> {
     final TextEditingController timeCtrl =
         TextEditingController(text: existing?.timeLabel ?? '');
 
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (BuildContext dialogCtx) {
-        return AlertDialog(
-          title: Text(
-            existing == null ? l10n.calendarAddEvent : l10n.calendarEditEvent,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (BuildContext sheetCtx) {
+        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
+        final TextTheme textTheme = Theme.of(sheetCtx).textTheme;
+
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 4,
+            bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextField(
-                controller: titleCtrl,
-                autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: l10n.calendarEventTitle,
-                  hintText: l10n.calendarEventTitleHint,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                EditorialEyebrow(l10n.calendarTitle),
+                const SizedBox(height: 4),
+                Text(
+                  existing == null
+                      ? l10n.calendarAddEvent
+                      : l10n.calendarEditEvent,
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.5,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: timeCtrl,
-                decoration: InputDecoration(
-                  labelText: '${l10n.calendarEventTime} (${l10n.commonOptional})',
-                  hintText: '09:30',
-                  prefixIcon: Icon(PixiiIcons.clock, size: 18),
+                const SizedBox(height: 18),
+                Text(
+                  l10n.calendarEventTitle,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 6),
+                TextField(
+                  controller: titleCtrl,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    hintText: l10n.calendarEventTitleHint,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  '${l10n.calendarEventTime} (${l10n.commonOptional})',
+                  style: textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: timeCtrl,
+                  decoration: InputDecoration(
+                    hintText: '09:30',
+                    prefixIcon: Icon(PixiiIcons.clock, size: 18),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: () async {
+                    final String title = titleCtrl.text.trim();
+                    if (title.isEmpty) return;
+                    if (existing == null) {
+                      await widget.finance.addEvent(
+                        title: title,
+                        date: _selectedDate,
+                        timeLabel: timeCtrl.text,
+                      );
+                    } else {
+                      await widget.finance.updateEvent(
+                        existing.copyWith(
+                          title: title,
+                          timeLabel: timeCtrl.text.trim(),
+                        ),
+                      );
+                    }
+                    if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                  },
+                  child: Text(l10n.commonSave),
+                ),
+              ],
+            ),
           ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogCtx).pop(),
-              child: Text(l10n.commonCancel),
-            ),
-            FilledButton(
-              onPressed: () async {
-                final String title = titleCtrl.text.trim();
-                if (title.isEmpty) return;
-                if (existing == null) {
-                  await widget.finance.addEvent(
-                    title: title,
-                    date: _selectedDate,
-                    timeLabel: timeCtrl.text,
-                  );
-                } else {
-                  await widget.finance.updateEvent(
-                    existing.copyWith(
-                      title: title,
-                      timeLabel: timeCtrl.text.trim(),
-                    ),
-                  );
-                }
-                if (dialogCtx.mounted) Navigator.of(dialogCtx).pop();
-              },
-              child: Text(l10n.commonSave),
-            ),
-          ],
         );
       },
     );
@@ -225,115 +257,128 @@ class _CalendarTabState extends State<CalendarTab> {
                     .toList(),
               ),
               const SizedBox(height: 8),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 7,
-                  mainAxisSpacing: 4,
-                  crossAxisSpacing: 4,
-                  childAspectRatio: 0.95,
-                ),
-                itemCount: totalCells,
-                itemBuilder: (BuildContext context, int index) {
-                  final int dayNumber = index - leadingBlanks + 1;
-                  if (dayNumber < 1 || dayNumber > daysInMonth) {
-                    return const SizedBox.shrink();
-                  }
+              // Griglia statica a righe da 7 giorni: evita l'ereditarietà di
+              // MediaQuery.padding del GridView (che allargava la card su iOS).
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: List<Widget>.generate(totalCells ~/ 7, (int row) {
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      bottom: row == (totalCells ~/ 7) - 1 ? 0 : 4,
+                    ),
+                    child: Row(
+                      children: List<Widget>.generate(7, (int col) {
+                        final int index = row * 7 + col;
+                        final int dayNumber = index - leadingBlanks + 1;
+                        if (dayNumber < 1 || dayNumber > daysInMonth) {
+                          return const Expanded(child: SizedBox(height: 46));
+                        }
 
-                  final DateTime cellDate = DateTime(
-                    _visibleMonth.year,
-                    _visibleMonth.month,
-                    dayNumber,
-                  );
-                  final bool isSelected = cellDate == _selectedDate;
-                  final bool isToday = cellDate == today;
-                  final bool isPayday = cycleRef.isPaydayDate(cellDate);
-                  final bool hasEvents =
-                      widget.finance.eventsOnDate(cellDate).isNotEmpty;
-                  final bool hasTx =
-                      widget.finance.transactionsOnDate(cellDate).isNotEmpty;
+                        final DateTime cellDate = DateTime(
+                          _visibleMonth.year,
+                          _visibleMonth.month,
+                          dayNumber,
+                        );
+                        final bool isSelected = cellDate == _selectedDate;
+                        final bool isToday = cellDate == today;
+                        final bool isPayday = cycleRef.isPaydayDate(cellDate);
+                        final bool hasEvents =
+                            widget.finance.eventsOnDate(cellDate).isNotEmpty;
+                        final bool hasTx = widget.finance
+                            .transactionsOnDate(cellDate)
+                            .isNotEmpty;
 
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedDate = cellDate),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? scheme.onSurface
-                            : isToday
-                                ? scheme.surfaceContainerHigh
-                                : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Text(
-                            '$dayNumber',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: isSelected || isToday
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: isSelected
-                                  ? scheme.surface
-                                  : scheme.onSurface,
+                        return Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: GestureDetector(
+                              onTap: () =>
+                                  setState(() => _selectedDate = cellDate),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 160),
+                                height: 46,
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? scheme.onSurface
+                                      : isToday
+                                          ? scheme.surfaceContainerHigh
+                                          : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      '$dayNumber',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: isSelected || isToday
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: isSelected
+                                            ? scheme.surface
+                                            : scheme.onSurface,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: <Widget>[
+                                        if (isPayday)
+                                          Container(
+                                            width: 5,
+                                            height: 5,
+                                            margin: const EdgeInsets.symmetric(
+                                              horizontal: 1,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: isSelected
+                                                  ? scheme.onPrimary
+                                                  : AppTheme.paydayAmber,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                        if (hasEvents)
+                                          Container(
+                                            width: 5,
+                                            height: 5,
+                                            margin: const EdgeInsets.symmetric(
+                                              horizontal: 1,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: isSelected
+                                                  ? scheme.onPrimary
+                                                  : scheme.primary,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                        if (hasTx)
+                                          Container(
+                                            width: 5,
+                                            height: 5,
+                                            margin: const EdgeInsets.symmetric(
+                                              horizontal: 1,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: isSelected
+                                                  ? scheme.onPrimary
+                                                  : incomeCol,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 3),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              if (isPayday)
-                                Container(
-                                  width: 5,
-                                  height: 5,
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 1,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? scheme.onPrimary
-                                        : AppTheme.paydayAmber,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              if (hasEvents)
-                                Container(
-                                  width: 5,
-                                  height: 5,
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 1,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? scheme.onPrimary
-                                        : scheme.primary,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              if (hasTx)
-                                Container(
-                                  width: 5,
-                                  height: 5,
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 1,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? scheme.onPrimary
-                                        : incomeCol,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
+                        );
+                      }),
                     ),
                   );
-                },
+                }),
               ),
             ],
           ),

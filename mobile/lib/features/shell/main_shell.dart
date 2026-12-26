@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/diamond_aevum_app.dart';
 import '../../core/icons/pixii_icons.dart';
+import '../../core/services/native_notifications_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/widgets/apple_surface.dart';
@@ -14,8 +16,11 @@ import '../settings/settings_tab.dart';
 import 'widgets/floating_nav_bar.dart';
 import 'widgets/native_ios_tab_bar.dart';
 
-/// Shell principale **Diamond-Aevum v0.0.3**:
-/// `[ Finanza | Budget | HOME (centro) | Calendario | Impostazioni ]`
+/// Shell principale **Diamond-Aevum**:
+/// `[ Finanza | Grafico | HOME (centro) | Calendario | Impostazioni ]`
+/// Implementa `RouteAware` per nascondere istantaneamente la `UITabBar` nativa
+/// Liquid Glass su iOS whenever un bottom sheet, picker, dialog o nuova pagina
+/// viene aperto sopra la shell.
 class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
@@ -30,73 +35,61 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends State<MainShell> with RouteAware {
   /// Indice 2 = **Home** (al centro).
   int _selectedIndex = 2;
 
-  /// Offset ciclo stipendio sincronizzato tra Finanza e Budget (0 = ciclo corrente).
+  /// Offset ciclo stipendio sincronizzato tra Finanza e Grafico (0 = ciclo corrente).
   int _cycleOffset = 0;
+
+  /// `true` quando un modal sheet, popup, dialog o route figlia copre la shell.
+  bool _routeCovered = false;
+  ModalRoute<void>? _subscribedRoute;
+
+  @override
+  void initState() {
+    super.initState();
+    NativeNotificationsService.getStatus().then((bool enabled) {
+      if (mounted && enabled != widget.settings.notificationsEnabled) {
+        widget.settings.setNotificationsEnabled(enabled);
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ModalRoute<void>? route = ModalRoute.of(context);
+    if (route != null && route != _subscribedRoute) {
+      appRouteObserver.unsubscribe(this);
+      appRouteObserver.subscribe(this, route);
+      _subscribedRoute = route;
+    }
+  }
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPushNext() {
+    if (!_routeCovered) {
+      setState(() => _routeCovered = true);
+    }
+  }
+
+  @override
+  void didPopNext() {
+    if (_routeCovered) {
+      setState(() => _routeCovered = false);
+    }
+  }
 
   void _selectTab(int index) {
     if (index == _selectedIndex) return;
     setState(() => _selectedIndex = index);
-  }
-
-  Future<void> _quickAddEventToday(BuildContext context) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final TextEditingController titleCtrl = TextEditingController();
-    final TextEditingController timeCtrl = TextEditingController();
-
-    await showDialog<void>(
-      context: context,
-      builder: (BuildContext dialogCtx) {
-        return AlertDialog(
-          title: Text(l10n.calendarAddEvent),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextField(
-                controller: titleCtrl,
-                autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: l10n.calendarEventTitle,
-                  hintText: l10n.calendarEventTitleHint,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: timeCtrl,
-                decoration: InputDecoration(
-                  labelText: '${l10n.calendarEventTime} (${l10n.commonOptional})',
-                  hintText: '18:00',
-                  prefixIcon: Icon(PixiiIcons.clock, size: 18),
-                ),
-              ),
-            ],
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogCtx).pop(),
-              child: Text(l10n.commonCancel),
-            ),
-            FilledButton(
-              onPressed: () async {
-                final String title = titleCtrl.text.trim();
-                if (title.isEmpty) return;
-                await widget.finance.addEvent(
-                  title: title,
-                  date: DateTime.now(),
-                  timeLabel: timeCtrl.text,
-                );
-                if (dialogCtx.mounted) Navigator.of(dialogCtx).pop();
-              },
-              child: Text(l10n.commonSave),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   @override
@@ -134,6 +127,8 @@ class _MainShellState extends State<MainShell> {
 
     final bool useNativeIosTabBar =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+    final bool keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final bool hideIosBar = _routeCovered || keyboardOpen;
 
     final List<NativeIosTabItem> iosNavItems = <NativeIosTabItem>[
       NativeIosTabItem(
@@ -183,7 +178,6 @@ class _MainShellState extends State<MainShell> {
             settings: widget.settings,
             finance: widget.finance,
             onNavigateToTab: _selectTab,
-            onQuickAddEvent: () => _quickAddEventToday(context),
           ),
           CalendarTab(
             settings: widget.settings,
@@ -211,6 +205,7 @@ class _MainShellState extends State<MainShell> {
                   items: iosNavItems,
                   selectedIndex: _selectedIndex,
                   onSelect: _selectTab,
+                  hidden: hideIosBar,
                 )
               : FloatingPillNavBar(
                   items: navItems,

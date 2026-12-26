@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.0.2';
+  String get appVersionTag => 'v0.0.3';
 
   @override
   String get navFinance => 'Finance';
@@ -252,7 +252,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeCycleNet => 'Cycle balance';
+  String get homeCycleNet => 'Available';
+
+  @override
+  String get homeVsLastMonth => 'vs. last month';
 
   @override
   String homeDaysToPayday(int days) {
@@ -432,6 +435,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionApp => 'Application';
 
   @override
+  String get settingsSectionPermissions => 'Permissions';
+
+  @override
+  String get settingsSectionAdvanced => 'Advanced';
+
+  @override
+  String get settingsSectionInfo => 'Info';
+
+  @override
+  String get settingsCameraRow => 'Camera';
+
+  @override
+  String get settingsGalleryRow => 'Gallery';
+
+  @override
+  String get settingsPermissionPreviewNotice =>
+      'Permission will be available in an upcoming update.';
+
+  @override
+  String get settingsAuthorRow => 'Author';
+
+  @override
+  String get settingsLicenseRow => 'License';
+
+  @override
   String get settingsSectionDebug => 'Test tools (Debug)';
 
   @override
@@ -525,7 +553,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.0.2 (build 4) · Self-Management & Finance';
+      'Mobile v0.0.3 (build 5) · Self-Management & Finance';
+
+  @override
+  String get settingsSectionCalendar => 'Calendar';
+
+  @override
+  String get settingsCalendarSyncRow => 'Account sync';
+
+  @override
+  String get settingsCalendarSyncRowSub => 'Connect external calendar accounts';
+
+  @override
+  String get settingsCalendarSyncBadge => 'Soon';
+
+  @override
+  String get settingsCalendarSyncSubtitle =>
+      'Choose which services to sync with your events and reminders. Account integrations will be enabled in an upcoming update.';
+
+  @override
+  String get settingsCalendarSyncComingSoon => 'Coming soon';
+
+  @override
+  String get settingsCalendarConnect => 'Connect';
+
+  @override
+  String get settingsCalendarTwoWaySync => 'Two-way automatic sync';
+
+  @override
+  String get settingsCalendarSyncPreviewNotice =>
+      'Account sync will be available in an upcoming update.';
+
+  @override
+  String get settingsNotificationsRow => 'Notifications';
+
+  @override
+  String get settingsNotificationsOn => 'Enabled';
+
+  @override
+  String get settingsNotificationsOff => 'Off';
+
+  @override
+  String get notificationsEyebrow => 'Notifications';
+
+  @override
+  String get notificationsTitle => 'Stay on top of your cycle';
+
+  @override
+  String get notificationsSubtitle =>
+      'Enable notifications to receive timely reminders for payday and your calendar schedule.';
+
+  @override
+  String get notificationsBenefitPayday =>
+      'Alerts on payday and when a new financial cycle begins';
+
+  @override
+  String get notificationsBenefitCalendar =>
+      'Reminders for your scheduled calendar events';
+
+  @override
+  String get notificationsBenefitCycle =>
+      'Quick summaries of your active cycle activity';
+
+  @override
+  String get notificationsAllowButton => 'Enable notifications';
+
+  @override
+  String get notificationsLaterButton => 'Not now';
+
+  @override
+  String get settingsUpdatesSection => 'Updates';
+
+  @override
+  String get settingsUpdatesRow => 'App updates';
+
+  @override
+  String get settingsUpdatesRowSub => 'Check for new releases on Android';
+
+  @override
+  String get settingsUpdatesChannel => 'Stable channel · Build 5';
+
+  @override
+  String get settingsUpdatesAutoCheck => 'Automatic check';
+
+  @override
+  String get settingsUpdatesAutoCheckSub =>
+      'Check for new versions when launching the app';
+
+  @override
+  String get settingsUpdatesCheckNow => 'Check for updates';
+
+  @override
+  String get settingsUpdatesUpToDate => 'Diamond-Aevum is up to date';
 
   @override
   String get presetDiamond => 'Sapphire';

@@ -1,8 +1,11 @@
 import Flutter
 import UIKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private var notificationChannel: FlutterMethodChannel?
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -12,9 +15,42 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumNativeTabBar") {
-      let factory = NativeIosTabBarFactory(messenger: registrar.messenger())
-      registrar.register(factory, withId: "diamond_aevum/ios_tab_bar")
+
+    if let tabRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumNativeTabBar") {
+      let factory = NativeIosTabBarFactory(messenger: tabRegistrar.messenger())
+      tabRegistrar.register(factory, withId: "diamond_aevum/ios_tab_bar")
+    }
+
+    if let notifRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumNotifications") {
+      let channel = FlutterMethodChannel(
+        name: "diamond_aevum/notifications",
+        binaryMessenger: notifRegistrar.messenger()
+      )
+      channel.setMethodCallHandler { call, result in
+        switch call.method {
+        case "requestPermission":
+          UNUserNotificationCenter.current().requestAuthorization(
+            options: [.alert, .badge, .sound]
+          ) { granted, _ in
+            DispatchQueue.main.async {
+              result(granted)
+            }
+          }
+        case "getStatus":
+          UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let enabled =
+              settings.authorizationStatus == .authorized
+              || settings.authorizationStatus == .provisional
+              || settings.authorizationStatus == .ephemeral
+            DispatchQueue.main.async {
+              result(enabled)
+            }
+          }
+        default:
+          result(FlutterMethodNotImplemented)
+        }
+      }
+      self.notificationChannel = channel
     }
   }
 }
@@ -23,8 +59,11 @@ private final class PassthroughTabContainerView: UIView {
   weak var targetTabBar: UITabBar?
 
   override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-    guard let tabBar = targetTabBar else {
-      return super.hitTest(point, with: event)
+    if isHidden || !isUserInteractionEnabled {
+      return nil
+    }
+    guard let tabBar = targetTabBar, !tabBar.isHidden else {
+      return nil
     }
     let converted = convert(point, to: tabBar)
     return tabBar.hitTest(converted, with: event)
@@ -119,6 +158,12 @@ private final class NativeIosTabBarPlatformView: NSObject, FlutterPlatformView, 
   private func applyParams(_ params: [String: Any]) {
     if let isDark = params["isDark"] as? Bool {
       container.overrideUserInterfaceStyle = isDark ? .dark : .light
+    }
+
+    if let hidden = params["hidden"] as? Bool {
+      container.isHidden = hidden
+      tabBar.isHidden = hidden
+      container.isUserInteractionEnabled = !hidden
     }
 
     let labels = params["labels"] as? [String] ?? []

@@ -13,8 +13,9 @@ import '../../l10n/app_localizations.dart';
 import '../finance/widgets/transaction_editor_sheet.dart';
 
 /// Sezione **Home** (al centro):
-/// design editoriale pulito ad alto contrasto con ampio respiro visivo,
-/// saldo reale del ciclo stipendio, budget giornaliero, azioni rapide a pillola,
+/// design editoriale pulito ad alto contrasto con disponibilità del ciclo,
+/// conto alla rovescia al prossimo stipendio, confronto con il mese scorso
+/// (mostrato esclusivamente quando sono presenti dati del ciclo precedente),
 /// agenda di oggi e ultimi movimenti.
 class HomeTab extends StatelessWidget {
   const HomeTab({
@@ -22,13 +23,11 @@ class HomeTab extends StatelessWidget {
     required this.settings,
     required this.finance,
     required this.onNavigateToTab,
-    required this.onQuickAddEvent,
   });
 
   final AppSettingsController settings;
   final FinanceController finance;
   final ValueChanged<int> onNavigateToTab;
-  final VoidCallback onQuickAddEvent;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +45,18 @@ class HomeTab extends StatelessWidget {
     final double expense = finance.totalExpenseInCycle(cycle);
     final double balance = income - expense;
     final int daysLeft = cycle.daysRemainingFrom(now);
+
+    // Confronto con il mese/ciclo precedente: mostrato SOLO se esistono movimenti
+    final PaydayCycle prevCycle =
+        PaydayCycle.forDate(now, settings.paydayDay, monthOffset: -1);
+    final List<FinanceTransaction> prevCycleTransactions =
+        finance.transactionsInCycle(prevCycle);
+    final bool hasPrevCycleData = prevCycleTransactions.isNotEmpty;
+    final double prevBalance = hasPrevCycleData
+        ? finance.totalIncomeInCycle(prevCycle) -
+            finance.totalExpenseInCycle(prevCycle)
+        : 0;
+    final double diffVsPrev = balance - prevBalance;
 
     final List<CalendarEvent> todayEvents = finance.eventsOnDate(now);
     final List<FinanceTransaction> recentTx =
@@ -129,7 +140,7 @@ class HomeTab extends StatelessWidget {
         ),
         const SizedBox(height: 18),
 
-        // Hero Card editoriale (pulita, nitida, ad alto contrasto — zero sfondi pastello)
+        // Hero Card Disponibilità
         AppleGroupedCard(
           padding: const EdgeInsets.all(22),
           child: Column(
@@ -165,19 +176,21 @@ class HomeTab extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: _EditorialStatPill(
-                      label: l10n.homeCycleMovements,
-                      value: '${cycleTransactions.length}',
-                      indexTag: '01',
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _EditorialStatPill(
                       label: l10n.homeNextPaydayLabel,
                       value: l10n.commonDaysShort(daysLeft),
-                      indexTag: '02',
                     ),
                   ),
+                  if (hasPrevCycleData) ...<Widget>[
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _EditorialStatPill(
+                        label: l10n.homeVsLastMonth,
+                        value:
+                            '${diffVsPrev >= 0 ? '+' : '−'}${diffVsPrev.abs().toStringAsFixed(2)} $currency',
+                        valueColor: diffVsPrev >= 0 ? incomeCol : expenseCol,
+                      ),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 14),
@@ -212,47 +225,6 @@ class HomeTab extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 14),
-
-        // Azioni rapide a pillola
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _ActionPillButton(
-                icon: PixiiIcons.add,
-                label: l10n.homeQuickAddExpense,
-                filledDark: true,
-                onTap: () => showTransactionEditorSheet(
-                  context: context,
-                  finance: finance,
-                  currencySymbol: currency,
-                  initialKind: TransactionKind.expense,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _ActionPillButton(
-                icon: PixiiIcons.arrowDownLeft,
-                label: l10n.homeQuickAddIncome,
-                onTap: () => showTransactionEditorSheet(
-                  context: context,
-                  finance: finance,
-                  currencySymbol: currency,
-                  initialKind: TransactionKind.income,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _ActionPillButton(
-                icon: PixiiIcons.calendar,
-                label: l10n.homeQuickAddEvent,
-                onTap: onQuickAddEvent,
-              ),
-            ),
-          ],
         ),
 
         // Oggi in calendario
@@ -420,18 +392,18 @@ class _EditorialStatPill extends StatelessWidget {
   const _EditorialStatPill({
     required this.label,
     required this.value,
-    required this.indexTag,
+    this.valueColor,
   });
 
   final String label;
   final String value;
-  final String indexTag;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(16),
@@ -439,31 +411,17 @@ class _EditorialStatPill extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tabularAmountStyle(
-                    TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                ),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tabularAmountStyle(
+              TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: valueColor ?? scheme.onSurface,
               ),
-              Text(
-                indexTag,
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 10.5,
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: 3),
           Text(
@@ -476,71 +434,6 @@ class _EditorialStatPill extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ActionPillButton extends StatelessWidget {
-  const _ActionPillButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.filledDark = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool filledDark;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final bool isDark = scheme.brightness == Brightness.dark;
-    final Color bg = filledDark
-        ? (isDark ? const Color(0xFFF5F5F7) : const Color(0xFF141414))
-        : scheme.surfaceContainerHigh;
-    final Color fg = filledDark
-        ? (isDark ? const Color(0xFF09090B) : const Color(0xFFFFFFFF))
-        : scheme.onSurface;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(999),
-          boxShadow: filledDark && !isDark
-              ? <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.14),
-                    blurRadius: 14,
-                    offset: const Offset(0, 5),
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Icon(icon, size: 15, color: fg),
-            const SizedBox(width: 5),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: fg,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

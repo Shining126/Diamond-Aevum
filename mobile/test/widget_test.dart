@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -48,12 +49,29 @@ void main() {
   });
 
   testWidgets(
-    'v0.0.2+4 mandatory 8-step wizard blocks empty fields, leaves wallet empty, and verifies all tabs',
+    'v0.0.3+5 mandatory 8-step wizard, notification primer, calendar sync, Android updates, and all tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+
+      bool requestedNativeNotificationPrompt = false;
+      const MethodChannel notifChannel =
+          MethodChannel('diamond_aevum/notifications');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(notifChannel, (MethodCall call) async {
+        if (call.method == 'requestPermission') {
+          requestedNativeNotificationPrompt = true;
+          return true;
+        }
+        if (call.method == 'getStatus') return requestedNativeNotificationPrompt;
+        return null;
+      });
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(notifChannel, null);
+      });
 
       SharedPreferences.setMockInitialValues(<String, Object>{
         'app_locale_code': 'it',
@@ -74,7 +92,7 @@ void main() {
       // Welcome: nessun pulsante Salta / Skip!
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.0.2'), findsOneWidget);
+      expect(find.textContaining('V0.0.3'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();
@@ -172,14 +190,26 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 08: Aspetto -> Entra nell'app
+      // Step 08: Aspetto -> Schermata pre-permesso Notifiche -> Entra nell'app
       expect(find.text('Scegli la luminosità'), findsOneWidget);
       await tester.tap(find.text('Entra in Diamond-Aevum'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
 
-      // Portafoglio vuoto dopo il wizard!
+      // Schermata Notifiche con pulsante di attivazione nativo
+      expect(find.text('Resta sempre aggiornato'), findsOneWidget);
+      expect(find.text('Attiva notifiche'), findsOneWidget);
+      await tester.ensureVisible(find.text('Attiva notifiche'));
+      await tester.pump();
+      await tester.tap(find.text('Attiva notifiche'));
+      await tester.pumpAndSettle();
+      expect(requestedNativeNotificationPrompt, isTrue);
+
+      // Portafoglio vuoto dopo il wizard! Home mostra Disponibilità senza confronto mese scorso né bottoni rapidi
       expect(finance.transactions, isEmpty);
+      expect(find.text('DISPONIBILITÀ'), findsOneWidget);
+      expect(find.text('Rispetto al mese scorso'), findsNothing);
+      expect(find.text('Spesa'), findsNothing);
 
       // Finanza -> grafico a colonne
       await tester.tap(find.text('Finanza'));
@@ -193,14 +223,26 @@ void main() {
       expect(find.text('Uscite'), findsOneWidget);
       expect(find.text('Entrate'), findsOneWidget);
 
-      // Impostazioni -> Debug Mode gating & cambio lingua
+      // Impostazioni -> Finanze, Sincronizzazione calendario, Autorizzazioni, Avanzate (Aggiornamenti Android + Debug Mode), Info & cambio lingua
       await tester.tap(find.text('Impostazioni'));
       await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('FINANZE'), findsOneWidget);
       expect(find.text('Carica dati di test'), findsNothing);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -350));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Sincronizzazione account'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Fotocamera'), findsOneWidget);
+      expect(find.text('Galleria'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -450));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Aggiornamenti app'), findsOneWidget);
+      expect(find.text('Apache 2.0'), findsOneWidget);
 
       await settings.setDebugMode(true);
       await tester.pump(const Duration(milliseconds: 150));
-      await tester.drag(find.byType(ListView).last, const Offset(0, -700));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -350));
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.text('Carica dati di test'), findsOneWidget);
 

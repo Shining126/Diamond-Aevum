@@ -19,6 +19,9 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyCurrency = 'currency_symbol';
   static const String _keyLocaleCode = 'app_locale_code';
   static const String _keyDebugMode = 'debug_mode_enabled';
+  static const String _keyNotifPromptSeen = 'notification_prompt_seen_v1';
+  static const String _keyNotifEnabled = 'notifications_enabled_v1';
+  static const String _keyAutoCheckUpdates = 'android_auto_check_updates_v1';
 
   SharedPreferences? _prefs;
 
@@ -40,6 +43,9 @@ class AppSettingsController extends ChangeNotifier {
   String _currencySymbol = '€';
   String? _localeCode; // null = lingua di sistema
   bool _debugMode = false;
+  bool _notificationPromptSeen = false;
+  bool _notificationsEnabled = false;
+  bool _autoCheckUpdates = true;
 
   bool get isLoaded => _loaded;
   bool get onboardingCompleted => _onboardingCompleted;
@@ -68,6 +74,9 @@ class AppSettingsController extends ChangeNotifier {
   String? get localeCode => _localeCode;
   Locale? get locale => _localeCode == null ? null : Locale(_localeCode!);
   bool get debugMode => _debugMode;
+  bool get notificationPromptSeen => _notificationPromptSeen;
+  bool get notificationsEnabled => _notificationsEnabled;
+  bool get autoCheckUpdates => _autoCheckUpdates;
 
   String get initials {
     final String f = _firstName.trim();
@@ -106,6 +115,9 @@ class AppSettingsController extends ChangeNotifier {
     _currencySymbol = _prefs?.getString(_keyCurrency) ?? '€';
     _localeCode = _prefs?.getString(_keyLocaleCode);
     _debugMode = _prefs?.getBool(_keyDebugMode) ?? false;
+    _notificationPromptSeen = _prefs?.getBool(_keyNotifPromptSeen) ?? false;
+    _notificationsEnabled = _prefs?.getBool(_keyNotifEnabled) ?? false;
+    _autoCheckUpdates = _prefs?.getBool(_keyAutoCheckUpdates) ?? true;
 
     final String savedMode = _prefs?.getString(_keyThemeMode) ?? 'system';
     _themeMode = switch (savedMode) {
@@ -215,6 +227,26 @@ class AppSettingsController extends ChangeNotifier {
     _debugMode = enabled;
     notifyListeners();
     await _prefs?.setBool(_keyDebugMode, enabled);
+  }
+
+  Future<void> markNotificationPromptSeen({required bool granted}) async {
+    _notificationPromptSeen = true;
+    _notificationsEnabled = granted;
+    notifyListeners();
+    await _prefs?.setBool(_keyNotifPromptSeen, true);
+    await _prefs?.setBool(_keyNotifEnabled, granted);
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    _notificationsEnabled = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_keyNotifEnabled, enabled);
+  }
+
+  Future<void> setAutoCheckUpdates(bool enabled) async {
+    _autoCheckUpdates = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_keyAutoCheckUpdates, enabled);
   }
 
   Future<void> completeOnboarding() async {

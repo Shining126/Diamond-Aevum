@@ -5,7 +5,7 @@
 <h1 align="center">Diamond-Aevum</h1>
 
 <p align="center">
-  <strong>Current version: <code>0.0.2</code> (build <code>4</code>)</strong><br />
+  <strong>Current version: <code>0.0.3</code> (build <code>5</code>)</strong><br />
   Open-source personal productivity, payday-cycle finance, and calendar application for <strong>Android</strong> and <strong>iOS</strong>, built with Flutter &amp; Dart.
 </p>
 
@@ -15,7 +15,7 @@
 
 **Diamond-Aevum** is a clean, lightweight, offline-first personal management application designed to track personal finances around your real payday cycle, break down monthly budgets, and keep daily schedules organized directly on your device.
 
-The codebase is open-source under the **Apache License 2.0** — anyone is free to fork, modify, and adapt it to their own workflow. For the full changelog and bug fixes included in this release, see [RELEASE_NOTES_v0.0.2.md](./RELEASE_NOTES_v0.0.2.md).
+The codebase is open-source under the **Apache License 2.0** — anyone is free to fork, modify, and adapt it to their own workflow. For the full changelog and bug fixes included in this release, see [RELEASE_NOTES_v0.0.3.md](./RELEASE_NOTES_v0.0.3.md).
 
 ---
 
@@ -25,46 +25,48 @@ Development is cleanly separated into three independent workspaces (**mobile**, 
 
 ```text
 Diamond-Aevum/
-├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.0.2+4
-│   ├── android/                  # Android project, adaptive vector icon & monochrome icon
-│   ├── ios/                      # iOS project, native UITabBar bridge & AppIcon asset catalog
+├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.0.3+5
+│   ├── android/                  # Android project, adaptive icon & native notification bridge
+│   ├── ios/                      # iOS project, native UITabBar & notification bridge, AppIcon catalog
 │   ├── assets/
 │   │   ├── fonts/                # Bundled Inter font family (Regular, Medium, SemiBold, Bold)
 │   │   └── icon/                 # Master SVG icon (diamond_aevum_icon.svg)
 │   ├── hiden_icons/              # Archived prototype launcher icons
 │   ├── lib/
 │   │   ├── main.dart             # Entrypoint, edge-to-edge UI, and local store bootstrap
-│   │   ├── app/                  # Root application widget, cached themes, and i18n delegates
+│   │   ├── app/                  # Root application widget, RouteObserver, cached themes & i18n
 │   │   ├── core/
 │   │   │   ├── icons/            # Centralized UI and category icon registry
 │   │   │   ├── models/           # FinanceCategory, FinanceTransaction, and CalendarEvent models
+│   │   │   ├── services/         # Native OS notification permission bridge (iOS & Android)
 │   │   │   ├── state/            # AppSettingsController and FinanceController (SharedPreferences)
 │   │   │   ├── theme/            # High-contrast Light/Dark themes and Inter typography
 │   │   │   ├── utils/            # PaydayCycle engine (custom payday financial months)
 │   │   │   └── widgets/          # Reusable UI primitives, adaptive date picker & DiamondAevumLogo
 │   │   ├── features/
 │   │   │   ├── onboarding/       # Mandatory 8-step setup wizard with per-step validation
-│   │   │   ├── shell/            # Main shell, floating pill bar (Android) & native UITabBar (iOS)
+│   │   │   ├── notifications/    # Pre-permission notifications screen triggering native OS prompts
+│   │   │   ├── shell/            # RouteAware shell, floating pill bar (Android) & native UITabBar (iOS)
 │   │   │   ├── home/             # Central hub: cycle balance, activity count, agenda & movements
 │   │   │   ├── finance/          # Interactive column chart, filters, and transaction CRUD (+/-)
 │   │   │   ├── budget/           # Chart section: 3 pie-chart views with on-slice percentages & category CRUD
 │   │   │   ├── calendar/         # Monthly grid with payday marker, day events & transactions
-│   │   │   └── settings/         # Profile, payday, income, currency, categories, language, brightness & Debug Mode
+│   │   │   └── settings/         # Profile, payday, calendar sync preview, notifications, updates (Android) & Debug Mode
 │   │   └── l10n/                 # .arb localization bundles (it, en, es) and generated bindings
 │   ├── test/                     # Unit and end-to-end widget tests
 │   ├── l10n.yaml                 # Flutter gen-l10n configuration
-│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.0.2+4)
+│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.0.3+5)
 ├── desktop/                      # Reserved workspace for the future Desktop client
 ├── server/                       # Reserved workspace for the future Backend / Sync server
 ├── version.json                  # Project-wide version and build metadata
-├── RELEASE_NOTES_v0.0.2.md       # Detailed release notes for v0.0.2
+├── RELEASE_NOTES_v0.0.3.md       # Detailed release notes for v0.0.3
 ├── LICENSE                       # Apache License 2.0
 └── README.md
 ```
 
 ---
 
-## Key Features (`v0.0.2`, build `4`)
+## Key Features (`v0.0.3`, build `5`)
 
 ### 1. Real Payday Cycle Engine (`PaydayCycle`)
 Instead of forcing finances into rigid calendar months (`1st → 30th/31st`), Diamond-Aevum anchors every financial period to your **actual payday (`1–31`)**. For example, if your salary arrives on the 15th, each cycle runs cleanly from the **15th to the 14th of the following month** (automatically handling shorter months such as February), keeping balances, charts, and daily budgets accurate.
@@ -88,9 +90,9 @@ On **iOS**, the app uses the native UIKit `UITabBar` (with iOS 26 Liquid Glass a
 - **Chart**: Three donut/pie chart views (**Both**, **Expenses**, **Income**) with **percentages rendered directly on the slices**, savings rate, detailed category breakdowns, and full category management (add, edit name/icon/color, delete).
   - **7 Default Income Categories**: *Salary, Gifts, Other income, Loan, Parental Leave, Insurance Bonus, Other*
   - **10 Default Expense Categories**: *Leisure, Health, Shopping, Transport, Study, Gifts, Beauty, Work, Other, Fuel*
-- **Home** *(center)*: Minimal top bar with app icon and profile avatar, active cycle net balance, cycle activity counter, countdown to next payday, quick action pills (`+ Expense`, `+ Income`, `+ Event`), today's schedule, and recent transactions.
+- **Home** *(center)*: Minimal top bar with app icon and profile avatar, active cycle availability (`Available`), countdown to next payday, conditional comparison versus the previous cycle (shown only when prior cycle data exists), today's schedule, and recent transactions.
 - **Calendar**: Monthly calendar grid with an amber marker on every payday, indicators for events and financial transactions, full daily event CRUD, and a per-day transaction list.
-- **Settings**: Dedicated bottom sheets for profile editing (with consistent field labels and native iOS date picker), payday selection (`1–31`), estimated monthly income slider, currency selector, category manager, live language switcher, instant Light/Dark/Auto toggle, and **Debug Mode**.
+- **Settings**: Organized into Profile, Finance (payday `1–31`, estimated monthly income slider, currency, categories), Calendar (account sync UI preview), Language, Appearance (Auto/Light/Dark), Permissions (Notifications with native OS prompt screen, plus Camera & Gallery UI preview), Advanced (Android-only app updates + Debug Mode), and Info (app name, version, author, and Apache 2.0 license).
 
 ### 4. Multi-Language Support (`.arb`)
 Built on Flutter's standard localization pipeline (`flutter_localizations` + `intl` + `gen-l10n`) with `.arb` bundles in `mobile/lib/l10n/`:
