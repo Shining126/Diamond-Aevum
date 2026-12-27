@@ -1009,8 +1009,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateStandaloneDownloadAction => 'Download & update';
 
   @override
-  String get updateStandaloneReadyBody =>
-      'Download complete (illustrative preview): ready to install.';
+  String get updateInstallNowAction => 'Install update';
+
+  @override
+  String get updateStandaloneReadyBody => 'APK downloaded: ready to install.';
+
+  @override
+  String get updateChangelogTitle => 'What\'s new';
+
+  @override
+  String get updateDownloadFailed => 'Download failed. Please try again later.';
+
+  @override
+  String get updateInstallPermissionToast =>
+      'Allow installs from this source, then tap Install again.';
 
   @override
   String get permissionCameraGrantedToast => 'Camera access enabled';

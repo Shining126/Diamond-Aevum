@@ -1225,6 +1225,7 @@ class _SettingsTabState extends State<SettingsTab>
                                   UpdateCheckService.showUpdatePrompt(
                                     context,
                                     settings,
+                                    remoteInfo: availableUpdate,
                                   );
                                 }
                               : () async {

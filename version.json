@@ -6,11 +6,39 @@
     "mobile": {
       "version": "0.1.2",
       "framework": "Flutter (Android & iOS)",
-      "status": "beta"
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.1.2/Diamond-Aevum-v0.1.2-android.apk",
+      "changelog": {
+        "it": [
+          "Aggiornamenti in-app Android reali con download diretto APK e changelog",
+          "Nuovo flusso creazione movimenti in 2 step e modifica con importo colorato",
+          "Formattazione importi europea automatica (punto per le migliaia da 1.000, virgola per i decimali)",
+          "Calendario: scelta Data e Orario nativi con validazione reale (ruota iOS su iOS)",
+          "Nuovo slider stipendio ergonomico con pulsanti -/+ e micro-vibrazioni aptiche in tutta l'app",
+          "Gestione permessi sincronizzata col sistema operativo e redirect diretto alle impostazioni",
+          "Fix iOS galleria dopo chiusura e fix sfocatura privacy durante picker nativi"
+        ],
+        "en": [
+          "Real in-app Android standalone updater with direct APK download and changelog",
+          "New 2-step transaction creation flow and color-coded edit amount",
+          "Automatic European amount formatting (dot for thousands at 1.000, comma for decimals)",
+          "Calendar: native Date & Time pickers with real validation (iOS wheels on iOS)",
+          "Upgraded ergonomic income slider with -/+ controls and app-wide haptic feedback",
+          "OS-synced permissions with direct jump to device notification and app settings",
+          "iOS fixes for gallery dismissal lockup and privacy blur during native pickers"
+        ],
+        "es": [
+          "Actualizador Android in-app real con descarga directa de APK y lista de cambios",
+          "Nuevo flujo de creación de movimientos en 2 pasos e importe coloreado al editar",
+          "Formato de importes europeo automático (punto para miles desde 1.000, coma para decimales)",
+          "Calendario: selectores nativos de Fecha y Hora con validación real (rueda iOS en iOS)",
+          "Selector de salario mejorado con botones -/+ y vibración háptica en toda la app",
+          "Permisos sincronizados con el sistema y acceso directo a los ajustes del dispositivo",
+          "Correcciones en iOS para la galería tras cerrarla y desenfoque de privacidad en selectores"
+        ]
+      }
     },
     "desktop": {
-      "version": "0.0.0",
-      "status": "planned"
+      "version": "0.0.0"
     }
   }
 }

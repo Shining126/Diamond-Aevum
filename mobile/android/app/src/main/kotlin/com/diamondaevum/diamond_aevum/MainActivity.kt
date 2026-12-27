@@ -230,6 +230,47 @@ class MainActivity : FlutterActivity(), SensorEventListener {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getAppDocumentsDir" -> result.success(filesDir.absolutePath)
+                    "getAppCacheDir" -> result.success(cacheDir.absolutePath)
+                    "installApk" -> {
+                        val path = call.argument<String>("path")
+                        if (path.isNullOrBlank()) {
+                            result.success("invalid_path")
+                            return@setMethodCallHandler
+                        }
+                        val apkFile = File(path)
+                        if (!apkFile.exists() || apkFile.length() <= 0L) {
+                            result.success("missing_file")
+                            return@setMethodCallHandler
+                        }
+                        try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                                !packageManager.canRequestPackageInstalls()
+                            ) {
+                                val permIntent = Intent(
+                                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    Uri.parse("package:$packageName")
+                                )
+                                startActivity(permIntent)
+                                result.success("needs_permission")
+                                return@setMethodCallHandler
+                            }
+                            val apkUri = FileProvider.getUriForFile(
+                                this,
+                                "$packageName.fileprovider",
+                                apkFile
+                            )
+                            val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                                setDataAndType(apkUri, "application/vnd.android.package-archive")
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            startActivity(installIntent)
+                            result.success("started")
+                        } catch (e: Exception) {
+                            Log.e(TAG, "installApk failed: ${e.message}", e)
+                            result.success("error:${e.message}")
+                        }
+                    }
                     "exportFile" -> {
                         val fileName = call.argument<String>("fileName") ?: "diamond_aevum_export.csv"
                         val mimeType = call.argument<String>("mimeType") ?: "text/csv"

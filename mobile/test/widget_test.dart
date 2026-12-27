@@ -162,6 +162,27 @@ void main() {
       ),
       isTrue,
     );
+
+    final RemoteVersionInfo? parsed = RemoteVersionInfo.fromJson(<String, dynamic>{
+      'version': '0.1.2',
+      'buildNumber': 9,
+      'components': <String, dynamic>{
+        'mobile': <String, dynamic>{
+          'version': '0.1.2',
+          'androidDownloadUrl':
+              'https://github.com/Shining126/Diamond-Aevum/releases/download/v0.1.2/Diamond-Aevum-v0.1.2-android.apk',
+          'changelog': <String, dynamic>{
+            'it': <String>['Download diretto APK'],
+            'en': <String>['Direct APK download'],
+          },
+        },
+      },
+    });
+    expect(parsed, isNotNull);
+    expect(parsed!.buildNumber, 9);
+    expect(parsed.androidDownloadUrl, contains('Diamond-Aevum-v0.1.2-android.apk'));
+    expect(parsed.changelogForLocale('it'), contains('Download diretto APK'));
+    expect(parsed.changelogForLocale('en'), contains('Direct APK download'));
   });
 
   test('EuroAmountInputFormatter inserts thousands dot at 1.000 and uses comma for decimals', () {

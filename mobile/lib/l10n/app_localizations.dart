@@ -1945,11 +1945,35 @@ abstract class AppLocalizations {
   /// **'Scarica e aggiorna'**
   String get updateStandaloneDownloadAction;
 
+  /// No description provided for @updateInstallNowAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa aggiornamento'**
+  String get updateInstallNowAction;
+
   /// No description provided for @updateStandaloneReadyBody.
   ///
   /// In it, this message translates to:
-  /// **'Download completato (anteprima illustrativa): pronto per l\'installazione.'**
+  /// **'APK scaricato: pronto per l\'installazione.'**
   String get updateStandaloneReadyBody;
+
+  /// No description provided for @updateChangelogTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Novità di questa versione'**
+  String get updateChangelogTitle;
+
+  /// No description provided for @updateDownloadFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Download non riuscito. Riprova tra poco.'**
+  String get updateDownloadFailed;
+
+  /// No description provided for @updateInstallPermissionToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Consenti l\'installazione da questa fonte e poi premi di nuovo Installa.'**
+  String get updateInstallPermissionToast;
 
   /// No description provided for @permissionCameraGrantedToast.
   ///

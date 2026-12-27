@@ -47,6 +47,39 @@ class NativeFileService {
     }
   }
 
+  static Future<String?> getAppCacheDir() async {
+    try {
+      return await _channel.invokeMethod<String>('getAppCacheDir');
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  /// Avvia l'installer nativo di Android per un file `.apk` già scaricato.
+  /// Ritorna `'started'`, `'needs_permission'` oppure un codice d'errore.
+  static Future<String> installApk(String path) async {
+    _activeFlows++;
+    try {
+      AppLogger.instance.info('UPDATES', 'Launching Android APK installer: $path');
+      final String? status = await _channel.invokeMethod<String>(
+        'installApk',
+        <String, Object>{'path': path},
+      );
+      final String resolved = status ?? 'error';
+      AppLogger.instance.info('UPDATES', 'installApk result: $resolved');
+      return resolved;
+    } on MissingPluginException {
+      return 'unsupported';
+    } on PlatformException catch (e) {
+      AppLogger.instance.error('UPDATES', 'installApk error: ${e.code} ${e.message}');
+      return 'error';
+    } finally {
+      _activeFlows--;
+    }
+  }
+
   static Future<bool> exportFile({
     required String fileName,
     required String mimeType,
