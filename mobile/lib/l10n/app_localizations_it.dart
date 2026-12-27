@@ -13,7 +13,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.1.2';
+  String get appVersionTag => 'v0.2.0';
 
   @override
   String get navFinance => 'Finanza';
@@ -599,7 +599,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.1.2 (build 9) · Autogestione & Finanze';
+      'Mobile v0.2.0 (build 10) · Autogestione & Finanze';
 
   @override
   String get settingsSectionPro => 'PRO';
@@ -625,49 +625,233 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsProAiRow => 'Scansione scontrini AI';
 
   @override
-  String get settingsProAiRowSub => 'Gemini API Key gratuita, Claude o ChatGPT';
+  String get settingsProAiRowSub =>
+      'Collega la tua API Key AI (Gemini, Claude, ChatGPT)';
+
+  @override
+  String get settingsProAiEyebrow => 'SCANSIONE SCONTRINI AI';
+
+  @override
+  String get settingsProAiSheetTitle => 'Provider AI per scontrini';
 
   @override
   String get settingsProAiSubtitle =>
-      'Riconosci automaticamente importo, data e categoria dagli scontrini utilizzando la tua API Key personale.';
+      'Collega la tua API Key personale per leggere automaticamente importo, data, ora e negozio da qualsiasi scontrino.';
 
   @override
-  String get settingsProAiFreeBadge => 'API gratuita';
+  String get settingsProAiFreeBadge => 'API Key';
 
   @override
-  String get settingsProAiGeminiDesc =>
-      'Supporto API Key gratuita per scansione scontrini';
+  String get settingsProAiGeminiDesc => 'API Key';
 
   @override
-  String get settingsProAiClaudeDesc =>
-      'Riconoscimento scontrini con API Key personale';
+  String get settingsProAiClaudeDesc => 'API Key';
 
   @override
-  String get settingsProAiChatGptDesc =>
-      'Estrazione automatica spese con API Key personale';
+  String get settingsProAiChatGptDesc => 'API Key';
 
   @override
-  String get settingsProAiApiKeyLabel => 'Chiave API (anteprima)';
+  String get settingsProAiApiKeyLabel => 'Chiave API';
 
   @override
   String get settingsProUnavailableNotice =>
       'Funzionalità PRO non ancora attiva: sarà disponibile in un prossimo aggiornamento.';
 
   @override
+  String get aiConfigureAction => 'Configura';
+
+  @override
+  String aiConfigureProviderTitle(String provider) {
+    return 'Configura $provider';
+  }
+
+  @override
+  String aiEditProviderTitle(String provider) {
+    return 'Modifica $provider';
+  }
+
+  @override
+  String aiKeyGuideTitle(String provider) {
+    return 'Come creare la tua API Key $provider';
+  }
+
+  @override
+  String get aiKeyGuideGemini =>
+      'Apri Google AI Studio, accedi con il tuo account Google e clicca su \"Create API key\" per generare una chiave personale da incollare qui.';
+
+  @override
+  String get aiKeyGuideClaude =>
+      'Apri la Console Anthropic, accedi alla sezione API Keys e genera una nuova chiave personale. Il supporto Claude arriverà in un prossimo aggiornamento.';
+
+  @override
+  String get aiKeyGuideChatGpt =>
+      'Apri OpenAI Platform nella sezione API Keys e crea una nuova chiave segreta. Il supporto ChatGPT arriverà in un prossimo aggiornamento.';
+
+  @override
+  String aiProviderSoonNotice(String provider) {
+    return 'Il supporto per $provider sarà disponibile in un prossimo aggiornamento. Al momento è attivo Google Gemini.';
+  }
+
+  @override
+  String get aiDefaultProviderLabel => 'Provider AI predefinito';
+
+  @override
+  String get aiGeminiConsentTitle => 'Termini e Privacy';
+
+  @override
+  String get aiGeminiConsentDataHeading => 'I dati escono dal dispositivo';
+
+  @override
+  String get aiGeminiConsentDataBody =>
+      '• Quando scansioni uno scontrino, la foto esce dal tuo telefono e viene inviata direttamente tramite HTTPS alle API di Google Gemini usando la tua API Key personale.\n• L\'app non utilizza server intermedi: i dati estratti e la tua chiave restano salvati solo sul tuo dispositivo.\n• Prima di scattare, copri eventuali dati sensibili non necessari (es. cifre della carta).';
+
+  @override
+  String get aiGeminiConsentTrainingHeading =>
+      'Addestramento IA nei piani gratuiti e costi';
+
+  @override
+  String get aiGeminiConsentTrainingBody =>
+      '• Secondo i Termini di Google AI Studio, nei piani gratuiti Google può utilizzare i dati e le immagini inviati per migliorare e addestrare i propri modelli AI.\n• L\'uso è gratuito fino alle quote stabilite da Google; eventuali tariffe o piani a pagamento dipendono esclusivamente dal tuo account Google.';
+
+  @override
+  String get aiGeminiTermsLinkLabel => 'Leggi i Termini di Google Gemini API';
+
+  @override
+  String get aiGeminiConsentCheckbox =>
+      'Accetto i Termini di Google e comprendo che le foto degli scontrini escono dal dispositivo verso Google Gemini e possono essere usate da Google per addestrare i modelli nel piano gratuito.';
+
+  @override
+  String get aiGeminiConsentAcceptButton => 'Accetta e continua';
+
+  @override
+  String get aiGeminiEnableRow => 'Abilita Gemini';
+
+  @override
+  String get aiRemoveKeyAction => 'Rimuovi API Key';
+
+  @override
+  String aiKeySavedToast(String provider) {
+    return 'API Key $provider salvata';
+  }
+
+  @override
+  String aiKeyRemovedToast(String provider) {
+    return 'API Key $provider rimossa';
+  }
+
+  @override
+  String get receiptScanButton => 'Scansiona scontrino';
+
+  @override
+  String get receiptScanButtonSub =>
+      'Leggi importo, data e negozio da foto o galleria';
+
+  @override
+  String get receiptScanAnalyzing => 'Analisi scontrino in corso...';
+
+  @override
+  String get receiptScanAnalyzingSub =>
+      'Ti avviseremo con una notifica appena termina';
+
+  @override
+  String get receiptScanBannerReady =>
+      'Scontrino analizzato · Tocca per confermare';
+
+  @override
+  String get receiptScanConfirmHint =>
+      'Dati estratti dallo scontrino: verifica i campi e premi Salva.';
+
+  @override
+  String get receiptScanMissingAmountHint =>
+      'Totale non leggibile con certezza: inserisci l\'importo manualmente o riprova con una foto più nitida.';
+
+  @override
+  String get receiptScanErrorInvalidKey =>
+      'API Key Gemini non valida o non autorizzata. Controllala in Impostazioni → PRO.';
+
+  @override
+  String get receiptScanErrorQuota =>
+      'Quota gratuita Gemini momentaneamente esaurita. Riprova più tardi.';
+
+  @override
+  String get receiptScanErrorNetwork =>
+      'Connessione assente o servizio Gemini sovraccarico. Riprova tra poco.';
+
+  @override
+  String get receiptScanErrorGeneric =>
+      'Impossibile leggere lo scontrino. Riprova con una foto più nitida.';
+
+  @override
+  String get receiptScanNotifTitle => 'Scansione scontrino completata';
+
+  @override
+  String get receiptScanNotifReadyFallback => 'Apri l\'app per confermare';
+
+  @override
+  String get receiptScanNotifError =>
+      'Impossibile leggere lo scontrino. Apri l\'app per riprovare.';
+
+  @override
+  String get settingsSectionReceipts => 'Scansione scontrini';
+
+  @override
+  String get settingsOcrRowTitle => 'OCR su dispositivo';
+
+  @override
+  String get settingsOcrRowSubAndroid =>
+      'Motore nativo Android · 100% offline, nessuna API Key';
+
+  @override
+  String get settingsOcrRowSubIos =>
+      'Apple Vision nativo · 100% offline, nessuna API Key';
+
+  @override
+  String get settingsOcrEnhanceTitle => 'Migliora leggibilità immagine';
+
+  @override
+  String get settingsOcrEnhanceSub =>
+      'Ottimizza orientamento, contrasto e nitidezza prima della lettura OCR';
+
+  @override
+  String get settingsReceiptEngineTitle => 'Motore predefinito';
+
+  @override
+  String get settingsReceiptEngineOcr => 'OCR locale';
+
+  @override
+  String get settingsReceiptEngineAi => 'Gemini AI';
+
+  @override
+  String get receiptScanButtonSubOcr =>
+      'OCR locale offline · importo, data e negozio';
+
+  @override
+  String get receiptScanAnalyzingOcr => 'Lettura OCR in corso...';
+
+  @override
+  String get receiptScanAnalyzingOcrSub =>
+      'Elaborazione locale sul dispositivo';
+
+  @override
+  String get receiptScanErrorOcrEmpty =>
+      'Nessun testo leggibile trovato. Prova con una foto più nitida e ben illuminata.';
+
+  @override
   String get settingsSectionCalendar => 'Calendario';
 
   @override
-  String get settingsCalendarSyncRow => 'Account del calendario';
+  String get settingsCalendarSyncRow => 'Calendari del dispositivo';
 
   @override
-  String get settingsCalendarSyncRowSub => 'Collega i tuoi calendari esterni';
+  String get settingsCalendarSyncRowSub =>
+      'Sincronizza iCloud, Google, Outlook e altri account';
 
   @override
   String get settingsCalendarSyncBadge => 'Presto';
 
   @override
   String get settingsCalendarSyncSubtitle =>
-      'Scegli i servizi con cui sincronizzare i tuoi eventi e promemoria. Le integrazioni account saranno attive in un prossimo aggiornamento.';
+      'Collega i calendari già configurati sul tuo dispositivo (iCloud, Google Calendar, Outlook, CalDAV) con sincronizzazione bidirezionale e zero login aggiuntivi.';
 
   @override
   String get settingsCalendarSyncComingSoon => 'Disponibile prossimamente';
@@ -681,6 +865,46 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsCalendarSyncPreviewNotice =>
       'Sincronizzazione account disponibile in un prossimo aggiornamento.';
+
+  @override
+  String get calendarSyncNativeExplain =>
+      'Con un solo permesso di sistema, Diamond-Aevum legge e aggiorna i calendari già presenti sul tuo telefono (iCloud, Google, Outlook, CalDAV), anche offline.';
+
+  @override
+  String get calendarSyncGrantButton => 'Collega calendari del dispositivo';
+
+  @override
+  String get calendarSyncConnectedToast =>
+      'Calendari del dispositivo collegati';
+
+  @override
+  String calendarSyncRefreshedToast(int count) {
+    return 'Sincronizzati $count eventi dal dispositivo';
+  }
+
+  @override
+  String get calendarSyncToggleTitle => 'Sincronizza calendari';
+
+  @override
+  String get calendarSyncToggleSub =>
+      'Mostra gli eventi del dispositivo in Calendario e Home';
+
+  @override
+  String get calendarSyncTwoWaySub =>
+      'Salva i nuovi impegni creati qui direttamente sul dispositivo';
+
+  @override
+  String get calendarSyncVisibleHeading => 'CALENDARI VISIBILI';
+
+  @override
+  String get calendarSyncRefreshAction => 'Aggiorna';
+
+  @override
+  String get calendarSyncNoCalendarsFound =>
+      'Nessun calendario trovato sul dispositivo. Aggiungi prima un account Google, iCloud o Outlook nelle impostazioni di sistema.';
+
+  @override
+  String get calendarSyncDefaultWriteHeading => 'SALVA NUOVI EVENTI IN';
 
   @override
   String get settingsNotificationsRow => 'Notifiche';
@@ -729,6 +953,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notificationsLaterButton => 'Non ora';
 
   @override
+  String get notificationsDontAskAgainButton => 'Non chiederlo più';
+
+  @override
   String get permissionDisableInApp => 'Disattiva autorizzazione';
 
   @override
@@ -752,7 +979,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsUpdatesRowSub => 'Controlla nuove versioni su Android';
 
   @override
-  String get settingsUpdatesChannel => 'Canale stabile · Build 9';
+  String get settingsUpdatesChannel => 'Canale stabile · Build 10';
 
   @override
   String settingsUpdatesFound(String version, int build) {
@@ -769,6 +996,37 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get wizardStepPasscodeSubtitle =>
       'Puoi impostare subito un codice di accesso a 4 o 6 cifre oppure configurarlo più tardi in Sicurezza.';
+
+  @override
+  String get wizardStepAiTitle => 'Scansiona gli scontrini con l\'AI';
+
+  @override
+  String get wizardStepAiSubtitle =>
+      'Collega la tua API Key per compilare le spese in automatico da una semplice foto.';
+
+  @override
+  String get wizardAiSlide1Title => 'Scatta e registra in un secondo';
+
+  @override
+  String get wizardAiSlide1Body =>
+      'Fotografa o scegli uno scontrino dalla galleria: l\'AI estrae in automatico totale pagato, data, ora e nome del negozio evitando di digitare tutto a mano.';
+
+  @override
+  String get wizardAiSlide2Title => 'La tua API Key, nessun server di mezzo';
+
+  @override
+  String get wizardAiSlide2Body =>
+      'L\'app si collega direttamente dal tuo telefono al provider scelto usando la tua chiave personale (BYOK), senza abbonamenti extra né server esterni.';
+
+  @override
+  String get wizardAiSlide3Title => 'Controllo totale e conferma sempre tua';
+
+  @override
+  String get wizardAiSlide3Body =>
+      'Puoi disattivare l\'AI o cambiare provider in qualsiasi momento in Impostazioni → PRO e verifichi sempre ogni dato estratto prima di salvare la spesa.';
+
+  @override
+  String get wizardAiConfiguredLabel => 'Gemini configurato e pronto';
 
   @override
   String get securitySectionTitle => 'Sicurezza';
@@ -1068,6 +1326,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsThemesDarkGroup => 'Temi scuri';
+
+  @override
+  String get settingsThemesShowMore => 'Mostra altro';
+
+  @override
+  String get settingsThemesShowLess => 'Mostra di meno';
 
   @override
   String get themeDefault => 'Predefinito';

@@ -95,6 +95,7 @@ class _FinanceTabState extends State<FinanceTab> {
               onTap: () => showTransactionEditorSheet(
                 context: context,
                 finance: widget.finance,
+                settings: widget.settings,
                 currencySymbol: currency,
               ),
             ),
@@ -266,6 +267,7 @@ class _FinanceTabState extends State<FinanceTab> {
                   onTap: () => showTransactionEditorSheet(
                     context: context,
                     finance: widget.finance,
+                    settings: widget.settings,
                     currencySymbol: currency,
                   ),
                 ),

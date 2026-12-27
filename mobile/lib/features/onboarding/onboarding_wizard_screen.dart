@@ -19,17 +19,21 @@ import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
 import '../profile/avatar_picker_sheet.dart';
 import '../security/app_lock_screen.dart';
+import '../settings/widgets/ai_receipts_sheet.dart';
+import 'widgets/ai_receipt_carousel.dart';
 
 /// Wizard iniziale moderno, lineare e arioso (un solo argomento per schermata):
 /// - Pagina 0: Benvenuto + lingua rapida
-/// - Step 01/08: Nome e cognome
-/// - Step 02/08: Sesso
-/// - Step 03/08: Data di nascita
-/// - Step 04/08: Email
-/// - Step 05/08: Entrata principale, valuta e stipendio stimato
-/// - Step 06/08: Giorno dello stipendio (griglia 1–31 coerente con Impostazioni)
-/// - Step 07/08: Spese principali
-/// - Step 08/08: Aspetto (Auto / Chiaro / Scuro)
+/// - Step 01/10: Nome e cognome
+/// - Step 02/10: Sesso
+/// - Step 03/10: Data di nascita
+/// - Step 04/10: Email
+/// - Step 05/10: Entrata principale, valuta e stipendio stimato
+/// - Step 06/10: Giorno dello stipendio (griglia 1–31 coerente con Impostazioni)
+/// - Step 07/10: Spese principali
+/// - Step 08/10: Scansione scontrini AI (Carosello + Configura a schermo intero)
+/// - Step 09/10: Aspetto (Auto / Chiaro / Scuro)
+/// - Step 10/10: Codice di accesso & Biometria (ultimo step, opzionale)
 class OnboardingWizardScreen extends StatefulWidget {
   const OnboardingWizardScreen({
     super.key,
@@ -45,7 +49,7 @@ class OnboardingWizardScreen extends StatefulWidget {
 }
 
 class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
-  static const int _totalSteps = 9;
+  static const int _totalSteps = 10;
   static const double _maxSliderIncome = 10000;
 
   int _pageIndex = 0; // 0 = Welcome, 1..8 = Focused setup steps
@@ -192,6 +196,8 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         _goTo(8);
       case 8:
         _goTo(9);
+      case 9:
+        _goTo(10);
       default:
         await _finishWizard();
     }
@@ -386,7 +392,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
               ),
               const SizedBox(width: 12),
               Text(
-                '0$step / 0$_totalSteps',
+                '${step.toString().padLeft(2, '0')} / ${_totalSteps.toString().padLeft(2, '0')}',
                 style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 12,
@@ -409,42 +415,66 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
               5 => _buildStepIncome(context, l10n),
               6 => _buildStepPayday(context, l10n),
               7 => _buildStepSpending(context, l10n),
-              8 => _buildStepPasscode(context, l10n),
-              _ => _buildStepAppearance(context, l10n),
+              8 => _buildStepAiReceipts(context, l10n),
+              9 => _buildStepAppearance(context, l10n),
+              _ => _buildStepPasscode(context, l10n),
             },
           ),
         ),
 
         Padding(
           padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: _canProceedFromStep(step)
-                  ? () => _persistStepAndAdvance(step)
-                  : null,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Flexible(
-                    child: Text(
-                      step < _totalSteps
-                          ? l10n.commonContinue
-                          : l10n.wizardFinish,
-                      overflow: TextOverflow.ellipsis,
+          child: step == 8 && !widget.settings.isAiReceiptScanningReady
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    FilledButton(
+                      onPressed: () async {
+                        HapticFeedback.selectionClick();
+                        await showAiReceiptsConfigScreen(
+                          context: context,
+                          settings: widget.settings,
+                        );
+                        if (mounted) setState(() {});
+                      },
+                      child: Text(l10n.aiConfigureAction),
+                    ),
+                    const SizedBox(height: 6),
+                    TextButton(
+                      onPressed: () => _goTo(9),
+                      child: Text(l10n.notificationsLaterButton),
+                    ),
+                  ],
+                )
+              : SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _canProceedFromStep(step)
+                        ? () => _persistStepAndAdvance(step)
+                        : null,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            step < _totalSteps
+                                ? l10n.commonContinue
+                                : l10n.wizardFinish,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(
+                          step < _totalSteps
+                              ? PixiiIcons.arrowRight
+                              : PixiiIcons.check,
+                          size: 18,
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Icon(
-                    step < _totalSteps
-                        ? PixiiIcons.arrowRight
-                        : PixiiIcons.check,
-                    size: 18,
-                  ),
-                ],
-              ),
-            ),
-          ),
+                ),
         ),
       ],
     );
@@ -1257,7 +1287,80 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 9: ASPETTO ====================
+  // ==================== STEP 9: SCANSIONE SCONTRINI AI (CAROSELLO) ====================
+  Widget _buildStepAiReceipts(BuildContext context, AppLocalizations l10n) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool configured = widget.settings.isAiReceiptScanningReady;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        EditorialEyebrow(
+          '${l10n.settingsProAiEyebrow} · ${l10n.commonOptional}',
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.wizardStepAiTitle,
+          style: textTheme.headlineSmall?.copyWith(
+            fontSize: 27,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.8,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.wizardStepAiSubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 22),
+
+        const AiReceiptCarousel(),
+
+        if (configured) ...<Widget>[
+          const SizedBox(height: 16),
+          AppleGroupedCard(
+            tintSoft: true,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  PixiiIcons.checkCircle,
+                  size: 20,
+                  color: AppTheme.incomeColor(scheme.brightness),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.wizardAiConfiguredLabel,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    HapticFeedback.selectionClick();
+                    await showAiReceiptsConfigScreen(
+                      context: context,
+                      settings: widget.settings,
+                    );
+                    if (mounted) setState(() {});
+                  },
+                  child: Text(l10n.commonEdit),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  // ==================== STEP 10: ASPETTO ====================
   Widget _buildStepAppearance(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;

@@ -2,7 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/services/app_logger.dart';
+import '../core/services/native_calendar_service.dart';
 import '../core/services/native_file_service.dart';
+import '../core/services/native_notifications_service.dart';
 import '../core/services/native_permissions_service.dart';
 import '../core/services/native_security_service.dart';
 import '../core/state/app_settings_controller.dart';
@@ -89,12 +91,21 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
   void _evaluateInitialLock() {
     _initialLockEvaluated = true;
     _syncPrivacyShield();
+    _syncStartupNotificationStatus();
     if (_settings.onboardingCompleted && _settings.hasPasscode && !_locked) {
       if (mounted) {
         setState(() => _locked = true);
       } else {
         _locked = true;
       }
+    }
+  }
+
+  Future<void> _syncStartupNotificationStatus() async {
+    final bool osEnabled = await NativeNotificationsService.getStatus();
+    if (!mounted) return;
+    if (osEnabled != _settings.notificationsEnabled) {
+      await _settings.setNotificationsEnabled(osEnabled);
     }
   }
 
@@ -110,7 +121,8 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     if (!_settings.onboardingCompleted || !_settings.hasPasscode) return;
     if (NativeSecurityService.isAuthenticating ||
         NativeFileService.isExternalFlowActive ||
-        NativePermissionsService.isRequestingPermission) {
+        NativePermissionsService.isRequestingPermission ||
+        NativeCalendarService.isRequestingPermission) {
       return;
     }
 
@@ -196,32 +208,60 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
               child: child ?? const SizedBox.shrink(),
             );
           },
-          home: !ready
-              ? const Scaffold(
-                  body: Center(child: CircularProgressIndicator()),
-                )
-              : showLock
-                  ? AppLockScreen(
-                      key: const ValueKey<String>('app-lock'),
-                      settings: _settings,
-                      onUnlocked: () => setState(() => _locked = false),
-                    )
-                  : !_settings.onboardingCompleted
-                      ? OnboardingWizardScreen(
-                          key: const ValueKey<String>('onboarding-wizard'),
-                          settings: _settings,
-                          finance: _finance,
-                        )
-                      : !_settings.notificationPromptSeen
-                          ? NotificationPermissionScreen(
-                              key: const ValueKey<String>('notification-primer'),
-                              settings: _settings,
-                            )
-                          : MainShell(
-                              key: const ValueKey<String>('main-shell'),
-                              settings: _settings,
-                              finance: _finance,
-                            ),
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 460),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              final Animation<Offset> slide = Tween<Offset>(
+                begin: const Offset(0, 0.045),
+                end: Offset.zero,
+              ).animate(animation);
+              final Animation<double> scale = Tween<double>(
+                begin: 0.965,
+                end: 1.0,
+              ).animate(animation);
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: slide,
+                  child: ScaleTransition(
+                    scale: scale,
+                    child: child,
+                  ),
+                ),
+              );
+            },
+            child: !ready
+                ? const Scaffold(
+                    key: ValueKey<String>('boot-loader'),
+                    body: Center(child: CircularProgressIndicator()),
+                  )
+                : showLock
+                    ? AppLockScreen(
+                        key: const ValueKey<String>('app-lock'),
+                        settings: _settings,
+                        onUnlocked: () => setState(() => _locked = false),
+                      )
+                    : !_settings.onboardingCompleted
+                        ? OnboardingWizardScreen(
+                            key: const ValueKey<String>('onboarding-wizard'),
+                            settings: _settings,
+                            finance: _finance,
+                          )
+                        : _settings.shouldShowNotificationPrompt
+                            ? NotificationPermissionScreen(
+                                key: const ValueKey<String>(
+                                  'notification-primer',
+                                ),
+                                settings: _settings,
+                              )
+                            : MainShell(
+                                key: const ValueKey<String>('main-shell'),
+                                settings: _settings,
+                                finance: _finance,
+                              ),
+          ),
         );
       },
     );

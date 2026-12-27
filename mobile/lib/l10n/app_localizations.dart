@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.1.2'**
+  /// **'v0.2.0'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -1204,7 +1204,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.1.2 (build 9) · Autogestione & Finanze'**
+  /// **'Mobile v0.2.0 (build 10) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionPro.
@@ -1252,43 +1252,55 @@ abstract class AppLocalizations {
   /// No description provided for @settingsProAiRowSub.
   ///
   /// In it, this message translates to:
-  /// **'Gemini API Key gratuita, Claude o ChatGPT'**
+  /// **'Collega la tua API Key AI (Gemini, Claude, ChatGPT)'**
   String get settingsProAiRowSub;
+
+  /// No description provided for @settingsProAiEyebrow.
+  ///
+  /// In it, this message translates to:
+  /// **'SCANSIONE SCONTRINI AI'**
+  String get settingsProAiEyebrow;
+
+  /// No description provided for @settingsProAiSheetTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Provider AI per scontrini'**
+  String get settingsProAiSheetTitle;
 
   /// No description provided for @settingsProAiSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Riconosci automaticamente importo, data e categoria dagli scontrini utilizzando la tua API Key personale.'**
+  /// **'Collega la tua API Key personale per leggere automaticamente importo, data, ora e negozio da qualsiasi scontrino.'**
   String get settingsProAiSubtitle;
 
   /// No description provided for @settingsProAiFreeBadge.
   ///
   /// In it, this message translates to:
-  /// **'API gratuita'**
+  /// **'API Key'**
   String get settingsProAiFreeBadge;
 
   /// No description provided for @settingsProAiGeminiDesc.
   ///
   /// In it, this message translates to:
-  /// **'Supporto API Key gratuita per scansione scontrini'**
+  /// **'API Key'**
   String get settingsProAiGeminiDesc;
 
   /// No description provided for @settingsProAiClaudeDesc.
   ///
   /// In it, this message translates to:
-  /// **'Riconoscimento scontrini con API Key personale'**
+  /// **'API Key'**
   String get settingsProAiClaudeDesc;
 
   /// No description provided for @settingsProAiChatGptDesc.
   ///
   /// In it, this message translates to:
-  /// **'Estrazione automatica spese con API Key personale'**
+  /// **'API Key'**
   String get settingsProAiChatGptDesc;
 
   /// No description provided for @settingsProAiApiKeyLabel.
   ///
   /// In it, this message translates to:
-  /// **'Chiave API (anteprima)'**
+  /// **'Chiave API'**
   String get settingsProAiApiKeyLabel;
 
   /// No description provided for @settingsProUnavailableNotice.
@@ -1296,6 +1308,294 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Funzionalità PRO non ancora attiva: sarà disponibile in un prossimo aggiornamento.'**
   String get settingsProUnavailableNotice;
+
+  /// No description provided for @aiConfigureAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Configura'**
+  String get aiConfigureAction;
+
+  /// No description provided for @aiConfigureProviderTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Configura {provider}'**
+  String aiConfigureProviderTitle(String provider);
+
+  /// No description provided for @aiEditProviderTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica {provider}'**
+  String aiEditProviderTitle(String provider);
+
+  /// No description provided for @aiKeyGuideTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Come creare la tua API Key {provider}'**
+  String aiKeyGuideTitle(String provider);
+
+  /// No description provided for @aiKeyGuideGemini.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Google AI Studio, accedi con il tuo account Google e clicca su \"Create API key\" per generare una chiave personale da incollare qui.'**
+  String get aiKeyGuideGemini;
+
+  /// No description provided for @aiKeyGuideClaude.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la Console Anthropic, accedi alla sezione API Keys e genera una nuova chiave personale. Il supporto Claude arriverà in un prossimo aggiornamento.'**
+  String get aiKeyGuideClaude;
+
+  /// No description provided for @aiKeyGuideChatGpt.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri OpenAI Platform nella sezione API Keys e crea una nuova chiave segreta. Il supporto ChatGPT arriverà in un prossimo aggiornamento.'**
+  String get aiKeyGuideChatGpt;
+
+  /// No description provided for @aiProviderSoonNotice.
+  ///
+  /// In it, this message translates to:
+  /// **'Il supporto per {provider} sarà disponibile in un prossimo aggiornamento. Al momento è attivo Google Gemini.'**
+  String aiProviderSoonNotice(String provider);
+
+  /// No description provided for @aiDefaultProviderLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Provider AI predefinito'**
+  String get aiDefaultProviderLabel;
+
+  /// No description provided for @aiGeminiConsentTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Termini e Privacy'**
+  String get aiGeminiConsentTitle;
+
+  /// No description provided for @aiGeminiConsentDataHeading.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati escono dal dispositivo'**
+  String get aiGeminiConsentDataHeading;
+
+  /// No description provided for @aiGeminiConsentDataBody.
+  ///
+  /// In it, this message translates to:
+  /// **'• Quando scansioni uno scontrino, la foto esce dal tuo telefono e viene inviata direttamente tramite HTTPS alle API di Google Gemini usando la tua API Key personale.\n• L\'app non utilizza server intermedi: i dati estratti e la tua chiave restano salvati solo sul tuo dispositivo.\n• Prima di scattare, copri eventuali dati sensibili non necessari (es. cifre della carta).'**
+  String get aiGeminiConsentDataBody;
+
+  /// No description provided for @aiGeminiConsentTrainingHeading.
+  ///
+  /// In it, this message translates to:
+  /// **'Addestramento IA nei piani gratuiti e costi'**
+  String get aiGeminiConsentTrainingHeading;
+
+  /// No description provided for @aiGeminiConsentTrainingBody.
+  ///
+  /// In it, this message translates to:
+  /// **'• Secondo i Termini di Google AI Studio, nei piani gratuiti Google può utilizzare i dati e le immagini inviati per migliorare e addestrare i propri modelli AI.\n• L\'uso è gratuito fino alle quote stabilite da Google; eventuali tariffe o piani a pagamento dipendono esclusivamente dal tuo account Google.'**
+  String get aiGeminiConsentTrainingBody;
+
+  /// No description provided for @aiGeminiTermsLinkLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi i Termini di Google Gemini API'**
+  String get aiGeminiTermsLinkLabel;
+
+  /// No description provided for @aiGeminiConsentCheckbox.
+  ///
+  /// In it, this message translates to:
+  /// **'Accetto i Termini di Google e comprendo che le foto degli scontrini escono dal dispositivo verso Google Gemini e possono essere usate da Google per addestrare i modelli nel piano gratuito.'**
+  String get aiGeminiConsentCheckbox;
+
+  /// No description provided for @aiGeminiConsentAcceptButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Accetta e continua'**
+  String get aiGeminiConsentAcceptButton;
+
+  /// No description provided for @aiGeminiEnableRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Abilita Gemini'**
+  String get aiGeminiEnableRow;
+
+  /// No description provided for @aiRemoveKeyAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi API Key'**
+  String get aiRemoveKeyAction;
+
+  /// No description provided for @aiKeySavedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'API Key {provider} salvata'**
+  String aiKeySavedToast(String provider);
+
+  /// No description provided for @aiKeyRemovedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'API Key {provider} rimossa'**
+  String aiKeyRemovedToast(String provider);
+
+  /// No description provided for @receiptScanButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Scansiona scontrino'**
+  String get receiptScanButton;
+
+  /// No description provided for @receiptScanButtonSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi importo, data e negozio da foto o galleria'**
+  String get receiptScanButtonSub;
+
+  /// No description provided for @receiptScanAnalyzing.
+  ///
+  /// In it, this message translates to:
+  /// **'Analisi scontrino in corso...'**
+  String get receiptScanAnalyzing;
+
+  /// No description provided for @receiptScanAnalyzingSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti avviseremo con una notifica appena termina'**
+  String get receiptScanAnalyzingSub;
+
+  /// No description provided for @receiptScanBannerReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Scontrino analizzato · Tocca per confermare'**
+  String get receiptScanBannerReady;
+
+  /// No description provided for @receiptScanConfirmHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati estratti dallo scontrino: verifica i campi e premi Salva.'**
+  String get receiptScanConfirmHint;
+
+  /// No description provided for @receiptScanMissingAmountHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Totale non leggibile con certezza: inserisci l\'importo manualmente o riprova con una foto più nitida.'**
+  String get receiptScanMissingAmountHint;
+
+  /// No description provided for @receiptScanErrorInvalidKey.
+  ///
+  /// In it, this message translates to:
+  /// **'API Key Gemini non valida o non autorizzata. Controllala in Impostazioni → PRO.'**
+  String get receiptScanErrorInvalidKey;
+
+  /// No description provided for @receiptScanErrorQuota.
+  ///
+  /// In it, this message translates to:
+  /// **'Quota gratuita Gemini momentaneamente esaurita. Riprova più tardi.'**
+  String get receiptScanErrorQuota;
+
+  /// No description provided for @receiptScanErrorNetwork.
+  ///
+  /// In it, this message translates to:
+  /// **'Connessione assente o servizio Gemini sovraccarico. Riprova tra poco.'**
+  String get receiptScanErrorNetwork;
+
+  /// No description provided for @receiptScanErrorGeneric.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile leggere lo scontrino. Riprova con una foto più nitida.'**
+  String get receiptScanErrorGeneric;
+
+  /// No description provided for @receiptScanNotifTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scansione scontrino completata'**
+  String get receiptScanNotifTitle;
+
+  /// No description provided for @receiptScanNotifReadyFallback.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri l\'app per confermare'**
+  String get receiptScanNotifReadyFallback;
+
+  /// No description provided for @receiptScanNotifError.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile leggere lo scontrino. Apri l\'app per riprovare.'**
+  String get receiptScanNotifError;
+
+  /// No description provided for @settingsSectionReceipts.
+  ///
+  /// In it, this message translates to:
+  /// **'Scansione scontrini'**
+  String get settingsSectionReceipts;
+
+  /// No description provided for @settingsOcrRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'OCR su dispositivo'**
+  String get settingsOcrRowTitle;
+
+  /// No description provided for @settingsOcrRowSubAndroid.
+  ///
+  /// In it, this message translates to:
+  /// **'Motore nativo Android · 100% offline, nessuna API Key'**
+  String get settingsOcrRowSubAndroid;
+
+  /// No description provided for @settingsOcrRowSubIos.
+  ///
+  /// In it, this message translates to:
+  /// **'Apple Vision nativo · 100% offline, nessuna API Key'**
+  String get settingsOcrRowSubIos;
+
+  /// No description provided for @settingsOcrEnhanceTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Migliora leggibilità immagine'**
+  String get settingsOcrEnhanceTitle;
+
+  /// No description provided for @settingsOcrEnhanceSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Ottimizza orientamento, contrasto e nitidezza prima della lettura OCR'**
+  String get settingsOcrEnhanceSub;
+
+  /// No description provided for @settingsReceiptEngineTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Motore predefinito'**
+  String get settingsReceiptEngineTitle;
+
+  /// No description provided for @settingsReceiptEngineOcr.
+  ///
+  /// In it, this message translates to:
+  /// **'OCR locale'**
+  String get settingsReceiptEngineOcr;
+
+  /// No description provided for @settingsReceiptEngineAi.
+  ///
+  /// In it, this message translates to:
+  /// **'Gemini AI'**
+  String get settingsReceiptEngineAi;
+
+  /// No description provided for @receiptScanButtonSubOcr.
+  ///
+  /// In it, this message translates to:
+  /// **'OCR locale offline · importo, data e negozio'**
+  String get receiptScanButtonSubOcr;
+
+  /// No description provided for @receiptScanAnalyzingOcr.
+  ///
+  /// In it, this message translates to:
+  /// **'Lettura OCR in corso...'**
+  String get receiptScanAnalyzingOcr;
+
+  /// No description provided for @receiptScanAnalyzingOcrSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Elaborazione locale sul dispositivo'**
+  String get receiptScanAnalyzingOcrSub;
+
+  /// No description provided for @receiptScanErrorOcrEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun testo leggibile trovato. Prova con una foto più nitida e ben illuminata.'**
+  String get receiptScanErrorOcrEmpty;
 
   /// No description provided for @settingsSectionCalendar.
   ///
@@ -1306,13 +1606,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCalendarSyncRow.
   ///
   /// In it, this message translates to:
-  /// **'Account del calendario'**
+  /// **'Calendari del dispositivo'**
   String get settingsCalendarSyncRow;
 
   /// No description provided for @settingsCalendarSyncRowSub.
   ///
   /// In it, this message translates to:
-  /// **'Collega i tuoi calendari esterni'**
+  /// **'Sincronizza iCloud, Google, Outlook e altri account'**
   String get settingsCalendarSyncRowSub;
 
   /// No description provided for @settingsCalendarSyncBadge.
@@ -1324,7 +1624,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCalendarSyncSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Scegli i servizi con cui sincronizzare i tuoi eventi e promemoria. Le integrazioni account saranno attive in un prossimo aggiornamento.'**
+  /// **'Collega i calendari già configurati sul tuo dispositivo (iCloud, Google Calendar, Outlook, CalDAV) con sincronizzazione bidirezionale e zero login aggiuntivi.'**
   String get settingsCalendarSyncSubtitle;
 
   /// No description provided for @settingsCalendarSyncComingSoon.
@@ -1350,6 +1650,72 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Sincronizzazione account disponibile in un prossimo aggiornamento.'**
   String get settingsCalendarSyncPreviewNotice;
+
+  /// No description provided for @calendarSyncNativeExplain.
+  ///
+  /// In it, this message translates to:
+  /// **'Con un solo permesso di sistema, Diamond-Aevum legge e aggiorna i calendari già presenti sul tuo telefono (iCloud, Google, Outlook, CalDAV), anche offline.'**
+  String get calendarSyncNativeExplain;
+
+  /// No description provided for @calendarSyncGrantButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega calendari del dispositivo'**
+  String get calendarSyncGrantButton;
+
+  /// No description provided for @calendarSyncConnectedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendari del dispositivo collegati'**
+  String get calendarSyncConnectedToast;
+
+  /// No description provided for @calendarSyncRefreshedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzati {count} eventi dal dispositivo'**
+  String calendarSyncRefreshedToast(int count);
+
+  /// No description provided for @calendarSyncToggleTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizza calendari'**
+  String get calendarSyncToggleTitle;
+
+  /// No description provided for @calendarSyncToggleSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra gli eventi del dispositivo in Calendario e Home'**
+  String get calendarSyncToggleSub;
+
+  /// No description provided for @calendarSyncTwoWaySub.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva i nuovi impegni creati qui direttamente sul dispositivo'**
+  String get calendarSyncTwoWaySub;
+
+  /// No description provided for @calendarSyncVisibleHeading.
+  ///
+  /// In it, this message translates to:
+  /// **'CALENDARI VISIBILI'**
+  String get calendarSyncVisibleHeading;
+
+  /// No description provided for @calendarSyncRefreshAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna'**
+  String get calendarSyncRefreshAction;
+
+  /// No description provided for @calendarSyncNoCalendarsFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun calendario trovato sul dispositivo. Aggiungi prima un account Google, iCloud o Outlook nelle impostazioni di sistema.'**
+  String get calendarSyncNoCalendarsFound;
+
+  /// No description provided for @calendarSyncDefaultWriteHeading.
+  ///
+  /// In it, this message translates to:
+  /// **'SALVA NUOVI EVENTI IN'**
+  String get calendarSyncDefaultWriteHeading;
 
   /// No description provided for @settingsNotificationsRow.
   ///
@@ -1435,6 +1801,12 @@ abstract class AppLocalizations {
   /// **'Non ora'**
   String get notificationsLaterButton;
 
+  /// No description provided for @notificationsDontAskAgainButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Non chiederlo più'**
+  String get notificationsDontAskAgainButton;
+
   /// No description provided for @permissionDisableInApp.
   ///
   /// In it, this message translates to:
@@ -1480,7 +1852,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdatesChannel.
   ///
   /// In it, this message translates to:
-  /// **'Canale stabile · Build 9'**
+  /// **'Canale stabile · Build 10'**
   String get settingsUpdatesChannel;
 
   /// No description provided for @settingsUpdatesFound.
@@ -1506,6 +1878,60 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Puoi impostare subito un codice di accesso a 4 o 6 cifre oppure configurarlo più tardi in Sicurezza.'**
   String get wizardStepPasscodeSubtitle;
+
+  /// No description provided for @wizardStepAiTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scansiona gli scontrini con l\'AI'**
+  String get wizardStepAiTitle;
+
+  /// No description provided for @wizardStepAiSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega la tua API Key per compilare le spese in automatico da una semplice foto.'**
+  String get wizardStepAiSubtitle;
+
+  /// No description provided for @wizardAiSlide1Title.
+  ///
+  /// In it, this message translates to:
+  /// **'Scatta e registra in un secondo'**
+  String get wizardAiSlide1Title;
+
+  /// No description provided for @wizardAiSlide1Body.
+  ///
+  /// In it, this message translates to:
+  /// **'Fotografa o scegli uno scontrino dalla galleria: l\'AI estrae in automatico totale pagato, data, ora e nome del negozio evitando di digitare tutto a mano.'**
+  String get wizardAiSlide1Body;
+
+  /// No description provided for @wizardAiSlide2Title.
+  ///
+  /// In it, this message translates to:
+  /// **'La tua API Key, nessun server di mezzo'**
+  String get wizardAiSlide2Title;
+
+  /// No description provided for @wizardAiSlide2Body.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'app si collega direttamente dal tuo telefono al provider scelto usando la tua chiave personale (BYOK), senza abbonamenti extra né server esterni.'**
+  String get wizardAiSlide2Body;
+
+  /// No description provided for @wizardAiSlide3Title.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo totale e conferma sempre tua'**
+  String get wizardAiSlide3Title;
+
+  /// No description provided for @wizardAiSlide3Body.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi disattivare l\'AI o cambiare provider in qualsiasi momento in Impostazioni → PRO e verifichi sempre ogni dato estratto prima di salvare la spesa.'**
+  String get wizardAiSlide3Body;
+
+  /// No description provided for @wizardAiConfiguredLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Gemini configurato e pronto'**
+  String get wizardAiConfiguredLabel;
 
   /// No description provided for @securitySectionTitle.
   ///
@@ -2046,6 +2472,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Temi scuri'**
   String get settingsThemesDarkGroup;
+
+  /// No description provided for @settingsThemesShowMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra altro'**
+  String get settingsThemesShowMore;
+
+  /// No description provided for @settingsThemesShowLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra di meno'**
+  String get settingsThemesShowLess;
 
   /// No description provided for @themeDefault.
   ///

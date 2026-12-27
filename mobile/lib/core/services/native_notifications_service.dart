@@ -33,4 +33,24 @@ class NativeNotificationsService {
       return false;
     }
   }
+
+  /// Mostra una notifica locale nativa immediata (es. fine scansione scontrino AI).
+  static Future<void> showLocalNotification({
+    required String title,
+    required String body,
+  }) async {
+    try {
+      await _channel.invokeMethod<bool>(
+        'showLocalNotification',
+        <String, Object>{
+          'title': title,
+          'body': body,
+        },
+      );
+    } on MissingPluginException {
+      // Ignora su test
+    } on PlatformException {
+      // Ignora
+    }
+  }
 }

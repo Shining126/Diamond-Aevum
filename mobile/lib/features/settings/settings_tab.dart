@@ -7,6 +7,7 @@ import '../../core/config/app_distribution.dart';
 import '../../core/icons/pixii_icons.dart';
 import '../../core/services/app_logger.dart';
 import '../../core/services/data_transfer_service.dart';
+import '../../core/services/native_calendar_service.dart';
 import '../../core/services/native_file_service.dart';
 import '../../core/services/native_notifications_service.dart';
 import '../../core/services/native_permissions_service.dart';
@@ -30,6 +31,8 @@ import '../notifications/notification_permission_screen.dart';
 import '../profile/avatar_picker_sheet.dart';
 import '../security/app_lock_screen.dart';
 import 'debug_logs_screen.dart';
+import 'widgets/ai_receipts_sheet.dart';
+import 'widgets/calendar_sync_sheet.dart';
 import 'widgets/data_export_sheet.dart';
 
 /// Sezione **Impostazioni** in stile Apple InsetGrouped:
@@ -514,164 +517,8 @@ class _SettingsTabState extends State<SettingsTab>
     );
   }
 
-  Future<void> _openCalendarSyncSheet(BuildContext context) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<({String name, String subtitle, IconData icon})> providers =
-        <({String name, String subtitle, IconData icon})>[
-      (
-        name: 'Apple Calendar (iCloud)',
-        subtitle: l10n.settingsCalendarSyncComingSoon,
-        icon: PixiiIcons.cloud,
-      ),
-      (
-        name: 'Google Calendar',
-        subtitle: l10n.settingsCalendarSyncComingSoon,
-        icon: PixiiIcons.globe,
-      ),
-      (
-        name: 'Microsoft Outlook',
-        subtitle: l10n.settingsCalendarSyncComingSoon,
-        icon: PixiiIcons.mail,
-      ),
-      (
-        name: 'CalDAV',
-        subtitle: l10n.settingsCalendarSyncComingSoon,
-        icon: PixiiIcons.link,
-      ),
-    ];
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (BuildContext sheetCtx) {
-        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
-        final TextTheme textTheme = Theme.of(sheetCtx).textTheme;
-
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            EditorialEyebrow(l10n.settingsSectionCalendar),
-                            const SizedBox(height: 4),
-                            Text(
-                              l10n.settingsCalendarSyncRow,
-                              style: textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: scheme.surfaceContainerHigh,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          l10n.settingsCalendarSyncBadge,
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.settingsCalendarSyncSubtitle,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      height: 1.45,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  AppleGroupedCard(
-                    padding: EdgeInsets.zero,
-                    child: Column(
-                      children:
-                          List<Widget>.generate(providers.length, (int i) {
-                        final ({
-                          String name,
-                          String subtitle,
-                          IconData icon
-                        }) p = providers[i];
-                        return AppleListRow(
-                          icon: p.icon,
-                          iconColor: scheme.onSurface,
-                          useMonochromeIcon: true,
-                          title: p.name,
-                          subtitle: p.subtitle,
-                          trailing: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: scheme.surfaceContainerHigh,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              l10n.settingsCalendarConnect,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          showDivider: i < providers.length - 1,
-                          onTap: () {
-                            showAppToast(
-                              context,
-                              l10n.settingsCalendarSyncPreviewNotice,
-                            );
-                          },
-                        );
-                      }),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  AppleGroupedCard(
-                    tintSoft: true,
-                    padding: EdgeInsets.zero,
-                    child: AppleListRow(
-                      icon: PixiiIcons.repeat,
-                      iconColor: scheme.onSurfaceVariant,
-                      useMonochromeIcon: true,
-                      title: l10n.settingsCalendarTwoWaySync,
-                      subtitle: l10n.settingsCalendarSyncComingSoon,
-                      trailing: const Switch.adaptive(
-                        value: false,
-                        onChanged: null,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
+  Future<void> _openCalendarSyncSheet(BuildContext context) {
+    return showCalendarSyncSheet(context: context, settings: settings);
   }
 
   Future<void> _openProServerSheet(BuildContext context) async {
@@ -798,164 +645,6 @@ class _SettingsTabState extends State<SettingsTab>
                               fontSize: 13,
                               color: scheme.onSurfaceVariant,
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> _openProAiReceiptsSheet(BuildContext context) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<({String name, String badge, String desc})> agents =
-        <({String name, String badge, String desc})>[
-      (
-        name: 'Gemini',
-        badge: l10n.settingsProAiFreeBadge,
-        desc: l10n.settingsProAiGeminiDesc,
-      ),
-      (
-        name: 'Claude',
-        badge: 'API Key',
-        desc: l10n.settingsProAiClaudeDesc,
-      ),
-      (
-        name: 'ChatGPT',
-        badge: 'API Key',
-        desc: l10n.settingsProAiChatGptDesc,
-      ),
-    ];
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (BuildContext sheetCtx) {
-        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
-        final TextTheme textTheme = Theme.of(sheetCtx).textTheme;
-
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            EditorialEyebrow(l10n.settingsSectionPro),
-                            const SizedBox(height: 4),
-                            Text(
-                              l10n.settingsProAiRow,
-                              style: textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.paydayAmber.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          l10n.settingsCalendarSyncBadge,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.paydayAmber,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.settingsProAiSubtitle,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      height: 1.45,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  AppleGroupedCard(
-                    padding: EdgeInsets.zero,
-                    child: Column(
-                      children: List<Widget>.generate(agents.length, (int i) {
-                        final ({String name, String badge, String desc}) agent =
-                            agents[i];
-                        return AppleListRow(
-                          icon: PixiiIcons.sparkles,
-                          iconColor: scheme.onSurface,
-                          useMonochromeIcon: true,
-                          title: agent.name,
-                          subtitle: agent.desc,
-                          trailing: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: scheme.surfaceContainerHigh,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              agent.badge,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          showDivider: i < agents.length - 1,
-                          onTap: () {
-                            showAppToast(
-                              context,
-                              l10n.settingsProUnavailableNotice,
-                            );
-                          },
-                        );
-                      }),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  AppleGroupedCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          l10n.settingsProAiApiKeyLabel,
-                          style: textTheme.labelMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        TextField(
-                          enabled: false,
-                          decoration: InputDecoration(
-                            hintText: 'AIzaSy••••••••••••••••••••',
-                            prefixIcon: Icon(PixiiIcons.receiptScan, size: 18),
                           ),
                         ),
                       ],
@@ -1729,7 +1418,8 @@ class _SettingsTabState extends State<SettingsTab>
             children: <Widget>[
               AppleListRow(
                 icon: PixiiIcons.payday,
-                iconColor: AppTheme.paydayAmber,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
                 title: l10n.settingsPaydayRow,
                 trailingText: l10n.settingsPaydayValue(settings.paydayDay),
                 onTap: () => _openPaydayDialog(context),
@@ -1789,7 +1479,7 @@ class _SettingsTabState extends State<SettingsTab>
           ),
         ),
 
-        // PRO (prima di Calendario — solo anteprima estetica)
+        // PRO (Server personale, Scansione scontrini AI e OCR nativo su dispositivo)
         AppleSectionHeader(title: l10n.settingsSectionPro),
         AppleGroupedCard(
           padding: EdgeInsets.zero,
@@ -1807,29 +1497,108 @@ class _SettingsTabState extends State<SettingsTab>
               ),
               AppleListRow(
                 icon: PixiiIcons.receiptScan,
-                iconColor: AppTheme.paydayAmber,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
                 title: l10n.settingsProAiRow,
                 subtitle: l10n.settingsProAiRowSub,
-                trailingText: l10n.settingsCalendarSyncBadge,
-                onTap: () => _openProAiReceiptsSheet(context),
+                trailingText: settings.isAiReceiptScanningReady
+                    ? l10n.settingsNotificationsOn
+                    : l10n.aiConfigureAction,
+                onTap: () => showAiReceiptsConfigSheet(
+                  context: context,
+                  settings: settings,
+                ),
+                showDivider: true,
               ),
+              AppleListRow(
+                icon: PixiiIcons.ocrScan,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.settingsOcrRowTitle,
+                subtitle: defaultTargetPlatform == TargetPlatform.iOS
+                    ? l10n.settingsOcrRowSubIos
+                    : l10n.settingsOcrRowSubAndroid,
+                trailing: Switch.adaptive(
+                  value: settings.ocrReceiptEnabled,
+                  onChanged: (bool v) {
+                    HapticFeedback.selectionClick();
+                    settings.setOcrReceiptEnabled(v);
+                  },
+                ),
+                onTap: () =>
+                    settings.setOcrReceiptEnabled(!settings.ocrReceiptEnabled),
+                showDivider: settings.ocrReceiptEnabled,
+              ),
+              if (settings.ocrReceiptEnabled)
+                AppleListRow(
+                  icon: PixiiIcons.imageEnhance,
+                  iconColor: scheme.onSurface,
+                  useMonochromeIcon: true,
+                  title: l10n.settingsOcrEnhanceTitle,
+                  subtitle: l10n.settingsOcrEnhanceSub,
+                  trailing: Switch.adaptive(
+                    value: settings.ocrEnhanceImage,
+                    onChanged: (bool v) {
+                      HapticFeedback.selectionClick();
+                      settings.setOcrEnhanceImage(v);
+                    },
+                  ),
+                  onTap: () =>
+                      settings.setOcrEnhanceImage(!settings.ocrEnhanceImage),
+                  showDivider: settings.isAiReceiptScanningReady,
+                ),
+              if (settings.ocrReceiptEnabled &&
+                  settings.isAiReceiptScanningReady)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        l10n.settingsReceiptEngineTitle,
+                        style: textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      AppleSegmentedControl<String>(
+                        values: const <String>['ocr', 'ai'],
+                        selected: settings.effectiveReceiptEngine,
+                        labelBuilder: (String id) => id == 'ai'
+                            ? l10n.settingsReceiptEngineAi
+                            : l10n.settingsReceiptEngineOcr,
+                        onChanged: settings.setPreferredReceiptEngine,
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),
 
-        // Calendario & Sincronizzazione Account (UI preview — Android & iOS)
+        // Calendario & Sincronizzazione Account nativa (EventKit / CalendarContract)
         AppleSectionHeader(title: l10n.settingsSectionCalendar),
-        AppleGroupedCard(
-          padding: EdgeInsets.zero,
-          child: AppleListRow(
-            icon: PixiiIcons.calendar,
-            iconColor: scheme.onSurface,
-            useMonochromeIcon: true,
-            title: l10n.settingsCalendarSyncRow,
-            subtitle: l10n.settingsCalendarSyncRowSub,
-            trailingText: l10n.settingsCalendarSyncBadge,
-            onTap: () => _openCalendarSyncSheet(context),
-          ),
+        AnimatedBuilder(
+          animation: DeviceCalendarStore.instance,
+          builder: (BuildContext _, Widget? _) {
+            final DeviceCalendarStore calStore = DeviceCalendarStore.instance;
+            final bool synced =
+                calStore.hasPermission && settings.calendarSyncEnabled;
+            return AppleGroupedCard(
+              padding: EdgeInsets.zero,
+              child: AppleListRow(
+                icon: PixiiIcons.calendar,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.settingsCalendarSyncRow,
+                subtitle: l10n.settingsCalendarSyncRowSub,
+                trailingText: synced
+                    ? l10n.settingsNotificationsOn
+                    : l10n.settingsNotificationsOff,
+                onTap: () => _openCalendarSyncSheet(context),
+              ),
+            );
+          },
         ),
 
         // Lingua (.arb)
@@ -1846,43 +1615,42 @@ class _SettingsTabState extends State<SettingsTab>
           ),
         ),
 
-        // Aspetto: selezione diretta tra 9 Temi Chiari e 9 Temi Scuri (un solo tema attivo)
+        // Aspetto: slider Auto/Chiaro/Scuro con espansione animata leggera dei 18 temi
         AppleSectionHeader(title: l10n.settingsSectionAppearance),
-        AppleGroupedCard(
-          child: Builder(
-            builder: (BuildContext ctx) {
-              final bool isDarkActive =
-                  Theme.of(ctx).brightness == Brightness.dark;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  _buildPaletteGroup(
-                    context: ctx,
-                    l10n: l10n,
-                    groupTitle: l10n.settingsThemesLightGroup,
-                    presets: AppTheme.lightPresets,
-                    activeId: isDarkActive ? null : settings.lightThemeId,
-                    onSelect: settings.setLightThemeId,
-                  ),
-                  const SizedBox(height: 20),
-                  Divider(
-                    height: 0.8,
-                    thickness: 0.8,
-                    color: scheme.outlineVariant,
-                  ),
-                  const SizedBox(height: 18),
-                  _buildPaletteGroup(
-                    context: ctx,
-                    l10n: l10n,
-                    groupTitle: l10n.settingsThemesDarkGroup,
-                    presets: AppTheme.darkPresets,
-                    activeId: isDarkActive ? settings.darkThemeId : null,
-                    onSelect: settings.setDarkThemeId,
-                  ),
-                ],
-              );
-            },
-          ),
+        _AppearanceThemesCard(
+          settings: settings,
+          buildPalettes: (BuildContext ctx) {
+            final bool isDarkActive =
+                Theme.of(ctx).brightness == Brightness.dark;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _buildPaletteGroup(
+                  context: ctx,
+                  l10n: l10n,
+                  groupTitle: l10n.settingsThemesLightGroup,
+                  presets: AppTheme.lightPresets,
+                  activeId: isDarkActive ? null : settings.lightThemeId,
+                  onSelect: settings.setLightThemeId,
+                ),
+                const SizedBox(height: 20),
+                Divider(
+                  height: 0.8,
+                  thickness: 0.8,
+                  color: scheme.outlineVariant,
+                ),
+                const SizedBox(height: 18),
+                _buildPaletteGroup(
+                  context: ctx,
+                  l10n: l10n,
+                  groupTitle: l10n.settingsThemesDarkGroup,
+                  presets: AppTheme.darkPresets,
+                  activeId: isDarkActive ? settings.darkThemeId : null,
+                  onSelect: settings.setDarkThemeId,
+                ),
+              ],
+            );
+          },
         ),
 
         // Autorizzazioni (Notifiche, Fotocamera e Galleria con prompt nativi OS)
@@ -1975,6 +1743,41 @@ class _SettingsTabState extends State<SettingsTab>
                     }
                   },
                 ),
+                showDivider: true,
+              ),
+              AnimatedBuilder(
+                animation: DeviceCalendarStore.instance,
+                builder: (BuildContext _, Widget? _) {
+                  final bool calGranted =
+                      DeviceCalendarStore.instance.hasPermission;
+                  return AppleListRow(
+                    icon: PixiiIcons.calendar,
+                    iconColor: scheme.onSurface,
+                    useMonochromeIcon: true,
+                    title: l10n.settingsSectionCalendar,
+                    trailingText: calGranted
+                        ? l10n.settingsNotificationsOn
+                        : l10n.settingsNotificationsOff,
+                    onTap: () => _openPermissionManageSheet(
+                      context: context,
+                      title: l10n.settingsSectionCalendar,
+                      icon: PixiiIcons.calendar,
+                      isEnabled: calGranted,
+                      onEnable: () async {
+                        final bool granted =
+                            await NativeCalendarService.requestPermission();
+                        if (granted) {
+                          await DeviceCalendarStore.instance.refresh(
+                            syncEnabled: settings.calendarSyncEnabled,
+                            selectedCalendarIds: settings.selectedCalendarIds,
+                          );
+                        } else {
+                          await NativePermissionsService.openAppSettings();
+                        }
+                      },
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -2347,6 +2150,160 @@ class _SettingsTabState extends State<SettingsTab>
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Card **Aspetto** compatta e reattiva:
+/// di base mostra lo slider `Auto | Chiaro | Scuro` + **Mostra altro**;
+/// premendo **Mostra altro** lo slider si smaterializza con una transizione
+/// leggera (fade + micro-scala) e compaiono tutte le palette chiare/scure
+/// con **Mostra di meno** per ripristinare lo slider.
+class _AppearanceThemesCard extends StatefulWidget {
+  const _AppearanceThemesCard({
+    required this.settings,
+    required this.buildPalettes,
+  });
+
+  final AppSettingsController settings;
+  final WidgetBuilder buildPalettes;
+
+  @override
+  State<_AppearanceThemesCard> createState() => _AppearanceThemesCardState();
+}
+
+class _AppearanceThemesCardState extends State<_AppearanceThemesCard> {
+  bool _expanded = false;
+
+  void _toggle(bool next) {
+    if (_expanded == next) return;
+    HapticFeedback.selectionClick();
+    setState(() => _expanded = next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+
+    return AppleGroupedCard(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 240),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          layoutBuilder: (Widget? currentChild, List<Widget> previousChildren) {
+            return Stack(
+              alignment: Alignment.topCenter,
+              children: <Widget>[
+                ...previousChildren,
+                ?currentChild,
+              ],
+            );
+          },
+          transitionBuilder: (Widget child, Animation<double> animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.95, end: 1.0).animate(animation),
+                child: child,
+              ),
+            );
+          },
+          child: !_expanded
+              ? Column(
+                  key: const ValueKey<String>('themes-slider-collapsed'),
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    AppleSegmentedControl<ThemeMode>(
+                      values: const <ThemeMode>[
+                        ThemeMode.system,
+                        ThemeMode.light,
+                        ThemeMode.dark,
+                      ],
+                      selected: widget.settings.themeMode,
+                      labelBuilder: (ThemeMode m) => switch (m) {
+                        ThemeMode.system => l10n.settingsThemeAuto,
+                        ThemeMode.light => l10n.settingsThemeLight,
+                        ThemeMode.dark => l10n.settingsThemeDark,
+                      },
+                      onChanged: widget.settings.setThemeMode,
+                    ),
+                    const SizedBox(height: 6),
+                    Center(
+                      child: TextButton(
+                        onPressed: () => _toggle(true),
+                        style: TextButton.styleFrom(
+                          foregroundColor: scheme.onSurfaceVariant,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              l10n.settingsThemesShowMore,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Icon(PixiiIcons.chevronDown, size: 14),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  key: const ValueKey<String>('themes-palettes-expanded'),
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    widget.buildPalettes(context),
+                    const SizedBox(height: 10),
+                    Center(
+                      child: TextButton(
+                        onPressed: () => _toggle(false),
+                        style: TextButton.styleFrom(
+                          foregroundColor: scheme.onSurfaceVariant,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              l10n.settingsThemesShowLess,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Icon(PixiiIcons.chevronUp, size: 14),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
     );
   }
 }

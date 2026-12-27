@@ -1,0 +1,545 @@
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'app_logger.dart';
+import 'gemini_receipt_service.dart';
+import 'native_file_service.dart';
+
+/// Motore di scansione scontrini **OCR 100% locale su dispositivo**:
+/// - Android: Google ML Kit Text Recognition (Latin, offline)
+/// - iOS: Apple Vision (`VNRecognizeTextRequest`, offline)
+/// - Pre-elabora l'immagine per la massima leggibilità (EXIF, resize, contrasto/nitidezza)
+/// - Ricostruisce le righe visive reali dalle coordinate spaziali dei box OCR
+///   per associare con precisione etichette a sinistra e importi a destra.
+class OcrReceiptService {
+  OcrReceiptService._();
+
+  static Future<ReceiptScanResult> analyzeReceiptImage({
+    required String imagePath,
+    bool enhanceImage = true,
+    bool deleteSourceAfter = false,
+  }) async {
+    final Stopwatch sw = Stopwatch()..start();
+    try {
+      final File file = File(imagePath);
+      if (!await file.exists()) {
+        return const ReceiptScanResult.failure(
+          'image_invalid',
+          'Receipt image not found',
+        );
+      }
+
+      AppLogger.instance.info(
+        'OCR',
+        'Starting native on-device OCR (enhance=$enhanceImage)',
+      );
+
+      final NativeOcrPayload? payload =
+          await NativeFileService.recognizeReceiptOcr(
+        imagePath,
+        enhance: enhanceImage,
+      );
+
+      sw.stop();
+      if (payload == null ||
+          (payload.lines.isEmpty && payload.rawText.trim().isEmpty)) {
+        AppLogger.instance.warn(
+          'OCR',
+          'No text detected on receipt (${sw.elapsedMilliseconds}ms)',
+        );
+        return const ReceiptScanResult.failure(
+          'ocr_empty',
+          'No readable text found in image',
+        );
+      }
+
+      final ReceiptScanData parsed = parseOcrPayload(
+        payload,
+        latencyMs: sw.elapsedMilliseconds,
+      );
+      AppLogger.instance.info(
+        'OCR',
+        'Parsed receipt via ${payload.engine} in ${sw.elapsedMilliseconds}ms '
+            '(lines=${payload.lines.length}, amount=${parsed.amount}, '
+            'date=${parsed.date?.toIso8601String().split('T').first}, '
+            'time=${parsed.time}, merchant=${parsed.merchant})',
+      );
+
+      return ReceiptScanResult.success(parsed);
+    } catch (e) {
+      sw.stop();
+      AppLogger.instance.error('OCR', 'OCR scan exception: $e');
+      return ReceiptScanResult.failure('unknown', e.toString());
+    } finally {
+      if (deleteSourceAfter) {
+        try {
+          final File f = File(imagePath);
+          if (await f.exists()) await f.delete();
+        } catch (_) {}
+      }
+    }
+  }
+
+  /// Ricostruisce le righe visive da coordinate spaziali normalizzate ed estrae
+  /// `importo`, `valuta`, `data`, `ora` e `posto` in modo deterministico.
+  static ReceiptScanData parseOcrPayload(
+    NativeOcrPayload payload, {
+    int latencyMs = 0,
+  }) {
+    final List<String> rows = payload.lines.isNotEmpty
+        ? reconstructVisualRows(payload.lines)
+        : payload.rawText
+            .split(RegExp(r'\r?\n'))
+            .map((String s) => s.trim())
+            .where((String s) => s.isNotEmpty)
+            .toList();
+
+    return parseVisualRows(
+      rows,
+      engine: payload.engine,
+      latencyMs: latencyMs,
+    );
+  }
+
+  /// Raggruppa gli elementi OCR che giacciono sulla stessa riga orizzontale
+  /// (es. `"TOTALE COMPLESSIVO"` a sinistra e `"14,50"` a destra) e li ordina
+  /// dall'alto verso il basso e da sinistra verso destra.
+  static List<String> reconstructVisualRows(List<OcrTextLine> inputLines) {
+    if (inputLines.isEmpty) return const <String>[];
+    final List<OcrTextLine> sorted = List<OcrTextLine>.from(inputLines)
+      ..sort((OcrTextLine a, OcrTextLine b) {
+        final int cmpY = a.centerY.compareTo(b.centerY);
+        return cmpY != 0 ? cmpY : a.left.compareTo(b.left);
+      });
+
+    final List<List<OcrTextLine>> buckets = <List<OcrTextLine>>[];
+    for (final OcrTextLine item in sorted) {
+      List<OcrTextLine>? targetBucket;
+      for (final List<OcrTextLine> bucket in buckets) {
+        final double avgCenterY = bucket
+                .map((OcrTextLine e) => e.centerY)
+                .reduce((double a, double b) => a + b) /
+            bucket.length;
+        final double avgHeight = bucket
+                .map((OcrTextLine e) => e.height)
+                .reduce((double a, double b) => a + b) /
+            bucket.length;
+        final double refHeight = math.max(
+          0.012,
+          math.max(avgHeight, item.height),
+        );
+        if ((item.centerY - avgCenterY).abs() <= refHeight * 0.62) {
+          targetBucket = bucket;
+          break;
+        }
+      }
+      if (targetBucket != null) {
+        targetBucket.add(item);
+      } else {
+        buckets.add(<OcrTextLine>[item]);
+      }
+    }
+
+    buckets.sort((List<OcrTextLine> a, List<OcrTextLine> b) {
+      final double ay = a
+              .map((OcrTextLine e) => e.centerY)
+              .reduce((double x, double y) => x + y) /
+          a.length;
+      final double by = b
+              .map((OcrTextLine e) => e.centerY)
+              .reduce((double x, double y) => x + y) /
+          b.length;
+      return ay.compareTo(by);
+    });
+
+    final List<String> rows = <String>[];
+    for (final List<OcrTextLine> bucket in buckets) {
+      bucket.sort((OcrTextLine a, OcrTextLine b) => a.left.compareTo(b.left));
+      final String joined = bucket
+          .map((OcrTextLine e) => e.text.trim())
+          .where((String s) => s.isNotEmpty)
+          .join(' ')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      if (joined.isNotEmpty) rows.add(joined);
+    }
+    return rows;
+  }
+
+  /// Estrae i campi dello scontrino da una lista ordinata di righe visive.
+  static ReceiptScanData parseVisualRows(
+    List<String> rows, {
+    String engine = 'native_ocr',
+    int latencyMs = 0,
+  }) {
+    if (rows.isEmpty) {
+      return ReceiptScanData(modelUsed: engine, latencyMs: latencyMs);
+    }
+
+    final String fullText = rows.join('\n');
+    final String? currency = _detectCurrency(fullText);
+    final double? amount = _extractTotalAmount(rows);
+    final ({DateTime? date, int? lineIndex}) dateMatch = _extractDate(rows);
+    final String? time = _extractTime(rows, nearLineIndex: dateMatch.lineIndex);
+    final String? merchant = _extractMerchant(rows);
+
+    return ReceiptScanData(
+      amount: amount,
+      currency: currency,
+      date: dateMatch.date,
+      time: time,
+      merchant: merchant,
+      modelUsed: engine,
+      latencyMs: latencyMs,
+    );
+  }
+
+  static String? _detectCurrency(String text) {
+    final String upper = text.toUpperCase();
+    if (text.contains('€') || RegExp(r'\bEUR\b').hasMatch(upper)) return 'EUR';
+    if (RegExp(r'\bCHF\b').hasMatch(upper)) return 'CHF';
+    if (text.contains('£') || RegExp(r'\bGBP\b').hasMatch(upper)) return 'GBP';
+    if (text.contains(r'$') || RegExp(r'\bUSD\b').hasMatch(upper)) return 'USD';
+    return null;
+  }
+
+  // ==================== IMPORTO TOTALE ====================
+
+  static final RegExp _strongTotalRegex = RegExp(
+    r'(TOTALE\s+COMPLESSIVO|TOTALE\s+EUR|TOTALE\s+EURO|TOTALE\s+PAGATO|'
+    r'TOTALE\s+DOVUTO|TOTALE\s+A\s+PAGARE|IMPORTO\s+PAGATO|IMPORTO\s+DOVUTO|'
+    r'IMPORTO\s+TOTALE|GRAND\s+TOTAL|TOTAL\s+PAID|AMOUNT\s+DUE|TOTAL\s+DUE|'
+    r'IMPORTE\s+TOTAL|TOTAL\s+A\s+PAGAR)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _mediumTotalRegex = RegExp(
+    r'(^|\s)(TOTALE|TOTAL|TOT\.?|A\s+PAGARE|DA\s+PAGARE)(\s|:|$)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _paymentMethodRegex = RegExp(
+    r'\b(PAGAMENTO|PAGATO|BANCOMAT|PAGOBANCOMAT|CARTA\s+DI\s+CREDITO|'
+    r'CARTA\s+DI\s+DEBITO|CONTACTLESS|VISA|MASTERCARD|AMEX|APPLE\s+PAY|'
+    r'GOOGLE\s+PAY|ELETTRONICO|POS)\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _excludeTotalLineRegex = RegExp(
+    r'\b(SUB\s*-?\s*TOTALE?|RESTO|CHANGE|VUELTO|SCONTO|DISCOUNT|DESCUENTO|'
+    r'RISPARMIO|IVA\s+\d|ALIQUOTA|IMPONIBILE|PUNTI|POINTS|SALDO\s+PUNTI|'
+    r'FIDELITY|TESSERA|CARTA\s+FEDELT|P\.?\s*IVA|PARTITA\s+IVA|C\.?\s*F\.?|'
+    r'CODICE\s+FISCALE|TEL\.?|FAX|RT\s+\d|DOC\.?\s*N|SCONTRINO\s+N)\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _moneyTokenRegex = RegExp(
+    r'(?:€|EUR|USD|GBP|CHF|\$|£)?\s*(\d{1,3}(?:[.\s]\d{3})*[.,]\d{2}|\d+[.,]\d{2})(?!\d)\s*(?:€|EUR|USD|GBP|CHF|\$|£)?',
+    caseSensitive: false,
+  );
+
+  static double? _parseMoneyToken(String raw) {
+    String clean = raw.trim().replaceAll(' ', '');
+    if (clean.isEmpty) return null;
+    final int lastComma = clean.lastIndexOf(',');
+    final int lastDot = clean.lastIndexOf('.');
+    if (lastComma > lastDot) {
+      // Formato europeo: 1.250,50 -> 1250.50
+      clean = clean.replaceAll('.', '').replaceAll(',', '.');
+    } else if (lastDot > lastComma) {
+      // Formato anglosassone: 1,250.50 -> 1250.50
+      clean = clean.replaceAll(',', '');
+    }
+    final double? val = double.tryParse(clean);
+    if (val == null || val <= 0 || val > 250000) return null;
+    return double.parse(val.toStringAsFixed(2));
+  }
+
+  static List<double> _extractMoneyAmountsFromLine(String line) {
+    // Rimuove eventuali date/orari/percentuali per evitare falsi positivi
+    final String scrubbed = line
+        .replaceAll(RegExp(r'\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b'), ' ')
+        .replaceAll(RegExp(r'\b\d{1,2}:\d{2}(?::\d{2})?\b'), ' ')
+        .replaceAll(RegExp(r'\d+[.,]?\d*\s*%'), ' ');
+
+    final List<double> out = <double>[];
+    for (final RegExpMatch m in _moneyTokenRegex.allMatches(scrubbed)) {
+      final String? token = m.group(1);
+      if (token == null) continue;
+      final double? parsed = _parseMoneyToken(token);
+      if (parsed != null) out.add(parsed);
+    }
+    return out;
+  }
+
+  static double? _extractTotalAmount(List<String> rows) {
+    final List<({double amount, int score, int lineIdx})> candidates =
+        <({double amount, int score, int lineIdx})>[];
+
+    for (int i = 0; i < rows.length; i++) {
+      final String line = rows[i];
+      if (_excludeTotalLineRegex.hasMatch(line)) continue;
+
+      final bool isStrong = _strongTotalRegex.hasMatch(line);
+      final bool isMedium = !isStrong && _mediumTotalRegex.hasMatch(line);
+      final bool isPayment =
+          !isStrong && !isMedium && _paymentMethodRegex.hasMatch(line);
+
+      final List<double> amounts = _extractMoneyAmountsFromLine(line);
+      if (isStrong || isMedium || isPayment) {
+        final int baseScore = isStrong
+            ? 120
+            : (isMedium ? 95 : 70);
+        // Preferisce righe nella metà inferiore dello scontrino
+        final int posBonus = (i >= rows.length * 0.45) ? 10 : 0;
+
+        if (amounts.isNotEmpty) {
+          // Su una riga TOTALE, l'ultimo importo a destra è quasi sempre il totale finale
+          candidates.add((
+            amount: amounts.last,
+            score: baseScore + posBonus,
+            lineIdx: i,
+          ));
+        } else if (i + 1 < rows.length &&
+            !_excludeTotalLineRegex.hasMatch(rows[i + 1])) {
+          // Etichetta TOTALE su una riga e importo subito sotto
+          final List<double> nextAmounts =
+              _extractMoneyAmountsFromLine(rows[i + 1]);
+          if (nextAmounts.isNotEmpty) {
+            candidates.add((
+              amount: nextAmounts.last,
+              score: baseScore + posBonus - 8,
+              lineIdx: i + 1,
+            ));
+          }
+        }
+      }
+    }
+
+    if (candidates.isNotEmpty) {
+      candidates.sort((a, b) {
+        final int s = b.score.compareTo(a.score);
+        if (s != 0) return s;
+        // A parità di punteggio: preferisce la riga più in basso (totale finale)
+        return b.lineIdx.compareTo(a.lineIdx);
+      });
+      return candidates.first.amount;
+    }
+
+    // Fallback: importo monetario con 2 decimali più alto nella porzione inferiore
+    double? bestFallback;
+    final int startIdx = (rows.length * 0.25).floor();
+    for (int i = startIdx; i < rows.length; i++) {
+      if (_excludeTotalLineRegex.hasMatch(rows[i])) continue;
+      final List<double> amounts = _extractMoneyAmountsFromLine(rows[i]);
+      for (final double a in amounts) {
+        if (bestFallback == null || a > bestFallback) {
+          bestFallback = a;
+        }
+      }
+    }
+    return bestFallback;
+  }
+
+  // ==================== DATA ====================
+
+  static final RegExp _dmyDateRegex = RegExp(
+    r'(?<!\d)(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})(?!\d)',
+  );
+
+  static final RegExp _ymdDateRegex = RegExp(
+    r'(?<!\d)(20\d{2})[/.\-](\d{1,2})[/.\-](\d{1,2})(?!\d)',
+  );
+
+  static const Map<String, int> _monthNames = <String, int>{
+    'GEN': 1, 'JAN': 1, 'ENE': 1,
+    'FEB': 2,
+    'MAR': 3,
+    'APR': 4, 'ABR': 4,
+    'MAG': 5, 'MAY': 5,
+    'GIU': 6, 'JUN': 6,
+    'LUG': 7, 'JUL': 7,
+    'AGO': 8, 'AUG': 8,
+    'SET': 9, 'SEP': 9,
+    'OTT': 10, 'OCT': 10,
+    'NOV': 11,
+    'DIC': 12, 'DEC': 12,
+  };
+
+  static final RegExp _textMonthDateRegex = RegExp(
+    r'(?<!\d)(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(20\d{2}|\d{2})(?!\d)',
+    caseSensitive: false,
+  );
+
+  static DateTime? _buildValidDate(int year, int month, int day) {
+    final int y = year < 100 ? (2000 + year) : year;
+    final int maxYear = DateTime.now().year + 1;
+    if (y < 2000 || y > maxYear || month < 1 || month > 12 || day < 1 || day > 31) {
+      return null;
+    }
+    final DateTime d = DateTime(y, month, day);
+    if (d.year != y || d.month != month || d.day != day) return null;
+    return d;
+  }
+
+  static ({DateTime? date, int? lineIndex}) _extractDate(List<String> rows) {
+    final List<({DateTime date, int score, int lineIdx})> matches =
+        <({DateTime date, int score, int lineIdx})>[];
+
+    for (int i = 0; i < rows.length; i++) {
+      final String line = rows[i];
+      final bool hasDateCue = RegExp(
+        r'\b(DATA|DATE|FECHA|EMESSO|ORA|ORE)\b',
+        caseSensitive: false,
+      ).hasMatch(line);
+      final bool hasTimeOnSameLine =
+          RegExp(r'\b\d{1,2}:\d{2}\b').hasMatch(line);
+      final int bonus = (hasDateCue ? 30 : 0) + (hasTimeOnSameLine ? 25 : 0);
+
+      for (final RegExpMatch m in _ymdDateRegex.allMatches(line)) {
+        final DateTime? d = _buildValidDate(
+          int.parse(m.group(1)!),
+          int.parse(m.group(2)!),
+          int.parse(m.group(3)!),
+        );
+        if (d != null) {
+          matches.add((date: d, score: 80 + bonus, lineIdx: i));
+        }
+      }
+
+      for (final RegExpMatch m in _dmyDateRegex.allMatches(line)) {
+        final int a = int.parse(m.group(1)!);
+        final int b = int.parse(m.group(2)!);
+        final int c = int.parse(m.group(3)!);
+        // Preferisce formato europeo DD/MM/YYYY
+        final DateTime? d = _buildValidDate(c, b, a) ?? _buildValidDate(c, a, b);
+        if (d != null) {
+          matches.add((date: d, score: 85 + bonus, lineIdx: i));
+        }
+      }
+
+      for (final RegExpMatch m in _textMonthDateRegex.allMatches(line)) {
+        final int day = int.parse(m.group(1)!);
+        final String monKey = m.group(2)!.substring(0, 3).toUpperCase();
+        final int? month = _monthNames[monKey];
+        final int year = int.parse(m.group(3)!);
+        if (month != null) {
+          final DateTime? d = _buildValidDate(year, month, day);
+          if (d != null) {
+            matches.add((date: d, score: 75 + bonus, lineIdx: i));
+          }
+        }
+      }
+    }
+
+    if (matches.isEmpty) return (date: null, lineIndex: null);
+    matches.sort((a, b) => b.score.compareTo(a.score));
+    return (date: matches.first.date, lineIndex: matches.first.lineIdx);
+  }
+
+  // ==================== ORA ====================
+
+  static final RegExp _timeRegex = RegExp(
+    r'(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?!\d)',
+  );
+
+  static String? _extractTime(List<String> rows, {int? nearLineIndex}) {
+    final List<({String time, int score})> candidates =
+        <({String time, int score})>[];
+
+    for (int i = 0; i < rows.length; i++) {
+      final String line = rows[i];
+      for (final RegExpMatch m in _timeRegex.allMatches(line)) {
+        final int hh = int.parse(m.group(1)!);
+        final int mm = int.parse(m.group(2)!);
+        final String formatted =
+            '${hh.toString().padLeft(2, '0')}:${mm.toString().padLeft(2, '0')}';
+
+        int score = 50;
+        if (nearLineIndex != null) {
+          final int dist = (i - nearLineIndex).abs();
+          if (dist == 0) score += 45;
+          if (dist == 1) score += 25;
+        }
+        if (RegExp(r'\b(ORA|ORE|TIME|HORA)\b', caseSensitive: false)
+            .hasMatch(line)) {
+          score += 20;
+        }
+        candidates.add((time: formatted, score: score));
+      }
+    }
+
+    if (candidates.isEmpty) return null;
+    candidates.sort((a, b) => b.score.compareTo(a.score));
+    return candidates.first.time;
+  }
+
+  // ==================== NEGOZIO / POSTO ====================
+
+  static final RegExp _merchantNoiseRegex = RegExp(
+    r'(DOCUMENTO\s+COMMERCIALE|SCONTRINO|RICEVUTA|FATTURA|NON\s+FISCALE|'
+    r'P\.?\s*IVA|PARTITA\s+IVA|CODICE\s+FISCALE|C\.?\s*F\.?\s*:?|'
+    r'\bTEL\.?\b|\bFAX\b|WWW\.|HTTP|@|OPERATORE|CASSA\s+\d|REGISTRATORE|'
+    r'DESCRIZIONE|PREZZO|QUANTIT|IMPORTO|TOTALE|SUBTOTALE|DATA\s|ORA\s|'
+    r'BENVENUT|GRAZIE|ARRIVEDERCI)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _addressLineRegex = RegExp(
+    r'^(VIA|VIALE|PIAZZA|P\.ZZA|CORSO|C\.SO|STRADA|LARGO|VICOLO|LOC\.|LOCALIT|'
+    r'FRAZ\.|S\.S\.|SP\s?\d|CALLE|AV\.|AVENIDA|STREET|ROAD|AVE\.)\b',
+    caseSensitive: false,
+  );
+
+  static String? _extractMerchant(List<String> rows) {
+    final int scanLimit = math.min(rows.length, math.max(5, (rows.length * 0.32).ceil()));
+    for (int i = 0; i < scanLimit; i++) {
+      final String raw = rows[i].trim();
+      if (raw.length < 2 || raw.length > 52) continue;
+      if (_merchantNoiseRegex.hasMatch(raw)) continue;
+      if (_addressLineRegex.hasMatch(raw)) continue;
+      // Salta CAP + città (es. "20121 MILANO (MI)")
+      if (RegExp(r'^\d{5}\s+[A-Za-z]').hasMatch(raw)) continue;
+      // Salta righe quasi solo numeriche o simboli
+      final int letters = RegExp(r'[A-Za-zÀ-ÖØ-öø-ÿ]').allMatches(raw).length;
+      if (letters < 2) continue;
+      if (letters / raw.length < 0.38) continue;
+      // Salta righe con importi monetari
+      if (_moneyTokenRegex.hasMatch(raw)) continue;
+
+      return _cleanMerchantName(raw);
+    }
+    return null;
+  }
+
+  static String _cleanMerchantName(String raw) {
+    final String collapsed = raw
+        .replaceAll(RegExp(r'^[\s*#\-_=]+|[\s*#\-_=]+$'), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (collapsed.isEmpty) return raw;
+    // Se è tutto in MAIUSCOLO e lungo > 4 caratteri, converte in Title Case pulito
+    if (collapsed.length > 4 && collapsed == collapsed.toUpperCase()) {
+      const Set<String> keepUpper = <String>{
+        'SRL',
+        'S.R.L.',
+        'S.R.L',
+        'SPA',
+        'S.P.A.',
+        'S.P.A',
+        'SNC',
+        'S.N.C.',
+        'SAS',
+        'S.A.S.',
+        'LTD',
+        'INC',
+        'GMBH',
+      };
+      return collapsed.split(' ').map((String word) {
+        if (word.length <= 2 || keepUpper.contains(word)) return word;
+        return word[0].toUpperCase() + word.substring(1).toLowerCase();
+      }).join(' ');
+    }
+    return collapsed;
+  }
+}

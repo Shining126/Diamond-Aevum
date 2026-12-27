@@ -24,6 +24,37 @@ class CameraCaptureResult {
   bool get hasError => errorMessage != null;
 }
 
+class OcrTextLine {
+  const OcrTextLine({
+    required this.text,
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+  });
+
+  final String text;
+  final double left;
+  final double top;
+  final double right;
+  final double bottom;
+
+  double get height => (bottom - top).abs();
+  double get centerY => (top + bottom) / 2.0;
+}
+
+class NativeOcrPayload {
+  const NativeOcrPayload({
+    required this.engine,
+    required this.rawText,
+    required this.lines,
+  });
+
+  final String engine;
+  final String rawText;
+  final List<OcrTextLine> lines;
+}
+
 /// Bridge nativo per Export file (Share Sheet iOS / SAF Android),
 /// Import file (.csv / .xlsx), Galleria immagini, Fotocamera e directory app.
 class NativeFileService {
@@ -53,6 +84,86 @@ class NativeFileService {
     } on MissingPluginException {
       return null;
     } on PlatformException {
+      return null;
+    }
+  }
+
+  static Future<bool> openExternalUrl(String url) async {
+    try {
+      return await _channel.invokeMethod<bool>(
+            'openExternalUrl',
+            <String, Object>{'url': url},
+          ) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  /// Pre-elabora una foto di scontrino (rotazione EXIF fisica, resize max 2048px
+  /// senza crop, JPEG 88%, max 18 MB) direttamente nel layer nativo iOS/Android.
+  static Future<Uint8List?> prepareReceiptImage(String path) async {
+    try {
+      return await _channel.invokeMethod<Uint8List>(
+        'prepareReceiptImage',
+        <String, Object>{'path': path},
+      );
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  /// Esegue l'OCR nativo del sistema operativo (Android ML Kit / Apple Vision)
+  /// 100% offline con pre-elaborazione ad alta leggibilità opzionale.
+  static Future<NativeOcrPayload?> recognizeReceiptOcr(
+    String path, {
+    bool enhance = true,
+  }) async {
+    try {
+      final Map<Object?, Object?>? raw =
+          await _channel.invokeMapMethod<Object?, Object?>(
+        'recognizeReceiptOcr',
+        <String, Object>{
+          'path': path,
+          'enhance': enhance,
+        },
+      );
+      if (raw == null) return null;
+      final String engine = (raw['engine'] as String?) ?? 'native_ocr';
+      final String rawText = (raw['rawText'] as String?) ?? '';
+      final List<Object?> rawLines =
+          (raw['lines'] as List<Object?>?) ?? const <Object?>[];
+      final List<OcrTextLine> lines = <OcrTextLine>[];
+      for (final Object? entry in rawLines) {
+        if (entry is! Map<Object?, Object?>) continue;
+        final String text = (entry['text'] as String?)?.trim() ?? '';
+        if (text.isEmpty) continue;
+        lines.add(
+          OcrTextLine(
+            text: text,
+            left: ((entry['left'] as num?) ?? 0).toDouble(),
+            top: ((entry['top'] as num?) ?? 0).toDouble(),
+            right: ((entry['right'] as num?) ?? 1).toDouble(),
+            bottom: ((entry['bottom'] as num?) ?? 0).toDouble(),
+          ),
+        );
+      }
+      return NativeOcrPayload(
+        engine: engine,
+        rawText: rawText,
+        lines: lines,
+      );
+    } on MissingPluginException {
+      return null;
+    } on PlatformException catch (e) {
+      AppLogger.instance.error(
+        'OCR',
+        'recognizeReceiptOcr failed: ${e.code} ${e.message}',
+      );
       return null;
     }
   }
@@ -165,12 +276,16 @@ class NativeFileService {
     }
   }
 
-  static Future<CameraCaptureResult> takeCameraPhoto() async {
+  static Future<CameraCaptureResult> takeCameraPhoto({
+    bool preferRearCamera = false,
+  }) async {
     _activeFlows++;
     try {
       AppLogger.instance.info('CAMERA', 'Launching native camera capture');
-      final String? path =
-          await _channel.invokeMethod<String>('takeCameraPhoto');
+      final String? path = await _channel.invokeMethod<String>(
+        'takeCameraPhoto',
+        <String, Object>{'preferRearCamera': preferRearCamera},
+      );
       AppLogger.instance.info(
         'CAMERA',
         path != null

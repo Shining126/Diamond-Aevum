@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/icons/pixii_icons.dart';
 import '../../core/models/finance_models.dart';
+import '../../core/services/native_calendar_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
@@ -46,9 +47,19 @@ class _CalendarTabState extends State<CalendarTab> {
 
   void _shiftMonth(int delta) {
     HapticFeedback.selectionClick();
+    final DateTime next =
+        DateTime(_visibleMonth.year, _visibleMonth.month + delta, 1);
     setState(() {
-      _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month + delta, 1);
+      _visibleMonth = next;
     });
+    if (widget.settings.calendarSyncEnabled &&
+        DeviceCalendarStore.instance.hasPermission) {
+      DeviceCalendarStore.instance.refresh(
+        syncEnabled: true,
+        selectedCalendarIds: widget.settings.selectedCalendarIds,
+        anchorMonth: next,
+      );
+    }
   }
 
   TimeOfDay? _parseTimeLabel(String? raw) {
@@ -70,12 +81,41 @@ class _CalendarTabState extends State<CalendarTab> {
     return '$hh:$mm';
   }
 
-  Future<void> _openEventEditor({CalendarEvent? existing}) async {
+  String? _resolveTargetWriteCalendarId() {
+    final DeviceCalendarStore store = DeviceCalendarStore.instance;
+    if (!widget.settings.calendarSyncEnabled ||
+        !widget.settings.calendarTwoWaySync ||
+        !store.hasPermission) {
+      return null;
+    }
+    final List<DeviceCalendar> writable = store.writableCalendars;
+    if (writable.isEmpty) return null;
+    final String? saved = widget.settings.defaultWriteCalendarId;
+    if (saved != null && writable.any((DeviceCalendar c) => c.id == saved)) {
+      return saved;
+    }
+    final DeviceCalendar primary = writable.firstWhere(
+      (DeviceCalendar c) => c.isPrimary,
+      orElse: () => writable.first,
+    );
+    return primary.id;
+  }
+
+  Future<void> _openEventEditor({
+    CalendarEvent? existing,
+    DeviceCalendarEvent? existingNative,
+  }) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final TextEditingController titleCtrl =
-        TextEditingController(text: existing?.title ?? '');
-    DateTime eventDate = PaydayCycle.dateOnly(existing?.date ?? _selectedDate);
-    TimeOfDay? eventTime = _parseTimeLabel(existing?.timeLabel);
+    final TextEditingController titleCtrl = TextEditingController(
+      text: existing?.title ?? existingNative?.title ?? '',
+    );
+    DateTime eventDate = PaydayCycle.dateOnly(
+      existing?.date ?? existingNative?.dateOnly ?? _selectedDate,
+    );
+    TimeOfDay? eventTime = _parseTimeLabel(
+      existing?.timeLabel ?? existingNative?.timeLabel,
+    );
+    final bool isEditing = existing != null || existingNative != null;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -101,10 +141,15 @@ class _CalendarTabState extends State<CalendarTab> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    EditorialEyebrow(l10n.calendarTitle),
+                    EditorialEyebrow(
+                      existingNative != null &&
+                              existingNative.calendarName.isNotEmpty
+                          ? existingNative.calendarName
+                          : l10n.calendarTitle,
+                    ),
                     const SizedBox(height: 4),
                     Text(
-                      existing == null
+                      !isEditing
                           ? l10n.calendarAddEvent
                           : l10n.calendarEditEvent,
                       style: textTheme.titleLarge?.copyWith(
@@ -123,7 +168,7 @@ class _CalendarTabState extends State<CalendarTab> {
                     const SizedBox(height: 6),
                     TextField(
                       controller: titleCtrl,
-                      autofocus: existing == null,
+                      autofocus: !isEditing,
                       textCapitalization: TextCapitalization.sentences,
                       decoration: InputDecoration(
                         hintText: l10n.calendarEventTitleHint,
@@ -207,13 +252,57 @@ class _CalendarTabState extends State<CalendarTab> {
                         final String formattedTime = eventTime != null
                             ? _formatTimeOfDay(eventTime!)
                             : '';
-                        if (existing == null) {
-                          await widget.finance.addEvent(
+
+                        if (existingNative != null) {
+                          await NativeCalendarService.updateEvent(
+                            eventId: existingNative.eventId,
                             title: title,
                             date: eventDate,
                             timeLabel: formattedTime,
                           );
+                          await DeviceCalendarStore.instance.refresh(
+                            syncEnabled: widget.settings.calendarSyncEnabled,
+                            selectedCalendarIds:
+                                widget.settings.selectedCalendarIds,
+                            anchorMonth: eventDate,
+                          );
+                        } else if (existing == null) {
+                          final String? writeCalId =
+                              _resolveTargetWriteCalendarId();
+                          String? createdNativeId;
+                          if (writeCalId != null) {
+                            createdNativeId =
+                                await NativeCalendarService.createEvent(
+                              calendarId: writeCalId,
+                              title: title,
+                              date: eventDate,
+                              timeLabel: formattedTime,
+                            );
+                            if (createdNativeId != null) {
+                              await DeviceCalendarStore.instance.refresh(
+                                syncEnabled: true,
+                                selectedCalendarIds:
+                                    widget.settings.selectedCalendarIds,
+                                anchorMonth: eventDate,
+                              );
+                            }
+                          }
+                          if (createdNativeId == null) {
+                            await widget.finance.addEvent(
+                              title: title,
+                              date: eventDate,
+                              timeLabel: formattedTime,
+                            );
+                          }
                         } else {
+                          if (existing.externalEventId != null) {
+                            await NativeCalendarService.updateEvent(
+                              eventId: existing.externalEventId!,
+                              title: title,
+                              date: eventDate,
+                              timeLabel: formattedTime,
+                            );
+                          }
                           await widget.finance.updateEvent(
                             existing.copyWith(
                               title: title,
@@ -248,6 +337,13 @@ class _CalendarTabState extends State<CalendarTab> {
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: DeviceCalendarStore.instance,
+      builder: (BuildContext context, Widget? _) => _buildCalendarBody(context),
+    );
+  }
+
+  Widget _buildCalendarBody(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -263,8 +359,20 @@ class _CalendarTabState extends State<CalendarTab> {
     final PaydayCycle cycleRef =
         PaydayCycle.forDate(_selectedDate, widget.settings.paydayDay);
     final bool isSelectedPayday = cycleRef.isPaydayDate(_selectedDate);
-    final List<CalendarEvent> dayEvents =
-        widget.finance.eventsOnDate(_selectedDate);
+    final List<DeviceCalendarEvent> dayNativeEvents =
+        DeviceCalendarStore.instance.eventsOnDate(
+      _selectedDate,
+      syncEnabled: widget.settings.calendarSyncEnabled,
+      selectedCalendarIds: widget.settings.selectedCalendarIds,
+    );
+    final Set<String> nativeIdsOnDay =
+        dayNativeEvents.map((DeviceCalendarEvent e) => e.eventId).toSet();
+    final List<CalendarEvent> dayEvents = widget.finance
+        .eventsOnDate(_selectedDate)
+        .where((CalendarEvent e) =>
+            e.externalEventId == null ||
+            !nativeIdsOnDay.contains(e.externalEventId))
+        .toList();
     final List<FinanceTransaction> dayTx =
         widget.finance.transactionsOnDate(_selectedDate);
 
@@ -378,8 +486,19 @@ class _CalendarTabState extends State<CalendarTab> {
                         final bool isSelected = cellDate == _selectedDate;
                         final bool isToday = cellDate == today;
                         final bool isPayday = cycleRef.isPaydayDate(cellDate);
+                        final List<DeviceCalendarEvent> cellNative =
+                            DeviceCalendarStore.instance.eventsOnDate(
+                          cellDate,
+                          syncEnabled: widget.settings.calendarSyncEnabled,
+                          selectedCalendarIds:
+                              widget.settings.selectedCalendarIds,
+                        );
                         final bool hasEvents =
-                            widget.finance.eventsOnDate(cellDate).isNotEmpty;
+                            widget.finance.eventsOnDate(cellDate).isNotEmpty ||
+                                cellNative.isNotEmpty;
+                        final Color eventDotColor = cellNative.isNotEmpty
+                            ? cellNative.first.calendarColor
+                            : scheme.primary;
                         final bool hasTx = widget.finance
                             .transactionsOnDate(cellDate)
                             .isNotEmpty;
@@ -447,7 +566,7 @@ class _CalendarTabState extends State<CalendarTab> {
                                             decoration: BoxDecoration(
                                               color: isSelected
                                                   ? scheme.onPrimary
-                                                  : scheme.primary,
+                                                  : eventDotColor,
                                               shape: BoxShape.circle,
                                             ),
                                           ),
@@ -504,12 +623,12 @@ class _CalendarTabState extends State<CalendarTab> {
           ),
         ],
 
-        // Impegni del giorno selezionato
+        // Impegni del giorno selezionato (locali + calendari sincronizzati del dispositivo)
         AppleSectionHeader(
           title:
               '${l10n.calendarEventsForDay} · ${DateFormat('d MMM', localeName).format(_selectedDate)}',
         ),
-        if (dayEvents.isEmpty)
+        if (dayEvents.isEmpty && dayNativeEvents.isEmpty)
           AppleGroupedCard(
             tintSoft: true,
             padding: const EdgeInsets.all(16),
@@ -525,28 +644,29 @@ class _CalendarTabState extends State<CalendarTab> {
           AppleGroupedCard(
             padding: EdgeInsets.zero,
             child: Column(
-              children: List<Widget>.generate(dayEvents.length, (int i) {
-                final CalendarEvent ev = dayEvents[i];
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    InkWell(
-                      onTap: () => widget.finance.toggleEvent(ev.id),
-                      child: Padding(
+              children: <Widget>[
+                ...List<Widget>.generate(dayNativeEvents.length, (int i) {
+                  final DeviceCalendarEvent nev = dayNativeEvents[i];
+                  final bool hasMore =
+                      i < dayNativeEvents.length - 1 || dayEvents.isNotEmpty;
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 11,
                         ),
                         child: Row(
                           children: <Widget>[
-                            Icon(
-                              ev.completed
-                                  ? PixiiIcons.checkCircle
-                                  : PixiiIcons.circle,
-                              size: 21,
-                              color: ev.completed
-                                  ? scheme.primary
-                                  : scheme.onSurfaceVariant,
+                            Container(
+                              width: 11,
+                              height: 11,
+                              margin: const EdgeInsets.symmetric(horizontal: 5),
+                              decoration: BoxDecoration(
+                                color: nev.calendarColor,
+                                shape: BoxShape.circle,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -554,64 +674,171 @@ class _CalendarTabState extends State<CalendarTab> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Text(
-                                    ev.title,
+                                    nev.title,
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w600,
-                                      decoration: ev.completed
-                                          ? TextDecoration.lineThrough
-                                          : null,
-                                      color: ev.completed
-                                          ? scheme.onSurfaceVariant
-                                          : scheme.onSurface,
+                                      color: scheme.onSurface,
                                     ),
                                   ),
-                                  if (ev.timeLabel.isNotEmpty)
-                                    Text(
-                                      ev.timeLabel,
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        color: scheme.onSurfaceVariant,
-                                      ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    <String>[
+                                      if (nev.timeLabel.isNotEmpty)
+                                        nev.timeLabel,
+                                      if (nev.calendarName.isNotEmpty)
+                                        nev.calendarName,
+                                    ].join(' · '),
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: scheme.onSurfaceVariant,
                                     ),
+                                  ),
                                 ],
                               ),
                             ),
-                            IconButton(
-                              onPressed: () => _openEventEditor(existing: ev),
-                              visualDensity: VisualDensity.compact,
-                              icon: Icon(
-                                PixiiIcons.edit,
-                                size: 17,
-                                color: scheme.onSurfaceVariant,
+                            if (nev.isWritable) ...<Widget>[
+                              IconButton(
+                                onPressed: () =>
+                                    _openEventEditor(existingNative: nev),
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  PixiiIcons.edit,
+                                  size: 17,
+                                  color: scheme.onSurfaceVariant,
+                                ),
                               ),
-                            ),
-                            IconButton(
-                              onPressed: () =>
-                                  widget.finance.deleteEvent(ev.id),
-                              visualDensity: VisualDensity.compact,
-                              icon: Icon(
-                                PixiiIcons.delete,
-                                size: 17,
-                                color: expenseCol,
+                              IconButton(
+                                onPressed: () async {
+                                  HapticFeedback.mediumImpact();
+                                  await NativeCalendarService.deleteEvent(
+                                    nev.eventId,
+                                  );
+                                  await DeviceCalendarStore.instance.refresh(
+                                    syncEnabled:
+                                        widget.settings.calendarSyncEnabled,
+                                    selectedCalendarIds:
+                                        widget.settings.selectedCalendarIds,
+                                    anchorMonth: _visibleMonth,
+                                  );
+                                },
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  PixiiIcons.delete,
+                                  size: 17,
+                                  color: expenseCol,
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
-                    ),
-                    if (i < dayEvents.length - 1)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 48),
-                        child: Divider(
-                          height: 0.6,
-                          thickness: 0.6,
-                          color: scheme.outlineVariant,
+                      if (hasMore)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 48),
+                          child: Divider(
+                            height: 0.6,
+                            thickness: 0.6,
+                            color: scheme.outlineVariant,
+                          ),
+                        ),
+                    ],
+                  );
+                }),
+                ...List<Widget>.generate(dayEvents.length, (int i) {
+                  final CalendarEvent ev = dayEvents[i];
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      InkWell(
+                        onTap: () => widget.finance.toggleEvent(ev.id),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 11,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              Icon(
+                                ev.completed
+                                    ? PixiiIcons.checkCircle
+                                    : PixiiIcons.circle,
+                                size: 21,
+                                color: ev.completed
+                                    ? scheme.primary
+                                    : scheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      ev.title,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                        decoration: ev.completed
+                                            ? TextDecoration.lineThrough
+                                            : null,
+                                        color: ev.completed
+                                            ? scheme.onSurfaceVariant
+                                            : scheme.onSurface,
+                                      ),
+                                    ),
+                                    if (ev.timeLabel.isNotEmpty)
+                                      Text(
+                                        ev.timeLabel,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          color: scheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () => _openEventEditor(existing: ev),
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  PixiiIcons.edit,
+                                  size: 17,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () async {
+                                  if (ev.externalEventId != null) {
+                                    await NativeCalendarService.deleteEvent(
+                                      ev.externalEventId!,
+                                    );
+                                  }
+                                  await widget.finance.deleteEvent(ev.id);
+                                },
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  PixiiIcons.delete,
+                                  size: 17,
+                                  color: expenseCol,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                  ],
-                );
-              }),
+                      if (i < dayEvents.length - 1)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 48),
+                          child: Divider(
+                            height: 0.6,
+                            thickness: 0.6,
+                            color: scheme.outlineVariant,
+                          ),
+                        ),
+                    ],
+                  );
+                }),
+              ],
             ),
           ),
 

@@ -11,6 +11,9 @@ import 'package:diamond_aevum/core/models/avatar_presets.dart';
 import 'package:diamond_aevum/core/models/finance_models.dart';
 import 'package:diamond_aevum/core/services/app_logger.dart';
 import 'package:diamond_aevum/core/services/data_transfer_service.dart';
+import 'package:diamond_aevum/core/services/gemini_receipt_service.dart';
+import 'package:diamond_aevum/core/services/native_file_service.dart';
+import 'package:diamond_aevum/core/services/ocr_receipt_service.dart';
 import 'package:diamond_aevum/core/services/update_check_service.dart';
 import 'package:diamond_aevum/core/state/app_settings_controller.dart';
 import 'package:diamond_aevum/core/state/finance_controller.dart';
@@ -220,6 +223,94 @@ void main() {
     expect(formatEuroAmountInput(1000), '1.000');
   });
 
+  test('GeminiReceiptService parses structured JSON defensively and rejects invalid dates/amounts', () {
+    const String sampleBody = '''
+    {
+      "candidates": [
+        {
+          "finishReason": "STOP",
+          "content": {
+            "parts": [
+              {
+                "text": "```json\\n{\\"importo\\": 14.50, \\"valuta\\": \\"eur\\", \\"data\\": \\"2026-12-27\\", \\"ora\\": \\"12:45:19\\", \\"posto\\": \\"Esselunga - Milano\\"}\\n```"
+              }
+            ]
+          }
+        }
+      ]
+    }
+    ''';
+
+    final ReceiptScanResult ok = GeminiReceiptService.parseGeminiApiResponse(
+      sampleBody,
+      modelUsed: 'gemini-2.5-flash',
+      latencyMs: 420,
+    );
+    expect(ok.isSuccess, isTrue);
+    expect(ok.data!.amount, 14.50);
+    expect(ok.data!.currency, 'EUR');
+    expect(ok.data!.date, DateTime(2026, 12, 27));
+    expect(ok.data!.time, '12:45');
+    expect(ok.data!.merchant, 'Esselunga - Milano');
+    expect(ok.data!.buildSuggestedNote(), 'Esselunga - Milano · 12:45');
+
+    const String invalidBody = '''
+    {
+      "candidates": [
+        {
+          "finishReason": "STOP",
+          "content": {
+            "parts": [
+              {
+                "text": "{\\"importo\\": -5, \\"valuta\\": null, \\"data\\": \\"2026-02-31\\", \\"ora\\": \\"25:99\\", \\"posto\\": \\"N/D\\"}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+    ''';
+    final ReceiptScanResult partial = GeminiReceiptService.parseGeminiApiResponse(
+      invalidBody,
+      modelUsed: 'gemini-2.5-flash',
+      latencyMs: 300,
+    );
+    expect(partial.isSuccess, isTrue);
+    expect(partial.data!.amount, isNull);
+    expect(partial.data!.date, isNull);
+    expect(partial.data!.time, isNull);
+    expect(partial.data!.merchant, isNull);
+  });
+
+  test('OcrReceiptService reconstructs split columns and extracts total, date, time, and merchant', () {
+    const NativeOcrPayload payload = NativeOcrPayload(
+      engine: 'android_mlkit',
+      rawText: '',
+      lines: <OcrTextLine>[
+        OcrTextLine(text: 'ESSELUNGA S.P.A.', left: 0.20, top: 0.05, right: 0.80, bottom: 0.09),
+        OcrTextLine(text: 'VIA ROMA 12', left: 0.25, top: 0.11, right: 0.70, bottom: 0.14),
+        OcrTextLine(text: '20121 MILANO (MI)', left: 0.22, top: 0.15, right: 0.72, bottom: 0.18),
+        OcrTextLine(text: 'DOCUMENTO COMMERCIALE', left: 0.18, top: 0.20, right: 0.82, bottom: 0.23),
+        OcrTextLine(text: 'SUBTOTALE', left: 0.05, top: 0.55, right: 0.35, bottom: 0.58),
+        OcrTextLine(text: '21,90', left: 0.75, top: 0.55, right: 0.95, bottom: 0.58),
+        OcrTextLine(text: 'SCONTO FIDATY', left: 0.05, top: 0.60, right: 0.45, bottom: 0.63),
+        OcrTextLine(text: '-2,00', left: 0.75, top: 0.60, right: 0.95, bottom: 0.63),
+        OcrTextLine(text: 'TOTALE COMPLESSIVO', left: 0.05, top: 0.66, right: 0.55, bottom: 0.70),
+        OcrTextLine(text: '19,90 €', left: 0.72, top: 0.66, right: 0.95, bottom: 0.70),
+        OcrTextLine(text: 'RESTO', left: 0.05, top: 0.73, right: 0.25, bottom: 0.76),
+        OcrTextLine(text: '0,10', left: 0.80, top: 0.73, right: 0.95, bottom: 0.76),
+        OcrTextLine(text: '27/12/2026 12:45', left: 0.10, top: 0.82, right: 0.60, bottom: 0.85),
+      ],
+    );
+
+    final ReceiptScanData parsed = OcrReceiptService.parseOcrPayload(payload);
+    expect(parsed.amount, 19.90);
+    expect(parsed.currency, 'EUR');
+    expect(parsed.date, DateTime(2026, 12, 27));
+    expect(parsed.time, '12:45');
+    expect(parsed.merchant, 'Esselunga S.P.A.');
+  });
+
   test('CSV and Excel (.xlsx) export & import round-trip cleanly without duplicates', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final FinanceController source = FinanceController();
@@ -284,7 +375,7 @@ void main() {
   });
 
   testWidgets(
-    'v0.1.2+9 9-step wizard (? avatar, haptic slider, PIN & biometrics), permissions, updates & tabs',
+    'v0.1.3+10 9-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -327,7 +418,7 @@ void main() {
       // Welcome: nessun pulsante Salta / Skip
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.1.2'), findsOneWidget);
+      expect(find.textContaining('V0.2.0'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();
@@ -401,23 +492,40 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 08: Codice di accesso OPZIONALE (avanza anche senza impostarlo)
-      expect(find.text('Proteggi con un codice'), findsOneWidget);
+      // Step 08: Carosello Scansione Scontrini AI OPZIONALE ('Configura' a schermo intero / 'Non ora')
+      expect(find.text("Scansiona gli scontrini con l'AI"), findsOneWidget);
+      expect(find.text('Configura'), findsOneWidget);
+      await tester.tap(find.text('Configura'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Provider AI per scontrini'), findsOneWidget);
+      await tester.tap(find.byTooltip('Indietro').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      await tester.tap(find.text('Non ora'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Step 09: Aspetto
+      expect(find.text('Scegli la luminosità'), findsOneWidget);
       await tester.tap(find.text('Continua'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 09: Aspetto -> Schermata Notifiche -> Entra in app
-      expect(find.text('Scegli la luminosità'), findsOneWidget);
+      // Step 10 (ultimo step): Codice di accesso OPZIONALE -> Schermata Notifiche animata -> Entra in app
+      expect(find.text('Proteggi con un codice'), findsOneWidget);
       await tester.tap(find.text('Entra in Diamond-Aevum'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump(const Duration(milliseconds: 1100));
 
       expect(find.text('Resta sempre aggiornato'), findsOneWidget);
+      expect(find.text('Non chiederlo più'), findsOneWidget);
       await tester.ensureVisible(find.text('Attiva notifiche'));
       await tester.pump();
       await tester.tap(find.text('Attiva notifiche'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
       expect(requestedNativeNotificationPrompt, isTrue);
 
       // Home -> Disponibilità, portafoglio vuoto
@@ -434,14 +542,35 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Budget'), findsOneWidget);
 
-      // Impostazioni -> Sicurezza + Avanzate (Esporta/Importa)
+      // Impostazioni -> PRO (OCR disattivo di default) + Aspetto (Mostra altro / Mostra di meno) + Sicurezza + Avanzate
       await tester.tap(find.text('Impostazioni'));
       await tester.pump(const Duration(milliseconds: 150));
-      await tester.drag(find.byType(ListView).last, const Offset(0, -1500));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -600));
       await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('OCR su dispositivo'), findsOneWidget);
+      expect(settings.ocrReceiptEnabled, isFalse);
+      await tester.tap(find.text('OCR su dispositivo'));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(settings.ocrReceiptEnabled, isTrue);
+      expect(settings.ocrEnhanceImage, isTrue);
+
+      await tester.drag(find.byType(ListView).last, const Offset(0, -680));
+      await tester.pumpAndSettle();
+      expect(find.text('Mostra altro'), findsOneWidget);
+      await tester.tap(find.text('Mostra altro'));
+      await tester.pumpAndSettle();
+      expect(find.text('Temi chiari'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -420));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mostra di meno'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mostra altro'), findsOneWidget);
+
+      await tester.drag(find.byType(ListView).last, const Offset(0, -520));
+      await tester.pumpAndSettle();
       expect(find.text('Codice di accesso'), findsOneWidget);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -550));
+      await tester.pumpAndSettle();
       expect(find.text('Esporta dati'), findsOneWidget);
       expect(find.text('Importa dati'), findsOneWidget);
     },

@@ -1,4 +1,6 @@
 import AVFoundation
+import CoreImage
+import EventKit
 import Flutter
 import LocalAuthentication
 import Photos
@@ -6,6 +8,7 @@ import PhotosUI
 import UIKit
 import UniformTypeIdentifiers
 import UserNotifications
+import Vision
 
 private extension Notification.Name {
   static let diamondAevumShakeDetected = Notification.Name("diamondAevumShakeDetected")
@@ -27,6 +30,8 @@ extension UIWindow {
   private var securityChannel: FlutterMethodChannel?
   private var filesChannel: FlutterMethodChannel?
   private var filesBridge: NativeIosFilesBridge?
+  private var calendarChannel: FlutterMethodChannel?
+  private var calendarBridge: NativeIosCalendarBridge?
   private var shakeObserver: NSObjectProtocol?
   private var resignActiveObserver: NSObjectProtocol?
   private var becomeActiveObserver: NSObjectProtocol?
@@ -47,7 +52,20 @@ extension UIWindow {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  override func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    willPresent notification: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+  ) {
+    if #available(iOS 14.0, *) {
+      completionHandler([.banner, .sound, .list])
+    } else {
+      completionHandler([.alert, .sound])
+    }
   }
 
   deinit {
@@ -136,6 +154,24 @@ extension UIWindow {
               || settings.authorizationStatus == .ephemeral
             DispatchQueue.main.async {
               result(enabled)
+            }
+          }
+        case "showLocalNotification":
+          let args = call.arguments as? [String: Any]
+          let title = args?["title"] as? String ?? "Diamond-Aevum"
+          let body = args?["body"] as? String ?? ""
+          let content = UNMutableNotificationContent()
+          content.title = title
+          content.body = body
+          content.sound = .default
+          let req = UNNotificationRequest(
+            identifier: "diamond_aevum_receipt_\(Int(Date().timeIntervalSince1970))",
+            content: content,
+            trigger: nil
+          )
+          UNUserNotificationCenter.current().add(req) { _ in
+            DispatchQueue.main.async {
+              result(true)
             }
           }
         default:
@@ -347,6 +383,27 @@ extension UIWindow {
       self.filesBridge = bridge
       self.filesChannel = channel
     }
+
+    // 5. Native Device Calendar (EventKit — iCloud, Google, Outlook, Exchange, CalDAV)
+    if let calRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumCalendar") {
+      let bridge = NativeIosCalendarBridge(
+        onModalBegin: { [weak self] in self?.beginSystemModal() },
+        onModalEnd: { [weak self] in self?.endSystemModal() }
+      )
+      let channel = FlutterMethodChannel(
+        name: "diamond_aevum/calendar",
+        binaryMessenger: calRegistrar.messenger()
+      )
+      channel.setMethodCallHandler { [weak bridge] call, result in
+        guard let bridge = bridge else {
+          result(nil)
+          return
+        }
+        bridge.handle(call: call, result: result)
+      }
+      self.calendarBridge = bridge
+      self.calendarChannel = channel
+    }
   }
 }
 
@@ -410,6 +467,55 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     case "getAppDocumentsDir":
       let dir = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first
       result(dir)
+
+    case "getAppCacheDir":
+      let dir = NSSearchPathForDirectoriesInDomains(.cachesDirectory, .userDomainMask, true).first
+      result(dir)
+
+    case "openExternalUrl":
+      guard let args = call.arguments as? [String: Any],
+        let urlStr = args["url"] as? String,
+        let url = URL(string: urlStr)
+      else {
+        result(false)
+        return
+      }
+      UIApplication.shared.open(url, options: [:]) { ok in
+        result(ok)
+      }
+
+    case "prepareReceiptImage":
+      guard let args = call.arguments as? [String: Any],
+        let path = args["path"] as? String
+      else {
+        result(nil)
+        return
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let prepared = Self.prepareReceiptJpegData(path: path)
+        DispatchQueue.main.async {
+          if let data = prepared {
+            result(FlutterStandardTypedData(bytes: data))
+          } else {
+            result(nil)
+          }
+        }
+      }
+
+    case "recognizeReceiptOcr":
+      guard let args = call.arguments as? [String: Any],
+        let path = args["path"] as? String
+      else {
+        result(nil)
+        return
+      }
+      let enhance = args["enhance"] as? Bool ?? true
+      DispatchQueue.global(qos: .userInitiated).async {
+        let payload = Self.recognizeReceiptWithAppleVision(path: path, enhance: enhance)
+        DispatchQueue.main.async {
+          result(payload)
+        }
+      }
 
     case "exportFile":
       guard
@@ -500,10 +606,14 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
         )
         return
       }
+      let args = call.arguments as? [String: Any]
+      let preferRearCamera = args?["preferRearCamera"] as? Bool ?? false
       pendingCameraResult = result
       let picker = UIImagePickerController()
       picker.sourceType = .camera
-      if UIImagePickerController.isCameraDeviceAvailable(.front) {
+      if preferRearCamera, UIImagePickerController.isCameraDeviceAvailable(.rear) {
+        picker.cameraDevice = .rear
+      } else if !preferRearCamera, UIImagePickerController.isCameraDeviceAvailable(.front) {
         picker.cameraDevice = .front
       }
       picker.allowsEditing = false
@@ -606,6 +716,333 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
       self?.markModalClosed()
     }
     res?(nil)
+  }
+
+  /// Normalizza l'orientamento EXIF e ridimensiona proporzionalmente a `maxSide`
+  /// senza mai effettuare crop.
+  private static func renderUprightReceiptImage(path: String, maxSide: CGFloat) -> UIImage? {
+    guard let image = UIImage(contentsOfFile: path) else { return nil }
+    let size = image.size
+    guard size.width > 0, size.height > 0 else { return nil }
+    let longest = max(size.width, size.height)
+    let scale = longest > maxSide ? (maxSide / longest) : 1.0
+    let targetSize = CGSize(
+      width: max(1, floor(size.width * scale)),
+      height: max(1, floor(size.height * scale))
+    )
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1.0
+    format.opaque = true
+    let renderer = UIGraphicsImageRenderer(size: targetSize, format: format)
+    return renderer.image { _ in
+      image.draw(in: CGRect(origin: .zero, size: targetSize))
+    }
+  }
+
+  /// Migliora la leggibilità degli scontrini con CoreImage (scala di grigi,
+  /// contrasto calibrato e nitidezza luminanza) prima di Apple Vision OCR.
+  private static func enhanceReceiptCGImageForOcr(_ cgImage: CGImage) -> CGImage? {
+    var ciImage = CIImage(cgImage: cgImage)
+    if let colorControls = CIFilter(name: "CIColorControls") {
+      colorControls.setValue(ciImage, forKey: kCIInputImageKey)
+      colorControls.setValue(0.0, forKey: kCIInputSaturationKey)
+      colorControls.setValue(1.40, forKey: kCIInputContrastKey)
+      colorControls.setValue(0.04, forKey: kCIInputBrightnessKey)
+      if let output = colorControls.outputImage {
+        ciImage = output
+      }
+    }
+    if let sharpen = CIFilter(name: "CISharpenLuminance") {
+      sharpen.setValue(ciImage, forKey: kCIInputImageKey)
+      sharpen.setValue(0.65, forKey: kCIInputSharpnessKey)
+      if let output = sharpen.outputImage {
+        ciImage = output
+      }
+    }
+    let context = CIContext(options: [.useSoftwareRenderer: false])
+    return context.createCGImage(ciImage, from: ciImage.extent)
+  }
+
+  private static func runVisionOcrPass(on cgImage: CGImage) -> (String, [[String: Any]]) {
+    let request = VNRecognizeTextRequest()
+    request.recognitionLevel = .accurate
+    request.usesLanguageCorrection = true
+    request.recognitionLanguages = ["it-IT", "en-US", "es-ES", "fr-FR", "de-DE"]
+    if #available(iOS 16.0, *) {
+      request.automaticallyDetectsLanguage = true
+    }
+
+    let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
+    do {
+      try handler.perform([request])
+    } catch {
+      return ("", [])
+    }
+
+    let observations = request.results ?? []
+    var lines: [[String: Any]] = []
+    var rawParts: [String] = []
+    for obs in observations {
+      guard let candidate = obs.topCandidates(1).first else { continue }
+      let clean = candidate.string.trimmingCharacters(in: .whitespacesAndNewlines)
+      if clean.isEmpty { continue }
+      rawParts.append(clean)
+      let box = obs.boundingBox
+      // Converte coordinate Vision (origine in basso a sinistra) in top-left normalizzate
+      let top = max(0.0, min(1.0, 1.0 - Double(box.maxY)))
+      let bottom = max(0.0, min(1.0, 1.0 - Double(box.minY)))
+      let left = max(0.0, min(1.0, Double(box.minX)))
+      let right = max(0.0, min(1.0, Double(box.maxX)))
+      lines.append([
+        "text": clean,
+        "left": left,
+        "top": top,
+        "right": right,
+        "bottom": bottom,
+      ])
+    }
+    return (rawParts.joined(separator: "\n"), lines)
+  }
+
+  private static func recognizeReceiptWithAppleVision(
+    path: String,
+    enhance: Bool
+  ) -> [String: Any]? {
+    guard let upright = renderUprightReceiptImage(path: path, maxSide: 2400),
+      let baseCG = upright.cgImage
+    else {
+      return nil
+    }
+
+    let finalPass: (String, [[String: Any]])
+    if enhance, let enhancedCG = enhanceReceiptCGImageForOcr(baseCG) {
+      let enhancedPass = runVisionOcrPass(on: enhancedCG)
+      if enhancedPass.0.trimmingCharacters(in: .whitespacesAndNewlines).count < 20 {
+        let rawPass = runVisionOcrPass(on: baseCG)
+        finalPass = rawPass.0.count > enhancedPass.0.count ? rawPass : enhancedPass
+      } else {
+        finalPass = enhancedPass
+      }
+    } else {
+      finalPass = runVisionOcrPass(on: baseCG)
+    }
+
+    return [
+      "engine": "ios_vision",
+      "rawText": finalPass.0,
+      "lines": finalPass.1,
+    ]
+  }
+
+  /// Normalizza l'orientamento EXIF, ridimensiona proporzionalmente a max 2048px
+  /// senza mai fare crop e comprime in JPEG 88% (max 18 MB).
+  private static func prepareReceiptJpegData(path: String) -> Data? {
+    let maxPayloadBytes = 18 * 1024 * 1024
+    let url = URL(fileURLWithPath: path)
+    guard let normalized = renderUprightReceiptImage(path: path, maxSide: 2048.0) else {
+      if let raw = try? Data(contentsOf: url), raw.count <= maxPayloadBytes {
+        return raw
+      }
+      return nil
+    }
+    if let jpeg = normalized.jpegData(compressionQuality: 0.88), jpeg.count <= maxPayloadBytes {
+      return jpeg
+    }
+    if let raw = try? Data(contentsOf: url), raw.count <= maxPayloadBytes {
+      return raw
+    }
+    return nil
+  }
+}
+
+private final class NativeIosCalendarBridge {
+  private let store = EKEventStore()
+  private let onModalBegin: () -> Void
+  private let onModalEnd: () -> Void
+
+  init(onModalBegin: @escaping () -> Void, onModalEnd: @escaping () -> Void) {
+    self.onModalBegin = onModalBegin
+    self.onModalEnd = onModalEnd
+  }
+
+  private func hasFullAccess() -> Bool {
+    let status = EKEventStore.authorizationStatus(for: .event)
+    if #available(iOS 17.0, *) {
+      return status == .fullAccess || status == .authorized
+    }
+    return status == .authorized
+  }
+
+  private static func cgColorToArgb(_ cgColor: CGColor?) -> Int {
+    guard let color = cgColor else { return 0xFF3B82F6 }
+    let ui = UIColor(cgColor: color)
+    var r: CGFloat = 0.23
+    var g: CGFloat = 0.51
+    var b: CGFloat = 0.96
+    var a: CGFloat = 1.0
+    ui.getRed(&r, green: &g, blue: &b, alpha: &a)
+    let ri = Int(round(max(0, min(1, r)) * 255))
+    let gi = Int(round(max(0, min(1, g)) * 255))
+    let bi = Int(round(max(0, min(1, b)) * 255))
+    return (0xFF << 24) | (ri << 16) | (gi << 8) | bi
+  }
+
+  func handle(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    switch call.method {
+    case "getPermissionStatus":
+      result(hasFullAccess())
+
+    case "requestPermission":
+      if hasFullAccess() {
+        result(true)
+        return
+      }
+      onModalBegin()
+      if #available(iOS 17.0, *) {
+        store.requestFullAccessToEvents { [weak self] granted, _ in
+          DispatchQueue.main.async {
+            self?.onModalEnd()
+            result(granted)
+          }
+        }
+      } else {
+        store.requestAccess(to: .event) { [weak self] granted, _ in
+          DispatchQueue.main.async {
+            self?.onModalEnd()
+            result(granted)
+          }
+        }
+      }
+
+    case "listCalendars":
+      guard hasFullAccess() else {
+        result([])
+        return
+      }
+      let defaultId = store.defaultCalendarForNewEvents?.calendarIdentifier
+      let list: [[String: Any]] = store.calendars(for: .event).map { cal in
+        [
+          "id": cal.calendarIdentifier,
+          "name": cal.title,
+          "accountName": cal.source?.title ?? "",
+          "colorValue": Self.cgColorToArgb(cal.cgColor),
+          "isWritable": cal.allowsContentModifications,
+          "isPrimary": cal.calendarIdentifier == defaultId,
+        ]
+      }
+      result(list)
+
+    case "getEvents":
+      guard hasFullAccess(), let args = call.arguments as? [String: Any] else {
+        result([])
+        return
+      }
+      let calIds = Set(args["calendarIds"] as? [String] ?? [])
+      let startMs = (args["startMs"] as? NSNumber)?.doubleValue ?? 0
+      let endMs = (args["endMs"] as? NSNumber)?.doubleValue ?? 0
+      guard endMs > startMs else {
+        result([])
+        return
+      }
+      let startDate = Date(timeIntervalSince1970: startMs / 1000.0)
+      let endDate = Date(timeIntervalSince1970: endMs / 1000.0)
+      let allCals = store.calendars(for: .event)
+      let selectedCals = calIds.isEmpty ? allCals : allCals.filter { calIds.contains($0.calendarIdentifier) }
+      guard !selectedCals.isEmpty else {
+        result([])
+        return
+      }
+      let predicate = store.predicateForEvents(withStart: startDate, end: endDate, calendars: selectedCals)
+      let events = store.events(matching: predicate)
+      let payload: [[String: Any]] = events.compactMap { ev in
+        let title = (ev.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, let evId = ev.eventIdentifier else { return nil }
+        let cal = ev.calendar
+        return [
+          "eventId": evId,
+          "calendarId": cal?.calendarIdentifier ?? "",
+          "calendarName": cal?.title ?? "",
+          "calendarColor": Self.cgColorToArgb(cal?.cgColor),
+          "title": title,
+          "startMs": Int64(ev.startDate.timeIntervalSince1970 * 1000.0),
+          "endMs": Int64(ev.endDate.timeIntervalSince1970 * 1000.0),
+          "allDay": ev.isAllDay,
+          "isWritable": cal?.allowsContentModifications ?? false,
+        ]
+      }
+      result(payload)
+
+    case "createEvent":
+      guard hasFullAccess(), let args = call.arguments as? [String: Any] else {
+        result(nil)
+        return
+      }
+      let calId = args["calendarId"] as? String ?? ""
+      let title = args["title"] as? String ?? ""
+      let startMs = (args["startMs"] as? NSNumber)?.doubleValue ?? 0
+      let endMs = (args["endMs"] as? NSNumber)?.doubleValue ?? (startMs + 3600000.0)
+      let allDay = args["allDay"] as? Bool ?? false
+      let targetCal = store.calendar(withIdentifier: calId) ?? store.defaultCalendarForNewEvents
+      guard let cal = targetCal, cal.allowsContentModifications else {
+        result(nil)
+        return
+      }
+      let ev = EKEvent(eventStore: store)
+      ev.calendar = cal
+      ev.title = title
+      ev.startDate = Date(timeIntervalSince1970: startMs / 1000.0)
+      ev.endDate = Date(timeIntervalSince1970: max(endMs, startMs + 3600000.0) / 1000.0)
+      ev.isAllDay = allDay
+      do {
+        try store.save(ev, span: .thisEvent, commit: true)
+        result(ev.eventIdentifier)
+      } catch {
+        result(nil)
+      }
+
+    case "updateEvent":
+      guard hasFullAccess(), let args = call.arguments as? [String: Any],
+        let eventId = args["eventId"] as? String,
+        let ev = store.event(withIdentifier: eventId),
+        ev.calendar?.allowsContentModifications == true
+      else {
+        result(false)
+        return
+      }
+      let title = args["title"] as? String ?? ev.title ?? ""
+      let startMs = (args["startMs"] as? NSNumber)?.doubleValue ?? 0
+      let endMs = (args["endMs"] as? NSNumber)?.doubleValue ?? (startMs + 3600000.0)
+      let allDay = args["allDay"] as? Bool ?? false
+      ev.title = title
+      ev.startDate = Date(timeIntervalSince1970: startMs / 1000.0)
+      ev.endDate = Date(timeIntervalSince1970: max(endMs, startMs + 3600000.0) / 1000.0)
+      ev.isAllDay = allDay
+      do {
+        try store.save(ev, span: .thisEvent, commit: true)
+        result(true)
+      } catch {
+        result(false)
+      }
+
+    case "deleteEvent":
+      guard hasFullAccess(), let args = call.arguments as? [String: Any],
+        let eventId = args["eventId"] as? String,
+        let ev = store.event(withIdentifier: eventId),
+        ev.calendar?.allowsContentModifications == true
+      else {
+        result(false)
+        return
+      }
+      do {
+        try store.remove(ev, span: .thisEvent, commit: true)
+        result(true)
+      } catch {
+        result(false)
+      }
+
+    default:
+      result(FlutterMethodNotImplemented)
+    }
   }
 }
 

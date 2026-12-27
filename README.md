@@ -5,15 +5,15 @@
 <h1 align="center">Diamond-Aevum</h1>
 
 <p align="center">
-  <strong>Current version: <code>0.1.2</code> (build <code>9</code>)</strong><br />
-  Open-source personal productivity, payday-cycle finance, and calendar application for <strong>Android</strong> and <strong>iOS</strong>, built with Flutter &amp; Dart.
+  <strong>Current version: <code>0.2.0</code> (build <code>10</code>)</strong><br />
+  Open-source personal productivity, payday-cycle finance, receipt scanning, and native calendar application for <strong>Android</strong> and <strong>iOS</strong>, built with Flutter &amp; Dart.
 </p>
 
 ---
 
 ## Overview
 
-**Diamond-Aevum** is a clean, lightweight, offline-first personal management application designed to track personal finances around your real payday cycle, break down monthly budgets, and keep daily schedules organized directly on your device.
+**Diamond-Aevum** is a clean, lightweight, privacy-first personal management application designed to track personal finances around your real payday cycle, scan receipts offline or with your own AI API key, and stay synced with your device's native calendars directly on your phone.
 
 The codebase is open-source under the **Apache License 2.0** — anyone is free to fork, modify, and adapt it to their own workflow.
 
@@ -25,89 +25,84 @@ Development is cleanly separated into two independent workspaces (**mobile** and
 
 ```text
 Diamond-Aevum/
-├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.1.2+9
-│   ├── android/                  # Android project, adaptive icon, biometric/shake/SAF native bridges
-│   ├── ios/                      # iOS project, Liquid Glass UITabBar, LocalAuth/PHPicker/Share bridges
+├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.2.0+10
+│   ├── android/                  # Android project, adaptive icon, ML Kit OCR, CalendarContract, Biometric/Shake/SAF bridges
+│   ├── ios/                      # iOS project, Liquid Glass UITabBar, Apple Vision OCR, EventKit, LocalAuth/PHPicker bridges
 │   ├── assets/
 │   │   ├── fonts/                # Bundled Inter font family (Regular, Medium, SemiBold, Bold)
 │   │   └── icon/                 # Master SVG icon (diamond_aevum_icon.svg)
 │   ├── hiden_icons/              # Archived prototype launcher icons
 │   ├── lib/
 │   │   ├── main.dart             # Entrypoint, edge-to-edge UI, and local store bootstrap
-│   │   ├── app/                  # Root application widget, RouteObserver, cached themes & i18n
+│   │   ├── app/                  # Root application widget, RouteObserver, animated root switcher & cached themes
 │   │   ├── core/
 │   │   │   ├── icons/            # Centralized UI and category icon registry
 │   │   │   ├── models/           # Finance models & 46 procedural avatar presets (mesh + palettes)
-│   │   │   ├── services/         # Native notifications, security, files & pure-Dart CSV/XLSX engine
+│   │   │   ├── services/         # Native OCR, Gemini BYOK receipt scanner, EventKit/CalendarContract sync, CSV/XLSX & updater
 │   │   │   ├── state/            # AppSettingsController and FinanceController (SharedPreferences)
 │   │   │   ├── theme/            # 9 Light & 9 Dark static cached palettes + Inter typography
-│   │   │   ├── utils/            # PaydayCycle engine (custom payday financial months)
-│   │   │   └── widgets/          # UI primitives, UserAvatar, top toast & adaptive date picker
+│   │   │   ├── utils/            # PaydayCycle engine & Euro amount input formatter
+│   │   │   └── widgets/          # UI primitives, official AI brand icons, UserAvatar, top toast & adaptive pickers
 │   │   ├── features/
-│   │   │   ├── onboarding/       # 9-step setup wizard (mandatory profile/payday + optional PIN)
-│   │   │   ├── notifications/    # Pre-permission notifications screen triggering native OS prompts
-│   │   │   ├── security/         # 4-digit PIN lock screen, passcode setup & biometric unlock
-│   │   │   ├── profile/          # 46 SVG-derived avatar presets + 1:1 square gallery photo cropper
-│   │   │   ├── shell/            # RouteAware shell, floating pill bar (Android) & native UITabBar (iOS)
-│   │   │   ├── home/             # Central hub: availability, payday countdown, previous-cycle delta & agenda
-│   │   │   ├── finance/          # Interactive column chart, filters, and transaction CRUD (+/-)
-│   │   │   ├── budget/           # Chart views + dedicated Budget limits screen (cycle & month)
-│   │   │   ├── calendar/         # Monthly grid with payday marker, day events & transactions
-│   │   │   └── settings/         # Profile, Finance, PRO, Calendar, Language, Themes, Permissions, Security, Advanced & Info
+│   │   │   ├── onboarding/       # 10-step setup wizard with auto-scrolling AI carousel & final passcode step
+│   │   │   ├── notifications/    # Choreographed animated startup notifications screen with 'Don't ask again'
+│   │   │   ├── security/         # Full-screen 4/6-digit PIN lock screen, passcode setup & biometric unlock
+│   │   │   ├── profile/          # 46 SVG-derived avatar presets + 1:1 square gallery/camera photo cropper
+│   │   │   ├── shell/            # RouteAware shell, floating pill bar (Android), native UITabBar (iOS) & scan banner
+│   │   │   ├── home/             # Central hub: availability, payday countdown, previous-cycle delta & synced agenda
+│   │   │   ├── finance/          # Column chart, filters, 2-step transaction CRUD (+/-) & OCR/AI receipt scanning
+│   │   │   ├── budget/           # Donut/pie charts + dedicated Budget limits screen (cycle & month)
+│   │   │   ├── calendar/         # Monthly grid with payday marker, native two-way calendar sync & day transactions
+│   │   │   └── settings/         # Profile, Finance, PRO (AI + Offline OCR), Device Calendars, Themes, Security & Debug
 │   │   └── l10n/                 # .arb localization bundles (it, en, es) and generated bindings
 │   ├── test/                     # Unit and end-to-end widget tests
 │   ├── l10n.yaml                 # Flutter gen-l10n configuration
-│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.1.2+9)
+│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.2.0+10)
 ├── desktop/                      # Reserved workspace for the future Desktop client
-├── version.json                  # Project-wide version and build metadata
+├── version.json                  # Project-wide version, build metadata & multilingual changelog
 ├── LICENSE                       # Apache License 2.0
 └── README.md
 ```
 
 ---
 
-## Key Features (`v0.1.2`, build `9`)
+## Key Features (`v0.2.0`, build `10`)
 
 ### 1. Real Payday Cycle Engine (`PaydayCycle`)
-Instead of forcing finances into rigid calendar months (`1st → 30th/31st`), Diamond-Aevum anchors every financial period to your **actual payday (`1–31`)**. For example, if your salary arrives on the 15th, each cycle runs cleanly from the **15th to the 14th of the following month** (automatically handling shorter months such as February), keeping balances, charts, and daily budgets accurate.
+Instead of forcing finances into rigid calendar months (`1st → 30th/31st`), Diamond-Aevum anchors every financial period to your **actual payday (`1–31`)**. If your salary arrives on the 15th, each cycle runs cleanly from the **15th to the 14th of the following month** (automatically handling shorter months such as February).
 
-### 2. 9-Step Setup Wizard
-Each step focuses on a single topic with strict field validation (no skipping and no advancing with empty or invalid fields):
+### 2. Dual Receipt Scanning — Offline Native OCR & BYOK AI (under `PRO`)
+- **On-Device Offline OCR *(optional, disabled by default)***: Uses **Android ML Kit Text Recognition** on Android and **Apple Vision (`VNRecognizeTextRequest`)** on iOS — 100% offline, zero API key, zero data leaving the phone. Includes a dedicated **Enhance image readability** pipeline (EXIF rotation, anti-OOM resize without cropping, contrast/sharpening boost for thermal receipts) enabled automatically on first activation, plus visual bounding-box row reconstruction to match left labels (`TOTALE COMPLESSIVO`) with right amounts accurately.
+- **AI Receipt Scanning (BYOK — Google Gemini)**: Direct device-to-Google HTTPS calls with your own API key (zero intermediary servers), mandatory privacy & free-tier terms consent screen, full-screen setup wizard, strict structured JSON extraction (`temperature: 0.0`), multi-model fallback, and local completion notifications.
+- When both OCR and Gemini AI are enabled, you can pick your default engine under **Settings → PRO** or switch directly inside the **Scan receipt** sheet in **Finance**.
+
+### 3. Native Two-Way Device Calendar Sync
+Powered directly by **Apple EventKit** on iOS and **Android CalendarContract** on Android (zero extra sign-ins or third-party cloud tokens):
+- Automatically integrates all calendars configured on your phone (**iCloud, Google Calendar, Outlook, Exchange, CalDAV/Nextcloud**), working offline as well.
+- Choose which device calendars to display in **Calendar** and **Home** (preserving native calendar colors), enable **Two-way sync**, and select which writable device calendar receives new events created inside Diamond-Aevum.
+- Edit and delete synced writable events directly from Diamond-Aevum.
+
+### 4. 10-Step Setup Wizard & Animated Startup Notifications
+Each step focuses on a single topic with strict validation:
 1. **Identity & Avatar**: First name, last name, and optional profile photo (46 presets, gallery crop, or camera capture)
-2. **Gender**: Profile selection
-3. **Date of birth**: Platform-adaptive date picker (native iOS wheel picker on iOS, Material picker on Android)
-4. **Email**: Validated email address with native email autofill support
-5. **Income**: Primary income source, currency (`€`, `$`, `£`, `CHF`), and estimated monthly income via adaptive slider (native iOS slider on iOS)
-6. **Payday**: Interactive `1–31` day grid with live active cycle preview
-7. **Top spending**: Multi-select of your most frequent expense categories
-8. **Passcode *(optional)***: Optional 4 or 6-digit PIN + lock timeout (`Immediately`, `1/2/5/10/20/30 min`)
+2. **Gender**
+3. **Date of birth**: Native iOS wheel picker / Android Material date picker
+4. **Email**: Validated email address with native autofill
+5. **Income**: Source, currency (`€`, `$`, `£`, `CHF`), and haptic slider
+6. **Payday**: `1–31` grid with live cycle preview
+7. **Top spending**: Multi-select expense categories
+8. **AI Receipt Scanning *(optional)***: Auto-scrolling carousel (every 3 seconds) with official Gemini, ChatGPT, and Claude brand icons + full-screen **Configure** screen
 9. **Appearance**: Brightness mode (`Auto / Light / Dark`)
+10. **Passcode & Biometrics *(optional, final step)***: 4 or 6-digit PIN, lock timeout, and Face ID / Touch ID / Fingerprint
 
-After setup completes, your wallet starts clean (`0.00`) so you stay in full control of manually entering real income and expenses.
+After setup completes, an **animated Notifications screen** smoothly transitions in and reappears on launch while notifications remain off, offering **Enable notifications**, **Not now** (current session), and **Don't ask again**.
 
-### 3. Five-Section Navigation Centered on `Home`
-On **iOS**, the app uses the native UIKit `UITabBar` (with iOS 26 Liquid Glass and native SF Symbols); on **Android**, it renders the lightweight floating pill bar.
-- **Finance**: Payday cycle switcher (`< >`), interactive **column chart** comparing income vs. expenses across 5 intervals of the active cycle, transaction filters (*All / Expenses / Income*), and full manual add/edit/delete support (`+` / `-`) with strict numeric input.
-- **Chart & Budget**: Three donut/pie chart views (**Both**, **Expenses**, **Income**) with **percentages rendered directly on the slices**, savings rate, category CRUD, plus a dedicated **Budget** screen to set per-category spending limits and track progress by either **Payday cycle** or **Calendar month**.
-  - **7 Default Income Categories**: *Salary, Gifts, Other income, Loan, Parental Leave, Insurance Bonus, Other*
-  - **10 Default Expense Categories**: *Leisure, Health, Shopping, Transport, Study, Gifts, Beauty, Work, Other, Fuel*
-- **Home** *(center)*: Minimal top bar with app icon and profile avatar, active cycle availability (`Available`), countdown to next payday, conditional comparison versus the previous cycle (shown only when prior cycle data exists), today's schedule, and recent transactions.
-- **Calendar**: Monthly calendar grid with an amber marker on every payday, indicators for events and financial transactions, full daily event CRUD, and a per-day transaction list.
-- **Security & Privacy**: Optional 4 or 6-digit passcode lock (with configurable lock timeout and current-PIN verification before modification/removal), native biometric unlock (Face ID / Touch ID on iOS, Fingerprint / BiometricPrompt on Android where supported), and Shake-to-Hide monetary amounts across every screen.
-- **Data Export & Import**: Export transactions in **CSV** or native **Excel (`.xlsx`)** for the last 30, 60, 365 days, all time, or a custom date range, and re-import CSV/Excel files with automatic duplicate avoidance.
-- **Custom Profile Avatars & Native Permissions**: Choose from **46 curated gradient presets** (11 Mesh Styles + 35 Color Palettes with your initials overlaid), pick a photo from your library, or take a new photo directly with the camera, all cropped in **1:1 square** format and rendered as a clean circle.
-- **Persistent System Logs & Debug Mode**: Diagnostic logs are stored locally in the background and can be filtered and exported (`.log`) when **Debug Mode** is enabled, alongside test data utilities and Android distribution channel simulation (`Standalone` vs `Play Store`).
-
-### 4. Multi-Language Support (`.arb`)
-Built on Flutter's standard localization pipeline (`flutter_localizations` + `intl` + `gen-l10n`) with `.arb` bundles in `mobile/lib/l10n/`:
-- `app_it.arb` — Italian
-- `app_en.arb` — English
-- `app_es.arb` — Spanish
-
-All 17 built-in financial categories automatically translate when switching languages, while user-renamed or custom categories keep their custom titles.
-
-### 5. Debug Mode
-All test utilities (loading sample cycle data, clearing transactions/events, restoring default categories, and replaying the initial wizard) remain hidden by default and are unlocked only when **Debug Mode** is enabled in Settings.
+### 5. Navigation, Themes, Security & Data Portability
+- **Five-Tab Navigation Centered on `Home`**: Native UIKit `UITabBar` (iOS 26 Liquid Glass & SF Symbols) on iOS; floating pill bar on Android.
+- **Collapsible Animated Theme Selector**: Clean `Auto | Light | Dark` slider by default; tap **Show more** for a lightweight transition revealing all 9 Light and 9 Dark cached palettes, and **Show less** to restore the compact slider.
+- **Security & Privacy**: Full-screen 4/6-digit PIN lock, automatic Face ID / Touch ID / Fingerprint prompt, configurable lock timeout, privacy shield, and Shake-to-Hide monetary amounts.
+- **CSV & Excel (`.xlsx`) Export / Import**: Pure-Dart exporter and duplicate-safe importer for 30/60/365 days, all time, or custom ranges.
+- **Multi-Language Support (`.arb`)**: Full localization in **Italian (`it`)**, **English (`en`)**, and **Spanish (`es`)**, including all 17 built-in financial categories.
 
 ---
 
@@ -144,7 +139,7 @@ flutter run
 ### Build Android Release Locally
 ```powershell
 cd mobile
-# Standalone APK (default — includes in-app update controls)
+# Standalone APK (default — includes in-app update downloader & installer)
 flutter build apk --release --dart-define=ANDROID_DISTRIBUTION=standalone
 
 # Google Play Store App Bundle (hides standalone updater, uses store prompt)

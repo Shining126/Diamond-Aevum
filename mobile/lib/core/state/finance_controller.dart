@@ -458,6 +458,8 @@ class FinanceController extends ChangeNotifier {
     required String title,
     required DateTime date,
     String timeLabel = '',
+    String? externalEventId,
+    String? externalCalendarId,
   }) async {
     final String id = 'ev_${DateTime.now().microsecondsSinceEpoch}';
     _events = <CalendarEvent>[
@@ -467,6 +469,8 @@ class FinanceController extends ChangeNotifier {
         title: title.trim(),
         date: PaydayCycle.dateOnly(date),
         timeLabel: timeLabel.trim(),
+        externalEventId: externalEventId,
+        externalCalendarId: externalCalendarId,
       ),
     ]..sort((CalendarEvent a, CalendarEvent b) => a.date.compareTo(b.date));
     notifyListeners();

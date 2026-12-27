@@ -34,6 +34,8 @@ class PixiiIcons {
   static IconData get circle => CupertinoIcons.circle;
   static IconData get chevronLeft => CupertinoIcons.chevron_left;
   static IconData get chevronRight => CupertinoIcons.chevron_right;
+  static IconData get chevronDown => CupertinoIcons.chevron_down;
+  static IconData get chevronUp => CupertinoIcons.chevron_up;
   static IconData get arrowUpRight => CupertinoIcons.arrow_up_right;
   static IconData get arrowDownLeft => CupertinoIcons.arrow_down_left;
   static IconData get arrowRight => CupertinoIcons.arrow_right;
@@ -66,6 +68,8 @@ class PixiiIcons {
   static IconData get license => CupertinoIcons.doc_text;
   static IconData get server => CupertinoIcons.desktopcomputer;
   static IconData get receiptScan => CupertinoIcons.doc_text_viewfinder;
+  static IconData get ocrScan => CupertinoIcons.doc_text_search;
+  static IconData get imageEnhance => CupertinoIcons.wand_stars;
   static IconData get budgetGoal => CupertinoIcons.gauge;
   static IconData get lock => CupertinoIcons.lock;
   static IconData get lockShield => CupertinoIcons.lock_shield;

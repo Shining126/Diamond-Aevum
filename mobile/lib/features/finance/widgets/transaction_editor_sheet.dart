@@ -4,10 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/pixii_icons.dart';
 import '../../../core/models/finance_models.dart';
+import '../../../core/services/gemini_receipt_service.dart';
+import '../../../core/services/native_file_service.dart';
+import '../../../core/services/native_permissions_service.dart';
+import '../../../core/services/receipt_scan_coordinator.dart';
+import '../../../core/state/app_settings_controller.dart';
 import '../../../core/state/finance_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/widgets/adaptive_date_picker.dart';
+import '../../../core/widgets/ai_provider_icons.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../budget/widgets/category_manager_sheet.dart';
@@ -15,16 +22,20 @@ import '../../budget/widgets/category_manager_sheet.dart';
 /// Modale Apple-HIG per aggiungere, modificare o eliminare un'entrata (+) o un'uscita (-):
 /// - **Nuovo movimento (`existing == null`)**: flusso lineare in **2 step**:
 ///   1) Tipo (Uscita / Entrata) e scelta **Categoria**
-///   2) **Importo**, **Descrizione** e **Data** (di default la data attuale, con ruota nativa iOS)
+///   2) **Scansiona scontrino** (se Gemini è configurato), **Importo**, **Descrizione**
+///      e **Data** (di default oggi, con ruota nativa iOS)
 /// - **Modifica movimento (`existing != null`)**: schermata unica compatta con
 ///   importo colorato in **verde (entrata)** o **rosso (uscita)**.
 Future<void> showTransactionEditorSheet({
   required BuildContext context,
   required FinanceController finance,
   required String currencySymbol,
+  AppSettingsController? settings,
   FinanceTransaction? existing,
   TransactionKind initialKind = TransactionKind.expense,
   DateTime? initialDate,
+  String? initialCategoryId,
+  ReceiptScanResult? prefilledScanResult,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -33,10 +44,13 @@ Future<void> showTransactionEditorSheet({
     builder: (BuildContext sheetContext) {
       return _TransactionEditorSheet(
         finance: finance,
+        settings: settings,
         currencySymbol: currencySymbol,
         existing: existing,
         initialKind: existing?.kind ?? initialKind,
         initialDate: existing?.date ?? initialDate ?? DateTime.now(),
+        initialCategoryId: initialCategoryId,
+        prefilledScanResult: prefilledScanResult,
       );
     },
   );
@@ -49,13 +63,19 @@ class _TransactionEditorSheet extends StatefulWidget {
     required this.existing,
     required this.initialKind,
     required this.initialDate,
+    this.settings,
+    this.initialCategoryId,
+    this.prefilledScanResult,
   });
 
   final FinanceController finance;
+  final AppSettingsController? settings;
   final String currencySymbol;
   final FinanceTransaction? existing;
   final TransactionKind initialKind;
   final DateTime initialDate;
+  final String? initialCategoryId;
+  final ReceiptScanResult? prefilledScanResult;
 
   @override
   State<_TransactionEditorSheet> createState() =>
@@ -72,6 +92,10 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
   /// Solo per creazione (`existing == null`): `0` = scegli categoria, `1` = importo, nota, data.
   int _createStep = 0;
 
+  bool _scanningReceipt = false;
+  ReceiptScanEngine _scanningEngine = ReceiptScanEngine.ocr;
+  ReceiptScanResult? _lastScanResult;
+
   bool get _isEditing => widget.existing != null;
 
   @override
@@ -85,7 +109,37 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
           : '',
     );
     _noteCtrl = TextEditingController(text: widget.existing?.note ?? '');
-    _categoryId = widget.existing?.categoryId ?? _defaultCategoryFor(_kind);
+    _categoryId = widget.existing?.categoryId ??
+        widget.initialCategoryId ??
+        _defaultCategoryFor(_kind);
+
+    if (widget.prefilledScanResult != null && !_isEditing) {
+      _createStep = 1;
+      _applyScanResult(widget.prefilledScanResult!, showHaptic: false);
+    }
+  }
+
+  void _applyScanResult(
+    ReceiptScanResult result, {
+    bool showHaptic = true,
+  }) {
+    _lastScanResult = result;
+    final ReceiptScanData? data = result.data;
+    if (data != null) {
+      if (data.amount != null && data.amount! > 0) {
+        _amountCtrl.text = formatEuroAmountInput(data.amount!);
+      }
+      if (data.date != null) {
+        _date = data.date!;
+      }
+      final String suggestedNote = data.buildSuggestedNote();
+      if (suggestedNote.isNotEmpty) {
+        _noteCtrl.text = suggestedNote;
+      }
+      if (showHaptic) HapticFeedback.mediumImpact();
+    } else if (showHaptic) {
+      HapticFeedback.heavyImpact();
+    }
   }
 
   String _defaultCategoryFor(TransactionKind kind) {
@@ -111,6 +165,207 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     if (picked != null) {
       setState(() => _date = picked);
     }
+  }
+
+  Future<void> _openScanSourcePicker() async {
+    final AppSettingsController? settings = widget.settings;
+    if (settings == null || !settings.isAnyReceiptScanningReady) return;
+    if (_scanningReceipt) return;
+    FocusScope.of(context).unfocus();
+    HapticFeedback.selectionClick();
+
+    final bool ocrReady = settings.ocrReceiptEnabled;
+    final bool aiReady = settings.isAiReceiptScanningReady;
+    String selectedEngineId = settings.effectiveReceiptEngine;
+
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ({String source, ReceiptScanEngine engine})? choice =
+        await showModalBottomSheet<({String source, ReceiptScanEngine engine})>(
+      context: context,
+      builder: (BuildContext pickerCtx) {
+        final ColorScheme scheme = Theme.of(pickerCtx).colorScheme;
+        final TextTheme textTheme = Theme.of(pickerCtx).textTheme;
+        return StatefulBuilder(
+          builder: (BuildContext _, StateSetter setLocal) {
+            final ReceiptScanEngine resolvedEngine = selectedEngineId == 'ai'
+                ? ReceiptScanEngine.gemini
+                : ReceiptScanEngine.ocr;
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    EditorialEyebrow(
+                      resolvedEngine == ReceiptScanEngine.ocr
+                          ? l10n.settingsOcrRowTitle
+                          : l10n.settingsProAiEyebrow,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.receiptScanButton,
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.4,
+                      ),
+                    ),
+                    if (ocrReady && aiReady) ...<Widget>[
+                      const SizedBox(height: 14),
+                      AppleSegmentedControl<String>(
+                        values: const <String>['ocr', 'ai'],
+                        selected: selectedEngineId,
+                        labelBuilder: (String id) => id == 'ai'
+                            ? l10n.settingsReceiptEngineAi
+                            : l10n.settingsReceiptEngineOcr,
+                        onChanged: (String v) {
+                          setLocal(() => selectedEngineId = v);
+                          settings.setPreferredReceiptEngine(v);
+                        },
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    AppleGroupedCard(
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        children: <Widget>[
+                          AppleListRow(
+                            icon: PixiiIcons.camera,
+                            iconColor: scheme.onSurface,
+                            useMonochromeIcon: true,
+                            title: l10n.avatarTakePhoto,
+                            showDivider: true,
+                            onTap: () => Navigator.of(pickerCtx).pop((
+                              source: 'camera',
+                              engine: resolvedEngine,
+                            )),
+                          ),
+                          AppleListRow(
+                            icon: PixiiIcons.gallery,
+                            iconColor: scheme.onSurface,
+                            useMonochromeIcon: true,
+                            title: l10n.avatarChooseGallery,
+                            onTap: () => Navigator.of(pickerCtx).pop((
+                              source: 'gallery',
+                              engine: resolvedEngine,
+                            )),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (choice == null || !mounted) return;
+    await _runReceiptScan(source: choice.source, engine: choice.engine);
+  }
+
+  Future<void> _runReceiptScan({
+    required String source,
+    required ReceiptScanEngine engine,
+  }) async {
+    final AppSettingsController? settings = widget.settings;
+    if (settings == null) return;
+    if (engine == ReceiptScanEngine.gemini && !settings.hasGeminiApiKey) return;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    String? imagePath;
+    bool deleteSourceAfter = false;
+
+    if (source == 'camera') {
+      bool allowed = await NativePermissionsService.getCameraStatus();
+      if (!allowed || !settings.cameraPermissionAsked) {
+        allowed = await NativePermissionsService.requestCameraPermission();
+        await settings.saveCameraPermission(granted: allowed);
+      }
+      if (!mounted) return;
+      if (!allowed) {
+        showAppToast(context, l10n.permissionCameraDeniedToast);
+        return;
+      }
+      final CameraCaptureResult capture =
+          await NativeFileService.takeCameraPhoto(preferRearCamera: true);
+      if (!mounted) return;
+      if (capture.hasError) {
+        showAppToast(context, l10n.avatarCameraErrorToast);
+        return;
+      }
+      imagePath = capture.path;
+      deleteSourceAfter = true;
+    } else {
+      bool allowed = await NativePermissionsService.getGalleryStatus();
+      if (!allowed || !settings.galleryPermissionAsked) {
+        allowed = await NativePermissionsService.requestGalleryPermission();
+        await settings.saveGalleryPermission(granted: allowed);
+      }
+      if (!mounted) return;
+      if (!allowed) {
+        showAppToast(context, l10n.permissionGalleryDeniedToast);
+        return;
+      }
+      imagePath = await NativeFileService.pickGalleryImage();
+      deleteSourceAfter = true;
+    }
+
+    if (!mounted || imagePath == null || imagePath.isEmpty) return;
+
+    setState(() {
+      _scanningReceipt = true;
+      _scanningEngine = engine;
+      _lastScanResult = null;
+    });
+
+    final String notifTitle = l10n.receiptScanNotifTitle;
+    final String notifError = l10n.receiptScanNotifError;
+    final String notifReadyFallback = l10n.receiptScanNotifReadyFallback;
+    final String currency = widget.currencySymbol;
+
+    final ReceiptScanResult result =
+        await ReceiptScanCoordinator.instance.startScan(
+      engine: engine,
+      imagePath: imagePath,
+      apiKey: settings.geminiApiKey,
+      enhanceOcrImage: settings.ocrEnhanceImage,
+      kind: _kind,
+      categoryId: _categoryId,
+      deleteSourceAfter: deleteSourceAfter,
+      notifyWhenDone: engine == ReceiptScanEngine.gemini,
+      notificationTitle: notifTitle,
+      notificationBodyBuilder: (ReceiptScanResult r) {
+        if (!r.isSuccess || r.data == null) return notifError;
+        final String summary = ReceiptScanCoordinator.formatNotificationSummary(
+          r.data!,
+          currency,
+        );
+        return summary.isEmpty
+            ? notifReadyFallback
+            : '$summary · $notifReadyFallback';
+      },
+    );
+
+    if (!mounted) return;
+    // Foglio ancora aperto: consumiamo subito il risultato pendente e precompiliamo
+    ReceiptScanCoordinator.instance.consumePendingReview();
+    setState(() {
+      _scanningReceipt = false;
+      _applyScanResult(result, showHaptic: true);
+    });
+  }
+
+  String _scanErrorLabel(AppLocalizations l10n, ReceiptScanResult res) {
+    return switch (res.errorCode) {
+      'ocr_empty' => l10n.receiptScanErrorOcrEmpty,
+      'invalid_key' => l10n.receiptScanErrorInvalidKey,
+      'quota' => l10n.receiptScanErrorQuota,
+      'network' || 'server_overload' => l10n.receiptScanErrorNetwork,
+      _ => l10n.receiptScanErrorGeneric,
+    };
   }
 
   Future<void> _save() async {
@@ -292,11 +547,14 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
     final String localeName = Localizations.localeOf(context).toLanguageTag();
-    final FinanceCategory? selectedCat = cats
-        .cast<FinanceCategory?>()
-        .firstWhere((FinanceCategory? c) => c?.id == _categoryId, orElse: () => null);
+    final FinanceCategory? selectedCat = cats.cast<FinanceCategory?>().firstWhere(
+          (FinanceCategory? c) => c?.id == _categoryId,
+          orElse: () => null,
+        );
+    final bool scanReady = widget.settings?.isAnyReceiptScanningReady ?? false;
+    final bool prefersAi =
+        (widget.settings?.effectiveReceiptEngine ?? 'ocr') == 'ai';
 
-    // In creazione l'importo mantiene il colore neutro del testo
     final TextStyle amountTextStyle = tabularAmountStyle(
       TextStyle(
         fontSize: 36,
@@ -380,12 +638,169 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+
+        // Pulsante Scansiona scontrino (OCR locale su dispositivo o Gemini AI)
+        if (scanReady) ...<Widget>[
+          const SizedBox(height: 14),
+          AppleGroupedCard(
+            tintSoft: true,
+            padding: EdgeInsets.zero,
+            child: InkWell(
+              onTap: _scanningReceipt ? null : _openScanSourcePicker,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(
+                  children: <Widget>[
+                    Container(
+                      width: 34,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: _scanningReceipt
+                          ? SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: scheme.onSurface,
+                              ),
+                            )
+                          : Icon(
+                              prefersAi
+                                  ? PixiiIcons.receiptScan
+                                  : PixiiIcons.ocrScan,
+                              size: 18,
+                              color: scheme.onSurface,
+                            ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            _scanningReceipt
+                                ? (_scanningEngine == ReceiptScanEngine.ocr
+                                    ? l10n.receiptScanAnalyzingOcr
+                                    : l10n.receiptScanAnalyzing)
+                                : l10n.receiptScanButton,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            _scanningReceipt
+                                ? (_scanningEngine == ReceiptScanEngine.ocr
+                                    ? l10n.receiptScanAnalyzingOcrSub
+                                    : l10n.receiptScanAnalyzingSub)
+                                : (prefersAi
+                                    ? l10n.receiptScanButtonSub
+                                    : l10n.receiptScanButtonSubOcr),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (prefersAi)
+                      const AiProviderIcon(
+                        provider: AiProviderKind.gemini,
+                        size: 18,
+                      )
+                    else
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'OCR',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.4,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+
+        // Esito scansione scontrino (conferma o avviso)
+        if (_lastScanResult != null) ...<Widget>[
+          const SizedBox(height: 10),
+          Builder(
+            builder: (BuildContext _) {
+              final ReceiptScanResult res = _lastScanResult!;
+              final bool ok = res.isSuccess;
+              final bool missingAmount = ok && res.data?.amount == null;
+              final Color accent = !ok
+                  ? AppTheme.expenseColor(scheme.brightness)
+                  : missingAmount
+                      ? AppTheme.paydayAmber
+                      : AppTheme.incomeColor(scheme.brightness);
+              final String msg = !ok
+                  ? _scanErrorLabel(l10n, res)
+                  : missingAmount
+                      ? l10n.receiptScanMissingAmountHint
+                      : l10n.receiptScanConfirmHint;
+              return Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: accent.withValues(alpha: 0.35),
+                    width: 0.8,
+                  ),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      ok ? PixiiIcons.checkCircle : PixiiIcons.info,
+                      size: 17,
+                      color: accent,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        msg,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onSurface,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+        const SizedBox(height: 16),
 
         // Importo
         TextField(
           controller: _amountCtrl,
-          autofocus: true,
+          autofocus: widget.prefilledScanResult == null && !scanReady,
           keyboardType: const TextInputType.numberWithOptions(
             decimal: true,
             signed: false,
@@ -449,7 +864,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         const SizedBox(height: 20),
 
         FilledButton(
-          onPressed: _save,
+          onPressed: _scanningReceipt ? null : _save,
           child: Text(l10n.commonSave),
         ),
       ],
@@ -465,7 +880,6 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final String localeName = Localizations.localeOf(context).toLanguageTag();
 
-    // In modifica di un movimento già esistente: verde per entrate, rosso per uscite
     final Color kindColor = _kind == TransactionKind.income
         ? AppTheme.incomeColor(scheme.brightness)
         : AppTheme.expenseColor(scheme.brightness);
@@ -483,7 +897,6 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Header
         Row(
           children: <Widget>[
             Expanded(
@@ -507,7 +920,6 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         ),
         const SizedBox(height: 14),
 
-        // Toggle Uscita (-) / Entrata (+)
         AppleSegmentedControl<TransactionKind>(
           values: const <TransactionKind>[
             TransactionKind.expense,
@@ -526,7 +938,6 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         ),
         const SizedBox(height: 16),
 
-        // Importo colorato verde/rosso in base al tipo
         TextField(
           controller: _amountCtrl,
           keyboardType: const TextInputType.numberWithOptions(
@@ -557,7 +968,6 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         ),
         const SizedBox(height: 18),
 
-        // Selezione categoria
         Row(
           children: <Widget>[
             Expanded(
@@ -606,7 +1016,6 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         ),
         const SizedBox(height: 16),
 
-        // Data
         AppleGroupedCard(
           padding: EdgeInsets.zero,
           child: AppleListRow(
@@ -619,7 +1028,6 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         ),
         const SizedBox(height: 12),
 
-        // Nota
         TextField(
           controller: _noteCtrl,
           textCapitalization: TextCapitalization.sentences,

@@ -312,6 +312,8 @@ class CalendarEvent {
     required this.date,
     this.timeLabel = '',
     this.completed = false,
+    this.externalEventId,
+    this.externalCalendarId,
   });
 
   final String id;
@@ -319,12 +321,16 @@ class CalendarEvent {
   final DateTime date;
   final String timeLabel;
   final bool completed;
+  final String? externalEventId;
+  final String? externalCalendarId;
 
   CalendarEvent copyWith({
     String? title,
     DateTime? date,
     String? timeLabel,
     bool? completed,
+    String? externalEventId,
+    String? externalCalendarId,
   }) {
     return CalendarEvent(
       id: id,
@@ -332,6 +338,8 @@ class CalendarEvent {
       date: date ?? this.date,
       timeLabel: timeLabel ?? this.timeLabel,
       completed: completed ?? this.completed,
+      externalEventId: externalEventId ?? this.externalEventId,
+      externalCalendarId: externalCalendarId ?? this.externalCalendarId,
     );
   }
 
@@ -341,6 +349,9 @@ class CalendarEvent {
         'date': date.toIso8601String(),
         'timeLabel': timeLabel,
         'completed': completed,
+        if (externalEventId != null) 'externalEventId': externalEventId,
+        if (externalCalendarId != null)
+          'externalCalendarId': externalCalendarId,
       };
 
   factory CalendarEvent.fromJson(Map<String, dynamic> json) {
@@ -350,6 +361,8 @@ class CalendarEvent {
       date: DateTime.parse(json['date'] as String),
       timeLabel: (json['timeLabel'] as String?) ?? '',
       completed: (json['completed'] as bool?) ?? false,
+      externalEventId: json['externalEventId'] as String?,
+      externalCalendarId: json['externalCalendarId'] as String?,
     );
   }
 }

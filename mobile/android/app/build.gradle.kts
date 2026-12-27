@@ -82,3 +82,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Native Android on-device Latin OCR (100% offline, no local LLM)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+}

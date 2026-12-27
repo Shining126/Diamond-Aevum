@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/icons/pixii_icons.dart';
 import '../../core/models/finance_models.dart';
+import '../../core/services/native_calendar_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
@@ -243,7 +244,7 @@ class HomeTab extends StatelessWidget {
           ),
         ),
 
-        // Oggi in calendario
+        // Oggi in calendario (locali + calendari sincronizzati del dispositivo)
         AppleSectionHeader(
           title: l10n.homeTodayAgenda,
           trailing: GestureDetector(
@@ -258,80 +259,148 @@ class HomeTab extends StatelessWidget {
             ),
           ),
         ),
-        AppleGroupedCard(
-          tintSoft: todayEvents.isEmpty,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-          child: todayEvents.isEmpty
-              ? Row(
-                  children: <Widget>[
-                    Icon(
-                      PixiiIcons.calendar,
-                      size: 17,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        l10n.homeNoEventsToday,
-                        style: TextStyle(
-                          fontSize: 14,
+        AnimatedBuilder(
+          animation: DeviceCalendarStore.instance,
+          builder: (BuildContext _, Widget? _) {
+            final List<DeviceCalendarEvent> todayNative =
+                DeviceCalendarStore.instance.eventsOnDate(
+              now,
+              syncEnabled: settings.calendarSyncEnabled,
+              selectedCalendarIds: settings.selectedCalendarIds,
+            );
+            final Set<String> nativeIds =
+                todayNative.map((DeviceCalendarEvent e) => e.eventId).toSet();
+            final List<CalendarEvent> filteredLocal = todayEvents
+                .where((CalendarEvent e) =>
+                    e.externalEventId == null ||
+                    !nativeIds.contains(e.externalEventId))
+                .toList();
+            final bool empty = filteredLocal.isEmpty && todayNative.isEmpty;
+
+            return AppleGroupedCard(
+              tintSoft: empty,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+              child: empty
+                  ? Row(
+                      children: <Widget>[
+                        Icon(
+                          PixiiIcons.calendar,
+                          size: 17,
                           color: scheme.onSurfaceVariant,
                         ),
-                      ),
-                    ),
-                  ],
-                )
-              : Column(
-                  children: List<Widget>.generate(todayEvents.length, (int i) {
-                    final CalendarEvent ev = todayEvents[i];
-                    return Padding(
-                      padding: EdgeInsets.only(
-                        bottom: i == todayEvents.length - 1 ? 0 : 12,
-                      ),
-                      child: InkWell(
-                        onTap: () => finance.toggleEvent(ev.id),
-                        child: Row(
-                          children: <Widget>[
-                            Icon(
-                              ev.completed
-                                  ? PixiiIcons.checkCircle
-                                  : PixiiIcons.circle,
-                              size: 19,
-                              color: ev.completed
-                                  ? scheme.onSurface
-                                  : scheme.onSurfaceVariant,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            l10n.homeNoEventsToday,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: scheme.onSurfaceVariant,
                             ),
-                            const SizedBox(width: 11),
-                            Expanded(
-                              child: Text(
-                                ev.title,
-                                style: TextStyle(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w500,
-                                  decoration: ev.completed
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                  color: ev.completed
-                                      ? scheme.onSurfaceVariant
-                                      : scheme.onSurface,
-                                ),
-                              ),
-                            ),
-                            if (ev.timeLabel.isNotEmpty)
-                              Text(
-                                ev.timeLabel,
-                                style: TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 11.5,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                          ],
+                          ),
                         ),
-                      ),
-                    );
-                  }),
-                ),
+                      ],
+                    )
+                  : Column(
+                      children: <Widget>[
+                        ...List<Widget>.generate(todayNative.length, (int i) {
+                          final DeviceCalendarEvent nev = todayNative[i];
+                          final bool hasMore = i < todayNative.length - 1 ||
+                              filteredLocal.isNotEmpty;
+                          return Padding(
+                            padding: EdgeInsets.only(bottom: hasMore ? 12 : 0),
+                            child: InkWell(
+                              onTap: () => onNavigateToTab(3),
+                              child: Row(
+                                children: <Widget>[
+                                  Container(
+                                    width: 10,
+                                    height: 10,
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 4.5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: nev.calendarColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 11),
+                                  Expanded(
+                                    child: Text(
+                                      nev.title,
+                                      style: TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: scheme.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                  if (nev.timeLabel.isNotEmpty)
+                                    Text(
+                                      nev.timeLabel,
+                                      style: TextStyle(
+                                        fontFamily: 'monospace',
+                                        fontSize: 11.5,
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
+                        ...List<Widget>.generate(filteredLocal.length, (int i) {
+                          final CalendarEvent ev = filteredLocal[i];
+                          return Padding(
+                            padding: EdgeInsets.only(
+                              bottom: i == filteredLocal.length - 1 ? 0 : 12,
+                            ),
+                            child: InkWell(
+                              onTap: () => finance.toggleEvent(ev.id),
+                              child: Row(
+                                children: <Widget>[
+                                  Icon(
+                                    ev.completed
+                                        ? PixiiIcons.checkCircle
+                                        : PixiiIcons.circle,
+                                    size: 19,
+                                    color: ev.completed
+                                        ? scheme.onSurface
+                                        : scheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 11),
+                                  Expanded(
+                                    child: Text(
+                                      ev.title,
+                                      style: TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w500,
+                                        decoration: ev.completed
+                                            ? TextDecoration.lineThrough
+                                            : null,
+                                        color: ev.completed
+                                            ? scheme.onSurfaceVariant
+                                            : scheme.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                  if (ev.timeLabel.isNotEmpty)
+                                    Text(
+                                      ev.timeLabel,
+                                      style: TextStyle(
+                                        fontFamily: 'monospace',
+                                        fontSize: 11.5,
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+            );
+          },
         ),
 
         // Ultimi movimenti

@@ -1,39 +1,33 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.1.2",
-  "buildNumber": 9,
+  "version": "0.2.0",
+  "buildNumber": 10,
   "components": {
     "mobile": {
-      "version": "0.1.2",
+      "version": "0.2.0",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.1.2/Diamond-Aevum-v0.1.2-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.2.0/Diamond-Aevum-v0.2.0-android.apk",
       "changelog": {
         "it": [
-          "Aggiornamenti in-app Android reali con download diretto APK e changelog",
-          "Nuovo flusso creazione movimenti in 2 step e modifica con importo colorato",
-          "Formattazione importi europea automatica (punto per le migliaia da 1.000, virgola per i decimali)",
-          "Calendario: scelta Data e Orario nativi con validazione reale (ruota iOS su iOS)",
-          "Nuovo slider stipendio ergonomico con pulsanti -/+ e micro-vibrazioni aptiche in tutta l'app",
-          "Gestione permessi sincronizzata col sistema operativo e redirect diretto alle impostazioni",
-          "Fix iOS galleria dopo chiusura e fix sfocatura privacy durante picker nativi"
+          "Scansione scontrini AI reale con Google Gemini API Key (BYOK, zero server intermedi), flusso di configurazione a schermo intero e notifica al termine",
+          "Nuova scansione scontrini OCR 100% offline nativa (Android ML Kit & iOS Apple Vision) nella sezione PRO con miglioramento leggibilità immagine",
+          "Sincronizzazione nativa bidirezionale con i calendari del dispositivo (iOS EventKit & Android CalendarContract: iCloud, Google, Outlook, CalDAV)",
+          "Wizard iniziale in 10 step con carosello AI animato a icone ufficiali (Gemini, ChatGPT, Claude) e codice di accesso spostato come ultimo step",
+          "Schermata Notifiche completamente animata all'avvio con opzione 'Non chiederlo più' e nuovo selettore temi comprimibile ('Mostra altro' / 'Mostra di meno')"
         ],
         "en": [
-          "Real in-app Android standalone updater with direct APK download and changelog",
-          "New 2-step transaction creation flow and color-coded edit amount",
-          "Automatic European amount formatting (dot for thousands at 1.000, comma for decimals)",
-          "Calendar: native Date & Time pickers with real validation (iOS wheels on iOS)",
-          "Upgraded ergonomic income slider with -/+ controls and app-wide haptic feedback",
-          "OS-synced permissions with direct jump to device notification and app settings",
-          "iOS fixes for gallery dismissal lockup and privacy blur during native pickers"
+          "Real AI receipt scanning powered by Google Gemini API Key (BYOK, zero intermediary servers), full-screen setup wizard, and completion notification",
+          "New 100% offline native on-device OCR receipt scanner (Android ML Kit & iOS Apple Vision) under PRO with high-readability image enhancement",
+          "Real two-way native device calendar sync (iOS EventKit & Android CalendarContract: iCloud, Google, Outlook, CalDAV)",
+          "10-step setup wizard with auto-scrolling AI carousel featuring official brand icons (Gemini, ChatGPT, Claude) and passcode moved to the final step",
+          "Animated startup Notifications screen with 'Don't ask again' and lightweight collapsible theme selector ('Show more' / 'Show less')"
         ],
         "es": [
-          "Actualizador Android in-app real con descarga directa de APK y lista de cambios",
-          "Nuevo flujo de creación de movimientos en 2 pasos e importe coloreado al editar",
-          "Formato de importes europeo automático (punto para miles desde 1.000, coma para decimales)",
-          "Calendario: selectores nativos de Fecha y Hora con validación real (rueda iOS en iOS)",
-          "Selector de salario mejorado con botones -/+ y vibración háptica en toda la app",
-          "Permisos sincronizados con el sistema y acceso directo a los ajustes del dispositivo",
-          "Correcciones en iOS para la galería tras cerrarla y desenfoque de privacidad en selectores"
+          "Escaneo real de recibos con IA mediante Google Gemini API Key (BYOK, sin servidores intermedios), configuración a pantalla completa y notificación al finalizar",
+          "Nuevo escáner OCR 100% sin conexión nativo (Android ML Kit e iOS Apple Vision) en PRO con mejora de legibilidad de imagen",
+          "Sincronización bidireccional nativa con calendarios del dispositivo (iOS EventKit y Android CalendarContract: iCloud, Google, Outlook, CalDAV)",
+          "Asistente inicial de 10 pasos con carrusel IA con iconos oficiales (Gemini, ChatGPT, Claude) y código de acceso como último paso",
+          "Pantalla de Notificaciones animada al iniciar con opción 'No volver a preguntar' y selector de temas desplegable ('Mostrar más' / 'Mostrar menos')"
         ]
       }
     },

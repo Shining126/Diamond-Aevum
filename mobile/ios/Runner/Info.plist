@@ -31,7 +31,11 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Select a photo from your library to use as your Diamond-Aevum profile picture.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo with your camera to use as your Diamond-Aevum profile picture.</string>
+	<string>Take a photo with your camera to scan receipts or set your Diamond-Aevum profile picture.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Sync your device calendars (iCloud, Google, Outlook) with Diamond-Aevum to view and manage your schedule.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Sync your device calendars (iCloud, Google, Outlook) with Diamond-Aevum to view, create, and update events.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

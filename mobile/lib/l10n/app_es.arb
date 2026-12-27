@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.1.2",
+  "appVersionTag": "v0.2.0",
   "navFinance": "Finanzas",
   "navBudget": "Gráfico",
   "navHome": "Inicio",
@@ -231,7 +231,7 @@
   "settingsDebugResetCategoriesDone": "Categorías base restauradas",
   "settingsRestartWizard": "Repetir asistente inicial",
   "settingsRestartWizardSub": "Reconfigura perfil, día de cobro y preferencias",
-  "settingsVersionInfo": "Mobile v0.1.2 (build 9) · Autogestión y Finanzas",
+  "settingsVersionInfo": "Mobile v0.2.0 (build 10) · Autogestión y Finanzas",
 
   "settingsSectionPro": "PRO",
   "settingsProServerRow": "Cuenta y Servidor personal",
@@ -240,24 +240,122 @@
   "settingsProServerUrlLabel": "URL del servidor",
   "settingsProServerTokenLabel": "Cuenta / Token",
   "settingsProAiRow": "Escaneo de recibos IA",
-  "settingsProAiRowSub": "API Key gratuita de Gemini, Claude o ChatGPT",
-  "settingsProAiSubtitle": "Detecta automáticamente importe, fecha y categoría en tus recibos usando tu propia clave API.",
-  "settingsProAiFreeBadge": "API gratis",
-  "settingsProAiGeminiDesc": "Soporte de API Key gratuita para lectura de recibos",
-  "settingsProAiClaudeDesc": "Reconocimiento de recibos con tu clave API personal",
-  "settingsProAiChatGptDesc": "Extracción automática de gastos con tu clave API",
-  "settingsProAiApiKeyLabel": "Clave API (vista previa)",
+  "settingsProAiRowSub": "Conecta tu API Key de IA (Gemini, Claude, ChatGPT)",
+  "settingsProAiEyebrow": "ESCANEO DE RECIBOS IA",
+  "settingsProAiSheetTitle": "Proveedores IA para recibos",
+  "settingsProAiSubtitle": "Conecta tu clave API personal para leer automáticamente importe, fecha, hora y comercio en tus recibos.",
+  "settingsProAiFreeBadge": "API Key",
+  "settingsProAiGeminiDesc": "API Key",
+  "settingsProAiClaudeDesc": "API Key",
+  "settingsProAiChatGptDesc": "API Key",
+  "settingsProAiApiKeyLabel": "Clave API",
   "settingsProUnavailableNotice": "Función PRO aún no disponible: llegará en una próxima actualización.",
 
+  "aiConfigureAction": "Configurar",
+  "aiConfigureProviderTitle": "Configurar {provider}",
+  "@aiConfigureProviderTitle": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "aiEditProviderTitle": "Editar {provider}",
+  "@aiEditProviderTitle": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "aiKeyGuideTitle": "Cómo crear tu API Key de {provider}",
+  "@aiKeyGuideTitle": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "aiKeyGuideGemini": "Abre Google AI Studio, inicia sesión con tu cuenta de Google y pulsa \"Create API key\" para generar tu clave personal y pegarla aquí.",
+  "aiKeyGuideClaude": "Abre Anthropic Console, ve a API Keys y crea una clave personal. El soporte de Claude llegará próximamente.",
+  "aiKeyGuideChatGpt": "Abre OpenAI Platform en la sección API Keys y crea una clave secreta. El soporte de ChatGPT llegará próximamente.",
+  "aiProviderSoonNotice": "El soporte para {provider} llegará en una próxima actualización. Actualmente está activo Google Gemini.",
+  "@aiProviderSoonNotice": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "aiDefaultProviderLabel": "Proveedor IA predeterminado",
+  "aiGeminiConsentTitle": "Términos y Privacidad",
+  "aiGeminiConsentDataHeading": "Los datos salen del dispositivo",
+  "aiGeminiConsentDataBody": "• Al escanear un recibo, la foto sale de tu teléfono y se envía directamente por HTTPS a las APIs de Google Gemini usando tu clave API personal.\n• La app no utiliza servidores intermedios: los datos extraídos y tu clave permanecen guardados solo en tu dispositivo.\n• Cubre cualquier dato sensible innecesario antes de tomar la foto.",
+  "aiGeminiConsentTrainingHeading": "Entrenamiento IA en planes gratuitos y cuotas",
+  "aiGeminiConsentTrainingBody": "• Según los Términos de Google AI Studio, en los planes gratuitos Google puede usar los datos e imágenes enviados para mejorar y entrenar sus modelos IA.\n• Es gratuito hasta las cuotas de Google; cualquier coste depende exclusivamente de tu cuenta de Google.",
+  "aiGeminiTermsLinkLabel": "Leer los Términos de Google Gemini API",
+  "aiGeminiConsentCheckbox": "Acepto los Términos de Google y entiendo que las fotos de recibos salen de mi dispositivo hacia Google Gemini y pueden usarse para entrenar sus modelos en el plan gratuito.",
+  "aiGeminiConsentAcceptButton": "Aceptar y continuar",
+  "aiGeminiEnableRow": "Activar Gemini",
+  "aiRemoveKeyAction": "Eliminar API Key",
+  "aiKeySavedToast": "API Key de {provider} guardada",
+  "@aiKeySavedToast": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "aiKeyRemovedToast": "API Key de {provider} eliminada",
+  "@aiKeyRemovedToast": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+
+  "receiptScanButton": "Escanear recibo",
+  "receiptScanButtonSub": "Lee importe, fecha y comercio desde cámara o galería",
+  "receiptScanAnalyzing": "Analizando recibo...",
+  "receiptScanAnalyzingSub": "Te avisaremos con una notificación al terminar",
+  "receiptScanBannerReady": "Recibo analizado · Toca para confirmar",
+  "receiptScanConfirmHint": "Datos extraídos del recibo: revisa los campos y pulsa Guardar.",
+  "receiptScanMissingAmountHint": "No se pudo leer el total con certeza: introduce el importe a mano o repite la foto.",
+  "receiptScanErrorInvalidKey": "API Key de Gemini no válida o sin permisos. Revísala en Ajustes → PRO.",
+  "receiptScanErrorQuota": "Cuota gratuita de Gemini temporalmente agotada. Inténtalo más tarde.",
+  "receiptScanErrorNetwork": "Sin conexión o servicio Gemini sobrecargado. Inténtalo en breve.",
+  "receiptScanErrorGeneric": "No se pudo leer el recibo. Inténtalo con una foto más nítida.",
+  "receiptScanNotifTitle": "Escaneo de recibo completado",
+  "receiptScanNotifReadyFallback": "Abre la app para confirmar",
+  "receiptScanNotifError": "No se pudo leer el recibo. Abre la app para reintentar.",
+  "settingsSectionReceipts": "Escaneo de recibos",
+  "settingsOcrRowTitle": "OCR en el dispositivo",
+  "settingsOcrRowSubAndroid": "Motor nativo de Android · 100% sin conexión",
+  "settingsOcrRowSubIos": "Apple Vision nativo · 100% sin conexión",
+  "settingsOcrEnhanceTitle": "Mejorar legibilidad de imagen",
+  "settingsOcrEnhanceSub": "Optimiza orientación, contraste y nitidez antes del OCR",
+  "settingsReceiptEngineTitle": "Motor predeterminado",
+  "settingsReceiptEngineOcr": "OCR local",
+  "settingsReceiptEngineAi": "Gemini AI",
+  "receiptScanButtonSubOcr": "OCR local sin conexión · importe, fecha y comercio",
+  "receiptScanAnalyzingOcr": "Leyendo recibo con OCR...",
+  "receiptScanAnalyzingOcrSub": "Procesando localmente en tu dispositivo",
+  "receiptScanErrorOcrEmpty": "No se encontró texto legible. Prueba con una foto más nítida.",
+
   "settingsSectionCalendar": "Calendario",
-  "settingsCalendarSyncRow": "Cuentas de calendario",
-  "settingsCalendarSyncRowSub": "Conecta tus calendarios externos",
+  "settingsCalendarSyncRow": "Calendarios del dispositivo",
+  "settingsCalendarSyncRowSub": "Sincroniza iCloud, Google, Outlook y otras cuentas",
   "settingsCalendarSyncBadge": "Pronto",
-  "settingsCalendarSyncSubtitle": "Elige con qué servicios sincronizar tus eventos y recordatorios. Las integraciones estarán disponibles en una próxima actualización.",
+  "settingsCalendarSyncSubtitle": "Conecta los calendarios ya configurados en tu dispositivo (iCloud, Google Calendar, Outlook, CalDAV) con sincronización bidireccional real y sin inicios de sesión extra.",
   "settingsCalendarSyncComingSoon": "Disponible próximamente",
   "settingsCalendarConnect": "Conectar",
   "settingsCalendarTwoWaySync": "Sincronización bidireccional",
   "settingsCalendarSyncPreviewNotice": "La sincronización de cuentas estará disponible próximamente.",
+  "calendarSyncNativeExplain": "Con un único permiso del sistema, Diamond-Aevum lee y actualiza los calendarios ya presentes en tu teléfono (iCloud, Google, Outlook, CalDAV), incluso sin conexión.",
+  "calendarSyncGrantButton": "Conectar calendarios del dispositivo",
+  "calendarSyncConnectedToast": "Calendarios del dispositivo conectados",
+  "calendarSyncRefreshedToast": "Sincronizados {count} eventos del dispositivo",
+  "@calendarSyncRefreshedToast": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "calendarSyncToggleTitle": "Sincronizar calendarios",
+  "calendarSyncToggleSub": "Muestra los eventos del dispositivo en Calendario e Inicio",
+  "calendarSyncTwoWaySub": "Guarda los nuevos eventos creados aquí directamente en el dispositivo",
+  "calendarSyncVisibleHeading": "CALENDARIOS VISIBLES",
+  "calendarSyncRefreshAction": "Actualizar",
+  "calendarSyncNoCalendarsFound": "No se encontraron calendarios en este dispositivo. Añade una cuenta de Google, iCloud u Outlook en los ajustes del sistema.",
+  "calendarSyncDefaultWriteHeading": "GUARDAR NUEVOS EVENTOS EN",
 
   "settingsNotificationsRow": "Notificaciones",
   "settingsNotificationsOn": "Activas",
@@ -273,6 +371,7 @@
   "notificationsActiveBadge": "Notificaciones activas",
   "notificationsDisabledToast": "Notificaciones desactivadas",
   "notificationsLaterButton": "Ahora no",
+  "notificationsDontAskAgainButton": "No volver a preguntar",
   "permissionDisableInApp": "Desactivar permiso",
   "permissionOpenSystemSettings": "Abrir ajustes del dispositivo",
   "permissionCameraDisabledToast": "Acceso a la cámara desactivado",
@@ -281,7 +380,7 @@
   "settingsUpdatesSection": "Actualizaciones",
   "settingsUpdatesRow": "Actualizaciones de la app",
   "settingsUpdatesRowSub": "Comprobar nuevas versiones en Android",
-  "settingsUpdatesChannel": "Canal estable · Build 9",
+  "settingsUpdatesChannel": "Canal estable · Build 10",
   "settingsUpdatesFound": "Nueva versión disponible: v{version} (build {build})",
   "@settingsUpdatesFound": {
     "placeholders": {
@@ -293,6 +392,15 @@
 
   "wizardStepPasscodeTitle": "Protege con un código",
   "wizardStepPasscodeSubtitle": "Puedes configurar un código de 4 o 6 dígitos ahora o más adelante en Seguridad.",
+  "wizardStepAiTitle": "Escanea recibos con IA",
+  "wizardStepAiSubtitle": "Conecta tu propia clave API para rellenar tus gastos automáticamente con una foto.",
+  "wizardAiSlide1Title": "Haz una foto y registra al instante",
+  "wizardAiSlide1Body": "Fotografía o elige un recibo de tu galería: la IA extrae automáticamente el total pagado, fecha, hora y comercio sin escribirlo todo a mano.",
+  "wizardAiSlide2Title": "Tu propia clave, sin intermediarios",
+  "wizardAiSlide2Body": "La app conecta directamente desde tu teléfono con el proveedor elegido usando tu API Key personal (BYOK), sin suscripciones extra ni servidores externos.",
+  "wizardAiSlide3Title": "Control total y confirmación rápida",
+  "wizardAiSlide3Body": "Desactiva la IA o cambia de proveedor cuando quieras en Ajustes → PRO y revisa siempre cada dato extraído antes de guardar el movimiento.",
+  "wizardAiConfiguredLabel": "Gemini configurado y listo",
 
   "securitySectionTitle": "Seguridad",
   "securityPasscodeRow": "Código de acceso",
@@ -416,6 +524,8 @@
   "settingsThemePaletteLabel": "Tema de color",
   "settingsThemesLightGroup": "Temas claros",
   "settingsThemesDarkGroup": "Temas oscuros",
+  "settingsThemesShowMore": "Mostrar más",
+  "settingsThemesShowLess": "Mostrar menos",
   "themeDefault": "Predeterminado",
   "themeClassicWhite": "Classic White",
   "themeClassicDark": "Classic Dark",

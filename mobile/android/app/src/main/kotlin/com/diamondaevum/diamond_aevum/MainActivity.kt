@@ -3,10 +3,30 @@ package com.diamondaevum.diamond_aevum
 import android.Manifest
 import android.app.Activity
 import android.content.ClipData
+import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.provider.CalendarContract
+import java.util.TimeZone
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.media.ExifInterface
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import androidx.core.app.NotificationCompat
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import java.io.ByteArrayOutputStream
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -38,6 +58,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         private const val CHANNEL_PERMISSIONS = "diamond_aevum/permissions"
         private const val CHANNEL_SECURITY = "diamond_aevum/security"
         private const val CHANNEL_FILES = "diamond_aevum/files"
+        private const val CHANNEL_CALENDAR = "diamond_aevum/calendar"
 
         private const val REQ_POST_NOTIFICATIONS = 4021
         private const val REQ_CREATE_DOCUMENT = 4022
@@ -46,6 +67,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         private const val REQ_CAMERA_PERMISSION = 4025
         private const val REQ_GALLERY_PERMISSION = 4026
         private const val REQ_TAKE_PHOTO = 4027
+        private const val REQ_CALENDAR_PERMISSION = 4028
     }
 
     private data class BiometricState(
@@ -64,6 +86,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
     private var pendingNotificationResult: MethodChannel.Result? = null
     private var pendingCameraPermResult: MethodChannel.Result? = null
     private var pendingGalleryPermResult: MethodChannel.Result? = null
+    private var pendingCalendarPermResult: MethodChannel.Result? = null
     private var pendingExportResult: MethodChannel.Result? = null
     private var pendingExportBytes: ByteArray? = null
     private var pendingImportResult: MethodChannel.Result? = null
@@ -82,6 +105,12 @@ class MainActivity : FlutterActivity(), SensorEventListener {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getStatus" -> result.success(areNotificationsAllowed())
+                    "showLocalNotification" -> {
+                        val title = call.argument<String>("title") ?: "Diamond-Aevum"
+                        val body = call.argument<String>("body") ?: ""
+                        showLocalNotification(title, body)
+                        result.success(true)
+                    }
                     "requestPermission" -> {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             if (ContextCompat.checkSelfPermission(
@@ -231,6 +260,50 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                 when (call.method) {
                     "getAppDocumentsDir" -> result.success(filesDir.absolutePath)
                     "getAppCacheDir" -> result.success(cacheDir.absolutePath)
+                    "openExternalUrl" -> {
+                        val url = call.argument<String>("url")
+                        if (url.isNullOrBlank()) {
+                            result.success(false)
+                        } else {
+                            try {
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                startActivity(intent)
+                                result.success(true)
+                            } catch (e: Exception) {
+                                Log.e(TAG, "openExternalUrl failed: ${e.message}", e)
+                                result.success(false)
+                            }
+                        }
+                    }
+                    "prepareReceiptImage" -> {
+                        val path = call.argument<String>("path")
+                        if (path.isNullOrBlank()) {
+                            result.success(null)
+                        } else {
+                            Thread {
+                                val prepared = prepareReceiptJpegBytes(path)
+                                runOnUiThread {
+                                    result.success(prepared)
+                                }
+                            }.start()
+                        }
+                    }
+                    "recognizeReceiptOcr" -> {
+                        val path = call.argument<String>("path")
+                        val enhance = call.argument<Boolean>("enhance") ?: true
+                        if (path.isNullOrBlank()) {
+                            result.success(null)
+                        } else {
+                            Thread {
+                                val ocrPayload = recognizeReceiptWithAndroidOcr(path, enhance)
+                                runOnUiThread {
+                                    result.success(ocrPayload)
+                                }
+                            }.start()
+                        }
+                    }
                     "installApk" -> {
                         val path = call.argument<String>("path")
                         if (path.isNullOrBlank()) {
@@ -374,6 +447,95 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             pendingCameraPhotoResult = null
                             pendingCameraPhotoPath = null
                             result.error("CAMERA_ERROR", e.message ?: "Unable to open camera", null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        // 5. Native Device Calendar (CalendarContract — Google, Outlook, Exchange, CalDAV)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL_CALENDAR)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getPermissionStatus" -> result.success(isCalendarGranted())
+                    "requestPermission" -> {
+                        if (isCalendarGranted()) {
+                            result.success(true)
+                        } else {
+                            pendingCalendarPermResult?.success(false)
+                            pendingCalendarPermResult = result
+                            ActivityCompat.requestPermissions(
+                                this,
+                                arrayOf(
+                                    Manifest.permission.READ_CALENDAR,
+                                    Manifest.permission.WRITE_CALENDAR
+                                ),
+                                REQ_CALENDAR_PERMISSION
+                            )
+                        }
+                    }
+                    "listCalendars" -> {
+                        if (!isCalendarGranted()) {
+                            result.success(emptyList<Map<String, Any>>())
+                        } else {
+                            Thread {
+                                val list = listDeviceCalendars()
+                                runOnUiThread { result.success(list) }
+                            }.start()
+                        }
+                    }
+                    "getEvents" -> {
+                        if (!isCalendarGranted()) {
+                            result.success(emptyList<Map<String, Any>>())
+                        } else {
+                            val calIds = call.argument<List<String>>("calendarIds") ?: emptyList()
+                            val startMs = (call.argument<Number>("startMs") ?: 0L).toLong()
+                            val endMs = (call.argument<Number>("endMs") ?: 0L).toLong()
+                            Thread {
+                                val events = queryDeviceCalendarEvents(calIds, startMs, endMs)
+                                runOnUiThread { result.success(events) }
+                            }.start()
+                        }
+                    }
+                    "createEvent" -> {
+                        if (!isCalendarGranted()) {
+                            result.success(null)
+                        } else {
+                            val calId = call.argument<String>("calendarId") ?: ""
+                            val title = call.argument<String>("title") ?: ""
+                            val startMs = (call.argument<Number>("startMs") ?: 0L).toLong()
+                            val endMs = (call.argument<Number>("endMs") ?: 0L).toLong()
+                            val allDay = call.argument<Boolean>("allDay") ?: false
+                            Thread {
+                                val createdId = createDeviceCalendarEvent(calId, title, startMs, endMs, allDay)
+                                runOnUiThread { result.success(createdId) }
+                            }.start()
+                        }
+                    }
+                    "updateEvent" -> {
+                        if (!isCalendarGranted()) {
+                            result.success(false)
+                        } else {
+                            val eventId = call.argument<String>("eventId") ?: ""
+                            val title = call.argument<String>("title") ?: ""
+                            val startMs = (call.argument<Number>("startMs") ?: 0L).toLong()
+                            val endMs = (call.argument<Number>("endMs") ?: 0L).toLong()
+                            val allDay = call.argument<Boolean>("allDay") ?: false
+                            Thread {
+                                val ok = updateDeviceCalendarEvent(eventId, title, startMs, endMs, allDay)
+                                runOnUiThread { result.success(ok) }
+                            }.start()
+                        }
+                    }
+                    "deleteEvent" -> {
+                        if (!isCalendarGranted()) {
+                            result.success(false)
+                        } else {
+                            val eventId = call.argument<String>("eventId") ?: ""
+                            Thread {
+                                val ok = deleteDeviceCalendarEvent(eventId)
+                                runOnUiThread { result.success(ok) }
+                            }.start()
                         }
                     }
                     else -> result.notImplemented()
@@ -640,6 +802,11 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                 pendingGalleryPermResult?.success(granted)
                 pendingGalleryPermResult = null
             }
+            REQ_CALENDAR_PERMISSION -> {
+                val granted = isCalendarGranted()
+                pendingCalendarPermResult?.success(granted)
+                pendingCalendarPermResult = null
+            }
         }
     }
 
@@ -744,6 +911,401 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                     res?.success(null)
                 }
             }
+        }
+    }
+
+    private fun showLocalNotification(title: String, body: String) {
+        try {
+            val channelId = "diamond_aevum_receipts"
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channel = NotificationChannel(
+                    channelId,
+                    "Diamond-Aevum",
+                    NotificationManager.IMPORTANCE_HIGH
+                )
+                nm.createNotificationChannel(channel)
+            }
+            val launchIntent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val pendingFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            } else {
+                PendingIntent.FLAG_UPDATE_CURRENT
+            }
+            val pi = PendingIntent.getActivity(this, 7011, launchIntent, pendingFlags)
+            val notif = NotificationCompat.Builder(this, channelId)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(pi)
+                .build()
+            nm.notify(7011, notif)
+        } catch (e: Exception) {
+            Log.w(TAG, "showLocalNotification failed: ${e.message}")
+        }
+    }
+
+    private fun decodeUprightReceiptBitmap(path: String, maxSide: Int): Bitmap? {
+        val file = File(path)
+        if (!file.exists() || file.length() <= 0L) return null
+
+        var rotationDeg = 0f
+        try {
+            val exif = ExifInterface(path)
+            rotationDeg = when (
+                exif.getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL
+                )
+            ) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        } catch (_: Exception) {}
+
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, bounds)
+        val srcW = bounds.outWidth
+        val srcH = bounds.outHeight
+        if (srcW <= 0 || srcH <= 0) return null
+
+        val longest = maxOf(srcW, srcH)
+        var sample = 1
+        while (longest / sample > maxSide * 2) {
+            sample *= 2
+        }
+        val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
+        var bmp = BitmapFactory.decodeFile(path, decodeOpts) ?: return null
+
+        if (rotationDeg != 0f) {
+            val m = Matrix().apply { postRotate(rotationDeg) }
+            val rotated = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+            if (rotated !== bmp) bmp.recycle()
+            bmp = rotated
+        }
+        val curLongest = maxOf(bmp.width, bmp.height)
+        if (curLongest > maxSide) {
+            val scale = maxSide.toFloat() / curLongest.toFloat()
+            val newW = maxOf(1, (bmp.width * scale).toInt())
+            val newH = maxOf(1, (bmp.height * scale).toInt())
+            val scaled = Bitmap.createScaledBitmap(bmp, newW, newH, true)
+            if (scaled !== bmp) bmp.recycle()
+            bmp = scaled
+        }
+        return bmp
+    }
+
+    /// Migliora la leggibilità degli scontrini termici (scala di grigi + contrasto
+    /// calibrato + leggero boost di luminosità) senza tagliare alcuna porzione.
+    private fun enhanceReceiptBitmapForOcr(source: Bitmap): Bitmap {
+        val out = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val gray = ColorMatrix().apply { setSaturation(0f) }
+        val contrast = 1.42f
+        val translate = (-0.5f * contrast + 0.5f) * 255f + 10f
+        val boost = ColorMatrix(
+            floatArrayOf(
+                contrast, 0f, 0f, 0f, translate,
+                0f, contrast, 0f, 0f, translate,
+                0f, 0f, contrast, 0f, translate,
+                0f, 0f, 0f, 1f, 0f
+            )
+        )
+        gray.postConcat(boost)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            colorFilter = ColorMatrixColorFilter(gray)
+        }
+        canvas.drawBitmap(source, 0f, 0f, paint)
+        return out
+    }
+
+    private fun runMlKitOcrPass(
+        recognizer: com.google.mlkit.vision.text.TextRecognizer,
+        bmp: Bitmap
+    ): Pair<String, List<Map<String, Any>>> {
+        val input = InputImage.fromBitmap(bmp, 0)
+        val visionText = Tasks.await(recognizer.process(input))
+        val w = maxOf(1, bmp.width).toDouble()
+        val h = maxOf(1, bmp.height).toDouble()
+        val lines = mutableListOf<Map<String, Any>>()
+        for (block in visionText.textBlocks) {
+            for (line in block.lines) {
+                val clean = line.text.trim()
+                if (clean.isEmpty()) continue
+                val box = line.boundingBox
+                lines.add(
+                    mapOf(
+                        "text" to clean,
+                        "left" to ((box?.left ?: 0).toDouble() / w),
+                        "top" to ((box?.top ?: 0).toDouble() / h),
+                        "right" to ((box?.right ?: bmp.width).toDouble() / w),
+                        "bottom" to ((box?.bottom ?: bmp.height).toDouble() / h)
+                    )
+                )
+            }
+        }
+        return Pair(visionText.text, lines)
+    }
+
+    private fun recognizeReceiptWithAndroidOcr(
+        path: String,
+        enhance: Boolean
+    ): Map<String, Any>? {
+        var upright: Bitmap? = null
+        var enhanced: Bitmap? = null
+        val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        return try {
+            upright = decodeUprightReceiptBitmap(path, 2400) ?: return null
+            val primaryResult: Pair<String, List<Map<String, Any>>> = if (enhance) {
+                enhanced = enhanceReceiptBitmapForOcr(upright)
+                val enhancedPass = runMlKitOcrPass(recognizer, enhanced)
+                if (enhancedPass.first.trim().length < 20) {
+                    val rawPass = runMlKitOcrPass(recognizer, upright)
+                    if (rawPass.first.trim().length > enhancedPass.first.trim().length) {
+                        rawPass
+                    } else {
+                        enhancedPass
+                    }
+                } else {
+                    enhancedPass
+                }
+            } else {
+                runMlKitOcrPass(recognizer, upright)
+            }
+            mapOf(
+                "engine" to "android_mlkit",
+                "rawText" to primaryResult.first,
+                "lines" to primaryResult.second
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "recognizeReceiptWithAndroidOcr failed: ${e.message}", e)
+            null
+        } finally {
+            try {
+                recognizer.close()
+            } catch (_: Exception) {}
+            try {
+                enhanced?.recycle()
+            } catch (_: Exception) {}
+            try {
+                upright?.recycle()
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun prepareReceiptJpegBytes(path: String): ByteArray? {
+        val file = File(path)
+        if (!file.exists() || file.length() <= 0L) return null
+        val maxPayloadBytes = 18 * 1024 * 1024
+        try {
+            val bmp = decodeUprightReceiptBitmap(path, 2048) ?: run {
+                val raw = file.readBytes()
+                return if (raw.size <= maxPayloadBytes) raw else null
+            }
+            val out = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.JPEG, 88, out)
+            bmp.recycle()
+            val bytes = out.toByteArray()
+            return if (bytes.size <= maxPayloadBytes) bytes else null
+        } catch (e: Exception) {
+            Log.w(TAG, "prepareReceiptJpegBytes fallback: ${e.message}")
+            return try {
+                val raw = file.readBytes()
+                if (raw.size <= maxPayloadBytes) raw else null
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+
+    private fun isCalendarGranted(): Boolean {
+        val read = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.READ_CALENDAR
+        ) == PackageManager.PERMISSION_GRANTED
+        val write = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.WRITE_CALENDAR
+        ) == PackageManager.PERMISSION_GRANTED
+        return read && write
+    }
+
+    private fun listDeviceCalendars(): List<Map<String, Any>> {
+        val out = mutableListOf<Map<String, Any>>()
+        val projection = arrayOf(
+            CalendarContract.Calendars._ID,
+            CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
+            CalendarContract.Calendars.ACCOUNT_NAME,
+            CalendarContract.Calendars.CALENDAR_COLOR,
+            CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL,
+            CalendarContract.Calendars.IS_PRIMARY
+        )
+        try {
+            contentResolver.query(
+                CalendarContract.Calendars.CONTENT_URI,
+                projection,
+                null,
+                null,
+                "${CalendarContract.Calendars.IS_PRIMARY} DESC, ${CalendarContract.Calendars.CALENDAR_DISPLAY_NAME} ASC"
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getLong(0).toString()
+                    val name = cursor.getString(1)?.trim().orEmpty()
+                    val account = cursor.getString(2)?.trim().orEmpty()
+                    val color = if (cursor.isNull(3)) 0xFF3B82F6.toInt() else cursor.getInt(3)
+                    val access = cursor.getInt(4)
+                    val isPrimary = !cursor.isNull(5) && cursor.getInt(5) == 1
+                    val isWritable = access >= CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR
+                    out.add(
+                        mapOf(
+                            "id" to id,
+                            "name" to (if (name.isNotEmpty()) name else account.ifEmpty { "Calendar" }),
+                            "accountName" to account,
+                            "colorValue" to (color or 0xFF000000.toInt()),
+                            "isWritable" to isWritable,
+                            "isPrimary" to isPrimary
+                        )
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "listDeviceCalendars failed: ${e.message}", e)
+        }
+        return out
+    }
+
+    private fun queryDeviceCalendarEvents(
+        calendarIds: List<String>,
+        startMs: Long,
+        endMs: Long
+    ): List<Map<String, Any>> {
+        val out = mutableListOf<Map<String, Any>>()
+        if (endMs <= startMs) return out
+        val calendarsById = listDeviceCalendars().associateBy { it["id"] as String }
+        val allowedSet = calendarIds.toSet()
+
+        val builder = CalendarContract.Instances.CONTENT_URI.buildUpon()
+        ContentUris.appendId(builder, startMs)
+        ContentUris.appendId(builder, endMs)
+
+        val projection = arrayOf(
+            CalendarContract.Instances.EVENT_ID,
+            CalendarContract.Instances.CALENDAR_ID,
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END,
+            CalendarContract.Instances.ALL_DAY
+        )
+
+        try {
+            contentResolver.query(
+                builder.build(),
+                projection,
+                null,
+                null,
+                "${CalendarContract.Instances.BEGIN} ASC"
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    val eventId = cursor.getLong(0).toString()
+                    val calId = cursor.getLong(1).toString()
+                    if (allowedSet.isNotEmpty() && !allowedSet.contains(calId)) continue
+                    val title = cursor.getString(2)?.trim().orEmpty()
+                    if (title.isEmpty()) continue
+                    val begin = cursor.getLong(3)
+                    val end = cursor.getLong(4)
+                    val allDay = cursor.getInt(5) == 1
+                    val calInfo = calendarsById[calId]
+                    out.add(
+                        mapOf(
+                            "eventId" to eventId,
+                            "calendarId" to calId,
+                            "calendarName" to ((calInfo?.get("name") as? String) ?: ""),
+                            "calendarColor" to ((calInfo?.get("colorValue") as? Int) ?: 0xFF3B82F6.toInt()),
+                            "title" to title,
+                            "startMs" to begin,
+                            "endMs" to end,
+                            "allDay" to allDay,
+                            "isWritable" to ((calInfo?.get("isWritable") as? Boolean) ?: false)
+                        )
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "queryDeviceCalendarEvents failed: ${e.message}", e)
+        }
+        return out
+    }
+
+    private fun createDeviceCalendarEvent(
+        calendarId: String,
+        title: String,
+        startMs: Long,
+        endMs: Long,
+        allDay: Boolean
+    ): String? {
+        val calLong = calendarId.toLongOrNull() ?: return null
+        return try {
+            val values = ContentValues().apply {
+                put(CalendarContract.Events.CALENDAR_ID, calLong)
+                put(CalendarContract.Events.TITLE, title)
+                put(CalendarContract.Events.DTSTART, startMs)
+                put(CalendarContract.Events.DTEND, maxOf(endMs, startMs + 3600000L))
+                put(CalendarContract.Events.ALL_DAY, if (allDay) 1 else 0)
+                put(
+                    CalendarContract.Events.EVENT_TIMEZONE,
+                    if (allDay) "UTC" else TimeZone.getDefault().id
+                )
+            }
+            val uri = contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
+            uri?.lastPathSegment
+        } catch (e: Exception) {
+            Log.e(TAG, "createDeviceCalendarEvent failed: ${e.message}", e)
+            null
+        }
+    }
+
+    private fun updateDeviceCalendarEvent(
+        eventId: String,
+        title: String,
+        startMs: Long,
+        endMs: Long,
+        allDay: Boolean
+    ): Boolean {
+        val evLong = eventId.toLongOrNull() ?: return false
+        return try {
+            val values = ContentValues().apply {
+                put(CalendarContract.Events.TITLE, title)
+                put(CalendarContract.Events.DTSTART, startMs)
+                put(CalendarContract.Events.DTEND, maxOf(endMs, startMs + 3600000L))
+                put(CalendarContract.Events.ALL_DAY, if (allDay) 1 else 0)
+                put(
+                    CalendarContract.Events.EVENT_TIMEZONE,
+                    if (allDay) "UTC" else TimeZone.getDefault().id
+                )
+            }
+            val updateUri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, evLong)
+            contentResolver.update(updateUri, values, null, null) > 0
+        } catch (e: Exception) {
+            Log.e(TAG, "updateDeviceCalendarEvent failed: ${e.message}", e)
+            false
+        }
+    }
+
+    private fun deleteDeviceCalendarEvent(eventId: String): Boolean {
+        val evLong = eventId.toLongOrNull() ?: return false
+        return try {
+            val deleteUri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, evLong)
+            contentResolver.delete(deleteUri, null, null) > 0
+        } catch (e: Exception) {
+            Log.e(TAG, "deleteDeviceCalendarEvent failed: ${e.message}", e)
+            false
         }
     }
 
