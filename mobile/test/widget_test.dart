@@ -14,6 +14,7 @@ import 'package:diamond_aevum/core/services/data_transfer_service.dart';
 import 'package:diamond_aevum/core/services/update_check_service.dart';
 import 'package:diamond_aevum/core/state/app_settings_controller.dart';
 import 'package:diamond_aevum/core/state/finance_controller.dart';
+import 'package:diamond_aevum/core/utils/amount_input_formatter.dart';
 import 'package:diamond_aevum/core/utils/payday_cycle.dart';
 import 'package:diamond_aevum/features/finance/widgets/cycle_column_chart.dart';
 import 'package:diamond_aevum/l10n/app_localizations_en.dart';
@@ -63,6 +64,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final AppSettingsController settings = AppSettingsController();
     await settings.load();
+    expect(settings.initials, '?');
     expect(settings.hasPasscode, isFalse);
     expect(settings.passcodeLength, 4);
     expect(settings.passcodeTimeoutSeconds, 0);
@@ -98,6 +100,7 @@ void main() {
     expect(settings.isPlayStoreBuild, isFalse);
 
     await settings.setPasscode(null);
+    expect(settings.initials, '?');
     expect(settings.hasPasscode, isFalse);
   });
 
@@ -122,43 +125,78 @@ void main() {
     expect(exported, contains('[ERROR] [TEST] Sample diagnostic error'));
   });
 
-  test('UpdateCheckService only triggers update when remote version/build is strictly newer', () {
+  test('UpdateCheckService compares build numbers reliably for update detection', () {
     expect(
       UpdateCheckService.isRemoteNewer(
-        remoteVersion: '0.1.1',
-        remoteBuild: 8,
-        localVersion: '0.1.1',
-        localBuild: 8,
+        remoteVersion: '0.1.2',
+        remoteBuild: 9,
+        localVersion: '0.1.2',
+        localBuild: 9,
       ),
       isFalse,
     );
     expect(
       UpdateCheckService.isRemoteNewer(
-        remoteVersion: '0.1.0',
-        remoteBuild: 7,
-        localVersion: '0.1.1',
-        localBuild: 8,
+        remoteVersion: '0.1.1',
+        remoteBuild: 8,
+        localVersion: '0.1.2',
+        localBuild: 9,
       ),
       isFalse,
     );
     expect(
       UpdateCheckService.isRemoteNewer(
         remoteVersion: '0.1.2',
-        remoteBuild: 9,
-        localVersion: '0.1.1',
-        localBuild: 8,
+        remoteBuild: 10,
+        localVersion: '0.1.2',
+        localBuild: 9,
       ),
       isTrue,
     );
     expect(
       UpdateCheckService.isRemoteNewer(
-        remoteVersion: '0.1.1',
-        remoteBuild: 9,
-        localVersion: '0.1.1',
-        localBuild: 8,
+        remoteVersion: '0.1.3',
+        remoteBuild: 10,
+        localVersion: '0.1.2',
+        localBuild: 9,
       ),
       isTrue,
     );
+  });
+
+  test('EuroAmountInputFormatter inserts thousands dot at 1.000 and uses comma for decimals', () {
+    const EuroAmountInputFormatter fmt = EuroAmountInputFormatter();
+    TextEditingValue typeText(TextEditingValue prev, String next) {
+      return fmt.formatEditUpdate(
+        prev,
+        TextEditingValue(
+          text: next,
+          selection: TextSelection.collapsed(offset: next.length),
+        ),
+      );
+    }
+
+    TextEditingValue v = const TextEditingValue();
+    v = typeText(v, '999');
+    expect(v.text, '999');
+    v = typeText(v, '1000');
+    expect(v.text, '1.000');
+    v = typeText(v, '1.000,');
+    expect(v.text, '1.000,');
+    v = typeText(v, '1.000,50');
+    expect(v.text, '1.000,50');
+    expect(parseEuroAmount(v.text), 1000.5);
+
+    // Tasto punto '.' digitato come decimale viene convertito in virgola ','
+    TextEditingValue v2 = typeText(const TextEditingValue(), '1250');
+    expect(v2.text, '1.250');
+    v2 = typeText(v2, '1.250.');
+    expect(v2.text, '1.250,');
+    v2 = typeText(v2, '1.250,75');
+    expect(v2.text, '1.250,75');
+    expect(parseEuroAmount(v2.text), 1250.75);
+    expect(formatEuroAmountInput(1250.75), '1.250,75');
+    expect(formatEuroAmountInput(1000), '1.000');
   });
 
   test('CSV and Excel (.xlsx) export & import round-trip cleanly without duplicates', () async {
@@ -225,7 +263,7 @@ void main() {
   });
 
   testWidgets(
-    'v0.1.1+8 9-step wizard (optional PIN & biometrics), notifications, Security, Export/Import, and all tabs',
+    'v0.1.2+9 9-step wizard (? avatar, haptic slider, PIN & biometrics), permissions, updates & tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -268,14 +306,15 @@ void main() {
       // Welcome: nessun pulsante Salta / Skip
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.1.1'), findsOneWidget);
+      expect(find.textContaining('V0.1.2'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 01: Nome e cognome obbligatori
+      // Step 01: Avatar mostra '?' prima di inserire il nome
       expect(find.text('Come ti chiami?'), findsOneWidget);
+      expect(find.text('?'), findsOneWidget);
       await tester.tap(find.text('Continua'));
       await tester.pump();
       expect(find.text('Come ti chiami?'), findsOneWidget);

@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.1.1'**
+  /// **'v0.1.2'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -1204,7 +1204,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.1.1 (build 8) · Autogestione & Finanze'**
+  /// **'Mobile v0.1.2 (build 9) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionPro.
@@ -1411,11 +1411,53 @@ abstract class AppLocalizations {
   /// **'Attiva notifiche'**
   String get notificationsAllowButton;
 
+  /// No description provided for @notificationsDisableButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Disattiva notifiche'**
+  String get notificationsDisableButton;
+
+  /// No description provided for @notificationsActiveBadge.
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche attive'**
+  String get notificationsActiveBadge;
+
+  /// No description provided for @notificationsDisabledToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche disattivate'**
+  String get notificationsDisabledToast;
+
   /// No description provided for @notificationsLaterButton.
   ///
   /// In it, this message translates to:
   /// **'Non ora'**
   String get notificationsLaterButton;
+
+  /// No description provided for @permissionDisableInApp.
+  ///
+  /// In it, this message translates to:
+  /// **'Disattiva autorizzazione'**
+  String get permissionDisableInApp;
+
+  /// No description provided for @permissionOpenSystemSettings.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri impostazioni dispositivo'**
+  String get permissionOpenSystemSettings;
+
+  /// No description provided for @permissionCameraDisabledToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso alla fotocamera disattivato'**
+  String get permissionCameraDisabledToast;
+
+  /// No description provided for @permissionGalleryDisabledToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso alla galleria disattivato'**
+  String get permissionGalleryDisabledToast;
 
   /// No description provided for @settingsUpdatesSection.
   ///
@@ -1438,8 +1480,20 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdatesChannel.
   ///
   /// In it, this message translates to:
-  /// **'Canale stabile · Build 8'**
+  /// **'Canale stabile · Build 9'**
   String get settingsUpdatesChannel;
+
+  /// No description provided for @settingsUpdatesFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova versione disponibile: v{version} (build {build})'**
+  String settingsUpdatesFound(String version, int build);
+
+  /// No description provided for @settingsUpdatesCheckError.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile verificare gli aggiornamenti ora'**
+  String get settingsUpdatesCheckError;
 
   /// No description provided for @wizardStepPasscodeTitle.
   ///

@@ -87,4 +87,26 @@ class NativePermissionsService {
       _activePrompts--;
     }
   }
+
+  static Future<void> openNotificationSettings() async {
+    try {
+      AppLogger.instance.info('PERMISSIONS', 'Opening OS notification settings');
+      await _channel.invokeMethod<bool>('openNotificationSettings');
+    } on MissingPluginException {
+      // Ignora su piattaforme di test
+    } on PlatformException {
+      // Ignora
+    }
+  }
+
+  static Future<void> openAppSettings() async {
+    try {
+      AppLogger.instance.info('PERMISSIONS', 'Opening OS app settings');
+      await _channel.invokeMethod<bool>('openAppSettings');
+    } on MissingPluginException {
+      // Ignora su piattaforme di test
+    } on PlatformException {
+      // Ignora
+    }
+  }
 }

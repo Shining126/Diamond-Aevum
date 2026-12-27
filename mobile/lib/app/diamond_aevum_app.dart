@@ -101,7 +101,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
   void _handleShake() {
     if (!_settings.isLoaded || !_settings.onboardingCompleted) return;
     if (_locked || !_settings.shakeToHideEnabled) return;
-    HapticFeedback.mediumImpact();
+    HapticFeedback.heavyImpact();
     _settings.toggleAmountsHidden();
   }
 

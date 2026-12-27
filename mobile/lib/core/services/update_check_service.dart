@@ -34,8 +34,8 @@ class RemoteVersionInfo {
 class UpdateCheckService {
   UpdateCheckService._();
 
-  static const String kCurrentVersion = '0.1.1';
-  static const int kCurrentBuildNumber = 8;
+  static const String kCurrentVersion = '0.1.2';
+  static const int kCurrentBuildNumber = 9;
   static const String _versionJsonUrl =
       'https://raw.githubusercontent.com/Shining126/Diamond-Aevum/main/version.json';
 
@@ -45,20 +45,25 @@ class UpdateCheckService {
     _startupChecked = false;
   }
 
-  /// Confronta `remoteVersion` / `remoteBuild` con la versione installata.
+  /// Confronta prima il **numero di build** (`remoteBuild > localBuild`), così
+  /// anche patch o rebuild con numero di build crescente vengono sempre rilevati;
+  /// se il `buildNumber` manca (`0`), confronta `major.minor.patch`.
   static bool isRemoteNewer({
     required String remoteVersion,
     required int remoteBuild,
     String localVersion = kCurrentVersion,
     int localBuild = kCurrentBuildNumber,
   }) {
+    if (remoteBuild > 0 && localBuild > 0) {
+      return remoteBuild > localBuild;
+    }
     final List<int> r = _parseSemver(remoteVersion);
     final List<int> l = _parseSemver(localVersion);
     for (int i = 0; i < 3; i++) {
       if (r[i] > l[i]) return true;
       if (r[i] < l[i]) return false;
     }
-    return remoteBuild > localBuild;
+    return false;
   }
 
   static List<int> _parseSemver(String raw) {

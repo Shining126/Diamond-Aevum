@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/diamond_aevum_app.dart';
 import '../../core/icons/pixii_icons.dart';
 import '../../core/services/native_notifications_service.dart';
+import '../../core/services/native_permissions_service.dart';
 import '../../core/services/update_check_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
@@ -36,7 +38,8 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> with RouteAware {
+class _MainShellState extends State<MainShell>
+    with RouteAware, WidgetsBindingObserver {
   /// Indice 2 = **Home** (al centro).
   int _selectedIndex = 2;
 
@@ -50,16 +53,38 @@ class _MainShellState extends State<MainShell> with RouteAware {
   @override
   void initState() {
     super.initState();
-    NativeNotificationsService.getStatus().then((bool enabled) {
-      if (mounted && enabled != widget.settings.notificationsEnabled) {
-        widget.settings.setNotificationsEnabled(enabled);
-      }
-    });
+    WidgetsBinding.instance.addObserver(this);
+    _syncAllOsPermissions();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         UpdateCheckService.checkOnStartup(context, widget.settings);
       }
     });
+  }
+
+  Future<void> _syncAllOsPermissions() async {
+    final List<bool> states = await Future.wait<bool>(<Future<bool>>[
+      NativeNotificationsService.getStatus(),
+      NativePermissionsService.getCameraStatus(),
+      NativePermissionsService.getGalleryStatus(),
+    ]);
+    if (!mounted) return;
+    if (states[0] != widget.settings.notificationsEnabled) {
+      await widget.settings.setNotificationsEnabled(states[0]);
+    }
+    if (states[1] != widget.settings.cameraPermissionGranted) {
+      await widget.settings.saveCameraPermission(granted: states[1]);
+    }
+    if (states[2] != widget.settings.galleryPermissionGranted) {
+      await widget.settings.saveGalleryPermission(granted: states[2]);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _syncAllOsPermissions();
+    }
   }
 
   @override
@@ -75,6 +100,7 @@ class _MainShellState extends State<MainShell> with RouteAware {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     appRouteObserver.unsubscribe(this);
     super.dispose();
   }
@@ -95,6 +121,7 @@ class _MainShellState extends State<MainShell> with RouteAware {
 
   void _selectTab(int index) {
     if (index == _selectedIndex) return;
+    HapticFeedback.selectionClick();
     setState(() => _selectedIndex = index);
   }
 

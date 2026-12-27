@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +8,7 @@ import '../../core/icons/pixii_icons.dart';
 import '../../core/services/app_logger.dart';
 import '../../core/services/data_transfer_service.dart';
 import '../../core/services/native_file_service.dart';
+import '../../core/services/native_notifications_service.dart';
 import '../../core/services/native_permissions_service.dart';
 import '../../core/services/native_security_service.dart';
 import '../../core/services/update_check_service.dart';
@@ -19,6 +21,7 @@ import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/biometric_icon.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
+import '../../core/widgets/income_amount_slider.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
 import '../budget/budget_limits_screen.dart';
@@ -79,6 +82,11 @@ class _SettingsTabState extends State<SettingsTab>
       DeviceSecurityCapabilities caps,
     ) {
       if (mounted) setState(() => _securityCaps = caps);
+    });
+    NativeNotificationsService.getStatus().then((bool granted) {
+      if (granted != settings.notificationsEnabled) {
+        settings.setNotificationsEnabled(granted);
+      }
     });
     NativePermissionsService.getCameraStatus().then((bool granted) {
       if (granted != settings.cameraPermissionGranted) {
@@ -458,7 +466,6 @@ class _SettingsTabState extends State<SettingsTab>
       isScrollControlled: true,
       useSafeArea: true,
       builder: (BuildContext sheetCtx) {
-        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
         final TextTheme textTheme = Theme.of(sheetCtx).textTheme;
 
         return StatefulBuilder(
@@ -470,82 +477,26 @@ class _SettingsTabState extends State<SettingsTab>
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              EditorialEyebrow(l10n.settingsSectionFinance),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.settingsEstimatedIncomeRow,
-                                style: textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: -0.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          '${incomeDraft.round()} ${settings.currencySymbol}',
-                          style: tabularAmountStyle(
-                            textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                        ),
-                      ],
+                    EditorialEyebrow(l10n.settingsSectionFinance),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.settingsEstimatedIncomeRow,
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.5,
+                      ),
                     ),
                     const SizedBox(height: 18),
-                    SliderTheme(
-                      data: SliderTheme.of(ctx).copyWith(
-                        trackHeight: 6,
-                        activeTrackColor: scheme.onSurface,
-                        inactiveTrackColor: scheme.surfaceContainerHigh,
-                        thumbColor: scheme.onSurface,
-                        overlayColor: scheme.onSurface.withValues(alpha: 0.12),
-                        tickMarkShape: SliderTickMarkShape.noTickMark,
-                        trackShape: const RoundedRectSliderTrackShape(),
-                      ),
-                      child: Slider.adaptive(
-                        value: incomeDraft,
-                        min: 0,
-                        max: 10000,
-                        divisions: 200,
-                        onChanged: (double v) =>
-                            setLocal(() => incomeDraft = v),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          Text(
-                            '0 ${settings.currencySymbol}',
-                            style: tabularAmountStyle(
-                              textTheme.labelSmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '10.000 ${settings.currencySymbol}',
-                            style: tabularAmountStyle(
-                              textTheme.labelSmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                    IncomeAmountSlider(
+                      value: incomeDraft,
+                      currencySymbol: settings.currencySymbol,
+                      onChanged: (double v) =>
+                          setLocal(() => incomeDraft = v),
                     ),
                     const SizedBox(height: 20),
                     FilledButton(
                       onPressed: () async {
+                        HapticFeedback.selectionClick();
                         await settings.updateIncomeSetup(
                           estimatedMonthlyIncome: incomeDraft,
                         );
@@ -1083,7 +1034,10 @@ class _SettingsTabState extends State<SettingsTab>
                     child: Padding(
                       padding: EdgeInsets.only(right: colIdx < 2 ? 8 : 0),
                       child: GestureDetector(
-                        onTap: () => onSelect(preset.id),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          onSelect(preset.id);
+                        },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -1155,6 +1109,8 @@ class _SettingsTabState extends State<SettingsTab>
     final AppLocalizations l10n = AppLocalizations.of(context);
     bool checking = false;
     bool checked = false;
+    bool checkFailed = false;
+    RemoteVersionInfo? availableUpdate;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -1166,6 +1122,25 @@ class _SettingsTabState extends State<SettingsTab>
 
         return StatefulBuilder(
           builder: (BuildContext ctx, StateSetter setLocal) {
+            final String statusText;
+            final Color statusColor;
+            if (availableUpdate != null) {
+              statusText = l10n.settingsUpdatesFound(
+                availableUpdate!.version,
+                availableUpdate!.buildNumber,
+              );
+              statusColor = AppTheme.paydayAmber;
+            } else if (checkFailed) {
+              statusText = l10n.settingsUpdatesCheckError;
+              statusColor = AppTheme.expenseColor(scheme.brightness);
+            } else if (checked) {
+              statusText = l10n.settingsUpdatesUpToDate;
+              statusColor = AppTheme.incomeColor(scheme.brightness);
+            } else {
+              statusText = l10n.settingsUpdatesChannel;
+              statusColor = scheme.onSurfaceVariant;
+            }
+
             return SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -1205,16 +1180,12 @@ class _SettingsTabState extends State<SettingsTab>
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  checked
-                                      ? l10n.settingsUpdatesUpToDate
-                                      : l10n.settingsUpdatesChannel,
+                                  statusText,
                                   style: textTheme.bodySmall?.copyWith(
-                                    color: checked
-                                        ? AppTheme.incomeColor(
-                                            scheme.brightness,
-                                          )
-                                        : scheme.onSurfaceVariant,
-                                    fontWeight: checked
+                                    color: statusColor,
+                                    fontWeight: (checked ||
+                                            availableUpdate != null ||
+                                            checkFailed)
                                         ? FontWeight.w600
                                         : FontWeight.w400,
                                   ),
@@ -1237,6 +1208,7 @@ class _SettingsTabState extends State<SettingsTab>
                         trailing: Switch.adaptive(
                           value: settings.autoCheckUpdates,
                           onChanged: (bool v) async {
+                            HapticFeedback.selectionClick();
                             await settings.setAutoCheckUpdates(v);
                             setLocal(() {});
                           },
@@ -1247,17 +1219,47 @@ class _SettingsTabState extends State<SettingsTab>
                     FilledButton(
                       onPressed: checking
                           ? null
-                          : () async {
-                              setLocal(() => checking = true);
-                              await Future<void>.delayed(
-                                const Duration(milliseconds: 550),
-                              );
-                              if (!ctx.mounted) return;
-                              setLocal(() {
-                                checking = false;
-                                checked = true;
-                              });
-                            },
+                          : availableUpdate != null
+                              ? () {
+                                  Navigator.of(sheetCtx).pop();
+                                  UpdateCheckService.showUpdatePrompt(
+                                    context,
+                                    settings,
+                                  );
+                                }
+                              : () async {
+                                  HapticFeedback.selectionClick();
+                                  setLocal(() {
+                                    checking = true;
+                                    checkFailed = false;
+                                    availableUpdate = null;
+                                  });
+                                  final RemoteVersionInfo? remote =
+                                      await UpdateCheckService
+                                          .fetchRemoteVersion();
+                                  if (!ctx.mounted) return;
+                                  if (remote == null) {
+                                    setLocal(() {
+                                      checking = false;
+                                      checkFailed = true;
+                                    });
+                                    return;
+                                  }
+                                  final bool newer =
+                                      UpdateCheckService.isRemoteNewer(
+                                    remoteVersion: remote.version,
+                                    remoteBuild: remote.buildNumber,
+                                  );
+                                  AppLogger.instance.info(
+                                    'UPDATES',
+                                    'Manual check: local=${UpdateCheckService.kCurrentVersion}+${UpdateCheckService.kCurrentBuildNumber}, remote=${remote.version}+${remote.buildNumber} -> newer=$newer',
+                                  );
+                                  setLocal(() {
+                                    checking = false;
+                                    checked = true;
+                                    availableUpdate = newer ? remote : null;
+                                  });
+                                },
                       child: checking
                           ? SizedBox(
                               width: 18,
@@ -1267,13 +1269,101 @@ class _SettingsTabState extends State<SettingsTab>
                                 color: scheme.onPrimary,
                               ),
                             )
-                          : Text(l10n.settingsUpdatesCheckNow),
+                          : Text(
+                              availableUpdate != null
+                                  ? l10n.updateStandaloneDownloadAction
+                                  : l10n.settingsUpdatesCheckNow,
+                            ),
                     ),
                   ],
                 ),
               ),
             );
           },
+        );
+      },
+    );
+  }
+
+  Future<void> _openPermissionManageSheet({
+    required BuildContext context,
+    required String title,
+    required IconData icon,
+    required bool isEnabled,
+    required Future<void> Function() onEnable,
+  }) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    if (!isEnabled) {
+      await onEnable();
+      return;
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext sheetCtx) {
+        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
+        final TextTheme textTheme = Theme.of(sheetCtx).textTheme;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                EditorialEyebrow(l10n.settingsSectionPermissions),
+                const SizedBox(height: 4),
+                Row(
+                  children: <Widget>[
+                    Icon(icon, size: 22, color: scheme.onSurface),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.incomeColor(scheme.brightness)
+                            .withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        l10n.settingsNotificationsOn,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.incomeColor(scheme.brightness),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                OutlinedButton(
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    Navigator.of(sheetCtx).pop();
+                    NativePermissionsService.openAppSettings();
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.expenseColor(scheme.brightness),
+                    side: BorderSide(
+                      color: AppTheme.expenseColor(scheme.brightness)
+                          .withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Text(l10n.permissionDisableInApp),
+                ),
+              ],
+            ),
+          ),
         );
       },
     );
@@ -1828,20 +1918,29 @@ class _SettingsTabState extends State<SettingsTab>
                 trailingText: settings.cameraPermissionGranted
                     ? l10n.settingsNotificationsOn
                     : l10n.settingsNotificationsOff,
-                onTap: () async {
-                  final bool granted =
-                      await NativePermissionsService.requestCameraPermission();
-                  await settings.saveCameraPermission(granted: granted);
-                  if (context.mounted) {
-                    showAppToast(
-                      context,
-                      granted
-                          ? l10n.permissionCameraGrantedToast
-                          : l10n.permissionCameraDeniedToast,
-                      icon: PixiiIcons.camera,
-                    );
-                  }
-                },
+                onTap: () => _openPermissionManageSheet(
+                  context: context,
+                  title: l10n.settingsCameraRow,
+                  icon: PixiiIcons.camera,
+                  isEnabled: settings.cameraPermissionGranted,
+                  onEnable: () async {
+                    final bool granted =
+                        await NativePermissionsService.requestCameraPermission();
+                    await settings.saveCameraPermission(granted: granted);
+                    if (!granted) {
+                      await NativePermissionsService.openAppSettings();
+                    }
+                    if (context.mounted) {
+                      showAppToast(
+                        context,
+                        granted
+                            ? l10n.permissionCameraGrantedToast
+                            : l10n.permissionCameraDeniedToast,
+                        icon: PixiiIcons.camera,
+                      );
+                    }
+                  },
+                ),
                 showDivider: true,
               ),
               AppleListRow(
@@ -1852,20 +1951,29 @@ class _SettingsTabState extends State<SettingsTab>
                 trailingText: settings.galleryPermissionGranted
                     ? l10n.settingsNotificationsOn
                     : l10n.settingsNotificationsOff,
-                onTap: () async {
-                  final bool granted =
-                      await NativePermissionsService.requestGalleryPermission();
-                  await settings.saveGalleryPermission(granted: granted);
-                  if (context.mounted) {
-                    showAppToast(
-                      context,
-                      granted
-                          ? l10n.permissionGalleryGrantedToast
-                          : l10n.permissionGalleryDeniedToast,
-                      icon: PixiiIcons.gallery,
-                    );
-                  }
-                },
+                onTap: () => _openPermissionManageSheet(
+                  context: context,
+                  title: l10n.settingsGalleryRow,
+                  icon: PixiiIcons.gallery,
+                  isEnabled: settings.galleryPermissionGranted,
+                  onEnable: () async {
+                    final bool granted =
+                        await NativePermissionsService.requestGalleryPermission();
+                    await settings.saveGalleryPermission(granted: granted);
+                    if (!granted) {
+                      await NativePermissionsService.openAppSettings();
+                    }
+                    if (context.mounted) {
+                      showAppToast(
+                        context,
+                        granted
+                            ? l10n.permissionGalleryGrantedToast
+                            : l10n.permissionGalleryDeniedToast,
+                        icon: PixiiIcons.gallery,
+                      );
+                    }
+                  },
+                ),
               ),
             ],
           ),
@@ -1926,7 +2034,10 @@ class _SettingsTabState extends State<SettingsTab>
                   subtitle: l10n.securityBiometricSub,
                   trailing: Switch.adaptive(
                     value: settings.biometricsEnabled,
-                    onChanged: (bool v) => _toggleBiometrics(context, v),
+                    onChanged: (bool v) {
+                      HapticFeedback.selectionClick();
+                      _toggleBiometrics(context, v);
+                    },
                   ),
                   onTap: () =>
                       _toggleBiometrics(context, !settings.biometricsEnabled),
@@ -1941,7 +2052,10 @@ class _SettingsTabState extends State<SettingsTab>
                   subtitle: l10n.securityShakeToHideSub,
                   trailing: Switch.adaptive(
                     value: settings.shakeToHideEnabled,
-                    onChanged: settings.setShakeToHideEnabled,
+                    onChanged: (bool v) {
+                      HapticFeedback.selectionClick();
+                      settings.setShakeToHideEnabled(v);
+                    },
                   ),
                   onTap: () => settings
                       .setShakeToHideEnabled(!settings.shakeToHideEnabled),
@@ -1957,7 +2071,10 @@ class _SettingsTabState extends State<SettingsTab>
                 subtitle: l10n.securityHideAmountsSub,
                 trailing: Switch.adaptive(
                   value: settings.amountsHidden,
-                  onChanged: settings.setAmountsHidden,
+                  onChanged: (bool v) {
+                    HapticFeedback.selectionClick();
+                    settings.setAmountsHidden(v);
+                  },
                 ),
                 onTap: settings.toggleAmountsHidden,
               ),
@@ -2012,7 +2129,10 @@ class _SettingsTabState extends State<SettingsTab>
                 subtitle: l10n.settingsDebugModeSub,
                 trailing: Switch.adaptive(
                   value: settings.debugMode,
-                  onChanged: settings.setDebugMode,
+                  onChanged: (bool v) {
+                    HapticFeedback.selectionClick();
+                    settings.setDebugMode(v);
+                  },
                 ),
                 onTap: () => settings.setDebugMode(!settings.debugMode),
               ),

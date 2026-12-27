@@ -159,7 +159,7 @@ class AppSettingsController extends ChangeNotifier {
     if (l.isNotEmpty) {
       return l.length >= 2 ? l.substring(0, 2).toUpperCase() : l.toUpperCase();
     }
-    return 'DA';
+    return '?';
   }
 
   Future<void> load() async {
@@ -335,6 +335,7 @@ class AppSettingsController extends ChangeNotifier {
   }
 
   Future<void> setNotificationsEnabled(bool enabled) async {
+    if (_notificationsEnabled == enabled) return;
     _notificationsEnabled = enabled;
     notifyListeners();
     await _prefs?.setBool(_keyNotifEnabled, enabled);

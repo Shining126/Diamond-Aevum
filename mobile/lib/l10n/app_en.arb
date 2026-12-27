@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.1.1",
+  "appVersionTag": "v0.1.2",
   "navFinance": "Finance",
   "navBudget": "Chart",
   "navHome": "Home",
@@ -231,7 +231,7 @@
   "settingsDebugResetCategoriesDone": "Default categories restored",
   "settingsRestartWizard": "Replay initial wizard",
   "settingsRestartWizardSub": "Reconfigure profile, payday and preferences",
-  "settingsVersionInfo": "Mobile v0.1.1 (build 8) · Self-Management & Finance",
+  "settingsVersionInfo": "Mobile v0.1.2 (build 9) · Self-Management & Finance",
 
   "settingsSectionPro": "PRO",
   "settingsProServerRow": "Personal Server & Account",
@@ -269,12 +269,27 @@
   "notificationsBenefitCalendar": "Reminders for your scheduled calendar events",
   "notificationsBenefitCycle": "Quick summaries of your active cycle activity",
   "notificationsAllowButton": "Enable notifications",
+  "notificationsDisableButton": "Disable notifications",
+  "notificationsActiveBadge": "Notifications enabled",
+  "notificationsDisabledToast": "Notifications disabled",
   "notificationsLaterButton": "Not now",
+  "permissionDisableInApp": "Disable permission",
+  "permissionOpenSystemSettings": "Open device settings",
+  "permissionCameraDisabledToast": "Camera access disabled",
+  "permissionGalleryDisabledToast": "Photo library access disabled",
 
   "settingsUpdatesSection": "Updates",
   "settingsUpdatesRow": "App updates",
   "settingsUpdatesRowSub": "Check for new releases on Android",
-  "settingsUpdatesChannel": "Stable channel · Build 8",
+  "settingsUpdatesChannel": "Stable channel · Build 9",
+  "settingsUpdatesFound": "New version available: v{version} (build {build})",
+  "@settingsUpdatesFound": {
+    "placeholders": {
+      "version": { "type": "String" },
+      "build": { "type": "int" }
+    }
+  },
+  "settingsUpdatesCheckError": "Unable to check for updates right now",
 
   "wizardStepPasscodeTitle": "Protect with a passcode",
   "wizardStepPasscodeSubtitle": "Set a 4 or 6-digit passcode now or skip and configure it later under Security.",

@@ -13,7 +13,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.1.1';
+  String get appVersionTag => 'v0.1.2';
 
   @override
   String get navFinance => 'Finanza';
@@ -599,7 +599,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.1.1 (build 8) · Autogestione & Finanze';
+      'Mobile v0.1.2 (build 9) · Autogestione & Finanze';
 
   @override
   String get settingsSectionPro => 'PRO';
@@ -717,7 +717,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notificationsAllowButton => 'Attiva notifiche';
 
   @override
+  String get notificationsDisableButton => 'Disattiva notifiche';
+
+  @override
+  String get notificationsActiveBadge => 'Notifiche attive';
+
+  @override
+  String get notificationsDisabledToast => 'Notifiche disattivate';
+
+  @override
   String get notificationsLaterButton => 'Non ora';
+
+  @override
+  String get permissionDisableInApp => 'Disattiva autorizzazione';
+
+  @override
+  String get permissionOpenSystemSettings => 'Apri impostazioni dispositivo';
+
+  @override
+  String get permissionCameraDisabledToast =>
+      'Accesso alla fotocamera disattivato';
+
+  @override
+  String get permissionGalleryDisabledToast =>
+      'Accesso alla galleria disattivato';
 
   @override
   String get settingsUpdatesSection => 'Aggiornamenti';
@@ -729,7 +752,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsUpdatesRowSub => 'Controlla nuove versioni su Android';
 
   @override
-  String get settingsUpdatesChannel => 'Canale stabile · Build 8';
+  String get settingsUpdatesChannel => 'Canale stabile · Build 9';
+
+  @override
+  String settingsUpdatesFound(String version, int build) {
+    return 'Nuova versione disponibile: v$version (build $build)';
+  }
+
+  @override
+  String get settingsUpdatesCheckError =>
+      'Impossibile verificare gli aggiornamenti ora';
 
   @override
   String get wizardStepPasscodeTitle => 'Proteggi con un codice';

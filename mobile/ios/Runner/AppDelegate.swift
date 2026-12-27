@@ -32,6 +32,16 @@ extension UIWindow {
   private var becomeActiveObserver: NSObjectProtocol?
   private var privacyShieldEnabled: Bool = false
   private var privacyShieldView: UIVisualEffectView?
+  private var activeSystemModalCount: Int = 0
+
+  private func beginSystemModal() {
+    activeSystemModalCount += 1
+    hidePrivacyShield()
+  }
+
+  private func endSystemModal() {
+    activeSystemModalCount = max(0, activeSystemModalCount - 1)
+  }
 
   override func application(
     _ application: UIApplication,
@@ -59,7 +69,11 @@ extension UIWindow {
   }
 
   private func showPrivacyShield() {
-    guard privacyShieldEnabled, privacyShieldView == nil, let window = keyWindow() else {
+    guard privacyShieldEnabled,
+      activeSystemModalCount == 0,
+      privacyShieldView == nil,
+      let window = keyWindow()
+    else {
       return
     }
     let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterial))
@@ -105,10 +119,12 @@ extension UIWindow {
       channel.setMethodCallHandler { call, result in
         switch call.method {
         case "requestPermission":
+          self.beginSystemModal()
           UNUserNotificationCenter.current().requestAuthorization(
             options: [.alert, .badge, .sound]
           ) { granted, _ in
             DispatchQueue.main.async {
+              self.endSystemModal()
               result(granted)
             }
           }
@@ -145,8 +161,10 @@ extension UIWindow {
           if status == .authorized {
             result(true)
           } else if status == .notDetermined {
+            self.beginSystemModal()
             AVCaptureDevice.requestAccess(for: .video) { granted in
               DispatchQueue.main.async {
+                self.endSystemModal()
                 result(granted)
               }
             }
@@ -161,14 +179,32 @@ extension UIWindow {
           if status == .authorized || status == .limited {
             result(true)
           } else if status == .notDetermined {
+            self.beginSystemModal()
             PHPhotoLibrary.requestAuthorization(for: .readWrite) { newStatus in
               DispatchQueue.main.async {
+                self.endSystemModal()
                 result(newStatus == .authorized || newStatus == .limited)
               }
             }
           } else {
             result(false)
           }
+        case "openNotificationSettings":
+          let urlString: String
+          if #available(iOS 16.0, *) {
+            urlString = UIApplication.openNotificationSettingsURLString
+          } else {
+            urlString = UIApplication.openSettingsURLString
+          }
+          if let url = URL(string: urlString) {
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+          }
+          result(true)
+        case "openAppSettings":
+          if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+          }
+          result(true)
         default:
           result(FlutterMethodNotImplemented)
         }
@@ -230,11 +266,13 @@ extension UIWindow {
             result(false)
             return
           }
+          self.beginSystemModal()
           context.evaluatePolicy(
             .deviceOwnerAuthenticationWithBiometrics,
             localizedReason: reason
           ) { success, _ in
             DispatchQueue.main.async {
+              self.endSystemModal()
               result(success)
             }
           }
@@ -260,6 +298,9 @@ extension UIWindow {
         object: nil,
         queue: .main
       ) { [weak channel] _ in
+        let impact = UIImpactFeedbackGenerator(style: .medium)
+        impact.prepare()
+        impact.impactOccurred()
         channel?.invokeMethod("onShake", arguments: nil)
       }
 
@@ -288,7 +329,10 @@ extension UIWindow {
 
     // 4. Native Files (Export CSV/XLSX share sheet, Import document picker, Gallery PHPicker)
     if let filesRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumFiles") {
-      let bridge = NativeIosFilesBridge()
+      let bridge = NativeIosFilesBridge(
+        onModalBegin: { [weak self] in self?.beginSystemModal() },
+        onModalEnd: { [weak self] in self?.endSystemModal() }
+      )
       let channel = FlutterMethodChannel(
         name: "diamond_aevum/files",
         binaryMessenger: filesRegistrar.messenger()
@@ -306,10 +350,49 @@ extension UIWindow {
   }
 }
 
-private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PHPickerViewControllerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PHPickerViewControllerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIAdaptivePresentationControllerDelegate {
+  private let onModalBegin: () -> Void
+  private let onModalEnd: () -> Void
   private var pendingImportResult: FlutterResult?
   private var pendingGalleryResult: FlutterResult?
   private var pendingCameraResult: FlutterResult?
+  private var modalOpen = false
+
+  init(onModalBegin: @escaping () -> Void, onModalEnd: @escaping () -> Void) {
+    self.onModalBegin = onModalBegin
+    self.onModalEnd = onModalEnd
+    super.init()
+  }
+
+  private func markModalOpened() {
+    if !modalOpen {
+      modalOpen = true
+      onModalBegin()
+    }
+  }
+
+  private func markModalClosed() {
+    if modalOpen {
+      modalOpen = false
+      onModalEnd()
+    }
+  }
+
+  private func clearPendingPickers() {
+    if let res = pendingImportResult {
+      pendingImportResult = nil
+      res(nil)
+    }
+    if let res = pendingGalleryResult {
+      pendingGalleryResult = nil
+      res(nil)
+    }
+    if let res = pendingCameraResult {
+      pendingCameraResult = nil
+      res(nil)
+    }
+    markModalClosed()
+  }
 
   private func topViewController() -> UIViewController? {
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -354,14 +437,20 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
             height: 1
           )
         }
+        activityVC.completionWithItemsHandler = { [weak self] _, _, _, _ in
+          self?.markModalClosed()
+        }
+        markModalOpened()
         presenter.present(activityVC, animated: true) {
           result(true)
         }
       } catch {
+        markModalClosed()
         result(false)
       }
 
     case "pickImportFile":
+      clearPendingPickers()
       guard let presenter = topViewController() else {
         result(nil)
         return
@@ -377,9 +466,12 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
       )
       picker.delegate = self
       picker.allowsMultipleSelection = false
+      picker.presentationController?.delegate = self
+      markModalOpened()
       presenter.present(picker, animated: true)
 
     case "pickGalleryImage":
+      clearPendingPickers()
       guard let presenter = topViewController() else {
         result(nil)
         return
@@ -390,9 +482,12 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
       config.selectionLimit = 1
       let picker = PHPickerViewController(configuration: config)
       picker.delegate = self
+      picker.presentationController?.delegate = self
+      markModalOpened()
       presenter.present(picker, animated: true)
 
     case "takeCameraPhoto":
+      clearPendingPickers()
       guard let presenter = topViewController(),
         UIImagePickerController.isSourceTypeAvailable(.camera)
       else {
@@ -413,6 +508,8 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
       }
       picker.allowsEditing = false
       picker.delegate = self
+      picker.presentationController?.delegate = self
+      markModalOpened()
       presenter.present(picker, animated: true)
 
     default:
@@ -420,39 +517,47 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     }
   }
 
+  func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    clearPendingPickers()
+  }
+
   func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    markModalClosed()
+    let res = pendingImportResult
+    pendingImportResult = nil
     guard let url = urls.first, let data = try? Data(contentsOf: url) else {
-      pendingImportResult?(nil)
-      pendingImportResult = nil
+      res?(nil)
       return
     }
-    pendingImportResult?([
+    res?([
       "name": url.lastPathComponent,
       "bytes": FlutterStandardTypedData(bytes: data),
     ])
-    pendingImportResult = nil
   }
 
   func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-    pendingImportResult?(nil)
+    markModalClosed()
+    let res = pendingImportResult
     pendingImportResult = nil
+    res?(nil)
   }
 
   func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-    picker.dismiss(animated: true)
+    let res = pendingGalleryResult
+    pendingGalleryResult = nil
+    picker.dismiss(animated: true) { [weak self] in
+      self?.markModalClosed()
+    }
     guard let provider = results.first?.itemProvider,
       provider.canLoadObject(ofClass: UIImage.self)
     else {
-      pendingGalleryResult?(nil)
-      pendingGalleryResult = nil
+      res?(nil)
       return
     }
-    provider.loadObject(ofClass: UIImage.self) { [weak self] object, _ in
+    provider.loadObject(ofClass: UIImage.self) { object, _ in
       DispatchQueue.main.async {
-        guard let self = self else { return }
         guard let image = object as? UIImage, let jpeg = image.jpegData(compressionQuality: 0.92) else {
-          self.pendingGalleryResult?(nil)
-          self.pendingGalleryResult = nil
+          res?(nil)
           return
         }
         let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(
@@ -460,11 +565,10 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
         )
         do {
           try jpeg.write(to: tempURL, options: .atomic)
-          self.pendingGalleryResult?(tempURL.path)
+          res?(tempURL.path)
         } catch {
-          self.pendingGalleryResult?(nil)
+          res?(nil)
         }
-        self.pendingGalleryResult = nil
       }
     }
   }
@@ -473,12 +577,15 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     _ picker: UIImagePickerController,
     didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
   ) {
-    picker.dismiss(animated: true)
+    let res = pendingCameraResult
+    pendingCameraResult = nil
+    picker.dismiss(animated: true) { [weak self] in
+      self?.markModalClosed()
+    }
     guard let image = info[.originalImage] as? UIImage,
       let jpeg = image.jpegData(compressionQuality: 0.92)
     else {
-      pendingCameraResult?(nil)
-      pendingCameraResult = nil
+      res?(nil)
       return
     }
     let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(
@@ -486,17 +593,19 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     )
     do {
       try jpeg.write(to: tempURL, options: .atomic)
-      pendingCameraResult?(tempURL.path)
+      res?(tempURL.path)
     } catch {
-      pendingCameraResult?(nil)
+      res?(nil)
     }
-    pendingCameraResult = nil
   }
 
   func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-    picker.dismiss(animated: true)
-    pendingCameraResult?(nil)
+    let res = pendingCameraResult
     pendingCameraResult = nil
+    picker.dismiss(animated: true) { [weak self] in
+      self?.markModalClosed()
+    }
+    res?(nil)
   }
 }
 
@@ -683,6 +792,9 @@ private final class NativeIosTabBarPlatformView: NSObject, FlutterPlatformView, 
   }
 
   func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+    let feedback = UISelectionFeedbackGenerator()
+    feedback.prepare()
+    feedback.selectionChanged()
     channel.invokeMethod("onSelect", arguments: item.tag)
   }
 }

@@ -7,6 +7,7 @@ import '../../core/models/finance_models.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/amount_input_formatter.dart';
 import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
@@ -41,11 +42,7 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final double? existing = widget.finance.budgetForCategory(category.id);
     final TextEditingController ctrl = TextEditingController(
-      text: existing != null
-          ? existing.toStringAsFixed(
-              existing.truncateToDouble() == existing ? 0 : 2,
-            )
-          : '',
+      text: existing != null ? formatEuroAmountInput(existing) : '',
     );
     final String currency = widget.settings.currencySymbol;
     const List<int> quickPresets = <int>[50, 100, 200, 300, 500];
@@ -116,10 +113,8 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
                     decimal: true,
                     signed: false,
                   ),
-                  inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.allow(
-                      RegExp(r'^\d*[.,]?\d{0,2}'),
-                    ),
+                  inputFormatters: const <TextInputFormatter>[
+                    EuroAmountInputFormatter(),
                   ],
                   style: tabularAmountStyle(
                     TextStyle(
@@ -160,8 +155,7 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
                 const SizedBox(height: 20),
                 FilledButton(
                   onPressed: () async {
-                    final double? parsed =
-                        double.tryParse(ctrl.text.trim().replaceAll(',', '.'));
+                    final double? parsed = parseEuroAmount(ctrl.text);
                     await widget.finance.setCategoryBudget(category.id, parsed);
                     if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
                   },

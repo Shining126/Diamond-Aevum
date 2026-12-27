@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.1.1",
+  "appVersionTag": "v0.1.2",
   "navFinance": "Finanzas",
   "navBudget": "Gráfico",
   "navHome": "Inicio",
@@ -231,7 +231,7 @@
   "settingsDebugResetCategoriesDone": "Categorías base restauradas",
   "settingsRestartWizard": "Repetir asistente inicial",
   "settingsRestartWizardSub": "Reconfigura perfil, día de cobro y preferencias",
-  "settingsVersionInfo": "Mobile v0.1.1 (build 8) · Autogestión y Finanzas",
+  "settingsVersionInfo": "Mobile v0.1.2 (build 9) · Autogestión y Finanzas",
 
   "settingsSectionPro": "PRO",
   "settingsProServerRow": "Cuenta y Servidor personal",
@@ -269,12 +269,27 @@
   "notificationsBenefitCalendar": "Recordatorios para tus eventos y citas del calendario",
   "notificationsBenefitCycle": "Resumen rápido del progreso de tu ciclo financiero",
   "notificationsAllowButton": "Activar notificaciones",
+  "notificationsDisableButton": "Desactivar notificaciones",
+  "notificationsActiveBadge": "Notificaciones activas",
+  "notificationsDisabledToast": "Notificaciones desactivadas",
   "notificationsLaterButton": "Ahora no",
+  "permissionDisableInApp": "Desactivar permiso",
+  "permissionOpenSystemSettings": "Abrir ajustes del dispositivo",
+  "permissionCameraDisabledToast": "Acceso a la cámara desactivado",
+  "permissionGalleryDisabledToast": "Acceso a la galería desactivado",
 
   "settingsUpdatesSection": "Actualizaciones",
   "settingsUpdatesRow": "Actualizaciones de la app",
   "settingsUpdatesRowSub": "Comprobar nuevas versiones en Android",
-  "settingsUpdatesChannel": "Canal estable · Build 8",
+  "settingsUpdatesChannel": "Canal estable · Build 9",
+  "settingsUpdatesFound": "Nueva versión disponible: v{version} (build {build})",
+  "@settingsUpdatesFound": {
+    "placeholders": {
+      "version": { "type": "String" },
+      "build": { "type": "int" }
+    }
+  },
+  "settingsUpdatesCheckError": "No se pudieron comprobar las actualizaciones ahora",
 
   "wizardStepPasscodeTitle": "Protege con un código",
   "wizardStepPasscodeSubtitle": "Puedes configurar un código de 4 o 6 dígitos ahora o más adelante en Seguridad.",

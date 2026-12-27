@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../icons/pixii_icons.dart';
@@ -157,7 +158,10 @@ class SoftPillButton extends StatelessWidget {
     final Color fg = filledDark ? scheme.onPrimary : scheme.onSurface;
 
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
         decoration: BoxDecoration(
@@ -241,7 +245,12 @@ class AppleListRow extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         InkWell(
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  onTap!();
+                },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13.5),
             child: Row(
@@ -363,7 +372,12 @@ class AppleSegmentedControl<T> extends StatelessWidget {
           return Expanded(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => onChanged(value),
+              onTap: () {
+                if (!active) {
+                  HapticFeedback.selectionClick();
+                }
+                onChanged(value);
+              },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,

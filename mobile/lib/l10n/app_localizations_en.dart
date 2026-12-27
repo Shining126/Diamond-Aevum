@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.1.1';
+  String get appVersionTag => 'v0.1.2';
 
   @override
   String get navFinance => 'Finance';
@@ -597,7 +597,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.1.1 (build 8) · Self-Management & Finance';
+      'Mobile v0.1.2 (build 9) · Self-Management & Finance';
 
   @override
   String get settingsSectionPro => 'PRO';
@@ -715,7 +715,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsAllowButton => 'Enable notifications';
 
   @override
+  String get notificationsDisableButton => 'Disable notifications';
+
+  @override
+  String get notificationsActiveBadge => 'Notifications enabled';
+
+  @override
+  String get notificationsDisabledToast => 'Notifications disabled';
+
+  @override
   String get notificationsLaterButton => 'Not now';
+
+  @override
+  String get permissionDisableInApp => 'Disable permission';
+
+  @override
+  String get permissionOpenSystemSettings => 'Open device settings';
+
+  @override
+  String get permissionCameraDisabledToast => 'Camera access disabled';
+
+  @override
+  String get permissionGalleryDisabledToast => 'Photo library access disabled';
 
   @override
   String get settingsUpdatesSection => 'Updates';
@@ -727,7 +748,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsUpdatesRowSub => 'Check for new releases on Android';
 
   @override
-  String get settingsUpdatesChannel => 'Stable channel · Build 8';
+  String get settingsUpdatesChannel => 'Stable channel · Build 9';
+
+  @override
+  String settingsUpdatesFound(String version, int build) {
+    return 'New version available: v$version (build $build)';
+  }
+
+  @override
+  String get settingsUpdatesCheckError =>
+      'Unable to check for updates right now';
 
   @override
   String get wizardStepPasscodeTitle => 'Protect with a passcode';

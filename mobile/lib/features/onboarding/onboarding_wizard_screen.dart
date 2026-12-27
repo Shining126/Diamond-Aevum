@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/biometric_icon.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
+import '../../core/widgets/income_amount_slider.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
 import '../profile/avatar_picker_sheet.dart';
@@ -135,6 +137,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   }
 
   void _goTo(int next) {
+    HapticFeedback.selectionClick();
     FocusScope.of(context).unfocus();
     setState(() => _pageIndex = next);
   }
@@ -195,6 +198,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   }
 
   Future<void> _finishWizard() async {
+    HapticFeedback.mediumImpact();
     FocusScope.of(context).unfocus();
     await widget.settings.updateProfile(
       firstName: _firstNameCtrl.text,
@@ -847,76 +851,14 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         const SizedBox(height: 14),
 
         AppleGroupedCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      l10n.wizardEstimatedIncome,
-                      style: textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '${_incomeAmountDraft.round()} ${widget.settings.currencySymbol}',
-                    style: tabularAmountStyle(
-                      textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  trackHeight: 6,
-                  activeTrackColor: scheme.onSurface,
-                  inactiveTrackColor: scheme.surfaceContainerHigh,
-                  thumbColor: scheme.onSurface,
-                  overlayColor: scheme.onSurface.withValues(alpha: 0.12),
-                  tickMarkShape: SliderTickMarkShape.noTickMark,
-                  trackShape: const RoundedRectSliderTrackShape(),
-                ),
-                child: Slider.adaptive(
-                  value: _incomeAmountDraft.clamp(0, _maxSliderIncome),
-                  min: 0,
-                  max: _maxSliderIncome,
-                  divisions: 200,
-                  onChanged: (double v) {
-                    setState(() => _incomeAmountDraft = v);
-                  },
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      '0 ${widget.settings.currencySymbol}',
-                      style: tabularAmountStyle(
-                        textTheme.labelSmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '10.000 ${widget.settings.currencySymbol}',
-                      style: tabularAmountStyle(
-                        textTheme.labelSmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          child: IncomeAmountSlider(
+            title: l10n.wizardEstimatedIncome,
+            value: _incomeAmountDraft,
+            currencySymbol: widget.settings.currencySymbol,
+            maxValue: _maxSliderIncome,
+            onChanged: (double v) {
+              setState(() => _incomeAmountDraft = v);
+            },
           ),
         ),
       ],
@@ -1040,7 +982,10 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
               final int day = index + 1;
               final bool selected = day == _paydayDraft;
               return GestureDetector(
-                onTap: () => setState(() => _paydayDraft = day),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _paydayDraft = day);
+                },
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
@@ -1378,7 +1323,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     if (f.isNotEmpty) {
       return f.length >= 2 ? f.substring(0, 2).toUpperCase() : f.toUpperCase();
     }
-    return 'DA';
+    return '?';
   }
 }
 

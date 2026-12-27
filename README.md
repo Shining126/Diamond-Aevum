@@ -5,7 +5,7 @@
 <h1 align="center">Diamond-Aevum</h1>
 
 <p align="center">
-  <strong>Current version: <code>0.1.1</code> (build <code>8</code>)</strong><br />
+  <strong>Current version: <code>0.1.2</code> (build <code>9</code>)</strong><br />
   Open-source personal productivity, payday-cycle finance, and calendar application for <strong>Android</strong> and <strong>iOS</strong>, built with Flutter &amp; Dart.
 </p>
 
@@ -25,7 +25,7 @@ Development is cleanly separated into two independent workspaces (**mobile** and
 
 ```text
 Diamond-Aevum/
-├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.1.1+8
+├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.1.2+9
 │   ├── android/                  # Android project, adaptive icon, biometric/shake/SAF native bridges
 │   ├── ios/                      # iOS project, Liquid Glass UITabBar, LocalAuth/PHPicker/Share bridges
 │   ├── assets/
@@ -57,7 +57,7 @@ Diamond-Aevum/
 │   │   └── l10n/                 # .arb localization bundles (it, en, es) and generated bindings
 │   ├── test/                     # Unit and end-to-end widget tests
 │   ├── l10n.yaml                 # Flutter gen-l10n configuration
-│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.1.1+8)
+│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.1.2+9)
 ├── desktop/                      # Reserved workspace for the future Desktop client
 ├── version.json                  # Project-wide version and build metadata
 ├── LICENSE                       # Apache License 2.0
@@ -66,7 +66,7 @@ Diamond-Aevum/
 
 ---
 
-## Key Features (`v0.1.1`, build `8`)
+## Key Features (`v0.1.2`, build `9`)
 
 ### 1. Real Payday Cycle Engine (`PaydayCycle`)
 Instead of forcing finances into rigid calendar months (`1st → 30th/31st`), Diamond-Aevum anchors every financial period to your **actual payday (`1–31`)**. For example, if your salary arrives on the 15th, each cycle runs cleanly from the **15th to the 14th of the following month** (automatically handling shorter months such as February), keeping balances, charts, and daily budgets accurate.

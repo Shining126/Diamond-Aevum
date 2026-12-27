@@ -64,26 +64,28 @@ class _AvatarPickerSheetState extends State<_AvatarPickerSheet> {
     if (_busy) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
+    String? pickedPath;
+    try {
+      bool allowed = await NativePermissionsService.getGalleryStatus();
+      if (!allowed || !widget.settings.galleryPermissionAsked) {
+        allowed = await NativePermissionsService.requestGalleryPermission();
+        await widget.settings.saveGalleryPermission(granted: allowed);
+      } else if (!widget.settings.galleryPermissionGranted) {
+        await widget.settings.saveGalleryPermission(granted: true);
+      }
 
-    bool allowed = await NativePermissionsService.getGalleryStatus();
-    if (!allowed || !widget.settings.galleryPermissionAsked) {
-      allowed = await NativePermissionsService.requestGalleryPermission();
-      await widget.settings.saveGalleryPermission(granted: allowed);
-    } else if (!widget.settings.galleryPermissionGranted) {
-      await widget.settings.saveGalleryPermission(granted: true);
+      if (!mounted) return;
+      if (!allowed) {
+        showAppToast(context, l10n.permissionGalleryDeniedToast);
+        return;
+      }
+
+      pickedPath = await NativeFileService.pickGalleryImage();
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
 
-    if (!mounted) return;
-    if (!allowed) {
-      setState(() => _busy = false);
-      showAppToast(context, l10n.permissionGalleryDeniedToast);
-      return;
-    }
-
-    final String? pickedPath = await NativeFileService.pickGalleryImage();
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (pickedPath == null || pickedPath.isEmpty) return;
+    if (!mounted || pickedPath == null || pickedPath.isEmpty) return;
     await _cropAndSave(pickedPath);
   }
 
@@ -91,25 +93,28 @@ class _AvatarPickerSheetState extends State<_AvatarPickerSheet> {
     if (_busy) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
+    CameraCaptureResult? capture;
+    try {
+      bool allowed = await NativePermissionsService.getCameraStatus();
+      if (!allowed || !widget.settings.cameraPermissionAsked) {
+        allowed = await NativePermissionsService.requestCameraPermission();
+        await widget.settings.saveCameraPermission(granted: allowed);
+      } else if (!widget.settings.cameraPermissionGranted) {
+        await widget.settings.saveCameraPermission(granted: true);
+      }
 
-    bool allowed = await NativePermissionsService.getCameraStatus();
-    if (!allowed || !widget.settings.cameraPermissionAsked) {
-      allowed = await NativePermissionsService.requestCameraPermission();
-      await widget.settings.saveCameraPermission(granted: allowed);
-    } else if (!widget.settings.cameraPermissionGranted) {
-      await widget.settings.saveCameraPermission(granted: true);
+      if (!mounted) return;
+      if (!allowed) {
+        showAppToast(context, l10n.permissionCameraDeniedToast);
+        return;
+      }
+
+      capture = await NativeFileService.takeCameraPhoto();
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
 
     if (!mounted) return;
-    if (!allowed) {
-      setState(() => _busy = false);
-      showAppToast(context, l10n.permissionCameraDeniedToast);
-      return;
-    }
-
-    final CameraCaptureResult capture = await NativeFileService.takeCameraPhoto();
-    if (!mounted) return;
-    setState(() => _busy = false);
     if (capture.hasError) {
       showAppToast(context, l10n.avatarCameraErrorToast);
       return;

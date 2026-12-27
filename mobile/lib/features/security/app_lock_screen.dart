@@ -140,13 +140,14 @@ class _AppLockScreenState extends State<AppLockScreen>
 
   void _onDigit(String d) {
     if (_entered.length >= _pinLength) return;
-    HapticFeedback.lightImpact();
+    HapticFeedback.selectionClick();
     setState(() {
       _error = false;
       _entered += d;
     });
     if (_entered.length == _pinLength) {
       if (widget.settings.verifyPasscode(_entered)) {
+        HapticFeedback.mediumImpact();
         widget.onUnlocked();
       } else {
         HapticFeedback.heavyImpact();
@@ -291,13 +292,14 @@ class _PasscodeVerifyScreenState extends State<_PasscodeVerifyScreen> {
 
   void _onDigit(String d) {
     if (_entered.length >= _pinLength) return;
-    HapticFeedback.lightImpact();
+    HapticFeedback.selectionClick();
     setState(() {
       _error = false;
       _entered += d;
     });
     if (_entered.length == _pinLength) {
       if (widget.settings.verifyPasscode(_entered)) {
+        HapticFeedback.mediumImpact();
         Navigator.of(context).pop(true);
       } else {
         HapticFeedback.heavyImpact();
@@ -447,13 +449,14 @@ class _PasscodeSetupScreenState extends State<_PasscodeSetupScreen> {
 
   void _onDigit(String d) {
     if (_current.length >= _pinLength) return;
-    HapticFeedback.lightImpact();
+    HapticFeedback.selectionClick();
     setState(() {
       _mismatch = false;
       _current += d;
     });
     if (_current.length == _pinLength) {
       if (!_confirming) {
+        HapticFeedback.mediumImpact();
         Future<void>.delayed(const Duration(milliseconds: 160), () {
           if (!mounted) return;
           setState(() {
@@ -464,6 +467,7 @@ class _PasscodeSetupScreenState extends State<_PasscodeSetupScreen> {
         });
       } else {
         if (_current == _firstPin) {
+          HapticFeedback.mediumImpact();
           Navigator.of(context).pop(_current);
         } else {
           HapticFeedback.heavyImpact();
