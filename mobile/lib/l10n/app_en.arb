@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.2.0",
+  "appVersionTag": "v0.2.1",
   "navFinance": "Finance",
   "navBudget": "Chart",
   "navHome": "Home",
@@ -220,6 +220,8 @@
   "settingsLanguageSystem": "System",
   "settingsDebugMode": "Debug Mode",
   "settingsDebugModeSub": "Enable test tools and sample data actions",
+  "settingsDebugEnabledToast": "Debug Mode enabled",
+  "settingsDebugDisabledToast": "Debug Mode disabled",
   "settingsDebugSeedData": "Load test data",
   "settingsDebugSeedDataSub": "Insert sample income, expenses and events in the active cycle",
   "settingsDebugSeedDone": "Sample test data added to the active cycle",
@@ -231,8 +233,16 @@
   "settingsDebugResetCategoriesDone": "Default categories restored",
   "settingsRestartWizard": "Replay initial wizard",
   "settingsRestartWizardSub": "Reconfigure profile, payday and preferences",
-  "settingsVersionInfo": "Mobile v0.2.0 (build 10) · Self-Management & Finance",
+  "settingsVersionInfo": "Mobile v0.2.1 (build 11) · Self-Management & Finance",
 
+  "settingsSectionDataSync": "Data sync",
+  "settingsSearchHint": "Search settings...",
+  "settingsSearchEmpty": "No settings found for \"{query}\"",
+  "@settingsSearchEmpty": {
+    "placeholders": {
+      "query": { "type": "String" }
+    }
+  },
   "settingsSectionPro": "PRO",
   "settingsProServerRow": "Personal Server & Account",
   "settingsProServerRowSub": "Connect your own server for sync and backups",
@@ -310,7 +320,7 @@
   "receiptScanBannerReady": "Receipt scanned · Tap to confirm",
   "receiptScanConfirmHint": "Receipt data extracted: review the fields and tap Save.",
   "receiptScanMissingAmountHint": "Total could not be read reliably: enter the amount manually or retake a sharper photo.",
-  "receiptScanErrorInvalidKey": "Invalid or unauthorized Gemini API key. Check it under Settings → PRO.",
+  "receiptScanErrorInvalidKey": "Invalid or unauthorized Gemini API key. Check it under Settings → Advanced.",
   "receiptScanErrorQuota": "Gemini free quota temporarily reached. Please try again later.",
   "receiptScanErrorNetwork": "No connection or Gemini service overloaded. Please try again shortly.",
   "receiptScanErrorGeneric": "Unable to read the receipt. Try again with a clearer photo.",
@@ -380,7 +390,7 @@
   "settingsUpdatesSection": "Updates",
   "settingsUpdatesRow": "App updates",
   "settingsUpdatesRowSub": "Check for new releases on Android",
-  "settingsUpdatesChannel": "Stable channel · Build 10",
+  "settingsUpdatesChannel": "Stable channel · Build 11",
   "settingsUpdatesFound": "New version available: v{version} (build {build})",
   "@settingsUpdatesFound": {
     "placeholders": {
@@ -399,7 +409,7 @@
   "wizardAiSlide2Title": "Your own key, zero middlemen",
   "wizardAiSlide2Body": "The app connects directly from your device to your chosen AI provider using your personal API key (BYOK), with no extra subscriptions or third-party servers.",
   "wizardAiSlide3Title": "Full control & quick confirmation",
-  "wizardAiSlide3Body": "Disable AI or switch providers anytime in Settings → PRO, and always review every extracted field before saving your transaction.",
+  "wizardAiSlide3Body": "Disable AI or switch providers anytime in Settings → Advanced, and always review every extracted field before saving your transaction.",
   "wizardAiConfiguredLabel": "Gemini configured and ready",
 
   "securitySectionTitle": "Security",

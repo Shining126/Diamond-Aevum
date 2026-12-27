@@ -13,7 +13,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.2.0';
+  String get appVersionTag => 'v0.2.1';
 
   @override
   String get navFinance => 'Finanzas';
@@ -560,6 +560,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Activa funciones de prueba y datos de ejemplo';
 
   @override
+  String get settingsDebugEnabledToast => 'Modo Debug activado';
+
+  @override
+  String get settingsDebugDisabledToast => 'Modo Debug desactivado';
+
+  @override
   String get settingsDebugSeedData => 'Cargar datos de prueba';
 
   @override
@@ -599,7 +605,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.2.0 (build 10) · Autogestión y Finanzas';
+      'Mobile v0.2.1 (build 11) · Autogestión y Finanzas';
+
+  @override
+  String get settingsSectionDataSync => 'Sincronización de datos';
+
+  @override
+  String get settingsSearchHint => 'Buscar en ajustes...';
+
+  @override
+  String settingsSearchEmpty(String query) {
+    return 'No se encontraron ajustes para \"$query\"';
+  }
 
   @override
   String get settingsSectionPro => 'PRO';
@@ -766,7 +783,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get receiptScanErrorInvalidKey =>
-      'API Key de Gemini no válida o sin permisos. Revísala en Ajustes → PRO.';
+      'API Key de Gemini no válida o sin permisos. Revísala en Ajustes → Avanzado.';
 
   @override
   String get receiptScanErrorQuota =>
@@ -976,7 +993,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsUpdatesRowSub => 'Comprobar nuevas versiones en Android';
 
   @override
-  String get settingsUpdatesChannel => 'Canal estable · Build 10';
+  String get settingsUpdatesChannel => 'Canal estable · Build 11';
 
   @override
   String settingsUpdatesFound(String version, int build) {
@@ -1020,7 +1037,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get wizardAiSlide3Body =>
-      'Desactiva la IA o cambia de proveedor cuando quieras en Ajustes → PRO y revisa siempre cada dato extraído antes de guardar el movimiento.';
+      'Desactiva la IA o cambia de proveedor cuando quieras en Ajustes → Avanzado y revisa siempre cada dato extraído antes de guardar el movimiento.';
 
   @override
   String get wizardAiConfiguredLabel => 'Gemini configurado y listo';

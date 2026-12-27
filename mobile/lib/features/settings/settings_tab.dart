@@ -56,6 +56,9 @@ class _SettingsTabState extends State<SettingsTab>
     with WidgetsBindingObserver {
   DeviceSecurityCapabilities _securityCaps =
       DeviceSecurityCapabilities.unsupported;
+  late final TextEditingController _searchCtrl;
+  late final FocusNode _searchFocusNode;
+  String _searchQuery = '';
 
   AppSettingsController get settings => widget.settings;
   FinanceController get finance => widget.finance;
@@ -63,14 +66,67 @@ class _SettingsTabState extends State<SettingsTab>
   @override
   void initState() {
     super.initState();
+    _searchCtrl = TextEditingController();
+    _searchFocusNode = FocusNode()..addListener(_onSearchFocusChanged);
     WidgetsBinding.instance.addObserver(this);
     _refreshNativeStates();
   }
 
+  void _onSearchFocusChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _searchFocusNode
+      ..removeListener(_onSearchFocusChanged)
+      ..dispose();
+    _searchCtrl.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  bool _matchesQuery(List<String?> fields) {
+    final String q = normalizeSearchText(_searchQuery.trim());
+    if (q.isEmpty) return true;
+    for (final String? f in fields) {
+      if (f != null && f.isNotEmpty && normalizeSearchText(f).contains(q)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  List<Widget> _buildFilteredSection({
+    required String headerTitle,
+    required List<({List<String?> keywords, Widget Function(bool showDivider) builder})>
+        rows,
+  }) {
+    final bool headerMatches =
+        _searchQuery.trim().isNotEmpty && _matchesQuery(<String?>[headerTitle]);
+    final List<Widget Function(bool showDivider)> visible =
+        <Widget Function(bool showDivider)>[];
+    for (final ({
+          List<String?> keywords,
+          Widget Function(bool showDivider) builder
+        }) row in rows) {
+      if (headerMatches || _matchesQuery(row.keywords)) {
+        visible.add(row.builder);
+      }
+    }
+    if (visible.isEmpty) return const <Widget>[];
+    return <Widget>[
+      AppleSectionHeader(title: headerTitle),
+      AppleGroupedCard(
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: List<Widget>.generate(
+            visible.length,
+            (int i) => visible[i](i < visible.length - 1),
+          ),
+        ),
+      ),
+    ];
   }
 
   @override
@@ -546,7 +602,7 @@ class _SettingsTabState extends State<SettingsTab>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            EditorialEyebrow(l10n.settingsSectionPro),
+                            EditorialEyebrow(l10n.settingsSectionDataSync),
                             const SizedBox(height: 4),
                             Text(
                               l10n.settingsProServerRow,
@@ -698,7 +754,7 @@ class _SettingsTabState extends State<SettingsTab>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
+        HighlightedText(
           groupTitle,
           style: textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
@@ -767,7 +823,7 @@ class _SettingsTabState extends State<SettingsTab>
                                 ],
                               ),
                               const SizedBox(height: 8),
-                              Text(
+                              HighlightedText(
                                 _paletteName(l10n, preset.id),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -1344,22 +1400,25 @@ class _SettingsTabState extends State<SettingsTab>
     final TextTheme textTheme = Theme.of(context).textTheme;
     final bool isAndroid =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final bool searching = _searchQuery.trim().isNotEmpty;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 124),
-      children: <Widget>[
-        EditorialEyebrow(l10n.appName),
-        const SizedBox(height: 4),
-        Text(
-          l10n.settingsTitle,
-          style: textTheme.headlineMedium?.copyWith(
-            fontSize: 30,
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.9,
-          ),
-        ),
+    final String profileDisplayName =
+        settings.fullName.isNotEmpty ? settings.fullName : settings.displayName;
+    final String ocrSubtitle = defaultTargetPlatform == TargetPlatform.iOS
+        ? l10n.settingsOcrRowSubIos
+        : l10n.settingsOcrRowSubAndroid;
 
-        // Profilo
+    final List<Widget> sections = <Widget>[];
+
+    // 1. Profilo
+    if (_matchesQuery(<String?>[
+      l10n.settingsSectionProfile,
+      profileDisplayName,
+      settings.email,
+      l10n.settingsEditProfile,
+      l10n.avatarPickerTitle,
+    ])) {
+      sections.addAll(<Widget>[
         AppleSectionHeader(title: l10n.settingsSectionProfile),
         AppleGroupedCard(
           padding: EdgeInsets.zero,
@@ -1381,16 +1440,14 @@ class _SettingsTabState extends State<SettingsTab>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          settings.fullName.isNotEmpty
-                              ? settings.fullName
-                              : settings.displayName,
+                        HighlightedText(
+                          profileDisplayName,
                           style: textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         if (settings.email.isNotEmpty)
-                          Text(
+                          HighlightedText(
                             settings.email,
                             style: textTheme.bodySmall?.copyWith(
                               color: scheme.onSurfaceVariant,
@@ -1409,216 +1466,401 @@ class _SettingsTabState extends State<SettingsTab>
             ),
           ),
         ),
+      ]);
+    }
 
-        // Ciclo Stipendio & Finanze
-        AppleSectionHeader(title: l10n.settingsSectionFinance),
-        AppleGroupedCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: <Widget>[
-              AppleListRow(
-                icon: PixiiIcons.payday,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.settingsPaydayRow,
-                trailingText: l10n.settingsPaydayValue(settings.paydayDay),
-                onTap: () => _openPaydayDialog(context),
-                showDivider: true,
-              ),
-              AppleListRow(
-                icon: PixiiIcons.finance,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.settingsEstimatedIncomeRow,
-                trailingText:
-                    '${settings.estimatedMonthlyIncome.round()} ${settings.currencySymbol}',
-                onTap: () => _openEstimatedIncomeDialog(context),
-                showDivider: true,
-              ),
-              AppleListRow(
-                icon: PixiiIcons.wallet,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.settingsCurrencyRow,
-                trailingText: settings.currencySymbol,
-                onTap: () => _openCurrencySheet(context),
-                showDivider: true,
-              ),
-              AppleListRow(
-                icon: PixiiIcons.budgetGoal,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.budgetPageTitle,
-                trailingText: finance.categoryBudgets.isEmpty
-                    ? l10n.budgetNoLimitSet
-                    : '${finance.categoryBudgets.length}',
-                onTap: () {
-                  Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => BudgetLimitsScreen(
-                        settings: settings,
-                        finance: finance,
-                      ),
-                    ),
-                  );
-                },
-                showDivider: true,
-              ),
-              AppleListRow(
-                icon: PixiiIcons.tag,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.settingsCategoriesRow,
-                trailingText: '${finance.categories.length}',
-                onTap: () => showCategoryManagerSheet(
-                  context: context,
-                  finance: finance,
-                ),
-              ),
+    // 2. Finanze
+    sections.addAll(
+      _buildFilteredSection(
+        headerTitle: l10n.settingsSectionFinance,
+        rows: <({
+          List<String?> keywords,
+          Widget Function(bool showDivider) builder
+        })>[
+          (
+            keywords: <String?>[
+              l10n.settingsPaydayRow,
+              l10n.settingsPaydayValue(settings.paydayDay),
             ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.payday,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.settingsPaydayRow,
+              trailingText: l10n.settingsPaydayValue(settings.paydayDay),
+              onTap: () => _openPaydayDialog(context),
+              showDivider: div,
+            ),
           ),
-        ),
+          (
+            keywords: <String?>[
+              l10n.settingsEstimatedIncomeRow,
+              '${settings.estimatedMonthlyIncome.round()} ${settings.currencySymbol}',
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.finance,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.settingsEstimatedIncomeRow,
+              trailingText:
+                  '${settings.estimatedMonthlyIncome.round()} ${settings.currencySymbol}',
+              onTap: () => _openEstimatedIncomeDialog(context),
+              showDivider: div,
+            ),
+          ),
+          (
+            keywords: <String?>[
+              l10n.settingsCurrencyRow,
+              settings.currencySymbol,
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.wallet,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.settingsCurrencyRow,
+              trailingText: settings.currencySymbol,
+              onTap: () => _openCurrencySheet(context),
+              showDivider: div,
+            ),
+          ),
+          (
+            keywords: <String?>[
+              l10n.budgetPageTitle,
+              l10n.budgetNoLimitSet,
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.budgetGoal,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.budgetPageTitle,
+              trailingText: finance.categoryBudgets.isEmpty
+                  ? l10n.budgetNoLimitSet
+                  : '${finance.categoryBudgets.length}',
+              onTap: () {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => BudgetLimitsScreen(
+                      settings: settings,
+                      finance: finance,
+                    ),
+                  ),
+                );
+              },
+              showDivider: div,
+            ),
+          ),
+          (
+            keywords: <String?>[l10n.settingsCategoriesRow],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.tag,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.settingsCategoriesRow,
+              trailingText: '${finance.categories.length}',
+              onTap: () => showCategoryManagerSheet(
+                context: context,
+                finance: finance,
+              ),
+              showDivider: div,
+            ),
+          ),
+        ],
+      ),
+    );
 
-        // PRO (Server personale, Scansione scontrini AI e OCR nativo su dispositivo)
-        AppleSectionHeader(title: l10n.settingsSectionPro),
-        AppleGroupedCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: <Widget>[
-              AppleListRow(
-                icon: PixiiIcons.server,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.settingsProServerRow,
-                subtitle: l10n.settingsProServerRowSub,
-                trailingText: l10n.settingsCalendarSyncBadge,
-                onTap: () => _openProServerSheet(context),
-                showDivider: true,
+    // 3. Sincronizzazione dati (Account personale & Calendari del dispositivo)
+    sections.addAll(
+      _buildFilteredSection(
+        headerTitle: l10n.settingsSectionDataSync,
+        rows: <({
+          List<String?> keywords,
+          Widget Function(bool showDivider) builder
+        })>[
+          (
+            keywords: <String?>[
+              l10n.settingsProServerRow,
+              l10n.settingsProServerRowSub,
+              l10n.settingsCalendarSyncBadge,
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.server,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.settingsProServerRow,
+              subtitle: l10n.settingsProServerRowSub,
+              trailingText: l10n.settingsCalendarSyncBadge,
+              onTap: () => _openProServerSheet(context),
+              showDivider: div,
+            ),
+          ),
+          (
+            keywords: <String?>[
+              l10n.settingsCalendarSyncRow,
+              l10n.settingsCalendarSyncRowSub,
+              l10n.settingsSectionCalendar,
+              'iCloud',
+              'Google',
+              'Outlook',
+              'CalDAV',
+            ],
+            builder: (bool div) => AnimatedBuilder(
+              animation: DeviceCalendarStore.instance,
+              builder: (BuildContext _, Widget? _) {
+                final DeviceCalendarStore calStore =
+                    DeviceCalendarStore.instance;
+                final bool synced =
+                    calStore.hasPermission && settings.calendarSyncEnabled;
+                return AppleListRow(
+                  icon: PixiiIcons.calendar,
+                  iconColor: scheme.onSurface,
+                  useMonochromeIcon: true,
+                  title: l10n.settingsCalendarSyncRow,
+                  subtitle: l10n.settingsCalendarSyncRowSub,
+                  trailingText: synced
+                      ? l10n.settingsNotificationsOn
+                      : l10n.settingsNotificationsOff,
+                  onTap: () => _openCalendarSyncSheet(context),
+                  showDivider: div,
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+
+    // 4. Avanzate (subito dopo Sincronizzazione dati: prima Esporta/Importa, poi Scontrini AI & OCR)
+    sections.addAll(
+      _buildFilteredSection(
+        headerTitle: l10n.settingsSectionAdvanced,
+        rows: <({
+          List<String?> keywords,
+          Widget Function(bool showDivider) builder
+        })>[
+          (
+            keywords: <String?>[
+              l10n.exportRowTitle,
+              l10n.exportRowSub,
+              'CSV',
+              'Excel',
+              'xlsx',
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.exportFile,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.exportRowTitle,
+              subtitle: l10n.exportRowSub,
+              onTap: () => showDataExportSheet(
+                context: context,
+                settings: settings,
+                finance: finance,
               ),
-              AppleListRow(
-                icon: PixiiIcons.receiptScan,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.settingsProAiRow,
-                subtitle: l10n.settingsProAiRowSub,
-                trailingText: settings.isAiReceiptScanningReady
-                    ? l10n.settingsNotificationsOn
-                    : l10n.aiConfigureAction,
-                onTap: () => showAiReceiptsConfigSheet(
-                  context: context,
-                  settings: settings,
-                ),
-                showDivider: true,
+              showDivider: div,
+            ),
+          ),
+          (
+            keywords: <String?>[
+              l10n.importRowTitle,
+              l10n.importRowSub,
+              'CSV',
+              'Excel',
+              'xlsx',
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.importFile,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.importRowTitle,
+              subtitle: l10n.importRowSub,
+              onTap: () => _handleImportData(context),
+              showDivider: div,
+            ),
+          ),
+          (
+            keywords: <String?>[
+              l10n.settingsProAiRow,
+              l10n.settingsProAiRowSub,
+              'Gemini',
+              'Claude',
+              'ChatGPT',
+              'API Key',
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.receiptScan,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.settingsProAiRow,
+              subtitle: l10n.settingsProAiRowSub,
+              trailingText: settings.isAiReceiptScanningReady
+                  ? l10n.settingsNotificationsOn
+                  : l10n.aiConfigureAction,
+              onTap: () => showAiReceiptsConfigSheet(
+                context: context,
+                settings: settings,
               ),
-              AppleListRow(
-                icon: PixiiIcons.ocrScan,
+              showDivider: div,
+            ),
+          ),
+          (
+            keywords: <String?>[
+              l10n.settingsOcrRowTitle,
+              ocrSubtitle,
+              'OCR',
+              'scontrini',
+              'receipt',
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.ocrScan,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.settingsOcrRowTitle,
+              subtitle: ocrSubtitle,
+              trailing: Switch.adaptive(
+                value: settings.ocrReceiptEnabled,
+                onChanged: (bool v) {
+                  HapticFeedback.selectionClick();
+                  settings.setOcrReceiptEnabled(v);
+                },
+              ),
+              onTap: () =>
+                  settings.setOcrReceiptEnabled(!settings.ocrReceiptEnabled),
+              showDivider: div,
+            ),
+          ),
+          if (settings.ocrReceiptEnabled)
+            (
+              keywords: <String?>[
+                l10n.settingsOcrEnhanceTitle,
+                l10n.settingsOcrEnhanceSub,
+                'OCR',
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.imageEnhance,
                 iconColor: scheme.onSurface,
                 useMonochromeIcon: true,
-                title: l10n.settingsOcrRowTitle,
-                subtitle: defaultTargetPlatform == TargetPlatform.iOS
-                    ? l10n.settingsOcrRowSubIos
-                    : l10n.settingsOcrRowSubAndroid,
+                title: l10n.settingsOcrEnhanceTitle,
+                subtitle: l10n.settingsOcrEnhanceSub,
                 trailing: Switch.adaptive(
-                  value: settings.ocrReceiptEnabled,
+                  value: settings.ocrEnhanceImage,
                   onChanged: (bool v) {
                     HapticFeedback.selectionClick();
-                    settings.setOcrReceiptEnabled(v);
+                    settings.setOcrEnhanceImage(v);
                   },
                 ),
                 onTap: () =>
-                    settings.setOcrReceiptEnabled(!settings.ocrReceiptEnabled),
-                showDivider: settings.ocrReceiptEnabled,
+                    settings.setOcrEnhanceImage(!settings.ocrEnhanceImage),
+                showDivider: div,
               ),
-              if (settings.ocrReceiptEnabled)
-                AppleListRow(
-                  icon: PixiiIcons.imageEnhance,
-                  iconColor: scheme.onSurface,
-                  useMonochromeIcon: true,
-                  title: l10n.settingsOcrEnhanceTitle,
-                  subtitle: l10n.settingsOcrEnhanceSub,
-                  trailing: Switch.adaptive(
-                    value: settings.ocrEnhanceImage,
-                    onChanged: (bool v) {
-                      HapticFeedback.selectionClick();
-                      settings.setOcrEnhanceImage(v);
-                    },
-                  ),
-                  onTap: () =>
-                      settings.setOcrEnhanceImage(!settings.ocrEnhanceImage),
-                  showDivider: settings.isAiReceiptScanningReady,
-                ),
-              if (settings.ocrReceiptEnabled &&
-                  settings.isAiReceiptScanningReady)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        l10n.settingsReceiptEngineTitle,
-                        style: textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
+            ),
+          if (settings.ocrReceiptEnabled && settings.isAiReceiptScanningReady)
+            (
+              keywords: <String?>[
+                l10n.settingsReceiptEngineTitle,
+                l10n.settingsReceiptEngineOcr,
+                l10n.settingsReceiptEngineAi,
+              ],
+              builder: (bool div) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        HighlightedText(
+                          l10n.settingsReceiptEngineTitle,
+                          style: textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      AppleSegmentedControl<String>(
-                        values: const <String>['ocr', 'ai'],
-                        selected: settings.effectiveReceiptEngine,
-                        labelBuilder: (String id) => id == 'ai'
-                            ? l10n.settingsReceiptEngineAi
-                            : l10n.settingsReceiptEngineOcr,
-                        onChanged: settings.setPreferredReceiptEngine,
-                      ),
-                    ],
+                        const SizedBox(height: 10),
+                        AppleSegmentedControl<String>(
+                          values: const <String>['ocr', 'ai'],
+                          selected: settings.effectiveReceiptEngine,
+                          labelBuilder: (String id) => id == 'ai'
+                              ? l10n.settingsReceiptEngineAi
+                              : l10n.settingsReceiptEngineOcr,
+                          onChanged: settings.setPreferredReceiptEngine,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-            ],
-          ),
-        ),
-
-        // Calendario & Sincronizzazione Account nativa (EventKit / CalendarContract)
-        AppleSectionHeader(title: l10n.settingsSectionCalendar),
-        AnimatedBuilder(
-          animation: DeviceCalendarStore.instance,
-          builder: (BuildContext _, Widget? _) {
-            final DeviceCalendarStore calStore = DeviceCalendarStore.instance;
-            final bool synced =
-                calStore.hasPermission && settings.calendarSyncEnabled;
-            return AppleGroupedCard(
-              padding: EdgeInsets.zero,
-              child: AppleListRow(
-                icon: PixiiIcons.calendar,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.settingsCalendarSyncRow,
-                subtitle: l10n.settingsCalendarSyncRowSub,
-                trailingText: synced
-                    ? l10n.settingsNotificationsOn
-                    : l10n.settingsNotificationsOff,
-                onTap: () => _openCalendarSyncSheet(context),
+                  if (div)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 56),
+                      child: Divider(
+                        height: 0.6,
+                        thickness: 0.6,
+                        color: scheme.outlineVariant,
+                      ),
+                    ),
+                ],
               ),
-            );
-          },
-        ),
+            ),
+        ],
+      ),
+    );
 
-        // Lingua (.arb)
-        AppleSectionHeader(title: l10n.settingsSectionLanguage),
-        AppleGroupedCard(
-          padding: EdgeInsets.zero,
-          child: AppleListRow(
-            icon: PixiiIcons.globe,
-            iconColor: scheme.onSurface,
-            useMonochromeIcon: true,
-            title: l10n.settingsLanguageRow,
-            trailingText: _languageLabel(l10n, settings.localeCode),
-            onTap: () => _openLanguageSheet(context),
+    // 5. Lingua (.arb)
+    sections.addAll(
+      _buildFilteredSection(
+        headerTitle: l10n.settingsSectionLanguage,
+        rows: <({
+          List<String?> keywords,
+          Widget Function(bool showDivider) builder
+        })>[
+          (
+            keywords: <String?>[
+              l10n.settingsLanguageRow,
+              _languageLabel(l10n, settings.localeCode),
+              'Italiano',
+              'English',
+              'Español',
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.globe,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.settingsLanguageRow,
+              trailingText: _languageLabel(l10n, settings.localeCode),
+              onTap: () => _openLanguageSheet(context),
+              showDivider: div,
+            ),
           ),
-        ),
+        ],
+      ),
+    );
 
-        // Aspetto: slider Auto/Chiaro/Scuro con espansione animata leggera dei 18 temi
+    // 6. Aspetto (slider Auto/Chiaro/Scuro + espansione animata leggera dei 18 temi)
+    final List<String> allThemeNames = <String>[
+      for (final AppPalettePreset p in AppTheme.lightPresets)
+        _paletteName(l10n, p.id),
+      for (final AppPalettePreset p in AppTheme.darkPresets)
+        _paletteName(l10n, p.id),
+    ];
+    final bool matchedSpecificTheme = searching &&
+        _matchesQuery(<String?>[
+          l10n.settingsThemesLightGroup,
+          l10n.settingsThemesDarkGroup,
+          ...allThemeNames,
+        ]);
+    if (_matchesQuery(<String?>[
+      l10n.settingsSectionAppearance,
+      l10n.settingsThemeMode,
+      l10n.settingsThemeAuto,
+      l10n.settingsThemeLight,
+      l10n.settingsThemeDark,
+      l10n.settingsThemesLightGroup,
+      l10n.settingsThemesDarkGroup,
+      l10n.settingsThemesShowMore,
+      ...allThemeNames,
+    ])) {
+      sections.addAll(<Widget>[
         AppleSectionHeader(title: l10n.settingsSectionAppearance),
         _AppearanceThemesCard(
           settings: settings,
+          forceExpand: matchedSpecificTheme,
           buildPalettes: (BuildContext ctx) {
             final bool isDarkActive =
                 Theme.of(ctx).brightness == Brightness.dark;
@@ -1652,444 +1894,541 @@ class _SettingsTabState extends State<SettingsTab>
             );
           },
         ),
+      ]);
+    }
 
-        // Autorizzazioni (Notifiche, Fotocamera e Galleria con prompt nativi OS)
-        AppleSectionHeader(title: l10n.settingsSectionPermissions),
-        AppleGroupedCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: <Widget>[
-              AppleListRow(
-                icon: PixiiIcons.bell,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.settingsNotificationsRow,
-                trailingText: settings.notificationsEnabled
-                    ? l10n.settingsNotificationsOn
-                    : l10n.settingsNotificationsOff,
-                onTap: () {
-                  Navigator.of(context).push<bool>(
-                    MaterialPageRoute<bool>(
-                      builder: (_) => NotificationPermissionScreen(
-                        settings: settings,
-                        isModal: true,
-                      ),
+    // 7. Autorizzazioni (Notifiche, Fotocamera, Galleria, Calendario)
+    sections.addAll(
+      _buildFilteredSection(
+        headerTitle: l10n.settingsSectionPermissions,
+        rows: <({
+          List<String?> keywords,
+          Widget Function(bool showDivider) builder
+        })>[
+          (
+            keywords: <String?>[
+              l10n.settingsNotificationsRow,
+              settings.notificationsEnabled
+                  ? l10n.settingsNotificationsOn
+                  : l10n.settingsNotificationsOff,
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.bell,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.settingsNotificationsRow,
+              trailingText: settings.notificationsEnabled
+                  ? l10n.settingsNotificationsOn
+                  : l10n.settingsNotificationsOff,
+              onTap: () {
+                Navigator.of(context).push<bool>(
+                  MaterialPageRoute<bool>(
+                    builder: (_) => NotificationPermissionScreen(
+                      settings: settings,
+                      isModal: true,
                     ),
-                  );
-                },
-                showDivider: true,
-              ),
-              AppleListRow(
-                icon: PixiiIcons.camera,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
+                  ),
+                );
+              },
+              showDivider: div,
+            ),
+          ),
+          (
+            keywords: <String?>[l10n.settingsCameraRow],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.camera,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.settingsCameraRow,
+              trailingText: settings.cameraPermissionGranted
+                  ? l10n.settingsNotificationsOn
+                  : l10n.settingsNotificationsOff,
+              onTap: () => _openPermissionManageSheet(
+                context: context,
                 title: l10n.settingsCameraRow,
-                trailingText: settings.cameraPermissionGranted
-                    ? l10n.settingsNotificationsOn
-                    : l10n.settingsNotificationsOff,
-                onTap: () => _openPermissionManageSheet(
-                  context: context,
-                  title: l10n.settingsCameraRow,
-                  icon: PixiiIcons.camera,
-                  isEnabled: settings.cameraPermissionGranted,
-                  onEnable: () async {
-                    final bool granted =
-                        await NativePermissionsService.requestCameraPermission();
-                    await settings.saveCameraPermission(granted: granted);
-                    if (!granted) {
-                      await NativePermissionsService.openAppSettings();
-                    }
-                    if (context.mounted) {
-                      showAppToast(
-                        context,
-                        granted
-                            ? l10n.permissionCameraGrantedToast
-                            : l10n.permissionCameraDeniedToast,
-                        icon: PixiiIcons.camera,
-                      );
-                    }
-                  },
-                ),
-                showDivider: true,
-              ),
-              AppleListRow(
-                icon: PixiiIcons.gallery,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.settingsGalleryRow,
-                trailingText: settings.galleryPermissionGranted
-                    ? l10n.settingsNotificationsOn
-                    : l10n.settingsNotificationsOff,
-                onTap: () => _openPermissionManageSheet(
-                  context: context,
-                  title: l10n.settingsGalleryRow,
-                  icon: PixiiIcons.gallery,
-                  isEnabled: settings.galleryPermissionGranted,
-                  onEnable: () async {
-                    final bool granted =
-                        await NativePermissionsService.requestGalleryPermission();
-                    await settings.saveGalleryPermission(granted: granted);
-                    if (!granted) {
-                      await NativePermissionsService.openAppSettings();
-                    }
-                    if (context.mounted) {
-                      showAppToast(
-                        context,
-                        granted
-                            ? l10n.permissionGalleryGrantedToast
-                            : l10n.permissionGalleryDeniedToast,
-                        icon: PixiiIcons.gallery,
-                      );
-                    }
-                  },
-                ),
-                showDivider: true,
-              ),
-              AnimatedBuilder(
-                animation: DeviceCalendarStore.instance,
-                builder: (BuildContext _, Widget? _) {
-                  final bool calGranted =
-                      DeviceCalendarStore.instance.hasPermission;
-                  return AppleListRow(
-                    icon: PixiiIcons.calendar,
-                    iconColor: scheme.onSurface,
-                    useMonochromeIcon: true,
-                    title: l10n.settingsSectionCalendar,
-                    trailingText: calGranted
-                        ? l10n.settingsNotificationsOn
-                        : l10n.settingsNotificationsOff,
-                    onTap: () => _openPermissionManageSheet(
-                      context: context,
-                      title: l10n.settingsSectionCalendar,
-                      icon: PixiiIcons.calendar,
-                      isEnabled: calGranted,
-                      onEnable: () async {
-                        final bool granted =
-                            await NativeCalendarService.requestPermission();
-                        if (granted) {
-                          await DeviceCalendarStore.instance.refresh(
-                            syncEnabled: settings.calendarSyncEnabled,
-                            selectedCalendarIds: settings.selectedCalendarIds,
-                          );
-                        } else {
-                          await NativePermissionsService.openAppSettings();
-                        }
-                      },
-                    ),
-                  );
+                icon: PixiiIcons.camera,
+                isEnabled: settings.cameraPermissionGranted,
+                onEnable: () async {
+                  final bool granted =
+                      await NativePermissionsService.requestCameraPermission();
+                  await settings.saveCameraPermission(granted: granted);
+                  if (!granted) {
+                    await NativePermissionsService.openAppSettings();
+                  }
+                  if (context.mounted) {
+                    showAppToast(
+                      context,
+                      granted
+                          ? l10n.permissionCameraGrantedToast
+                          : l10n.permissionCameraDeniedToast,
+                      icon: PixiiIcons.camera,
+                    );
+                  }
                 },
               ),
-            ],
+              showDivider: div,
+            ),
           ),
-        ),
-
-        // Sicurezza (PIN 4/6 cifre, Tempo richiesta, Face ID / Touch ID / Biometria, Scuoti)
-        AppleSectionHeader(title: l10n.securitySectionTitle),
-        AppleGroupedCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: <Widget>[
-              AppleListRow(
-                icon: settings.hasPasscode
-                    ? PixiiIcons.lockShield
-                    : PixiiIcons.lock,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.securityPasscodeRow,
-                trailingText: settings.hasPasscode
-                    ? l10n.securityPinDigitsOption(settings.passcodeLength)
-                    : l10n.settingsNotificationsOff,
-                onTap: () => _openPasscodeOptionsSheet(context),
-                showDivider: true,
-              ),
-              if (settings.hasPasscode)
-                AppleListRow(
-                  icon: PixiiIcons.clock,
-                  iconColor: scheme.onSurface,
-                  useMonochromeIcon: true,
-                  title: l10n.securityTimeoutRow,
-                  trailingText: formatPasscodeTimeoutLabel(
-                    l10n,
-                    settings.passcodeTimeoutSeconds,
-                  ),
-                  onTap: () async {
-                    final int? picked = await showPasscodeTimeoutSheet(
-                      context: context,
-                      currentSeconds: settings.passcodeTimeoutSeconds,
+          (
+            keywords: <String?>[l10n.settingsGalleryRow],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.gallery,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.settingsGalleryRow,
+              trailingText: settings.galleryPermissionGranted
+                  ? l10n.settingsNotificationsOn
+                  : l10n.settingsNotificationsOff,
+              onTap: () => _openPermissionManageSheet(
+                context: context,
+                title: l10n.settingsGalleryRow,
+                icon: PixiiIcons.gallery,
+                isEnabled: settings.galleryPermissionGranted,
+                onEnable: () async {
+                  final bool granted =
+                      await NativePermissionsService.requestGalleryPermission();
+                  await settings.saveGalleryPermission(granted: granted);
+                  if (!granted) {
+                    await NativePermissionsService.openAppSettings();
+                  }
+                  if (context.mounted) {
+                    showAppToast(
+                      context,
+                      granted
+                          ? l10n.permissionGalleryGrantedToast
+                          : l10n.permissionGalleryDeniedToast,
+                      icon: PixiiIcons.gallery,
                     );
-                    if (picked != null) {
-                      await settings.setPasscodeTimeoutSeconds(picked);
-                    }
-                  },
-                  showDivider: true,
-                ),
-              if (_securityCaps.biometricsSupported ||
-                  _securityCaps.biometricsAvailable)
-                AppleListRow(
-                  icon: PixiiIcons.biometric,
-                  leadingIcon: BiometricIcon(
-                    biometryType: _securityCaps.biometryType,
-                    size: 19,
-                    color: scheme.onSurface,
-                  ),
-                  iconColor: scheme.onSurface,
-                  useMonochromeIcon: true,
-                  title: _biometricLabel(l10n),
-                  subtitle: l10n.securityBiometricSub,
-                  trailing: Switch.adaptive(
-                    value: settings.biometricsEnabled,
-                    onChanged: (bool v) {
-                      HapticFeedback.selectionClick();
-                      _toggleBiometrics(context, v);
-                    },
-                  ),
-                  onTap: () =>
-                      _toggleBiometrics(context, !settings.biometricsEnabled),
-                  showDivider: true,
-                ),
-              if (_securityCaps.shakeSupported)
-                AppleListRow(
-                  icon: PixiiIcons.eyeSlash,
-                  iconColor: scheme.onSurface,
-                  useMonochromeIcon: true,
-                  title: l10n.securityShakeToHideRow,
-                  subtitle: l10n.securityShakeToHideSub,
-                  trailing: Switch.adaptive(
-                    value: settings.shakeToHideEnabled,
-                    onChanged: (bool v) {
-                      HapticFeedback.selectionClick();
-                      settings.setShakeToHideEnabled(v);
-                    },
-                  ),
-                  onTap: () => settings
-                      .setShakeToHideEnabled(!settings.shakeToHideEnabled),
-                  showDivider: true,
-                ),
-              AppleListRow(
-                icon: settings.amountsHidden
-                    ? PixiiIcons.eyeSlash
-                    : PixiiIcons.eye,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.securityHideAmountsRow,
-                subtitle: l10n.securityHideAmountsSub,
-                trailing: Switch.adaptive(
-                  value: settings.amountsHidden,
-                  onChanged: (bool v) {
-                    HapticFeedback.selectionClick();
-                    settings.setAmountsHidden(v);
-                  },
-                ),
-                onTap: settings.toggleAmountsHidden,
+                  }
+                },
               ),
-            ],
+              showDivider: div,
+            ),
           ),
-        ),
-
-        // Avanzate (Export/Import CSV & Excel, Aggiornamenti solo su Android Standalone + Modalità Debug)
-        AppleSectionHeader(title: l10n.settingsSectionAdvanced),
-        AppleGroupedCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: <Widget>[
-              AppleListRow(
-                icon: PixiiIcons.exportFile,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.exportRowTitle,
-                subtitle: l10n.exportRowSub,
-                onTap: () => showDataExportSheet(
-                  context: context,
-                  settings: settings,
-                  finance: finance,
-                ),
-                showDivider: true,
-              ),
-              AppleListRow(
-                icon: PixiiIcons.importFile,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.importRowTitle,
-                subtitle: l10n.importRowSub,
-                onTap: () => _handleImportData(context),
-                showDivider: true,
-              ),
-              if (settings.showStandaloneAndroidUpdates)
-                AppleListRow(
-                  icon: PixiiIcons.download,
+          (
+            keywords: <String?>[l10n.settingsSectionCalendar],
+            builder: (bool div) => AnimatedBuilder(
+              animation: DeviceCalendarStore.instance,
+              builder: (BuildContext _, Widget? _) {
+                final bool calGranted =
+                    DeviceCalendarStore.instance.hasPermission;
+                return AppleListRow(
+                  icon: PixiiIcons.calendar,
                   iconColor: scheme.onSurface,
                   useMonochromeIcon: true,
-                  title: l10n.settingsUpdatesRow,
-                  subtitle: l10n.settingsUpdatesRowSub,
-                  trailingText: l10n.appVersionTag,
-                  onTap: () => _openAndroidUpdatesSheet(context),
-                  showDivider: true,
-                ),
-              AppleListRow(
-                icon: PixiiIcons.info,
-                iconColor: scheme.onSurface,
-                useMonochromeIcon: true,
-                title: l10n.settingsDebugMode,
-                subtitle: l10n.settingsDebugModeSub,
-                trailing: Switch.adaptive(
-                  value: settings.debugMode,
-                  onChanged: (bool v) {
-                    HapticFeedback.selectionClick();
-                    settings.setDebugMode(v);
-                  },
-                ),
-                onTap: () => settings.setDebugMode(!settings.debugMode),
-              ),
-            ],
-          ),
-        ),
-
-        // Strumenti di test visibili SOLO quando Modalità Debug è attiva
-        if (settings.debugMode) ...<Widget>[
-          AppleSectionHeader(title: l10n.settingsSectionDebug),
-          AppleGroupedCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: <Widget>[
-                AnimatedBuilder(
-                  animation: AppLogger.instance,
-                  builder: (BuildContext ctx, Widget? _) {
-                    return AppleListRow(
-                      icon: PixiiIcons.license,
-                      iconColor: scheme.onSurface,
-                      useMonochromeIcon: true,
-                      title: l10n.debugLogsTitle,
-                      subtitle: l10n.debugLogsSub,
-                      trailingText: '${AppLogger.instance.count}',
-                      showDivider: true,
-                      onTap: () {
-                        Navigator.of(context).push<void>(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const DebugLogsScreen(),
-                          ),
+                  title: l10n.settingsSectionCalendar,
+                  trailingText: calGranted
+                      ? l10n.settingsNotificationsOn
+                      : l10n.settingsNotificationsOff,
+                  onTap: () => _openPermissionManageSheet(
+                    context: context,
+                    title: l10n.settingsSectionCalendar,
+                    icon: PixiiIcons.calendar,
+                    isEnabled: calGranted,
+                    onEnable: () async {
+                      final bool granted =
+                          await NativeCalendarService.requestPermission();
+                      if (granted) {
+                        await DeviceCalendarStore.instance.refresh(
+                          syncEnabled: settings.calendarSyncEnabled,
+                          selectedCalendarIds: settings.selectedCalendarIds,
                         );
-                      },
-                    );
-                  },
-                ),
-                if (isAndroid)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          l10n.debugDistributionTitle,
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.debugDistributionSub,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        AppleSegmentedControl<AndroidDistributionChannel>(
-                          values: const <AndroidDistributionChannel>[
-                            AndroidDistributionChannel.standalone,
-                            AndroidDistributionChannel.playstore,
-                          ],
-                          selected: settings.effectiveAndroidDistribution,
-                          labelBuilder: (AndroidDistributionChannel c) =>
-                              c == AndroidDistributionChannel.standalone
-                                  ? 'Standalone'
-                                  : 'Play Store',
-                          onChanged: (AndroidDistributionChannel c) {
-                            settings.setDebugAndroidDistribution(c);
-                            AppLogger.instance.info(
-                              'UPDATES',
-                              'Debug Android distribution switched to ${c.name}',
-                            );
-                          },
-                        ),
-                      ],
-                    ),
+                      } else {
+                        await NativePermissionsService.openAppSettings();
+                      }
+                    },
                   ),
-                if (isAndroid)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 16),
-                    child: Divider(
-                      height: 0.6,
-                      thickness: 0.6,
-                      color: scheme.outlineVariant,
-                    ),
-                  ),
-                AppleListRow(
-                  icon: PixiiIcons.download,
-                  iconColor: scheme.onSurface,
-                  useMonochromeIcon: true,
-                  title: l10n.debugTestUpdatePrompt,
-                  subtitle: l10n.debugTestUpdatePromptSub,
-                  showDivider: true,
-                  onTap: () =>
-                      UpdateCheckService.showUpdatePrompt(context, settings),
-                ),
-                AppleListRow(
-                  icon: PixiiIcons.sparkles,
-                  iconColor: AppTheme.incomeColor(scheme.brightness),
-                  title: l10n.settingsDebugSeedData,
-                  subtitle: l10n.settingsDebugSeedDataSub,
-                  showDivider: true,
-                  onTap: () async {
-                    await finance.seedDebugSampleData(
-                      paydayDay: settings.paydayDay,
-                      estimatedIncome: settings.estimatedMonthlyIncome,
-                    );
-                    if (context.mounted) {
-                      showAppToast(context, l10n.settingsDebugSeedDone);
-                    }
-                  },
-                ),
-                AppleListRow(
-                  icon: PixiiIcons.delete,
-                  iconColor: AppTheme.expenseColor(scheme.brightness),
-                  title: l10n.settingsDebugClearData,
-                  subtitle: l10n.settingsDebugClearDataSub,
-                  showDivider: true,
-                  onTap: () async {
-                    await finance.clearAllTransactionsAndEvents();
-                    if (context.mounted) {
-                      showAppToast(context, l10n.settingsDebugClearDone);
-                    }
-                  },
-                ),
-                AppleListRow(
-                  icon: PixiiIcons.tag,
-                  iconColor: scheme.primary,
-                  title: l10n.settingsDebugResetCategories,
-                  subtitle: l10n.settingsDebugResetCategoriesSub,
-                  showDivider: true,
-                  onTap: () async {
-                    await finance.resetCategoriesToDefaults();
-                    if (context.mounted) {
-                      showAppToast(
-                        context,
-                        l10n.settingsDebugResetCategoriesDone,
-                      );
-                    }
-                  },
-                ),
-                AppleListRow(
-                  icon: PixiiIcons.repeat,
-                  iconColor: const Color(0xFFAF52DE),
-                  title: l10n.settingsRestartWizard,
-                  subtitle: l10n.settingsRestartWizardSub,
-                  onTap: settings.restartOnboarding,
-                ),
-              ],
+                  showDivider: div,
+                );
+              },
             ),
           ),
         ],
+      ),
+    );
 
-        // Info (Nome app, versione, autore e licenza della repository)
+    // 8. Sicurezza (PIN 4/6 cifre, Tempo richiesta, Face ID / Touch ID / Biometria, Scuoti)
+    sections.addAll(
+      _buildFilteredSection(
+        headerTitle: l10n.securitySectionTitle,
+        rows: <({
+          List<String?> keywords,
+          Widget Function(bool showDivider) builder
+        })>[
+          (
+            keywords: <String?>[
+              l10n.securityPasscodeRow,
+              'PIN',
+              if (settings.hasPasscode)
+                l10n.securityPinDigitsOption(settings.passcodeLength),
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: settings.hasPasscode
+                  ? PixiiIcons.lockShield
+                  : PixiiIcons.lock,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.securityPasscodeRow,
+              trailingText: settings.hasPasscode
+                  ? l10n.securityPinDigitsOption(settings.passcodeLength)
+                  : l10n.settingsNotificationsOff,
+              onTap: () => _openPasscodeOptionsSheet(context),
+              showDivider: div,
+            ),
+          ),
+          if (settings.hasPasscode)
+            (
+              keywords: <String?>[
+                l10n.securityTimeoutRow,
+                formatPasscodeTimeoutLabel(
+                  l10n,
+                  settings.passcodeTimeoutSeconds,
+                ),
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.clock,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.securityTimeoutRow,
+                trailingText: formatPasscodeTimeoutLabel(
+                  l10n,
+                  settings.passcodeTimeoutSeconds,
+                ),
+                onTap: () async {
+                  final int? picked = await showPasscodeTimeoutSheet(
+                    context: context,
+                    currentSeconds: settings.passcodeTimeoutSeconds,
+                  );
+                  if (picked != null) {
+                    await settings.setPasscodeTimeoutSeconds(picked);
+                  }
+                },
+                showDivider: div,
+              ),
+            ),
+          if (_securityCaps.biometricsSupported ||
+              _securityCaps.biometricsAvailable)
+            (
+              keywords: <String?>[
+                _biometricLabel(l10n),
+                l10n.securityBiometricSub,
+                'Face ID',
+                'Touch ID',
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.biometric,
+                leadingIcon: BiometricIcon(
+                  biometryType: _securityCaps.biometryType,
+                  size: 19,
+                  color: scheme.onSurface,
+                ),
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: _biometricLabel(l10n),
+                subtitle: l10n.securityBiometricSub,
+                trailing: Switch.adaptive(
+                  value: settings.biometricsEnabled,
+                  onChanged: (bool v) {
+                    HapticFeedback.selectionClick();
+                    _toggleBiometrics(context, v);
+                  },
+                ),
+                onTap: () =>
+                    _toggleBiometrics(context, !settings.biometricsEnabled),
+                showDivider: div,
+              ),
+            ),
+          if (_securityCaps.shakeSupported)
+            (
+              keywords: <String?>[
+                l10n.securityShakeToHideRow,
+                l10n.securityShakeToHideSub,
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.eyeSlash,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.securityShakeToHideRow,
+                subtitle: l10n.securityShakeToHideSub,
+                trailing: Switch.adaptive(
+                  value: settings.shakeToHideEnabled,
+                  onChanged: (bool v) {
+                    HapticFeedback.selectionClick();
+                    settings.setShakeToHideEnabled(v);
+                  },
+                ),
+                onTap: () => settings
+                    .setShakeToHideEnabled(!settings.shakeToHideEnabled),
+                showDivider: div,
+              ),
+            ),
+          (
+            keywords: <String?>[
+              l10n.securityHideAmountsRow,
+              l10n.securityHideAmountsSub,
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: settings.amountsHidden
+                  ? PixiiIcons.eyeSlash
+                  : PixiiIcons.eye,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.securityHideAmountsRow,
+              subtitle: l10n.securityHideAmountsSub,
+              trailing: Switch.adaptive(
+                value: settings.amountsHidden,
+                onChanged: (bool v) {
+                  HapticFeedback.selectionClick();
+                  settings.setAmountsHidden(v);
+                },
+              ),
+              onTap: settings.toggleAmountsHidden,
+              showDivider: div,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    // 9. Aggiornamenti (sezione dedicata, solo su Android Standalone)
+    if (settings.showStandaloneAndroidUpdates) {
+      sections.addAll(
+        _buildFilteredSection(
+          headerTitle: l10n.settingsUpdatesSection,
+          rows: <({
+            List<String?> keywords,
+            Widget Function(bool showDivider) builder
+          })>[
+            (
+              keywords: <String?>[
+                l10n.settingsUpdatesRow,
+                l10n.settingsUpdatesRowSub,
+                l10n.appVersionTag,
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.download,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.settingsUpdatesRow,
+                subtitle: l10n.settingsUpdatesRowSub,
+                trailingText: l10n.appVersionTag,
+                onTap: () => _openAndroidUpdatesSheet(context),
+                showDivider: div,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // 10. Strumenti Debug (visibili SOLO quando Modalità Debug è attiva tramite long-press sull'icona in Info)
+    if (settings.debugMode) {
+      sections.addAll(
+        _buildFilteredSection(
+          headerTitle: l10n.settingsSectionDebug,
+          rows: <({
+            List<String?> keywords,
+            Widget Function(bool showDivider) builder
+          })>[
+            (
+              keywords: <String?>[
+                l10n.debugLogsTitle,
+                l10n.debugLogsSub,
+              ],
+              builder: (bool div) => AnimatedBuilder(
+                animation: AppLogger.instance,
+                builder: (BuildContext ctx, Widget? _) {
+                  return AppleListRow(
+                    icon: PixiiIcons.license,
+                    iconColor: scheme.onSurface,
+                    useMonochromeIcon: true,
+                    title: l10n.debugLogsTitle,
+                    subtitle: l10n.debugLogsSub,
+                    trailingText: '${AppLogger.instance.count}',
+                    showDivider: div,
+                    onTap: () {
+                      Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const DebugLogsScreen(),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+            if (isAndroid)
+              (
+                keywords: <String?>[
+                  l10n.debugDistributionTitle,
+                  l10n.debugDistributionSub,
+                  'Standalone',
+                  'Play Store',
+                ],
+                builder: (bool div) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          HighlightedText(
+                            l10n.debugDistributionTitle,
+                            style: textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          HighlightedText(
+                            l10n.debugDistributionSub,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          AppleSegmentedControl<AndroidDistributionChannel>(
+                            values: const <AndroidDistributionChannel>[
+                              AndroidDistributionChannel.standalone,
+                              AndroidDistributionChannel.playstore,
+                            ],
+                            selected: settings.effectiveAndroidDistribution,
+                            labelBuilder: (AndroidDistributionChannel c) =>
+                                c == AndroidDistributionChannel.standalone
+                                    ? 'Standalone'
+                                    : 'Play Store',
+                            onChanged: (AndroidDistributionChannel c) {
+                              settings.setDebugAndroidDistribution(c);
+                              AppLogger.instance.info(
+                                'UPDATES',
+                                'Debug Android distribution switched to ${c.name}',
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (div)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16),
+                        child: Divider(
+                          height: 0.6,
+                          thickness: 0.6,
+                          color: scheme.outlineVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            (
+              keywords: <String?>[
+                l10n.debugTestUpdatePrompt,
+                l10n.debugTestUpdatePromptSub,
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.download,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.debugTestUpdatePrompt,
+                subtitle: l10n.debugTestUpdatePromptSub,
+                showDivider: div,
+                onTap: () =>
+                    UpdateCheckService.showUpdatePrompt(context, settings),
+              ),
+            ),
+            (
+              keywords: <String?>[
+                l10n.settingsDebugSeedData,
+                l10n.settingsDebugSeedDataSub,
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.sparkles,
+                iconColor: AppTheme.incomeColor(scheme.brightness),
+                title: l10n.settingsDebugSeedData,
+                subtitle: l10n.settingsDebugSeedDataSub,
+                showDivider: div,
+                onTap: () async {
+                  await finance.seedDebugSampleData(
+                    paydayDay: settings.paydayDay,
+                    estimatedIncome: settings.estimatedMonthlyIncome,
+                  );
+                  if (context.mounted) {
+                    showAppToast(context, l10n.settingsDebugSeedDone);
+                  }
+                },
+              ),
+            ),
+            (
+              keywords: <String?>[
+                l10n.settingsDebugClearData,
+                l10n.settingsDebugClearDataSub,
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.delete,
+                iconColor: AppTheme.expenseColor(scheme.brightness),
+                title: l10n.settingsDebugClearData,
+                subtitle: l10n.settingsDebugClearDataSub,
+                showDivider: div,
+                onTap: () async {
+                  await finance.clearAllTransactionsAndEvents();
+                  if (context.mounted) {
+                    showAppToast(context, l10n.settingsDebugClearDone);
+                  }
+                },
+              ),
+            ),
+            (
+              keywords: <String?>[
+                l10n.settingsDebugResetCategories,
+                l10n.settingsDebugResetCategoriesSub,
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.tag,
+                iconColor: scheme.primary,
+                title: l10n.settingsDebugResetCategories,
+                subtitle: l10n.settingsDebugResetCategoriesSub,
+                showDivider: div,
+                onTap: () async {
+                  await finance.resetCategoriesToDefaults();
+                  if (context.mounted) {
+                    showAppToast(
+                      context,
+                      l10n.settingsDebugResetCategoriesDone,
+                    );
+                  }
+                },
+              ),
+            ),
+            (
+              keywords: <String?>[
+                l10n.settingsRestartWizard,
+                l10n.settingsRestartWizardSub,
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.repeat,
+                iconColor: const Color(0xFFAF52DE),
+                title: l10n.settingsRestartWizard,
+                subtitle: l10n.settingsRestartWizardSub,
+                showDivider: div,
+                onTap: settings.restartOnboarding,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // 11. Info (Nome app, versione, autore, licenza — long-press sull'icona attiva/disattiva Debug Mode)
+    if (_matchesQuery(<String?>[
+      l10n.settingsSectionInfo,
+      l10n.appName,
+      l10n.settingsVersionInfo,
+      l10n.settingsAuthorRow,
+      'Shining126 - Luis Stefano Pislaru',
+      l10n.settingsLicenseRow,
+      'Apache 2.0',
+    ])) {
+      sections.addAll(<Widget>[
         AppleSectionHeader(title: l10n.settingsSectionInfo),
         AppleGroupedCard(
           padding: EdgeInsets.zero,
@@ -2099,19 +2438,38 @@ class _SettingsTabState extends State<SettingsTab>
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: <Widget>[
-                    const DiamondAevumLogo(size: 46, showSurfaceTile: true),
+                    GestureDetector(
+                      onLongPress: () async {
+                        HapticFeedback.heavyImpact();
+                        final bool next = !settings.debugMode;
+                        await settings.setDebugMode(next);
+                        if (context.mounted) {
+                          showAppToast(
+                            context,
+                            next
+                                ? l10n.settingsDebugEnabledToast
+                                : l10n.settingsDebugDisabledToast,
+                            icon: PixiiIcons.info,
+                          );
+                        }
+                      },
+                      child: const DiamondAevumLogo(
+                        size: 46,
+                        showSurfaceTile: true,
+                      ),
+                    ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
+                          HighlightedText(
                             l10n.appName,
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          Text(
+                          HighlightedText(
                             l10n.settingsVersionInfo,
                             style: textTheme.bodySmall?.copyWith(
                               color: scheme.onSurfaceVariant,
@@ -2149,7 +2507,185 @@ class _SettingsTabState extends State<SettingsTab>
             ],
           ),
         ),
-      ],
+      ]);
+    }
+
+    return SearchHighlightScope(
+      query: _searchQuery,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 124),
+        children: <Widget>[
+          EditorialEyebrow(l10n.appName),
+          const SizedBox(height: 4),
+          Text(
+            l10n.settingsTitle,
+            style: textTheme.headlineMedium?.copyWith(
+              fontSize: 30,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.9,
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Barra di ricerca a capsula flottante coerente con il design di Diamond-Aevum
+          GestureDetector(
+            onTap: () => _searchFocusNode.requestFocus(),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              height: 46,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: _searchFocusNode.hasFocus || searching
+                      ? scheme.onSurface.withValues(alpha: 0.28)
+                      : scheme.outlineVariant,
+                  width: _searchFocusNode.hasFocus || searching ? 1.1 : 0.8,
+                ),
+                boxShadow: scheme.brightness == Brightness.dark
+                    ? null
+                    : <BoxShadow>[
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 18,
+                          offset: const Offset(0, 5),
+                        ),
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.02),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+              ),
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    PixiiIcons.search,
+                    size: 17,
+                    color: _searchFocusNode.hasFocus || searching
+                        ? scheme.onSurface
+                        : scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        inputDecorationTheme: const InputDecorationTheme(
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                        ),
+                      ),
+                      child: TextField(
+                        controller: _searchCtrl,
+                        focusNode: _searchFocusNode,
+                        textInputAction: TextInputAction.search,
+                        cursorColor: scheme.primary,
+                        onChanged: (String value) {
+                          setState(() => _searchQuery = value);
+                        },
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: -0.15,
+                          color: scheme.onSurface,
+                        ),
+                        decoration: InputDecoration(
+                          isCollapsed: true,
+                          filled: false,
+                          fillColor: Colors.transparent,
+                          hoverColor: Colors.transparent,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                          hintText: l10n.settingsSearchHint,
+                          hintStyle: TextStyle(
+                            color:
+                                scheme.onSurfaceVariant.withValues(alpha: 0.8),
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: -0.15,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 160),
+                    transitionBuilder: (Widget child, Animation<double> anim) =>
+                        ScaleTransition(
+                      scale: anim,
+                      child: FadeTransition(opacity: anim, child: child),
+                    ),
+                    child: searching
+                        ? GestureDetector(
+                            key: const ValueKey<String>('search-clear'),
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              _searchCtrl.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                            child: Container(
+                              width: 22,
+                              height: 22,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: scheme.surfaceContainerHigh,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                PixiiIcons.close,
+                                size: 12,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(
+                            key: ValueKey<String>('search-empty'),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          if (sections.isEmpty && searching) ...<Widget>[
+            const SizedBox(height: 22),
+            AppleGroupedCard(
+              tintSoft: true,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+              child: Column(
+                children: <Widget>[
+                  Icon(
+                    PixiiIcons.search,
+                    size: 26,
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.settingsSearchEmpty(_searchQuery.trim()),
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else
+            ...sections,
+        ],
+      ),
     );
   }
 }
@@ -2163,10 +2699,12 @@ class _AppearanceThemesCard extends StatefulWidget {
   const _AppearanceThemesCard({
     required this.settings,
     required this.buildPalettes,
+    this.forceExpand = false,
   });
 
   final AppSettingsController settings;
   final WidgetBuilder buildPalettes;
+  final bool forceExpand;
 
   @override
   State<_AppearanceThemesCard> createState() => _AppearanceThemesCardState();
@@ -2185,6 +2723,7 @@ class _AppearanceThemesCardState extends State<_AppearanceThemesCard> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool isExpanded = _expanded || widget.forceExpand;
 
     return AppleGroupedCard(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
@@ -2214,7 +2753,7 @@ class _AppearanceThemesCardState extends State<_AppearanceThemesCard> {
               ),
             );
           },
-          child: !_expanded
+          child: !isExpanded
               ? Column(
                   key: const ValueKey<String>('themes-slider-collapsed'),
                   mainAxisSize: MainAxisSize.min,
@@ -2250,7 +2789,7 @@ class _AppearanceThemesCardState extends State<_AppearanceThemesCard> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            Text(
+                            HighlightedText(
                               l10n.settingsThemesShowMore,
                               style: const TextStyle(
                                 fontSize: 13,
@@ -2271,35 +2810,37 @@ class _AppearanceThemesCardState extends State<_AppearanceThemesCard> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     widget.buildPalettes(context),
-                    const SizedBox(height: 10),
-                    Center(
-                      child: TextButton(
-                        onPressed: () => _toggle(false),
-                        style: TextButton.styleFrom(
-                          foregroundColor: scheme.onSurfaceVariant,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              l10n.settingsThemesShowLess,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
+                    if (!widget.forceExpand) ...<Widget>[
+                      const SizedBox(height: 10),
+                      Center(
+                        child: TextButton(
+                          onPressed: () => _toggle(false),
+                          style: TextButton.styleFrom(
+                            foregroundColor: scheme.onSurfaceVariant,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
                             ),
-                            const SizedBox(width: 5),
-                            Icon(PixiiIcons.chevronUp, size: 14),
-                          ],
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(
+                                l10n.settingsThemesShowLess,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              Icon(PixiiIcons.chevronUp, size: 14),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
         ),

@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.2.0'**
+  /// **'v0.2.1'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -1135,6 +1135,18 @@ abstract class AppLocalizations {
   /// **'Abilita funzioni di test e simulazione dati'**
   String get settingsDebugModeSub;
 
+  /// No description provided for @settingsDebugEnabledToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Modalità Debug attivata'**
+  String get settingsDebugEnabledToast;
+
+  /// No description provided for @settingsDebugDisabledToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Modalità Debug disattivata'**
+  String get settingsDebugDisabledToast;
+
   /// No description provided for @settingsDebugSeedData.
   ///
   /// In it, this message translates to:
@@ -1204,8 +1216,26 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.2.0 (build 10) · Autogestione & Finanze'**
+  /// **'Mobile v0.2.1 (build 11) · Autogestione & Finanze'**
   String get settingsVersionInfo;
+
+  /// No description provided for @settingsSectionDataSync.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione dati'**
+  String get settingsSectionDataSync;
+
+  /// No description provided for @settingsSearchHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nelle impostazioni...'**
+  String get settingsSearchHint;
+
+  /// No description provided for @settingsSearchEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna impostazione trovata per \"{query}\"'**
+  String settingsSearchEmpty(String query);
 
   /// No description provided for @settingsSectionPro.
   ///
@@ -1480,7 +1510,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptScanErrorInvalidKey.
   ///
   /// In it, this message translates to:
-  /// **'API Key Gemini non valida o non autorizzata. Controllala in Impostazioni → PRO.'**
+  /// **'API Key Gemini non valida o non autorizzata. Controllala in Impostazioni → Avanzate.'**
   String get receiptScanErrorInvalidKey;
 
   /// No description provided for @receiptScanErrorQuota.
@@ -1852,7 +1882,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdatesChannel.
   ///
   /// In it, this message translates to:
-  /// **'Canale stabile · Build 10'**
+  /// **'Canale stabile · Build 11'**
   String get settingsUpdatesChannel;
 
   /// No description provided for @settingsUpdatesFound.
@@ -1924,7 +1954,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizardAiSlide3Body.
   ///
   /// In it, this message translates to:
-  /// **'Puoi disattivare l\'AI o cambiare provider in qualsiasi momento in Impostazioni → PRO e verifichi sempre ogni dato estratto prima di salvare la spesa.'**
+  /// **'Puoi disattivare l\'AI o cambiare provider in qualsiasi momento in Impostazioni → Avanzate e verifichi sempre ogni dato estratto prima di salvare la spesa.'**
   String get wizardAiSlide3Body;
 
   /// No description provided for @wizardAiConfiguredLabel.

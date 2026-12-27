@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.2.0';
+  String get appVersionTag => 'v0.2.1';
 
   @override
   String get navFinance => 'Finance';
@@ -558,6 +558,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable test tools and sample data actions';
 
   @override
+  String get settingsDebugEnabledToast => 'Debug Mode enabled';
+
+  @override
+  String get settingsDebugDisabledToast => 'Debug Mode disabled';
+
+  @override
   String get settingsDebugSeedData => 'Load test data';
 
   @override
@@ -597,7 +603,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.2.0 (build 10) · Self-Management & Finance';
+      'Mobile v0.2.1 (build 11) · Self-Management & Finance';
+
+  @override
+  String get settingsSectionDataSync => 'Data sync';
+
+  @override
+  String get settingsSearchHint => 'Search settings...';
+
+  @override
+  String settingsSearchEmpty(String query) {
+    return 'No settings found for \"$query\"';
+  }
 
   @override
   String get settingsSectionPro => 'PRO';
@@ -763,7 +780,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptScanErrorInvalidKey =>
-      'Invalid or unauthorized Gemini API key. Check it under Settings → PRO.';
+      'Invalid or unauthorized Gemini API key. Check it under Settings → Advanced.';
 
   @override
   String get receiptScanErrorQuota =>
@@ -971,7 +988,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsUpdatesRowSub => 'Check for new releases on Android';
 
   @override
-  String get settingsUpdatesChannel => 'Stable channel · Build 10';
+  String get settingsUpdatesChannel => 'Stable channel · Build 11';
 
   @override
   String settingsUpdatesFound(String version, int build) {
@@ -1015,7 +1032,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizardAiSlide3Body =>
-      'Disable AI or switch providers anytime in Settings → PRO, and always review every extracted field before saving your transaction.';
+      'Disable AI or switch providers anytime in Settings → Advanced, and always review every extracted field before saving your transaction.';
 
   @override
   String get wizardAiConfiguredLabel => 'Gemini configured and ready';

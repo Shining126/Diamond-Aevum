@@ -1060,8 +1060,9 @@ class MainActivity : FlutterActivity(), SensorEventListener {
     ): Map<String, Any>? {
         var upright: Bitmap? = null
         var enhanced: Bitmap? = null
-        val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        var recognizer: com.google.mlkit.vision.text.TextRecognizer? = null
         return try {
+            recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
             upright = decodeUprightReceiptBitmap(path, 2400) ?: return null
             val primaryResult: Pair<String, List<Map<String, Any>>> = if (enhance) {
                 enhanced = enhanceReceiptBitmapForOcr(upright)
@@ -1084,19 +1085,19 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                 "rawText" to primaryResult.first,
                 "lines" to primaryResult.second
             )
-        } catch (e: Exception) {
-            Log.e(TAG, "recognizeReceiptWithAndroidOcr failed: ${e.message}", e)
+        } catch (t: Throwable) {
+            Log.e(TAG, "recognizeReceiptWithAndroidOcr failed: ${t.message}", t)
             null
         } finally {
             try {
-                recognizer.close()
-            } catch (_: Exception) {}
+                recognizer?.close()
+            } catch (_: Throwable) {}
             try {
                 enhanced?.recycle()
-            } catch (_: Exception) {}
+            } catch (_: Throwable) {}
             try {
                 upright?.recycle()
-            } catch (_: Exception) {}
+            } catch (_: Throwable) {}
         }
     }
 

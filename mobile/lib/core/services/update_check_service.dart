@@ -90,8 +90,8 @@ class RemoteVersionInfo {
 class UpdateCheckService {
   UpdateCheckService._();
 
-  static const String kCurrentVersion = '0.2.0';
-  static const int kCurrentBuildNumber = 10;
+  static const String kCurrentVersion = '0.2.1';
+  static const int kCurrentBuildNumber = 11;
   static const String _versionJsonUrl =
       'https://raw.githubusercontent.com/Shining126/Diamond-Aevum/main/version.json';
 

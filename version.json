@@ -1,33 +1,30 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.2.0",
-  "buildNumber": 10,
+  "version": "0.2.1",
+  "buildNumber": 11,
   "components": {
     "mobile": {
-      "version": "0.2.0",
+      "version": "0.2.1",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.2.0/Diamond-Aevum-v0.2.0-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.2.1/Diamond-Aevum-v0.2.1-android.apk",
       "changelog": {
         "it": [
-          "Scansione scontrini AI reale con Google Gemini API Key (BYOK, zero server intermedi), flusso di configurazione a schermo intero e notifica al termine",
-          "Nuova scansione scontrini OCR 100% offline nativa (Android ML Kit & iOS Apple Vision) nella sezione PRO con miglioramento leggibilità immagine",
-          "Sincronizzazione nativa bidirezionale con i calendari del dispositivo (iOS EventKit & Android CalendarContract: iCloud, Google, Outlook, CalDAV)",
-          "Wizard iniziale in 10 step con carosello AI animato a icone ufficiali (Gemini, ChatGPT, Claude) e codice di accesso spostato come ultimo step",
-          "Schermata Notifiche completamente animata all'avvio con opzione 'Non chiederlo più' e nuovo selettore temi comprimibile ('Mostra altro' / 'Mostra di meno')"
+          "Risolto il crash su Android Release durante la scansione scontrini OCR (regole R8/ProGuard dedicate per ML Kit VisionKit + gestione sicura errori nativi)",
+          "Nuova barra di ricerca nelle Impostazioni con filtraggio istantaneo ed effetto evidenziatore sulle parole trovate in titoli, sezioni, descrizioni e temi",
+          "Nuova struttura delle Impostazioni: 'Sincronizzazione dati' (Account personale & Calendari), 'Avanzate' subito sotto (prima Esporta/Importa e poi Scontrini AI/OCR) e sezione dedicata 'Aggiornamenti'",
+          "Modalità Debug nascosta: si attiva e si disattiva tenendo premuta l'icona dell'app nella sezione Info"
         ],
         "en": [
-          "Real AI receipt scanning powered by Google Gemini API Key (BYOK, zero intermediary servers), full-screen setup wizard, and completion notification",
-          "New 100% offline native on-device OCR receipt scanner (Android ML Kit & iOS Apple Vision) under PRO with high-readability image enhancement",
-          "Real two-way native device calendar sync (iOS EventKit & Android CalendarContract: iCloud, Google, Outlook, CalDAV)",
-          "10-step setup wizard with auto-scrolling AI carousel featuring official brand icons (Gemini, ChatGPT, Claude) and passcode moved to the final step",
-          "Animated startup Notifications screen with 'Don't ask again' and lightweight collapsible theme selector ('Show more' / 'Show less')"
+          "Fixed Android Release crash during offline OCR receipt scanning (dedicated R8/ProGuard keep rules for ML Kit VisionKit + hardened native error handling)",
+          "New Settings search bar with instant filtering and highlighter-pen matching across section headers, titles, descriptions, and themes",
+          "Refined Settings structure: 'Data sync' (Personal Account & Device Calendars), 'Advanced' right below (Export/Import first, then AI/OCR receipts), and a dedicated 'Updates' section",
+          "Hidden Debug Mode toggle: long-press the app icon under Settings → Info to enable or disable Debug Mode"
         ],
         "es": [
-          "Escaneo real de recibos con IA mediante Google Gemini API Key (BYOK, sin servidores intermedios), configuración a pantalla completa y notificación al finalizar",
-          "Nuevo escáner OCR 100% sin conexión nativo (Android ML Kit e iOS Apple Vision) en PRO con mejora de legibilidad de imagen",
-          "Sincronización bidireccional nativa con calendarios del dispositivo (iOS EventKit y Android CalendarContract: iCloud, Google, Outlook, CalDAV)",
-          "Asistente inicial de 10 pasos con carrusel IA con iconos oficiales (Gemini, ChatGPT, Claude) y código de acceso como último paso",
-          "Pantalla de Notificaciones animada al iniciar con opción 'No volver a preguntar' y selector de temas desplegable ('Mostrar más' / 'Mostrar menos')"
+          "Corregido el cierre inesperado en Android Release durante el escaneo OCR de recibos (reglas R8/ProGuard dedicadas para ML Kit VisionKit)",
+          "Nueva barra de búsqueda en Ajustes con filtrado instantáneo y resaltado tipo subrayador en títulos, secciones, descripciones y temas",
+          "Nueva estructura de Ajustes: 'Sincronización de datos' (Cuenta y Calendarios), 'Avanzado' justo debajo (primero Exportar/Importar y luego Recibos IA/OCR) y sección dedicada 'Actualizaciones'",
+          "Modo Debug oculto: se activa y desactiva manteniendo pulsado el icono de la app en Ajustes → Info"
         ]
       }
     },

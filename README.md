@@ -5,7 +5,7 @@
 <h1 align="center">Diamond-Aevum</h1>
 
 <p align="center">
-  <strong>Current version: <code>0.2.0</code> (build <code>10</code>)</strong><br />
+  <strong>Current version: <code>0.2.1</code> (build <code>11</code>)</strong><br />
   Open-source personal productivity, payday-cycle finance, receipt scanning, and native calendar application for <strong>Android</strong> and <strong>iOS</strong>, built with Flutter &amp; Dart.
 </p>
 
@@ -25,7 +25,7 @@ Development is cleanly separated into two independent workspaces (**mobile** and
 
 ```text
 Diamond-Aevum/
-├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.2.0+10
+├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.2.1+11
 │   ├── android/                  # Android project, adaptive icon, ML Kit OCR, CalendarContract, Biometric/Shake/SAF bridges
 │   ├── ios/                      # iOS project, Liquid Glass UITabBar, Apple Vision OCR, EventKit, LocalAuth/PHPicker bridges
 │   ├── assets/
@@ -53,11 +53,11 @@ Diamond-Aevum/
 │   │   │   ├── finance/          # Column chart, filters, 2-step transaction CRUD (+/-) & OCR/AI receipt scanning
 │   │   │   ├── budget/           # Donut/pie charts + dedicated Budget limits screen (cycle & month)
 │   │   │   ├── calendar/         # Monthly grid with payday marker, native two-way calendar sync & day transactions
-│   │   │   └── settings/         # Profile, Finance, PRO (AI + Offline OCR), Device Calendars, Themes, Security & Debug
+│   │   │   └── settings/         # Profile, Finance, Data Sync, Language, Themes, Permissions, Security, Advanced & Info
 │   │   └── l10n/                 # .arb localization bundles (it, en, es) and generated bindings
 │   ├── test/                     # Unit and end-to-end widget tests
 │   ├── l10n.yaml                 # Flutter gen-l10n configuration
-│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.2.0+10)
+│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.2.1+11)
 ├── desktop/                      # Reserved workspace for the future Desktop client
 ├── version.json                  # Project-wide version, build metadata & multilingual changelog
 ├── LICENSE                       # Apache License 2.0
@@ -66,15 +66,15 @@ Diamond-Aevum/
 
 ---
 
-## Key Features (`v0.2.0`, build `10`)
+## Key Features (`v0.2.1`, build `11`)
 
 ### 1. Real Payday Cycle Engine (`PaydayCycle`)
 Instead of forcing finances into rigid calendar months (`1st → 30th/31st`), Diamond-Aevum anchors every financial period to your **actual payday (`1–31`)**. If your salary arrives on the 15th, each cycle runs cleanly from the **15th to the 14th of the following month** (automatically handling shorter months such as February).
 
-### 2. Dual Receipt Scanning — Offline Native OCR & BYOK AI (under `PRO`)
+### 2. Dual Receipt Scanning — Offline Native OCR & BYOK AI (under `Advanced`)
 - **On-Device Offline OCR *(optional, disabled by default)***: Uses **Android ML Kit Text Recognition** on Android and **Apple Vision (`VNRecognizeTextRequest`)** on iOS — 100% offline, zero API key, zero data leaving the phone. Includes a dedicated **Enhance image readability** pipeline (EXIF rotation, anti-OOM resize without cropping, contrast/sharpening boost for thermal receipts) enabled automatically on first activation, plus visual bounding-box row reconstruction to match left labels (`TOTALE COMPLESSIVO`) with right amounts accurately.
 - **AI Receipt Scanning (BYOK — Google Gemini)**: Direct device-to-Google HTTPS calls with your own API key (zero intermediary servers), mandatory privacy & free-tier terms consent screen, full-screen setup wizard, strict structured JSON extraction (`temperature: 0.0`), multi-model fallback, and local completion notifications.
-- When both OCR and Gemini AI are enabled, you can pick your default engine under **Settings → PRO** or switch directly inside the **Scan receipt** sheet in **Finance**.
+- When both OCR and Gemini AI are enabled, you can pick your default engine under **Settings → Advanced** or switch directly inside the **Scan receipt** sheet in **Finance**.
 
 ### 3. Native Two-Way Device Calendar Sync
 Powered directly by **Apple EventKit** on iOS and **Android CalendarContract** on Android (zero extra sign-ins or third-party cloud tokens):

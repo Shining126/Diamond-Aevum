@@ -3,6 +3,133 @@ import 'package:material_ui/material_ui.dart';
 
 import '../icons/pixii_icons.dart';
 
+/// Normalizza una stringa in minuscolo rimuovendo gli accenti comuni 1-a-1
+/// (stessa lunghezza garantita per il calcolo esatto degli indici di evidenziazione).
+String normalizeSearchText(String input) {
+  final String lower = input.toLowerCase();
+  final StringBuffer out = StringBuffer();
+  for (int i = 0; i < lower.length; i++) {
+    final String ch = lower[i];
+    out.write(switch (ch) {
+      'à' || 'á' || 'â' || 'ã' || 'ä' || 'å' => 'a',
+      'è' || 'é' || 'ê' || 'ë' => 'e',
+      'ì' || 'í' || 'î' || 'ï' => 'i',
+      'ò' || 'ó' || 'ô' || 'õ' || 'ö' => 'o',
+      'ù' || 'ú' || 'û' || 'ü' => 'u',
+      'ñ' => 'n',
+      'ç' => 'c',
+      _ => ch,
+    });
+  }
+  return out.toString();
+}
+
+/// Scope leggero per propagare la query di ricerca nelle Impostazioni ed
+/// evidenziare automaticamente ogni occorrenza stile evidenziatore.
+class SearchHighlightScope extends InheritedWidget {
+  const SearchHighlightScope({
+    super.key,
+    required this.query,
+    required super.child,
+  });
+
+  final String query;
+
+  static String queryOf(BuildContext context) {
+    final SearchHighlightScope? scope =
+        context.dependOnInheritedWidgetOfExactType<SearchHighlightScope>();
+    return scope?.query ?? '';
+  }
+
+  @override
+  bool updateShouldNotify(SearchHighlightScope oldWidget) =>
+      oldWidget.query != query;
+}
+
+/// Testo con evidenziazione automatica stile "evidenziatore" quando è attiva
+/// una ricerca dentro [SearchHighlightScope].
+class HighlightedText extends StatelessWidget {
+  const HighlightedText(
+    this.text, {
+    super.key,
+    this.style,
+    this.maxLines,
+    this.overflow,
+    this.textAlign,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final int? maxLines;
+  final TextOverflow? overflow;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    final String rawQuery = SearchHighlightScope.queryOf(context).trim();
+    if (rawQuery.isEmpty) {
+      return Text(
+        text,
+        style: style,
+        maxLines: maxLines,
+        overflow: overflow,
+        textAlign: textAlign,
+      );
+    }
+
+    final String normText = normalizeSearchText(text);
+    final String normQuery = normalizeSearchText(rawQuery);
+    if (normQuery.isEmpty || !normText.contains(normQuery)) {
+      return Text(
+        text,
+        style: style,
+        maxLines: maxLines,
+        overflow: overflow,
+        textAlign: textAlign,
+      );
+    }
+
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool isDark = scheme.brightness == Brightness.dark;
+    final TextStyle baseStyle = style ?? DefaultTextStyle.of(context).style;
+    final TextStyle highlightStyle = baseStyle.copyWith(
+      backgroundColor: const Color(0xFFF5C518).withValues(
+        alpha: isDark ? 0.36 : 0.48,
+      ),
+      color: scheme.onSurface,
+      fontWeight: FontWeight.w700,
+    );
+
+    final List<InlineSpan> spans = <InlineSpan>[];
+    int start = 0;
+    while (start < text.length) {
+      final int idx = normText.indexOf(normQuery, start);
+      if (idx < 0) {
+        spans.add(TextSpan(text: text.substring(start)));
+        break;
+      }
+      if (idx > start) {
+        spans.add(TextSpan(text: text.substring(start, idx)));
+      }
+      final int end = idx + normQuery.length;
+      spans.add(
+        TextSpan(
+          text: text.substring(idx, end),
+          style: highlightStyle,
+        ),
+      );
+      start = end;
+    }
+
+    return Text.rich(
+      TextSpan(style: baseStyle, children: spans),
+      maxLines: maxLines,
+      overflow: overflow ?? TextOverflow.clip,
+      textAlign: textAlign ?? TextAlign.start,
+    );
+  }
+}
+
 /// Sfondo pulito e calmo (senza macchie o bagliori finti: il lusso nasce
 /// dallo spazio bianco, dalla tipografia nitida e dal contrasto reale).
 class PremiumBackdrop extends StatelessWidget {
@@ -33,7 +160,7 @@ class EditorialEyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    return Text(
+    return HighlightedText(
       text.toUpperCase(),
       style: TextStyle(
         fontFamily: 'monospace',
@@ -271,7 +398,7 @@ class AppleListRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
+                      HighlightedText(
                         title,
                         style: const TextStyle(
                           fontSize: 15,
@@ -282,7 +409,7 @@ class AppleListRow extends StatelessWidget {
                       if (subtitle != null && subtitle!.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 1.5),
-                          child: Text(
+                          child: HighlightedText(
                             subtitle!,
                             style: TextStyle(
                               fontSize: 12.5,
@@ -297,7 +424,7 @@ class AppleListRow extends StatelessWidget {
                   const SizedBox(width: 8),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 145),
-                    child: Text(
+                    child: HighlightedText(
                       trailingText!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

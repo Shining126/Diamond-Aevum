@@ -19,6 +19,7 @@ import 'package:diamond_aevum/core/state/app_settings_controller.dart';
 import 'package:diamond_aevum/core/state/finance_controller.dart';
 import 'package:diamond_aevum/core/utils/amount_input_formatter.dart';
 import 'package:diamond_aevum/core/utils/payday_cycle.dart';
+import 'package:diamond_aevum/core/widgets/diamond_aevum_logo.dart';
 import 'package:diamond_aevum/features/finance/widgets/cycle_column_chart.dart';
 import 'package:diamond_aevum/l10n/app_localizations_en.dart';
 import 'package:diamond_aevum/l10n/app_localizations_it.dart';
@@ -418,7 +419,7 @@ void main() {
       // Welcome: nessun pulsante Salta / Skip
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.2.0'), findsOneWidget);
+      expect(find.textContaining('V0.2.1'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();
@@ -542,37 +543,113 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Budget'), findsOneWidget);
 
-      // Impostazioni -> PRO (OCR disattivo di default) + Aspetto (Mostra altro / Mostra di meno) + Sicurezza + Avanzate
+      // Impostazioni -> Ricerca con evidenziatore + Sincronizzazione dati -> Avanzate (Export/Import prima, OCR dopo) -> Aspetto -> Sicurezza -> Info (long-press Debug)
       await tester.tap(find.text('Impostazioni'));
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.drag(find.byType(ListView).last, const Offset(0, -600));
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('OCR su dispositivo'), findsOneWidget);
-      expect(settings.ocrReceiptEnabled, isFalse);
-      await tester.tap(find.text('OCR su dispositivo'));
-      await tester.pump(const Duration(milliseconds: 150));
-      expect(settings.ocrReceiptEnabled, isTrue);
-      expect(settings.ocrEnhanceImage, isTrue);
+      await tester.pumpAndSettle();
 
-      await tester.drag(find.byType(ListView).last, const Offset(0, -680));
+      // Barra di ricerca filtra in tempo reale ed evidenzia i risultati
+      await tester.enterText(find.byType(TextField).first, 'scontrini');
       await tester.pumpAndSettle();
-      expect(find.text('Mostra altro'), findsOneWidget);
-      await tester.tap(find.text('Mostra altro'));
+      expect(find.textContaining('Scansione scontrini AI'), findsOneWidget);
+      expect(find.textContaining('OCR su dispositivo'), findsOneWidget);
+      expect(find.text('Valuta'), findsNothing);
+      await tester.enterText(find.byType(TextField).first, '');
       await tester.pumpAndSettle();
-      expect(find.text('Temi chiari'), findsOneWidget);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -420));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Mostra di meno'));
-      await tester.pumpAndSettle();
-      expect(find.text('Mostra altro'), findsOneWidget);
 
-      await tester.drag(find.byType(ListView).last, const Offset(0, -520));
+      await tester.scrollUntilVisible(
+        find.text('Calendari del dispositivo'),
+        280,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.pumpAndSettle();
-      expect(find.text('Codice di accesso'), findsOneWidget);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -550));
+      expect(find.text('Calendari del dispositivo'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Esporta dati'),
+        280,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.pumpAndSettle();
       expect(find.text('Esporta dati'), findsOneWidget);
       expect(find.text('Importa dati'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('OCR su dispositivo'),
+        280,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      expect(settings.ocrReceiptEnabled, isFalse);
+      await tester.tap(find.text('OCR su dispositivo'));
+      await tester.pumpAndSettle();
+      expect(settings.ocrReceiptEnabled, isTrue);
+      expect(settings.ocrEnhanceImage, isTrue);
+
+      await tester.scrollUntilVisible(
+        find.text('Mostra altro'),
+        220,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await Scrollable.ensureVisible(
+        tester.element(find.text('Mostra altro')),
+        alignment: 0.35,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mostra altro'));
+      await tester.pumpAndSettle();
+      expect(find.text('Temi chiari'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Mostra di meno'),
+        220,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await Scrollable.ensureVisible(
+        tester.element(find.text('Mostra di meno')),
+        alignment: 0.35,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mostra di meno'));
+      await tester.pumpAndSettle();
+      expect(find.text('Temi chiari'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Mostra altro'),
+        -220,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Mostra altro'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Codice di accesso'),
+        280,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Codice di accesso'), findsOneWidget);
+      expect(find.text('Modalità Debug'), findsNothing);
+
+      // Long-press sull'icona in Info attiva e disattiva Modalità Debug
+      await tester.scrollUntilVisible(
+        find.byType(DiamondAevumLogo),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      expect(settings.debugMode, isFalse);
+      await tester.longPress(find.byType(DiamondAevumLogo));
+      await tester.pumpAndSettle();
+      expect(settings.debugMode, isTrue);
+
+      await tester.scrollUntilVisible(
+        find.byType(DiamondAevumLogo),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.longPress(find.byType(DiamondAevumLogo));
+      await tester.pumpAndSettle();
+      expect(settings.debugMode, isFalse);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
     },
   );
 }

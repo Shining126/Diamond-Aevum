@@ -41,6 +41,7 @@ class PixiiIcons {
   static IconData get arrowRight => CupertinoIcons.arrow_right;
   static IconData get arrowLeft => CupertinoIcons.arrow_left;
   static IconData get close => CupertinoIcons.xmark;
+  static IconData get search => CupertinoIcons.search;
   static IconData get sparkles => CupertinoIcons.sparkles;
   static IconData get sparklesFill => CupertinoIcons.sparkles;
   static IconData get globe => CupertinoIcons.globe;

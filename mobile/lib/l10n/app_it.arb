@@ -1,7 +1,7 @@
 {
   "@@locale": "it",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.2.0",
+  "appVersionTag": "v0.2.1",
   "navFinance": "Finanza",
   "navBudget": "Grafico",
   "navHome": "Home",
@@ -220,6 +220,8 @@
   "settingsLanguageSystem": "Sistema",
   "settingsDebugMode": "Modalità Debug",
   "settingsDebugModeSub": "Abilita funzioni di test e simulazione dati",
+  "settingsDebugEnabledToast": "Modalità Debug attivata",
+  "settingsDebugDisabledToast": "Modalità Debug disattivata",
   "settingsDebugSeedData": "Carica dati di test",
   "settingsDebugSeedDataSub": "Inserisce entrate, spese ed eventi di prova nel ciclo attivo",
   "settingsDebugSeedDone": "Dati di test aggiunti al ciclo attivo",
@@ -231,8 +233,16 @@
   "settingsDebugResetCategoriesDone": "Categorie predefinite ripristinate",
   "settingsRestartWizard": "Riapri wizard iniziale",
   "settingsRestartWizardSub": "Riconfigura profilo, stipendio e preferenze",
-  "settingsVersionInfo": "Mobile v0.2.0 (build 10) · Autogestione & Finanze",
+  "settingsVersionInfo": "Mobile v0.2.1 (build 11) · Autogestione & Finanze",
 
+  "settingsSectionDataSync": "Sincronizzazione dati",
+  "settingsSearchHint": "Cerca nelle impostazioni...",
+  "settingsSearchEmpty": "Nessuna impostazione trovata per \"{query}\"",
+  "@settingsSearchEmpty": {
+    "placeholders": {
+      "query": { "type": "String" }
+    }
+  },
   "settingsSectionPro": "PRO",
   "settingsProServerRow": "Account & Server personale",
   "settingsProServerRowSub": "Collega un server personale per sincronizzazione e backup",
@@ -310,7 +320,7 @@
   "receiptScanBannerReady": "Scontrino analizzato · Tocca per confermare",
   "receiptScanConfirmHint": "Dati estratti dallo scontrino: verifica i campi e premi Salva.",
   "receiptScanMissingAmountHint": "Totale non leggibile con certezza: inserisci l'importo manualmente o riprova con una foto più nitida.",
-  "receiptScanErrorInvalidKey": "API Key Gemini non valida o non autorizzata. Controllala in Impostazioni → PRO.",
+  "receiptScanErrorInvalidKey": "API Key Gemini non valida o non autorizzata. Controllala in Impostazioni → Avanzate.",
   "receiptScanErrorQuota": "Quota gratuita Gemini momentaneamente esaurita. Riprova più tardi.",
   "receiptScanErrorNetwork": "Connessione assente o servizio Gemini sovraccarico. Riprova tra poco.",
   "receiptScanErrorGeneric": "Impossibile leggere lo scontrino. Riprova con una foto più nitida.",
@@ -380,7 +390,7 @@
   "settingsUpdatesSection": "Aggiornamenti",
   "settingsUpdatesRow": "Aggiornamenti app",
   "settingsUpdatesRowSub": "Controlla nuove versioni su Android",
-  "settingsUpdatesChannel": "Canale stabile · Build 10",
+  "settingsUpdatesChannel": "Canale stabile · Build 11",
   "settingsUpdatesFound": "Nuova versione disponibile: v{version} (build {build})",
   "@settingsUpdatesFound": {
     "placeholders": {
@@ -399,7 +409,7 @@
   "wizardAiSlide2Title": "La tua API Key, nessun server di mezzo",
   "wizardAiSlide2Body": "L'app si collega direttamente dal tuo telefono al provider scelto usando la tua chiave personale (BYOK), senza abbonamenti extra né server esterni.",
   "wizardAiSlide3Title": "Controllo totale e conferma sempre tua",
-  "wizardAiSlide3Body": "Puoi disattivare l'AI o cambiare provider in qualsiasi momento in Impostazioni → PRO e verifichi sempre ogni dato estratto prima di salvare la spesa.",
+  "wizardAiSlide3Body": "Puoi disattivare l'AI o cambiare provider in qualsiasi momento in Impostazioni → Avanzate e verifichi sempre ogni dato estratto prima di salvare la spesa.",
   "wizardAiConfiguredLabel": "Gemini configurato e pronto",
 
   "securitySectionTitle": "Sicurezza",
