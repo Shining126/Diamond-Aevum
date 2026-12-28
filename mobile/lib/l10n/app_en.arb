@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.0",
+  "appVersionTag": "v0.4.1",
   "navFinance": "Finance",
   "navBudget": "Chart",
   "navHome": "Home",
@@ -233,7 +233,7 @@
   "settingsDebugResetCategoriesDone": "Default categories restored",
   "settingsRestartWizard": "Replay initial wizard",
   "settingsRestartWizardSub": "Reconfigure profile, payday and preferences",
-  "settingsVersionInfo": "Mobile v0.4.0 (build 13) · Self-Management & Finance",
+  "settingsVersionInfo": "Mobile v0.4.1 (build 14) · Self-Management & Finance",
 
   "settingsSectionDataSync": "Data sync",
   "settingsSearchHint": "Search settings...",
@@ -316,8 +316,7 @@
   "receiptScanButton": "Scan receipt",
   "receiptScanButtonSub": "Extract amount, date & merchant from camera or gallery",
   "receiptScanAnalyzing": "Analyzing receipt...",
-  "receiptScanAnalyzingSub": "We'll notify you as soon as it's ready",
-  "receiptScanBannerReady": "Receipt scanned · Tap to confirm",
+  "receiptScanAnalyzingSub": "If you leave the app, we'll send you a notification",
   "receiptScanConfirmHint": "Receipt data extracted: review the fields and tap Save.",
   "receiptScanMissingAmountHint": "Total could not be read reliably: enter the amount manually or retake a sharper photo.",
   "receiptScanErrorInvalidKey": "Invalid or unauthorized Gemini API key. Check it under Settings → Advanced.",

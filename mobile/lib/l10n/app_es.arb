@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.0",
+  "appVersionTag": "v0.4.1",
   "navFinance": "Finanzas",
   "navBudget": "Gráfico",
   "navHome": "Inicio",
@@ -233,7 +233,7 @@
   "settingsDebugResetCategoriesDone": "Categorías base restauradas",
   "settingsRestartWizard": "Repetir asistente inicial",
   "settingsRestartWizardSub": "Reconfigura perfil, día de cobro y preferencias",
-  "settingsVersionInfo": "Mobile v0.4.0 (build 13) · Autogestión y Finanzas",
+  "settingsVersionInfo": "Mobile v0.4.1 (build 14) · Autogestión y Finanzas",
 
   "settingsSectionDataSync": "Sincronización de datos",
   "settingsSearchHint": "Buscar en ajustes...",
@@ -316,8 +316,7 @@
   "receiptScanButton": "Escanear recibo",
   "receiptScanButtonSub": "Lee importe, fecha y comercio desde cámara o galería",
   "receiptScanAnalyzing": "Analizando recibo...",
-  "receiptScanAnalyzingSub": "Te avisaremos con una notificación al terminar",
-  "receiptScanBannerReady": "Recibo analizado · Toca para confirmar",
+  "receiptScanAnalyzingSub": "Si sales de la app, te avisaremos con una notificación",
   "receiptScanConfirmHint": "Datos extraídos del recibo: revisa los campos y pulsa Guardar.",
   "receiptScanMissingAmountHint": "No se pudo leer el total con certeza: introduce el importe a mano o repite la foto.",
   "receiptScanErrorInvalidKey": "API Key de Gemini no válida o sin permisos. Revísala en Ajustes → Avanzado.",

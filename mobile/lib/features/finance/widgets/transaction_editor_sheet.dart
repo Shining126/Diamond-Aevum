@@ -35,12 +35,13 @@ Future<void> showTransactionEditorSheet({
   TransactionKind initialKind = TransactionKind.expense,
   DateTime? initialDate,
   String? initialCategoryId,
-  ReceiptScanResult? prefilledScanResult,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    // Drawn by the sheet itself, so that it can be held in place during a scan.
+    showDragHandle: false,
     builder: (BuildContext sheetContext) {
       return _TransactionEditorSheet(
         finance: finance,
@@ -50,7 +51,6 @@ Future<void> showTransactionEditorSheet({
         initialKind: existing?.kind ?? initialKind,
         initialDate: existing?.date ?? initialDate ?? DateTime.now(),
         initialCategoryId: initialCategoryId,
-        prefilledScanResult: prefilledScanResult,
       );
     },
   );
@@ -65,7 +65,6 @@ class _TransactionEditorSheet extends StatefulWidget {
     required this.initialDate,
     this.settings,
     this.initialCategoryId,
-    this.prefilledScanResult,
   });
 
   final FinanceController finance;
@@ -75,7 +74,6 @@ class _TransactionEditorSheet extends StatefulWidget {
   final TransactionKind initialKind;
   final DateTime initialDate;
   final String? initialCategoryId;
-  final ReceiptScanResult? prefilledScanResult;
 
   @override
   State<_TransactionEditorSheet> createState() =>
@@ -92,7 +90,12 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
   /// Used only during creation (`existing == null`): `0` = choose category, `1` = amount, note, date.
   int _createStep = 0;
 
+  /// `true` from the moment the camera or gallery opens until the result is in:
+  /// the sheet cannot be dismissed meanwhile, only the scan can be cancelled.
   bool _scanningReceipt = false;
+
+  /// Identifies the current scan; results of cancelled ones are ignored.
+  int _scanId = 0;
   ReceiptScanEngine _scanningEngine = ReceiptScanEngine.ocr;
   ReceiptScanResult? _lastScanResult;
 
@@ -112,17 +115,9 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     _categoryId = widget.existing?.categoryId ??
         widget.initialCategoryId ??
         _defaultCategoryFor(_kind);
-
-    if (widget.prefilledScanResult != null && !_isEditing) {
-      _createStep = 1;
-      _applyScanResult(widget.prefilledScanResult!, showHaptic: false);
-    }
   }
 
-  void _applyScanResult(
-    ReceiptScanResult result, {
-    bool showHaptic = true,
-  }) {
+  void _applyScanResult(ReceiptScanResult result) {
     _lastScanResult = result;
     final ReceiptScanData? data = result.data;
     if (data != null) {
@@ -136,8 +131,8 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
       if (suggestedNote.isNotEmpty) {
         _noteCtrl.text = suggestedNote;
       }
-      if (showHaptic) HapticFeedback.mediumImpact();
-    } else if (showHaptic) {
+      HapticFeedback.mediumImpact();
+    } else {
       HapticFeedback.heavyImpact();
     }
   }
@@ -266,6 +261,14 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     await _runReceiptScan(source: choice.source, engine: choice.engine);
   }
 
+  void _cancelScan() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _scanId++;
+      _scanningReceipt = false;
+    });
+  }
+
   Future<void> _runReceiptScan({
     required String source,
     required ReceiptScanEngine engine,
@@ -273,10 +276,39 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     final AppSettingsController? settings = widget.settings;
     if (settings == null) return;
     if (engine == ReceiptScanEngine.gemini && !settings.hasGeminiApiKey) return;
-    final AppLocalizations l10n = AppLocalizations.of(context);
 
+    final int scanId = ++_scanId;
+    bool isCancelled() => !mounted || scanId != _scanId;
+    // Set before the camera or gallery opens: loading a large photo takes time,
+    // and on iOS 26 the "Use Photo" tap can leak through to this sheet.
+    setState(() {
+      _scanningReceipt = true;
+      _scanningEngine = engine;
+      _lastScanResult = null;
+    });
+
+    ReceiptScanResult? result;
+    try {
+      result = await _pickAndScan(settings, source, engine, isCancelled);
+    } finally {
+      if (!isCancelled()) {
+        setState(() {
+          _scanningReceipt = false;
+          if (result != null) _applyScanResult(result);
+        });
+      }
+    }
+  }
+
+  /// Returns `null` when the user backs out or a permission is missing.
+  Future<ReceiptScanResult?> _pickAndScan(
+    AppSettingsController settings,
+    String source,
+    ReceiptScanEngine engine,
+    bool Function() isCancelled,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     String? imagePath;
-    bool deleteSourceAfter = false;
 
     if (source == 'camera') {
       bool allowed = await NativePermissionsService.getCameraStatus();
@@ -284,78 +316,58 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         allowed = await NativePermissionsService.requestCameraPermission();
         await settings.saveCameraPermission(granted: allowed);
       }
-      if (!mounted) return;
+      if (!mounted || isCancelled()) return null;
       if (!allowed) {
         showAppToast(context, l10n.permissionCameraDeniedToast);
-        return;
+        return null;
       }
       final CameraCaptureResult capture =
           await NativeFileService.takeCameraPhoto(preferRearCamera: true);
-      if (!mounted) return;
+      if (!mounted || isCancelled()) return null;
       if (capture.hasError) {
         showAppToast(context, l10n.avatarCameraErrorToast);
-        return;
+        return null;
       }
       imagePath = capture.path;
-      deleteSourceAfter = true;
     } else {
       bool allowed = await NativePermissionsService.getGalleryStatus();
       if (!allowed || !settings.galleryPermissionAsked) {
         allowed = await NativePermissionsService.requestGalleryPermission();
         await settings.saveGalleryPermission(granted: allowed);
       }
-      if (!mounted) return;
+      if (!mounted || isCancelled()) return null;
       if (!allowed) {
         showAppToast(context, l10n.permissionGalleryDeniedToast);
-        return;
+        return null;
       }
       imagePath = await NativeFileService.pickGalleryImage();
-      deleteSourceAfter = true;
     }
 
-    if (!mounted || imagePath == null || imagePath.isEmpty) return;
+    if (isCancelled() || imagePath == null) return null;
+    // The native side reports an unreadable photo as an empty path.
+    if (imagePath.isEmpty) {
+      return const ReceiptScanResult.failure('image_invalid');
+    }
 
-    setState(() {
-      _scanningReceipt = true;
-      _scanningEngine = engine;
-      _lastScanResult = null;
-    });
-
-    final String notifTitle = l10n.receiptScanNotifTitle;
-    final String notifError = l10n.receiptScanNotifError;
-    final String notifReadyFallback = l10n.receiptScanNotifReadyFallback;
-    final String currency = widget.currencySymbol;
-
-    final ReceiptScanResult result =
-        await ReceiptScanCoordinator.instance.startScan(
+    return ReceiptScanCoordinator.scan(
       engine: engine,
       imagePath: imagePath,
       apiKey: settings.geminiApiKey,
       enhanceOcrImage: settings.ocrEnhanceImage,
-      kind: _kind,
-      categoryId: _categoryId,
-      deleteSourceAfter: deleteSourceAfter,
-      notifyWhenDone: engine == ReceiptScanEngine.gemini,
-      notificationTitle: notifTitle,
+      deleteSourceAfter: true,
+      isCancelled: isCancelled,
+      notificationTitle: l10n.receiptScanNotifTitle,
       notificationBodyBuilder: (ReceiptScanResult r) {
-        if (!r.isSuccess || r.data == null) return notifError;
+        if (!r.isSuccess || r.data == null) return l10n.receiptScanNotifError;
         final String summary = ReceiptScanCoordinator.formatNotificationSummary(
           r.data!,
-          currency,
+          widget.currencySymbol,
         );
         return summary.isEmpty
-            ? notifReadyFallback
-            : '$summary · $notifReadyFallback';
+            ? l10n.receiptScanNotifReadyFallback
+            : '$summary · ${l10n.receiptScanNotifReadyFallback}';
       },
     );
-
-    if (!mounted) return;
-    // Sheet is still open: consume the pending review immediately and prefill fields.
-    ReceiptScanCoordinator.instance.consumePendingReview();
-    setState(() {
-      _scanningReceipt = false;
-      _applyScanResult(result, showHaptic: true);
-    });
   }
 
   String _scanErrorLabel(AppLocalizations l10n, ReceiptScanResult res) {
@@ -571,11 +583,13 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         Row(
           children: <Widget>[
             IconButton(
-              onPressed: () {
-                HapticFeedback.selectionClick();
-                FocusScope.of(context).unfocus();
-                setState(() => _createStep = 0);
-              },
+              onPressed: _scanningReceipt
+                  ? null
+                  : () {
+                      HapticFeedback.selectionClick();
+                      FocusScope.of(context).unfocus();
+                      setState(() => _createStep = 0);
+                    },
               icon: Icon(PixiiIcons.arrowLeft, size: 19),
               style: IconButton.styleFrom(
                 backgroundColor: scheme.surfaceContainerHigh,
@@ -589,11 +603,13 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
                   EditorialEyebrow('02 / 02 · ${l10n.commonAmount}'),
                   if (selectedCat != null)
                     GestureDetector(
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        FocusScope.of(context).unfocus();
-                        setState(() => _createStep = 0);
-                      },
+                      onTap: _scanningReceipt
+                          ? null
+                          : () {
+                              HapticFeedback.selectionClick();
+                              FocusScope.of(context).unfocus();
+                              setState(() => _createStep = 0);
+                            },
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
@@ -709,7 +725,12 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
                         ],
                       ),
                     ),
-                    if (prefersAi)
+                    if (_scanningReceipt)
+                      TextButton(
+                        onPressed: _cancelScan,
+                        child: Text(l10n.commonCancel),
+                      )
+                    else if (prefersAi)
                       const AiProviderIcon(
                         provider: AiProviderKind.gemini,
                         size: 18,
@@ -800,7 +821,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         // Amount input
         TextField(
           controller: _amountCtrl,
-          autofocus: widget.prefilledScanResult == null && !scanReady,
+          autofocus: !scanReady,
           keyboardType: const TextInputType.numberWithOptions(
             decimal: true,
             signed: false,
@@ -1061,19 +1082,51 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
           _categoryId = cats.first.id;
         }
 
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 4,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-          ),
-          child: SingleChildScrollView(
-            child: _isEditing
-                ? _buildEditView(context, l10n, cats)
-                : (_createStep == 0
-                    ? _buildCreateStepCategory(context, l10n, cats)
-                    : _buildCreateStepDetails(context, l10n, cats)),
+        final ThemeData theme = Theme.of(context);
+        // During a scan neither a tap outside, nor back, nor a downward drag
+        // may close the sheet: the result appears right here.
+        return PopScope(
+          canPop: !_scanningReceipt,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragStart: _scanningReceipt ? (_) {} : null,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SizedBox(
+                  height: kMinInteractiveDimension,
+                  child: Center(
+                    child: Container(
+                      width: 32,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: theme.bottomSheetTheme.dragHandleColor ??
+                            theme.colorScheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ),
+                Flexible(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: 20,
+                      right: 20,
+                      top: 4,
+                      bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+                    ),
+                    child: SingleChildScrollView(
+                      child: _isEditing
+                          ? _buildEditView(context, l10n, cats)
+                          : (_createStep == 0
+                              ? _buildCreateStepCategory(context, l10n, cats)
+                              : _buildCreateStepDetails(context, l10n, cats)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

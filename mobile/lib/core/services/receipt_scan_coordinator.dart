@@ -1,6 +1,5 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
-import '../models/finance_models.dart';
 import '../utils/amount_input_formatter.dart';
 import 'gemini_receipt_service.dart';
 import 'native_notifications_service.dart';
@@ -8,54 +7,33 @@ import 'ocr_receipt_service.dart';
 
 enum ReceiptScanEngine { ocr, gemini }
 
-class PendingReceiptReview {
-  const PendingReceiptReview({
-    required this.kind,
-    required this.categoryId,
-    required this.result,
-    required this.engine,
-  });
-
-  final TransactionKind kind;
-  final String categoryId;
-  final ReceiptScanResult result;
-  final ReceiptScanEngine engine;
-}
-
-/// Coordinates receipt scanning (**offline native OCR** and **Gemini AI**)
-/// independently of modal bottom-sheet lifecycles: if the user closes the editor
-/// while an AI scan is running, the scan finishes in the background, triggers a
-/// local completion notification, and queues the result for one-tap review in-app.
-class ReceiptScanCoordinator extends ChangeNotifier {
+/// Runs receipt scans (**offline native OCR** and **Gemini AI**) for the
+/// transaction editor, which stays open and shows both progress and result.
+///
+/// A system notification is posted only when the user has left the app in the
+/// meantime: with the editor on screen it would repeat what is already visible.
+class ReceiptScanCoordinator {
   ReceiptScanCoordinator._();
 
-  static final ReceiptScanCoordinator instance = ReceiptScanCoordinator._();
+  static bool get _appInBackground =>
+      switch (WidgetsBinding.instance.lifecycleState) {
+        AppLifecycleState.hidden ||
+        AppLifecycleState.paused ||
+        AppLifecycleState.detached =>
+          true,
+        _ => false,
+      };
 
-  bool _isScanning = false;
-  ReceiptScanEngine _activeEngine = ReceiptScanEngine.ocr;
-  PendingReceiptReview? _pendingReview;
-
-  bool get isScanning => _isScanning;
-  ReceiptScanEngine get activeEngine => _activeEngine;
-  PendingReceiptReview? get pendingReview => _pendingReview;
-
-  Future<ReceiptScanResult> startScan({
+  static Future<ReceiptScanResult> scan({
     required ReceiptScanEngine engine,
     required String imagePath,
-    required TransactionKind kind,
-    required String categoryId,
     required bool deleteSourceAfter,
+    required bool Function() isCancelled,
+    required String notificationTitle,
+    required String Function(ReceiptScanResult res) notificationBodyBuilder,
     String? apiKey,
     bool enhanceOcrImage = true,
-    String notificationTitle = '',
-    String Function(ReceiptScanResult res)? notificationBodyBuilder,
-    bool notifyWhenDone = false,
   }) async {
-    _isScanning = true;
-    _activeEngine = engine;
-    _pendingReview = null;
-    notifyListeners();
-
     final ReceiptScanResult res = switch (engine) {
       ReceiptScanEngine.ocr => await OcrReceiptService.analyzeReceiptImage(
           imagePath: imagePath,
@@ -69,39 +47,13 @@ class ReceiptScanCoordinator extends ChangeNotifier {
         ),
     };
 
-    _isScanning = false;
-    _pendingReview = PendingReceiptReview(
-      kind: kind,
-      categoryId: categoryId,
-      result: res,
-      engine: engine,
-    );
-    notifyListeners();
-
-    if (notifyWhenDone &&
-        notificationTitle.isNotEmpty &&
-        notificationBodyBuilder != null) {
+    if (_appInBackground && !isCancelled()) {
       await NativeNotificationsService.showLocalNotification(
         title: notificationTitle,
         body: notificationBodyBuilder(res),
       );
     }
-
     return res;
-  }
-
-  PendingReceiptReview? consumePendingReview() {
-    final PendingReceiptReview? current = _pendingReview;
-    _pendingReview = null;
-    if (current != null) notifyListeners();
-    return current;
-  }
-
-  void clearPendingReview() {
-    if (_pendingReview != null) {
-      _pendingReview = null;
-      notifyListeners();
-    }
   }
 
   static String formatNotificationSummary(

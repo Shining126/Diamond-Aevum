@@ -1,7 +1,7 @@
 {
   "@@locale": "it",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.0",
+  "appVersionTag": "v0.4.1",
   "navFinance": "Finanza",
   "navBudget": "Grafico",
   "navHome": "Home",
@@ -233,7 +233,7 @@
   "settingsDebugResetCategoriesDone": "Categorie predefinite ripristinate",
   "settingsRestartWizard": "Riapri wizard iniziale",
   "settingsRestartWizardSub": "Riconfigura profilo, stipendio e preferenze",
-  "settingsVersionInfo": "Mobile v0.4.0 (build 13) · Autogestione & Finanze",
+  "settingsVersionInfo": "Mobile v0.4.1 (build 14) · Autogestione & Finanze",
 
   "settingsSectionDataSync": "Sincronizzazione dati",
   "settingsSearchHint": "Cerca nelle impostazioni...",
@@ -316,8 +316,7 @@
   "receiptScanButton": "Scansiona scontrino",
   "receiptScanButtonSub": "Leggi importo, data e negozio da foto o galleria",
   "receiptScanAnalyzing": "Analisi scontrino in corso...",
-  "receiptScanAnalyzingSub": "Ti avviseremo con una notifica appena termina",
-  "receiptScanBannerReady": "Scontrino analizzato · Tocca per confermare",
+  "receiptScanAnalyzingSub": "Se esci dall'app ti avviseremo con una notifica",
   "receiptScanConfirmHint": "Dati estratti dallo scontrino: verifica i campi e premi Salva.",
   "receiptScanMissingAmountHint": "Totale non leggibile con certezza: inserisci l'importo manualmente o riprova con una foto più nitida.",
   "receiptScanErrorInvalidKey": "API Key Gemini non valida o non autorizzata. Controllala in Impostazioni → Avanzate.",

@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.4.0';
+  String get appVersionTag => 'v0.4.1';
 
   @override
   String get navFinance => 'Finance';
@@ -603,7 +603,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.4.0 (build 13) · Self-Management & Finance';
+      'Mobile v0.4.1 (build 14) · Self-Management & Finance';
 
   @override
   String get settingsSectionDataSync => 'Data sync';
@@ -765,10 +765,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptScanAnalyzingSub =>
-      'We\'ll notify you as soon as it\'s ready';
-
-  @override
-  String get receiptScanBannerReady => 'Receipt scanned · Tap to confirm';
+      'If you leave the app, we\'ll send you a notification';
 
   @override
   String get receiptScanConfirmHint =>

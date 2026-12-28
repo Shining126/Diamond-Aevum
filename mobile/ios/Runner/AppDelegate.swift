@@ -2,6 +2,7 @@ import AVFoundation
 import CoreImage
 import EventKit
 import Flutter
+import ImageIO
 import LocalAuthentication
 import Photos
 import PhotosUI
@@ -493,6 +494,7 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
   private var pendingGalleryResult: FlutterResult?
   private var pendingCameraResult: FlutterResult?
   private var modalOpen = false
+  private weak var shieldedView: UIView?
 
   init(onModalBegin: @escaping () -> Void, onModalEnd: @escaping () -> Void) {
     self.onModalBegin = onModalBegin
@@ -507,7 +509,22 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     }
   }
 
+  /// On iOS 26 the "Use Photo" tap can leak through `UIImagePickerController` and
+  /// dismiss the Flutter sheet underneath (flutter/packages#10533), so the
+  /// presenting view ignores touches until the picker is gone.
+  private func shieldTouches(of presenter: UIViewController) {
+    restoreTouches()
+    presenter.view.isUserInteractionEnabled = false
+    shieldedView = presenter.view
+  }
+
+  private func restoreTouches() {
+    shieldedView?.isUserInteractionEnabled = true
+    shieldedView = nil
+  }
+
   private func markModalClosed() {
+    restoreTouches()
     if modalOpen {
       modalOpen = false
       onModalEnd()
@@ -672,6 +689,8 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
       var config = PHPickerConfiguration(photoLibrary: .shared())
       config.filter = .images
       config.selectionLimit = 1
+      // Skip the slow system transcoding; ImageIO reads HEIC and RAW directly.
+      config.preferredAssetRepresentationMode = .current
       let picker = PHPickerViewController(configuration: config)
       picker.delegate = self
       picker.presentationController?.delegate = self
@@ -706,6 +725,7 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
       picker.delegate = self
       picker.presentationController?.delegate = self
       markModalOpened()
+      shieldTouches(of: presenter)
       presenter.present(picker, animated: true)
 
     default:
@@ -751,28 +771,57 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     picker.dismiss(animated: true) { [weak self] in
       self?.markModalClosed()
     }
-    guard let provider = results.first?.itemProvider,
-      provider.canLoadObject(ofClass: UIImage.self)
-    else {
+    guard let provider = results.first?.itemProvider else {
       res?(nil)
       return
     }
-    provider.loadObject(ofClass: UIImage.self) { object, _ in
-      DispatchQueue.main.async {
-        guard let image = object as? UIImage, let jpeg = image.jpegData(compressionQuality: 0.92) else {
-          res?(nil)
-          return
-        }
-        let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(
-          "diamond_aevum_picked_\(Int(Date().timeIntervalSince1970)).jpg"
-        )
-        do {
-          try jpeg.write(to: tempURL, options: .atomic)
-          res?(tempURL.path)
-        } catch {
-          res?(nil)
-        }
+    // Runs on a background queue. An empty path tells Dart the photo was unreadable.
+    provider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier) { url, _ in
+      let path = autoreleasepool { () -> String? in
+        guard let url = url,
+          let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+          let image = Self.downsampledImage(from: source)
+        else { return nil }
+        return Self.writeTemporaryJpeg(image, prefix: "diamond_aevum_picked_")
       }
+      DispatchQueue.main.async {
+        res?(path ?? "")
+      }
+    }
+  }
+
+  /// Decodes at most `maxPickedSide` pixels instead of the full 12–48 MP photo.
+  /// The large preview embedded in RAW files is used as is; the tiny ones found
+  /// in ordinary photos are not legible enough, so those are decoded.
+  private static func downsampledImage(from source: CGImageSource) -> UIImage? {
+    func thumbnail(_ creationKey: CFString) -> CGImage? {
+      let options: [CFString: Any] = [
+        creationKey: true,
+        kCGImageSourceCreateThumbnailWithTransform: true,
+        kCGImageSourceThumbnailMaxPixelSize: maxPickedSide,
+      ]
+      return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+    if let embedded = thumbnail(kCGImageSourceCreateThumbnailFromImageIfAbsent),
+      max(embedded.width, embedded.height) >= 1600
+    {
+      return UIImage(cgImage: embedded)
+    }
+    return thumbnail(kCGImageSourceCreateThumbnailFromImageAlways).map { UIImage(cgImage: $0) }
+  }
+
+  private static let maxPickedSide = 2600
+
+  private static func writeTemporaryJpeg(_ image: UIImage, prefix: String) -> String? {
+    guard let jpeg = image.jpegData(compressionQuality: 0.92) else { return nil }
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(
+      "\(prefix)\(UUID().uuidString).jpg"
+    )
+    do {
+      try jpeg.write(to: url, options: .atomic)
+      return url.path
+    } catch {
+      return nil
     }
   }
 
@@ -785,20 +834,21 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     picker.dismiss(animated: true) { [weak self] in
       self?.markModalClosed()
     }
-    guard let image = info[.originalImage] as? UIImage,
-      let jpeg = image.jpegData(compressionQuality: 0.92)
-    else {
+    guard let photo = info[.originalImage] as? UIImage else {
       res?(nil)
       return
     }
-    let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(
-      "diamond_aevum_camera_\(Int(Date().timeIntervalSince1970)).jpg"
-    )
-    do {
-      try jpeg.write(to: tempURL, options: .atomic)
-      res?(tempURL.path)
-    } catch {
-      res?(nil)
+    // Resizing and encoding a full camera frame would freeze the interface.
+    DispatchQueue.global(qos: .userInitiated).async {
+      let path = autoreleasepool { () -> String? in
+        guard let upright = Self.uprightImage(photo, maxSide: CGFloat(Self.maxPickedSide)) else {
+          return nil
+        }
+        return Self.writeTemporaryJpeg(upright, prefix: "diamond_aevum_camera_")
+      }
+      DispatchQueue.main.async {
+        res?(path)
+      }
     }
   }
 
@@ -814,6 +864,10 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
   /// Normalizes EXIF orientation and scales proportionally to `maxSide` without cropping.
   private static func renderUprightReceiptImage(path: String, maxSide: CGFloat) -> UIImage? {
     guard let image = UIImage(contentsOfFile: path) else { return nil }
+    return uprightImage(image, maxSide: maxSide)
+  }
+
+  private static func uprightImage(_ image: UIImage, maxSide: CGFloat) -> UIImage? {
     let size = image.size
     guard size.width > 0, size.height > 0 else { return nil }
     let longest = max(size.width, size.height)

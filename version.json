@@ -1,33 +1,30 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.4.0",
-  "buildNumber": 13,
+  "version": "0.4.1",
+  "buildNumber": 14,
   "components": {
     "mobile": {
-      "version": "0.4.0",
+      "version": "0.4.1",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.0/Diamond-Aevum-v0.4.0-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.1/Diamond-Aevum-v0.4.1-android.apk",
       "changelog": {
         "it": [
-          "Nuova icona 'Crescita': il diamante diventa un fiore, su Android, iPhone e dentro l'app",
-          "Animazione di apertura al primo avvio (un tocco per saltarla)",
-          "Schermata di benvenuto con l'icona in 3D: gira da sola, si ferma se la tocchi e segue il dito",
-          "Nuova barra di avanzamento della configurazione, divisa in un segmento per ogni passo",
-          "Corretto: gli importi rapidi del reddito si illuminano solo quando li premi"
+          "Scansione scontrino: la scheda resta aperta e mostra lì avanzamento e risultato, senza doverla riaprire",
+          "iPhone: corretta la chiusura della scheda dopo \"Usa foto\"",
+          "iPhone: caricamento più rapido delle foto grandi o RAW dalla galleria, senza bloccare l'app",
+          "Nuovo pulsante Annulla durante la scansione; la notifica arriva solo se esci dall'app"
         ],
         "en": [
-          "New 'Growth' icon: the diamond becomes a flower, on Android, iPhone, and inside the app",
-          "Opening animation on first launch (tap to skip it)",
-          "Welcome screen with a 3D icon: it spins on its own, stops when touched, and follows your finger",
-          "New setup progress bar, split into one segment per step",
-          "Fixed: quick income amounts only light up when you tap them"
+          "Receipt scanning: the sheet stays open and shows progress and result in place, with no need to reopen it",
+          "iPhone: fixed the sheet closing after \"Use Photo\"",
+          "iPhone: faster loading of large or RAW photos from the gallery, without freezing the app",
+          "New Cancel button while scanning; the notification only arrives if you leave the app"
         ],
         "es": [
-          "Nuevo icono 'Crecimiento': el diamante se convierte en una flor, en Android, iPhone y dentro de la app",
-          "Animación de apertura en el primer inicio (toca para saltarla)",
-          "Pantalla de bienvenida con el icono en 3D: gira solo, se detiene al tocarlo y sigue tu dedo",
-          "Nueva barra de progreso de la configuración, dividida en un segmento por paso",
-          "Corregido: los importes rápidos de ingresos solo se iluminan cuando los pulsas"
+          "Escaneo de recibos: la ficha permanece abierta y muestra ahí el progreso y el resultado, sin tener que reabrirla",
+          "iPhone: corregido el cierre de la ficha tras \"Usar foto\"",
+          "iPhone: carga más rápida de fotos grandes o RAW desde la galería, sin bloquear la app",
+          "Nuevo botón Cancelar durante el escaneo; la notificación solo llega si sales de la app"
         ]
       }
     },

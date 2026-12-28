@@ -6,7 +6,6 @@ import '../state/app_settings_controller.dart';
 import '../state/finance_controller.dart';
 import 'app_logger.dart';
 import 'native_file_service.dart';
-import 'receipt_scan_coordinator.dart';
 
 /// Permanently removes everything Diamond-Aevum stores on this device.
 ///
@@ -29,7 +28,6 @@ class LocalDataEraser {
     required AppSettingsController settings,
     required FinanceController finance,
   }) async {
-    ReceiptScanCoordinator.instance.clearPendingReview();
     for (final String? path in <String?>[
       await NativeFileService.getAppDocumentsDir(),
       await NativeFileService.getAppCacheDir(),

@@ -194,13 +194,13 @@ void main() {
 
     expect(
       UpdateCheckService.isTrustedDownloadUrl(
-        'https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.0/Diamond-Aevum-v0.4.0-android.apk',
+        'https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.1/Diamond-Aevum-v0.4.1-android.apk',
       ),
       isTrue,
     );
     expect(
       UpdateCheckService.isTrustedDownloadUrl(
-        'http://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.0/app.apk',
+        'http://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.1/app.apk',
       ),
       isFalse,
     );
@@ -409,7 +409,7 @@ void main() {
   });
 
   testWidgets(
-    'v0.4.0+13 10-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
+    'v0.4.1+14 10-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -453,7 +453,7 @@ void main() {
       // Welcome screen: no Skip action allowed
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.4.0'), findsOneWidget);
+      expect(find.textContaining('V0.4.1'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();

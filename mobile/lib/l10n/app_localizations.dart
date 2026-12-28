@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.4.0'**
+  /// **'v0.4.1'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -1216,7 +1216,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.4.0 (build 13) · Autogestione & Finanze'**
+  /// **'Mobile v0.4.1 (build 14) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionDataSync.
@@ -1486,14 +1486,8 @@ abstract class AppLocalizations {
   /// No description provided for @receiptScanAnalyzingSub.
   ///
   /// In it, this message translates to:
-  /// **'Ti avviseremo con una notifica appena termina'**
+  /// **'Se esci dall\'app ti avviseremo con una notifica'**
   String get receiptScanAnalyzingSub;
-
-  /// No description provided for @receiptScanBannerReady.
-  ///
-  /// In it, this message translates to:
-  /// **'Scontrino analizzato · Tocca per confermare'**
-  String get receiptScanBannerReady;
 
   /// No description provided for @receiptScanConfirmHint.
   ///

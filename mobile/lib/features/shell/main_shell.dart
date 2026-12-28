@@ -7,17 +7,14 @@ import '../../core/icons/pixii_icons.dart';
 import '../../core/services/native_calendar_service.dart';
 import '../../core/services/native_notifications_service.dart';
 import '../../core/services/native_permissions_service.dart';
-import '../../core/services/receipt_scan_coordinator.dart';
 import '../../core/services/update_check_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
-import '../../core/widgets/ai_provider_icons.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
 import '../budget/budget_tab.dart';
 import '../calendar/calendar_tab.dart';
 import '../finance/finance_tab.dart';
-import '../finance/widgets/transaction_editor_sheet.dart';
 import '../home/home_tab.dart';
 import '../settings/settings_tab.dart';
 import 'widgets/floating_nav_bar.dart';
@@ -234,127 +231,9 @@ class _MainShellState extends State<MainShell>
           body: PremiumBackdrop(
             child: SafeArea(
               bottom: false,
-              child: Stack(
-                children: <Widget>[
-                  IndexedStack(
-                    index: _selectedIndex,
-                    children: pages,
-                  ),
-                  AnimatedBuilder(
-                    animation: ReceiptScanCoordinator.instance,
-                    builder: (BuildContext ctx, Widget? _) {
-                      final PendingReceiptReview? pending =
-                          ReceiptScanCoordinator.instance.pendingReview;
-                      final bool scanning =
-                          ReceiptScanCoordinator.instance.isScanning;
-                      if (!scanning && pending == null) {
-                        return const SizedBox.shrink();
-                      }
-                      final ColorScheme scheme = Theme.of(ctx).colorScheme;
-                      return Positioned(
-                        top: 8,
-                        left: 16,
-                        right: 16,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: GestureDetector(
-                            onTap: pending == null
-                                ? null
-                                : () {
-                                    final PendingReceiptReview? review =
-                                        ReceiptScanCoordinator.instance
-                                            .consumePendingReview();
-                                    if (review == null) return;
-                                    showTransactionEditorSheet(
-                                      context: context,
-                                      finance: widget.finance,
-                                      settings: widget.settings,
-                                      currencySymbol:
-                                          widget.settings.currencySymbol,
-                                      initialKind: review.kind,
-                                      initialCategoryId: review.categoryId,
-                                      prefilledScanResult: review.result,
-                                    );
-                                  },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 11,
-                              ),
-                              decoration: BoxDecoration(
-                                color: scheme.surfaceContainerHigh,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: scheme.outlineVariant,
-                                  width: 0.8,
-                                ),
-                                boxShadow: <BoxShadow>[
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.14),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                children: <Widget>[
-                                  if (scanning)
-                                    SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: scheme.primary,
-                                      ),
-                                    )
-                                  else if (pending?.engine ==
-                                      ReceiptScanEngine.ocr)
-                                    Icon(
-                                      PixiiIcons.ocrScan,
-                                      size: 18,
-                                      color: scheme.onSurface,
-                                    )
-                                  else
-                                    const AiProviderIcon(
-                                      provider: AiProviderKind.gemini,
-                                      size: 18,
-                                    ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      scanning
-                                          ? l10n.receiptScanAnalyzing
-                                          : l10n.receiptScanBannerReady,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                        color: scheme.onSurface,
-                                      ),
-                                    ),
-                                  ),
-                                  if (pending != null) ...<Widget>[
-                                    const SizedBox(width: 6),
-                                    GestureDetector(
-                                      onTap: ReceiptScanCoordinator
-                                          .instance.clearPendingReview,
-                                      child: Icon(
-                                        PixiiIcons.close,
-                                        size: 16,
-                                        color: scheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: pages,
               ),
             ),
           ),

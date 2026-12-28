@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.4.0%2B13-F59E0B?style=flat-square" alt="Version 0.4.0+13" />
+    <img src="https://img.shields.io/badge/version-0.4.1%2B14-F59E0B?style=flat-square" alt="Version 0.4.1+14" />
     <img src="https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50+" />
     <img src="https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart 3.14+" />
     <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-141414?style=flat-square" alt="Android & iOS" />
@@ -152,7 +152,7 @@ Diamond-Aevum/
 │   │   │   └── settings/            # Live-searchable Settings sections & hidden Debug Mode tools
 │   │   └── l10n/                    # Localization bundles (.arb) for English, Italian, and Spanish
 │   ├── test/                        # Unit & end-to-end widget test suite
-│   └── pubspec.yaml                 # Package manifest (v0.4.0+13)
+│   └── pubspec.yaml                 # Package manifest (v0.4.1+14)
 ├── desktop/                         # Reserved workspace for the upcoming desktop client
 ├── version.json                     # Release metadata, build number & multilingual changelog
 ├── LICENSE                          # Apache License 2.0
