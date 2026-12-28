@@ -46,23 +46,23 @@ class ReceiptScanResult {
   bool get isSuccess => data != null;
 }
 
-/// Servizio client per l'analisi fotografica di scontrini fiscali tramite API
-/// REST ufficiali di Google Gemini (modello BYOK, zero server intermedi).
+/// Client service for analyzing receipt photographs via the official Google Gemini
+/// REST API under a Bring-Your-Own-Key (BYOK) architecture (zero intermediary servers).
 ///
-/// Implementa:
-/// - Pre-elaborazione EXIF + resize max 2048px (no crop) + JPEG 88%
-/// - Prompt deterministico anti-allucinazione + `responseSchema` rigido (`temperature: 0.0`)
-/// - Header `x-goog-api-key` (mai nella URL, mai loggato)
-/// - Fallback multi-modello + discovery dinamica `/v1beta/models`
-/// - Post-elaborazione difensiva e pulizia file temporanei
+/// Key safeguards:
+/// - Native EXIF orientation normalization + proportional resize up to 2048px + JPEG 88%
+/// - Strict structured JSON `responseSchema` with `temperature: 0.0`
+/// - `x-goog-api-key` HTTP header transport (never placed in URLs, never logged)
+/// - Multi-model fallback and dynamic `/v1beta/models` discovery
+/// - Defensive field normalization and automatic temporary file cleanup
 class GeminiReceiptService {
   GeminiReceiptService._();
 
   static const String _baseEndpoint =
       'https://generativelanguage.googleapis.com/v1beta/models';
 
-  /// Modelli primari + fallback statico Free Tier.
-  /// In caso di 404/503/quota-0 interviene anche la discovery dinamica su `/v1beta/models`.
+  /// Primary models and static Free-Tier fallback.
+  /// Dynamic discovery on `/v1beta/models` runs if static models return 404/503/quota-0.
   static const List<String> _initialModels = <String>[
     'gemini-2.5-flash',
     'gemini-2.5-flash-lite',
@@ -81,7 +81,7 @@ class GeminiReceiptService {
     'computer',
   ];
 
-  /// Prompt di produzione verbatim (zero dati personali dell'utente).
+  /// Verbatim production extraction prompt (contains zero personal user data).
   static const String receiptPrompt =
       'Analizza questa fotografia di uno scontrino fiscale o ricevuta di pagamento ed estrai in formato JSON i soli dati richiesti.\n\n'
       'Restituisci ESCLUSIVAMENTE un oggetto JSON valido (senza testo aggiuntivo e senza blocchi markdown) contenente SOLO questi 5 campi:\n'
@@ -108,8 +108,8 @@ class GeminiReceiptService {
       'REGOLA ANTI-ALLUCINAZIONE:\n'
       '- Non inventare e non stimare MAI un importo, una data, un\'ora o un posto non chiaramente leggibili nella foto. Se un dato manca o è incerto, imposta null.';
 
-  /// Analizza una foto di scontrino dal percorso locale `imagePath`.
-  /// Non logga MAI la API Key né il contenuto Base64 della foto.
+  /// Analyzes a local receipt image at [imagePath] using the user's [apiKey].
+  /// Never logs the API key or Base64 image payload.
   static Future<ReceiptScanResult> analyzeReceiptImage({
     required String imagePath,
     required String apiKey,
@@ -122,7 +122,7 @@ class GeminiReceiptService {
     }
 
     try {
-      // 1. Pre-elaborazione nativa (rotazione EXIF + max 2048px no-crop + JPEG 88%)
+      // 1. Native preprocessing (EXIF orientation + max 2048px no-crop + JPEG 88%).
       Uint8List? jpegBytes =
           await NativeFileService.prepareReceiptImage(imagePath);
       String mimeType = 'image/jpeg';
@@ -182,7 +182,7 @@ class GeminiReceiptService {
       };
       final List<int> payloadBytes = utf8.encode(jsonEncode(requestBody));
 
-      // 2. Strategia multi-modello + discovery dinamica
+      // 2. Multi-model execution strategy with dynamic fallback discovery.
       final List<String> candidates = List<String>.from(_initialModels);
       bool discoveryDone = false;
       String lastErrorCode = 'unknown';
@@ -224,7 +224,7 @@ class GeminiReceiptService {
           return ReceiptScanResult.failure('quota', outcome.errorDetail);
         }
 
-        // 500/502/503/504, 404, 429 su fallback, timeout: prova prossimo modello o discovery
+        // On 5xx, 404, fallback 429, or network timeout: try next candidate or run discovery.
         if (code == 500 || code == 502 || code == 503 || code == 504) {
           lastErrorCode = 'server_overload';
           await Future<void>.delayed(const Duration(milliseconds: 400));
@@ -383,7 +383,7 @@ class GeminiReceiptService {
     return null;
   }
 
-  /// Parser difensivo puro (testabile anche unitariamente senza rete).
+  /// Pure defensive response parser (unit-testable offline without network access).
   static ReceiptScanResult parseGeminiApiResponse(
     String rawHttpBody, {
     required String modelUsed,
@@ -462,7 +462,7 @@ class GeminiReceiptService {
           .trim();
       if (cleaned.isEmpty) return null;
       if (cleaned.contains(',') && cleaned.contains('.')) {
-        // Es. "1.250,50" -> "1250.50"
+        // Example: "1.250,50" -> "1250.50"
         if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
           cleaned = cleaned.replaceAll('.', '').replaceAll(',', '.');
         } else {
@@ -490,7 +490,7 @@ class GeminiReceiptService {
       return null;
     }
     final DateTime dt = DateTime(year, month, day);
-    // Verifica calendario reale (es. scarta 2026-02-31)
+    // Validate real calendar dates (e.g. reject 2026-02-31).
     if (dt.year != year || dt.month != month || dt.day != day) return null;
     return dt;
   }

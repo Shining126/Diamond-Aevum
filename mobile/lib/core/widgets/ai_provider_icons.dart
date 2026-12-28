@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 enum AiProviderKind { gemini, claude, chatgpt }
 
-/// Icone **originali ufficiali** di **Google Gemini**, **Anthropic Claude** e
-/// **OpenAI ChatGPT** con costruzione geometrica esatta:
-/// - **Gemini**: stella astroidale esatta a 4 archi circolari tangenti col gradiente ufficiale Google
-/// - **ChatGPT**: OpenAI Blossom a 6 petali tangenti all'esagono centrale con raccordi esatti
-/// - **Claude**: starburst organico ufficiale Anthropic nel terracotta `#D97757`
+/// Official brand marks for **Google Gemini**, **Anthropic Claude**, and
+/// **OpenAI ChatGPT** rendered with exact geometric vector construction:
+/// - **Gemini**: 4-arc astroidal star with the official Google multi-stop gradient
+/// - **ChatGPT**: 6-petal OpenAI Blossom tangent to the central hexagon
+/// - **Claude**: Anthropic starburst rendered in `#D97757` terracotta
 class AiProviderIcon extends StatelessWidget {
   const AiProviderIcon({
     super.key,
@@ -45,8 +45,8 @@ class AiProviderIcon extends StatelessWidget {
   }
 }
 
-/// Marchio ufficiale **Google Gemini**: 4 quarti di cerchio esatti di raggio `R`
-/// tangenti sugli assi cardinali (`M12 0 A12 12 ...`), con il gradiente ufficiale.
+/// Official **Google Gemini** mark: four quarter-circle arcs of radius `s / 2`
+/// tangent along the cardinal axes, filled with the official brand gradient.
 class _GeminiOfficialPainter extends CustomPainter {
   const _GeminiOfficialPainter({this.monochromeColor});
 
@@ -81,7 +81,7 @@ class _GeminiOfficialPainter extends CustomPainter {
       ).createShader(bounds);
     }
 
-    // Path esatto ufficiale Google Gemini (4 archi circolari di raggio s/2)
+    // Exact 4-arc circular path for the Google Gemini star.
     final Path path = Path()
       ..moveTo(ox + half, oy)
       ..arcToPoint(
@@ -114,10 +114,10 @@ class _GeminiOfficialPainter extends CustomPainter {
       old.monochromeColor != monochromeColor;
 }
 
-/// Marchio ufficiale **OpenAI / ChatGPT Blossom**:
-/// 6 petali identici ruotati di `60°`, ciascuno composto dal segmento dritto
-/// tangente all'esagono centrale (apotema `h`) raccordato in modo continuo
-/// all'arco circolare di raggio `R = D/2 + h` fino all'intersezione esatta col petalo adiacente.
+/// Official **OpenAI / ChatGPT Blossom** mark:
+/// six identical petals rotated by `60°`, each formed by a straight segment
+/// tangent to the central hexagon (apothem `h`) joined smoothly to a circular
+/// arc of radius `R = D / 2 + h` up to its intersection with the adjacent petal.
 class _ChatGptOfficialPainter extends CustomPainter {
   const _ChatGptOfficialPainter({required this.color});
 
@@ -128,10 +128,10 @@ class _ChatGptOfficialPainter extends CustomPainter {
     final double s = math.min(size.width, size.height);
     final Offset center = Offset(size.width / 2, size.height / 2);
 
-    // Proporzioni matematiche esatte del marchio OpenAI Blossom
+    // Exact geometric proportions of the OpenAI Blossom mark.
     final double h = s * 0.114;
     final double d = s * 0.226;
-    final double r = d / 2.0 + h; // Garantisce tangenza esatta alla retta dell'esagono
+    final double r = d / 2.0 + h; // Ensures exact tangency to the hexagon edge
     final double stroke = (s * 0.068).clamp(1.35, 4.8);
 
     final Paint paint = Paint()
@@ -143,21 +143,21 @@ class _ChatGptOfficialPainter extends CustomPainter {
       ..isAntiAlias = true;
 
     final double sqrt3 = math.sqrt(3.0);
-    // Vertice inferiore del lato dell'esagono centrale (su retta n·p = h, n = (√3/2, 1/2))
+    // Lower vertex of the central hexagon side (on line n·p = h, n = (√3/2, 1/2)).
     final Offset hexStart = Offset(h / sqrt3, h);
-    // Centro del petalo superiore C0 = (0, -d)
+    // Center of the top petal C0 = (0, -d).
     final Offset lobeCenter = Offset(0, -d);
-    // Punto di tangenza esatto sul cerchio (angolo +30° = π/6)
+    // Exact point of tangency on the circle (angle +30° = π/6).
     final Offset tangentPoint = Offset(
       lobeCenter.dx + r * (sqrt3 / 2.0),
       lobeCenter.dy + r * 0.5,
     );
 
-    // Angolo di intersezione esterno esatto tra cerchio 0 e cerchio 5 (distanza d, raggio r)
+    // Outer intersection angle between circle 0 and circle 5 (distance d, radius r).
     final double cosAlpha = (d / (2.0 * r)).clamp(-1.0, 1.0);
     final double endAngle = (5.0 * math.pi / 6.0) + math.acos(cosAlpha);
     const double startAngle = math.pi / 6.0;
-    // Sweep in senso antiorario (negativo in coordinate schermo Flutter)
+    // Counter-clockwise sweep (negative in Flutter screen coordinates).
     double sweep = endAngle - startAngle;
     while (sweep > 0) {
       sweep -= 2.0 * math.pi;
@@ -185,7 +185,7 @@ class _ChatGptOfficialPainter extends CustomPainter {
       old.color != color;
 }
 
-/// Marchio ufficiale **Claude (Anthropic)** nel caratteristico terracotta `#D97757`.
+/// Official **Claude (Anthropic)** starburst mark in `#D97757` terracotta.
 class _ClaudeOfficialPainter extends CustomPainter {
   const _ClaudeOfficialPainter({required this.color});
 

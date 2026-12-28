@@ -55,17 +55,17 @@ class NativeOcrPayload {
   final List<OcrTextLine> lines;
 }
 
-/// Bridge nativo per Export file (Share Sheet iOS / SAF Android),
-/// Import file (.csv / .xlsx), Galleria immagini, Fotocamera e directory app.
+/// Native platform bridge for file export (iOS Share Sheet / Android SAF),
+/// file import (`.csv` / `.xlsx`), photo gallery selection, camera capture,
+/// offline on-device OCR, and application directory resolution.
 class NativeFileService {
   NativeFileService._();
 
   static const MethodChannel _channel = MethodChannel('diamond_aevum/files');
   static int _activeFlows = 0;
 
-  /// `true` mentre è aperta una schermata nativa esterna (fotocamera, galleria,
-  /// selettore file o share sheet) così il blocco PIN "Appena uscito" non
-  /// interrompe il ritorno all'app.
+  /// `true` while an external native UI flow (camera, gallery, document picker,
+  /// or share sheet) is active so immediate app-lock does not trigger upon return.
   static bool get isExternalFlowActive => _activeFlows > 0;
 
   static Future<String?> getAppDocumentsDir() async {
@@ -88,11 +88,19 @@ class NativeFileService {
     }
   }
 
+  /// Opens an external HTTPS URL in the system browser after validating the scheme.
   static Future<bool> openExternalUrl(String url) async {
+    final Uri? parsed = Uri.tryParse(url.trim());
+    if (parsed == null ||
+        parsed.scheme.toLowerCase() != 'https' ||
+        parsed.host.isEmpty) {
+      AppLogger.instance.warn('FILES', 'Rejected non-HTTPS external URL');
+      return false;
+    }
     try {
       return await _channel.invokeMethod<bool>(
             'openExternalUrl',
-            <String, Object>{'url': url},
+            <String, Object>{'url': parsed.toString()},
           ) ??
           false;
     } on MissingPluginException {
@@ -102,8 +110,8 @@ class NativeFileService {
     }
   }
 
-  /// Pre-elabora una foto di scontrino (rotazione EXIF fisica, resize max 2048px
-  /// senza crop, JPEG 88%, max 18 MB) direttamente nel layer nativo iOS/Android.
+  /// Normalizes EXIF orientation, resizes proportionally up to 2048px without cropping,
+  /// and compresses a receipt photo as JPEG (88% quality, max 18 MB) natively.
   static Future<Uint8List?> prepareReceiptImage(String path) async {
     try {
       return await _channel.invokeMethod<Uint8List>(
@@ -117,8 +125,8 @@ class NativeFileService {
     }
   }
 
-  /// Esegue l'OCR nativo del sistema operativo (Android ML Kit / Apple Vision)
-  /// 100% offline con pre-elaborazione ad alta leggibilità opzionale.
+  /// Runs 100% offline native OS text recognition (Android ML Kit / Apple Vision)
+  /// with optional thermal-receipt legibility enhancement.
   static Future<NativeOcrPayload?> recognizeReceiptOcr(
     String path, {
     bool enhance = true,
@@ -168,8 +176,8 @@ class NativeFileService {
     }
   }
 
-  /// Avvia l'installer nativo di Android per un file `.apk` già scaricato.
-  /// Ritorna `'started'`, `'needs_permission'` oppure un codice d'errore.
+  /// Launches the native Android package installer for a downloaded `.apk` file.
+  /// Returns `'started'`, `'needs_permission'`, or an error code.
   static Future<String> installApk(String path) async {
     _activeFlows++;
     try {

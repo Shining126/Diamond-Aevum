@@ -6,12 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../models/avatar_presets.dart';
 import '../state/app_settings_controller.dart';
 
-/// Avatar circolare universale di **Diamond-Aevum**:
-/// - Se è impostata una **foto reale dalla galleria** (ritagliata quadrata 1:1):
-///   mostra la foto tonda **senza iniziali sopra**.
-/// - Se è selezionato uno dei **46 preset SVG (`mesh-styles` / `theme-palettes`)**:
-///   disegna il gradiente mesh radiale fedele all'SVG con **le iniziali di nome e cognome sopra**.
-/// - Altrimenti: cerchio minimale del tema con iniziali.
+/// Universal circular avatar widget for **Diamond-Aevum**:
+/// - **Custom gallery/camera photo** (cropped 1:1 square): rendered circular without initials overlay.
+/// - **SVG-derived preset** (`mesh-styles` / `theme-palettes`): radial mesh gradient with user initials centered on top.
+/// - **Default fallback**: clean theme circle with user initials.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
     super.key,
@@ -38,7 +36,7 @@ class UserAvatar extends StatelessWidget {
         ignoreCustomImage ? null : (overrideImagePath ?? settings.avatarImagePath);
     final String? presetId = overridePresetId ?? settings.avatarPresetId;
 
-    // 1. Foto reale dalla galleria (ritagliata quadrata -> mostrata tonda senza iniziali)
+    // 1. Custom photo (1:1 square crop displayed in a circle without initials).
     if (imgPath != null && imgPath.isNotEmpty) {
       final File file = File(imgPath);
       if (file.existsSync()) {
@@ -59,7 +57,7 @@ class UserAvatar extends StatelessWidget {
       }
     }
 
-    // 2. Preset grafico SVG (mesh-styles o theme-palettes) con iniziali sopra
+    // 2. Procedural SVG preset (mesh-styles or theme-palettes) with initials overlay.
     final AvatarMeshPreset? preset = findAvatarPresetById(presetId);
     if (preset != null) {
       return AvatarMeshCircle(
@@ -69,7 +67,7 @@ class UserAvatar extends StatelessWidget {
       );
     }
 
-    // 3. Default pulito del tema
+    // 3. Clean theme default circle.
     return _buildFallbackCircle(scheme, initials);
   }
 
@@ -94,8 +92,8 @@ class UserAvatar extends StatelessWidget {
   }
 }
 
-/// Disegna fedelmente uno dei 46 preset SVG (3 radialGradient + rotazione + bordo)
-/// con le iniziali del nome e cognome centrate sopra.
+/// Renders one of the 46 SVG presets (3 layered radial gradients + rotation + rim)
+/// with the user's initials centered on top.
 class AvatarMeshCircle extends StatelessWidget {
   const AvatarMeshCircle({
     super.key,
@@ -234,7 +232,7 @@ class _AvatarMeshPainter extends CustomPainter {
 
     canvas.restore();
 
-    // Bordo sottile bianco 20% come negli SVG originali
+    // Subtle 20% white inner rim matching the original SVG specification.
     canvas.drawCircle(
       center,
       (side / 2) - (2.56 * scale),

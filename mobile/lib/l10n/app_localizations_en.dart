@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.2.1';
+  String get appVersionTag => 'v0.3.0';
 
   @override
   String get navFinance => 'Finance';
@@ -603,7 +603,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.2.1 (build 11) · Self-Management & Finance';
+      'Mobile v0.3.0 (build 12) · Self-Management & Finance';
 
   @override
   String get settingsSectionDataSync => 'Data sync';

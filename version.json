@@ -1,30 +1,33 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.2.1",
-  "buildNumber": 11,
+  "version": "0.3.0",
+  "buildNumber": 12,
   "components": {
     "mobile": {
-      "version": "0.2.1",
+      "version": "0.3.0",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.2.1/Diamond-Aevum-v0.2.1-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.3.0/Diamond-Aevum-v0.3.0-android.apk",
       "changelog": {
         "it": [
-          "Risolto il crash su Android Release durante la scansione scontrini OCR (regole R8/ProGuard dedicate per ML Kit VisionKit + gestione sicura errori nativi)",
-          "Nuova barra di ricerca nelle Impostazioni con filtraggio istantaneo ed effetto evidenziatore sulle parole trovate in titoli, sezioni, descrizioni e temi",
-          "Nuova struttura delle Impostazioni: 'Sincronizzazione dati' (Account personale & Calendari), 'Avanzate' subito sotto (prima Esporta/Importa e poi Scontrini AI/OCR) e sezione dedicata 'Aggiornamenti'",
-          "Modalità Debug nascosta: si attiva e si disattiva tenendo premuta l'icona dell'app nella sezione Info"
+          "Codice di accesso e chiave API Gemini ora custoditi nell'archivio sicuro del telefono (Android Keystore / Portachiavi iOS), con migrazione automatica dei dati esistenti",
+          "Blocco app rafforzato: dopo 5 codici errati bisogna attendere 30 secondi prima di riprovare",
+          "Aggiornamenti più sicuri: l'APK viene scaricato solo tramite HTTPS dalle release ufficiali su GitHub",
+          "Import ed export CSV/Excel più sicuri: limiti di dimensione e protezione dalle formule nei file esportati",
+          "Privacy: backup automatico di Android disattivato e chiavi API oscurate nei log diagnostici"
         ],
         "en": [
-          "Fixed Android Release crash during offline OCR receipt scanning (dedicated R8/ProGuard keep rules for ML Kit VisionKit + hardened native error handling)",
-          "New Settings search bar with instant filtering and highlighter-pen matching across section headers, titles, descriptions, and themes",
-          "Refined Settings structure: 'Data sync' (Personal Account & Device Calendars), 'Advanced' right below (Export/Import first, then AI/OCR receipts), and a dedicated 'Updates' section",
-          "Hidden Debug Mode toggle: long-press the app icon under Settings → Info to enable or disable Debug Mode"
+          "Passcode and Gemini API key are now kept in the phone's secure storage (Android Keystore / iOS Keychain), with automatic migration of existing data",
+          "Stronger app lock: after 5 wrong passcodes you must wait 30 seconds before trying again",
+          "Safer updates: the APK is only downloaded over HTTPS from the official GitHub releases",
+          "Safer CSV/Excel import and export: size limits and formula protection in exported files",
+          "Privacy: Android automatic backup disabled and API keys redacted in diagnostic logs"
         ],
         "es": [
-          "Corregido el cierre inesperado en Android Release durante el escaneo OCR de recibos (reglas R8/ProGuard dedicadas para ML Kit VisionKit)",
-          "Nueva barra de búsqueda en Ajustes con filtrado instantáneo y resaltado tipo subrayador en títulos, secciones, descripciones y temas",
-          "Nueva estructura de Ajustes: 'Sincronización de datos' (Cuenta y Calendarios), 'Avanzado' justo debajo (primero Exportar/Importar y luego Recibos IA/OCR) y sección dedicada 'Actualizaciones'",
-          "Modo Debug oculto: se activa y desactiva manteniendo pulsado el icono de la app en Ajustes → Info"
+          "El código de acceso y la clave API de Gemini ahora se guardan en el almacenamiento seguro del teléfono (Android Keystore / Llavero de iOS), con migración automática de los datos existentes",
+          "Bloqueo de la app reforzado: tras 5 códigos incorrectos hay que esperar 30 segundos antes de volver a intentarlo",
+          "Actualizaciones más seguras: el APK solo se descarga por HTTPS desde las versiones oficiales en GitHub",
+          "Importación y exportación CSV/Excel más seguras: límites de tamaño y protección frente a fórmulas en los archivos exportados",
+          "Privacidad: copia de seguridad automática de Android desactivada y claves API ocultas en los registros de diagnóstico"
         ]
       }
     },

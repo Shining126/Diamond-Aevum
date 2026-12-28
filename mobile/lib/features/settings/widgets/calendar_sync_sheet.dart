@@ -10,9 +10,9 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Modale reale di sincronizzazione **Calendari del dispositivo**
-/// (`EventKit` su iOS: iCloud, Google, Outlook, Exchange, CalDAV;
-/// `CalendarContract` su Android: Google, Samsung, Outlook, DAVx5).
+/// Modal bottom sheet for **Device Calendar Synchronization**
+/// (`EventKit` on iOS: iCloud, Google, Outlook, Exchange, CalDAV;
+/// `CalendarContract` on Android: Google, Samsung, Outlook, DAVx5).
 Future<void> showCalendarSyncSheet({
   required BuildContext context,
   required AppSettingsController settings,
@@ -59,7 +59,7 @@ class _CalendarSyncSheetState extends State<_CalendarSyncSheet> {
         syncEnabled: true,
         selectedCalendarIds: widget.settings.selectedCalendarIds,
       );
-      // Imposta il calendario primario scrivibile di default se non ancora scelto
+      // Select the primary writable calendar by default if none has been chosen yet.
       if (widget.settings.defaultWriteCalendarId == null) {
         final List<DeviceCalendar> writable =
             DeviceCalendarStore.instance.writableCalendars;
@@ -254,7 +254,7 @@ class _CalendarSyncSheetState extends State<_CalendarSyncSheet> {
                       ),
                     ),
                   ] else ...<Widget>[
-                    // Controlli principali: Sincronizza + Bidirezionale
+                    // Primary toggles: Sync enabled + Two-way sync
                     AppleGroupedCard(
                       padding: EdgeInsets.zero,
                       child: Column(
@@ -443,7 +443,7 @@ class _CalendarSyncSheetState extends State<_CalendarSyncSheet> {
                           ),
                         ),
 
-                      // Calendario predefinito per i nuovi eventi (se bidirezionale attivo)
+                      // Default target calendar for newly created events (when two-way sync is active)
                       if (widget.settings.calendarTwoWaySync &&
                           writable.isNotEmpty) ...<Widget>[
                         const SizedBox(height: 16),

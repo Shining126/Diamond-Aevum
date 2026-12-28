@@ -21,10 +21,44 @@ class ImportTransactionsResult {
   final int skippedCount;
 }
 
-/// Motore puro Dart (zero dipendenze esterne) per esportazione e importazione
-/// di movimenti finanziari in **CSV (UTF-8 BOM)** e **Excel (.xlsx OOXML)**.
+/// Pure-Dart service (zero external dependencies) for exporting and importing
+/// financial transactions in **CSV (UTF-8 with BOM)** and **Excel (`.xlsx` OOXML)**.
 class DataTransferService {
   DataTransferService._();
+
+  static const int _maxImportBytes = 20 * 1024 * 1024;
+
+  /// Neutralizes leading spreadsheet formula prefixes (`=`, `+`, `-`, `@`, tab, CR)
+  /// on free-text export cells so opening exported files in spreadsheet editors is safe.
+  static String sanitizeSpreadsheetText(String value) {
+    if (value.isEmpty) return value;
+    final String first = value[0];
+    if (first == '=' ||
+        first == '+' ||
+        first == '-' ||
+        first == '@' ||
+        first == '\t' ||
+        first == '\r') {
+      return "'$value";
+    }
+    return value;
+  }
+
+  /// Restores a single leading quote added by [sanitizeSpreadsheetText] during import.
+  static String _restoreSpreadsheetText(String value) {
+    if (value.length >= 2 && value.startsWith("'")) {
+      final String second = value[1];
+      if (second == '=' ||
+          second == '+' ||
+          second == '-' ||
+          second == '@' ||
+          second == '\t' ||
+          second == '\r') {
+        return value.substring(1);
+      }
+    }
+    return value;
+  }
 
   static List<FinanceTransaction> filterTransactions({
     required List<FinanceTransaction> all,
@@ -92,17 +126,17 @@ class DataTransferService {
       rows.add(<String>[
         dateStr,
         tx.kind == TransactionKind.income ? 'income' : 'expense',
-        tx.categoryId,
-        catLabel,
+        sanitizeSpreadsheetText(tx.categoryId),
+        sanitizeSpreadsheetText(catLabel),
         tx.amount.toStringAsFixed(2),
-        currencySymbol,
-        tx.note,
+        sanitizeSpreadsheetText(currencySymbol),
+        sanitizeSpreadsheetText(tx.note),
       ]);
     }
     return rows;
   }
 
-  /// Genera un file CSV UTF-8 con BOM compatibile con Microsoft Excel e Numbers.
+  /// Generates a UTF-8 CSV byte buffer with BOM compatible with Microsoft Excel and Apple Numbers.
   static Uint8List buildCsvBytes({
     required List<FinanceTransaction> transactions,
     required FinanceController finance,
@@ -135,7 +169,7 @@ class DataTransferService {
     return '"${value.replaceAll('"', '""')}"';
   }
 
-  /// Genera un vero workbook Excel `.xlsx` (OOXML standard ZIP + XML).
+  /// Generates a standard Office Open XML (`.xlsx`) workbook (ZIP + XML).
   static Uint8List buildXlsxBytes({
     required List<FinanceTransaction> transactions,
     required FinanceController finance,
@@ -203,7 +237,7 @@ class DataTransferService {
       for (int c = 0; c < cols.length; c++) {
         final String colRef = '${_colLetter(c)}$rowNum';
         final String cellVal = cols[c];
-        // Colonna 4 (Amount) salvata come numero reale nelle righe dati
+        // Column 4 (Amount) is stored as a numeric cell in data rows.
         if (r > 0 && c == 4 && double.tryParse(cellVal) != null) {
           sb.write('<c r="$colRef"><v>$cellVal</v></c>');
         } else {
@@ -247,13 +281,16 @@ class DataTransferService {
         .replaceAll('&amp;', '&');
   }
 
-  /// Importa movimenti da file `.csv` o `.xlsx` evitando duplicati esatti.
+  /// Imports transactions from `.csv` or `.xlsx` byte buffers while skipping exact duplicates.
   static Future<ImportTransactionsResult> importBytes({
     required String fileName,
     required Uint8List bytes,
     required FinanceController finance,
     AppLocalizations? l10n,
   }) async {
+    if (bytes.isEmpty || bytes.length > _maxImportBytes) {
+      return const ImportTransactionsResult(importedCount: 0, skippedCount: 0);
+    }
     final bool isXlsx = fileName.toLowerCase().endsWith('.xlsx') ||
         (bytes.length >= 2 && bytes[0] == 0x50 && bytes[1] == 0x4B);
 
@@ -264,7 +301,7 @@ class DataTransferService {
       return const ImportTransactionsResult(importedCount: 0, skippedCount: 0);
     }
 
-    // Mappa rapida per lookup categorie per ID o nome (anche localizzato)
+    // Fast lookup maps for matching categories by ID or localized display name.
     final Map<String, FinanceCategory> byId = <String, FinanceCategory>{
       for (final FinanceCategory c in finance.categories) c.id: c,
     };
@@ -276,7 +313,7 @@ class DataTransferService {
           c.localizedName(l10n).toLowerCase(): c,
     };
 
-    // Firma dei movimenti già esistenti per evitare duplicati esatti
+    // Fingerprint set of existing transactions to skip exact duplicates on re-import.
     final Set<String> existingSigs = finance.transactions.map((FinanceTransaction t) {
       final String d =
           '${t.date.year}-${t.date.month}-${t.date.day}';
@@ -286,7 +323,7 @@ class DataTransferService {
     int imported = 0;
     int skipped = 0;
 
-    // Salta eventuale header
+    // Skip optional header row.
     final int startIdx = _looksLikeHeader(rows.first) ? 1 : 0;
 
     for (int i = startIdx; i < rows.length; i++) {
@@ -311,15 +348,16 @@ class DataTransferService {
           ? TransactionKind.income
           : TransactionKind.expense;
 
-      final String rawCatId = cols[2].trim();
-      final String rawCatName = cols[3].trim();
+      final String rawCatId = _restoreSpreadsheetText(cols[2].trim());
+      final String rawCatName = _restoreSpreadsheetText(cols[3].trim());
       final double? amount =
           double.tryParse(cols[4].trim().replaceAll(',', '.'));
       if (amount == null || amount <= 0) {
         skipped++;
         continue;
       }
-      final String note = cols.length >= 7 ? cols[6].trim() : '';
+      final String note =
+          cols.length >= 7 ? _restoreSpreadsheetText(cols[6].trim()) : '';
 
       FinanceCategory? cat =
           byId[rawCatId] ?? byNameLower[rawCatName.toLowerCase()];
@@ -364,7 +402,7 @@ class DataTransferService {
   static DateTime? _parseDate(String raw) {
     final DateTime? iso = DateTime.tryParse(raw);
     if (iso != null) return PaydayCycle.dateOnly(iso);
-    // Supporto dd/MM/yyyy o dd-MM-yyyy
+    // Support dd/MM/yyyy or dd-MM-yyyy formats.
     final RegExp dmy = RegExp(r'^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$');
     final RegExpMatch? m = dmy.firstMatch(raw);
     if (m != null) {
@@ -523,9 +561,11 @@ class DataTransferService {
   }
 }
 
-/// Codificatore/decodificatore ZIP minimale (STORE + DEFLATE raw via `dart:io`)
-/// per leggere e scrivere file `.xlsx` standard senza dipendenze esterne.
+/// Minimal pure-Dart ZIP encoder/decoder (STORE + raw DEFLATE via `dart:io`)
+/// used to read and write `.xlsx` workbooks with strict size bounds.
 class _MiniZip {
+  static const int _maxEntries = 128;
+  static const int _maxTotalUncompressedBytes = 32 * 1024 * 1024;
   static final List<int> _crcTable = _makeCrcTable();
 
   static List<int> _makeCrcTable() {
@@ -625,7 +665,7 @@ class _MiniZip {
     if (zipBytes.length < 22) return result;
     final ByteData bd = ByteData.sublistView(zipBytes);
 
-    // Trova End of Central Directory (0x06054B50)
+    // Locate End of Central Directory signature (0x06054B50).
     int eocdPos = -1;
     final int minPos =
         zipBytes.length - 65557 > 0 ? zipBytes.length - 65557 : 0;
@@ -638,7 +678,9 @@ class _MiniZip {
     if (eocdPos < 0) return result;
 
     final int totalEntries = bd.getUint16(eocdPos + 10, Endian.little);
+    if (totalEntries > _maxEntries) return result;
     int offset = bd.getUint32(eocdPos + 16, Endian.little);
+    int totalUncompressed = 0;
 
     for (int e = 0; e < totalEntries; e++) {
       if (offset + 46 > zipBytes.length) break;
@@ -646,16 +688,26 @@ class _MiniZip {
 
       final int method = bd.getUint16(offset + 10, Endian.little);
       final int compSize = bd.getUint32(offset + 20, Endian.little);
+      final int uncompSize = bd.getUint32(offset + 24, Endian.little);
       final int nameLen = bd.getUint16(offset + 28, Endian.little);
       final int extraLen = bd.getUint16(offset + 30, Endian.little);
       final int commentLen = bd.getUint16(offset + 32, Endian.little);
       final int localOffset = bd.getUint32(offset + 42, Endian.little);
+      if (offset + 46 + nameLen > zipBytes.length) break;
 
       final String name = utf8.decode(
         zipBytes.sublist(offset + 46, offset + 46 + nameLen),
         allowMalformed: true,
       );
       offset += 46 + nameLen + extraLen + commentLen;
+
+      // Ignore unsafe archive entry paths and oversized declared entries.
+      if (name.contains('..') || name.startsWith('/') || name.startsWith('\\')) {
+        continue;
+      }
+      if (uncompSize > _maxTotalUncompressedBytes) {
+        return <String, Uint8List>{};
+      }
 
       if (localOffset + 30 > zipBytes.length) continue;
       final int lNameLen = bd.getUint16(localOffset + 26, Endian.little);
@@ -666,11 +718,19 @@ class _MiniZip {
       final Uint8List compBytes =
           zipBytes.sublist(dataStart, dataStart + compSize);
       if (method == 0) {
+        totalUncompressed += compBytes.length;
+        if (totalUncompressed > _maxTotalUncompressedBytes) {
+          return <String, Uint8List>{};
+        }
         result[name] = compBytes;
       } else if (method == 8) {
         try {
-          result[name] =
-              Uint8List.fromList(ZLibDecoder(raw: true).convert(compBytes));
+          final List<int> inflated = ZLibDecoder(raw: true).convert(compBytes);
+          totalUncompressed += inflated.length;
+          if (totalUncompressed > _maxTotalUncompressedBytes) {
+            return <String, Uint8List>{};
+          }
+          result[name] = Uint8List.fromList(inflated);
         } catch (_) {}
       }
     }

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Preset grafico di sfondo avatar generato fedelmente dai 46 SVG originali
-/// (mesh-styles + 	heme-palettes), renderizzato nativamente a 120fps.
+/// Procedural avatar background preset compiled from the 46 original SVG designs
+/// (`mesh-styles` + `theme-palettes`) and rendered natively on the GPU at 120fps.
 class AvatarMeshPreset {
   const AvatarMeshPreset({
     required this.id,

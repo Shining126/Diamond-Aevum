@@ -15,10 +15,10 @@ import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Apre il foglio di scelta Foto Profilo:
-/// - Foto reale dalla galleria con **ritaglio quadrato 1:1** (mostrata poi tonda senza iniziali)
-/// - 11 sfondi **Mesh** (`mesh-styles`) con iniziali sopra
-/// - 35 sfondi **Palette** (`theme-palettes`) con iniziali sopra
+/// Opens the Profile Photo picker modal bottom sheet:
+/// - Real photo from gallery or camera with **1:1 square crop** (rendered circular without initials)
+/// - 11 **Mesh** presets (`mesh-styles`) with initials overlay
+/// - 35 **Palette** presets (`theme-palettes`) with initials overlay
 Future<void> showAvatarPickerSheet({
   required BuildContext context,
   required AppSettingsController settings,
@@ -175,7 +175,7 @@ class _AvatarPickerSheetState extends State<_AvatarPickerSheet> {
                 ),
                 const SizedBox(height: 16),
 
-                // Due azioni: Galleria (accesso completo richiesto la prima volta) e Scatta foto
+                // Primary capture actions: Gallery (prompts runtime permission on first use) and Camera
                 Row(
                   children: <Widget>[
                     Expanded(
@@ -208,7 +208,7 @@ class _AvatarPickerSheetState extends State<_AvatarPickerSheet> {
                 ),
                 const SizedBox(height: 14),
 
-                // Switch Mesh Styles vs Theme Palettes
+                // Switch between Mesh Styles and Theme Palettes
                 AppleSegmentedControl<_AvatarTab>(
                   values: const <_AvatarTab>[
                     _AvatarTab.mesh,
@@ -273,10 +273,9 @@ class _AvatarPickerSheetState extends State<_AvatarPickerSheet> {
   }
 }
 
-/// Schermata nativa di ritaglio **quadrato 1:1** per la foto scelta dalla galleria:
-/// l'utente può zoomare e spostare liberamente l'immagine dentro il quadrato 1:1;
-/// al salvataggio esporta un PNG quadrato 512×512 nella cartella documenti dell'app
-/// che verrà poi visualizzato tondo in tutta l'applicazione.
+/// Native **1:1 square** crop screen for gallery or camera photos:
+/// allows panning and zooming inside a square viewport and saves a 512×512 PNG
+/// into the application documents directory for circular avatar display.
 class SquareImageCropScreen extends StatefulWidget {
   const SquareImageCropScreen({
     super.key,
@@ -398,7 +397,7 @@ class _SquareImageCropScreenState extends State<SquareImageCropScreen> {
                               ),
                             ),
                           ),
-                          // Guida circolare leggera per mostrare come apparirà tonda
+                          // Subtle circular mask preview showing how the avatar will appear in-app.
                           IgnorePointer(
                             child: CustomPaint(
                               painter: _CirclePreviewOverlayPainter(),

@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/finance_models.dart';
 import '../utils/payday_cycle.dart';
 
-/// Intervallo aggregato per il grafico a colonne nella sezione Finanza.
+/// Aggregated date-range bucket rendered by the column chart in the Finance tab.
 @immutable
 class CycleColumnBucket {
   const CycleColumnBucket({
@@ -22,8 +22,8 @@ class CycleColumnBucket {
   final double expense;
 }
 
-/// Store persistente locale per categorie personalizzabili, movimenti finanziari
-/// (entrate/uscite) ed eventi del calendario.
+/// Persistent local store for customizable categories, financial transactions
+/// (income & expenses), category budget limits, and local calendar events.
 class FinanceController extends ChangeNotifier {
   static const String _keyCategories = 'finance_categories_v3';
   static const String _keyTransactions = 'finance_transactions_v3';
@@ -110,9 +110,9 @@ class FinanceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ==================== STRUMENTI SOLO MODALITÀ DEBUG ====================
+  // ==================== DEBUG-MODE UTILITIES ====================
 
-  /// Popola dati realistici di prova nel ciclo attivo (attivabile solo in Modalità Debug).
+  /// Seeds realistic sample transactions and events into the active payday cycle (Debug Mode only).
   Future<void> seedDebugSampleData({
     required int paydayDay,
     required double estimatedIncome,
@@ -206,7 +206,7 @@ class FinanceController extends ChangeNotifier {
     ]);
   }
 
-  /// Rimuove tutti i movimenti e gli eventi (attivabile solo in Modalità Debug).
+  /// Clears all persisted transactions and local calendar events (Debug Mode only).
   Future<void> clearAllTransactionsAndEvents() async {
     _transactions = <FinanceTransaction>[];
     _events = <CalendarEvent>[];
@@ -217,14 +217,14 @@ class FinanceController extends ChangeNotifier {
     ]);
   }
 
-  /// Ripristina le 7 categorie entrate e 10 uscite di base (Modalità Debug).
+  /// Restores the 7 default income and 10 default expense categories (Debug Mode only).
   Future<void> resetCategoriesToDefaults() async {
     _categories = FinanceCategory.defaults();
     notifyListeners();
     await _saveCategories();
   }
 
-  // ==================== CATEGORIE ====================
+  // ==================== CATEGORIES ====================
 
   Future<void> addCategory({
     required String name,
@@ -289,7 +289,7 @@ class FinanceController extends ChangeNotifier {
     await _prefs?.setString(_keyCategories, encoded);
   }
 
-  // ==================== MOVIMENTI ====================
+  // ==================== TRANSACTIONS ====================
 
   Future<void> addTransaction({
     required TransactionKind kind,
@@ -405,8 +405,8 @@ class FinanceController extends ChangeNotifier {
     return map;
   }
 
-  /// Suddivide il ciclo stipendio in `bucketCount` intervalli omogenei (es. 5 colonne)
-  /// con il totale di Entrate (+) e Uscite (-) di ciascun periodo per il grafico a colonne.
+  /// Splits the active payday cycle into [bucketCount] equal-width sub-periods
+  /// (e.g. 5 column pairs) containing total Income (+) and Expense (-) amounts.
   List<CycleColumnBucket> columnBucketsInCycle(
     PaydayCycle cycle, {
     int bucketCount = 5,
@@ -452,7 +452,7 @@ class FinanceController extends ChangeNotifier {
     return buckets;
   }
 
-  // ==================== CALENDARIO EVENTI ====================
+  // ==================== CALENDAR EVENTS ====================
 
   Future<void> addEvent({
     required String title,

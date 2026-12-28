@@ -74,8 +74,8 @@ class DeviceCalendarEvent {
     final bool allDay = (raw['allDay'] as bool?) ?? false;
     final int startMs = ((raw['startMs'] as num?) ?? 0).toInt();
     final int endMs = ((raw['endMs'] as num?) ?? startMs).toInt();
-    // Su Android gli eventi allDay arrivano come mezzanotte UTC: convertiamo
-    // nella data locale corretta senza sfasamenti di fuso orario.
+    // On Android, all-day events are stored at UTC midnight: convert cleanly
+    // to the intended local calendar date without timezone day shifts.
     final DateTime rawStart = DateTime.fromMillisecondsSinceEpoch(
       startMs,
       isUtc: allDay,
@@ -106,7 +106,7 @@ class DeviceCalendarEvent {
   }
 }
 
-/// Bridge nativo per il Calendario di sistema:
+/// Native platform bridge for device calendars:
 /// - **iOS**: Apple EventKit (`iCloud`, `Google`, `Outlook`, `Exchange`, `CalDAV`)
 /// - **Android**: Android CalendarContract (`Google`, `Samsung`, `Outlook`, `DAVx5`)
 class NativeCalendarService {
@@ -288,7 +288,7 @@ class NativeCalendarService {
   }
 }
 
-/// Cache reattiva in memoria dei calendari ed eventi nativi del dispositivo.
+/// Reactive in-memory cache of device calendars and synchronized calendar events.
 class DeviceCalendarStore extends ChangeNotifier {
   DeviceCalendarStore._();
 

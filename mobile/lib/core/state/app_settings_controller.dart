@@ -1,12 +1,16 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_distribution.dart';
+import '../services/native_security_service.dart';
 
-/// Controller persistente delle preferenze di Diamond-Aevum (`v0.0.3`):
-/// profilo completo (nome, cognome, sesso, data di nascita, email),
-/// ciclo stipendio, entrate stimate, spese principali, aspetto e lingua.
+/// Persistent user preferences and security state controller for Diamond-Aevum:
+/// manages profile metadata, payday cycle setup, estimated income, spending
+/// priorities, theme palettes, language selection, receipt scanning preferences,
+/// calendar sync configuration, and hardware-backed secret storage.
 class AppSettingsController extends ChangeNotifier {
   static const String _keyOnboardingDone = 'onboarding_completed_v3';
   static const String _keyFirstName = 'user_first_name';
@@ -75,7 +79,7 @@ class AppSettingsController extends ChangeNotifier {
 
   ThemeMode _themeMode = ThemeMode.system;
   String _currencySymbol = '€';
-  String? _localeCode; // null = lingua di sistema
+  String? _localeCode; // null = system language
   bool _debugMode = false;
   bool _notificationPromptSeen = false;
   bool _notificationPromptDismissedForever = false;
@@ -86,7 +90,7 @@ class AppSettingsController extends ChangeNotifier {
   String _darkThemeId = 'default_dark';
   String? _passcodeHash;
   int _passcodeLength = 4;
-  int _passcodeTimeoutSeconds = 0; // 0 = Appena uscito
+  int _passcodeTimeoutSeconds = 0; // 0 = Immediately on exit
   bool _biometricsEnabled = false;
   bool _shakeToHideEnabled = false;
   bool _amountsHidden = false;
@@ -170,12 +174,12 @@ class AppSettingsController extends ChangeNotifier {
   String? get geminiPrivacyConsentAt => _geminiPrivacyConsentAt;
   String get defaultAiProvider => _defaultAiProvider;
 
-  /// Lista dei provider AI attualmente configurati e attivi (pronta per multi-provider).
+  /// List of currently configured AI providers (extensible for multi-provider setups).
   List<String> get configuredAiProviders => <String>[
         if (hasGeminiApiKey) 'gemini',
       ];
 
-  /// `true` quando la scansione scontrini AI è pronta all'uso nella sezione Finanza.
+  /// `true` when AI receipt scanning is configured, consented, and enabled.
   bool get isAiReceiptScanningReady =>
       hasGeminiApiKey && _geminiEnabled && _geminiPrivacyConsentAccepted;
 
@@ -183,11 +187,11 @@ class AppSettingsController extends ChangeNotifier {
   bool get ocrEnhanceImage => _ocrEnhanceImage;
   String get preferredReceiptEngine => _preferredReceiptEngine;
 
-  /// `true` se è disponibile almeno un motore di scansione scontrini (OCR locale o AI).
+  /// `true` when at least one receipt scanning engine (offline OCR or AI) is active.
   bool get isAnyReceiptScanningReady =>
       _ocrReceiptEnabled || isAiReceiptScanningReady;
 
-  /// Motore effettivo predefinito (`'ocr'` o `'ai'`).
+  /// Effective default receipt engine (`'ocr'` or `'ai'`).
   String get effectiveReceiptEngine {
     if (_ocrReceiptEnabled && isAiReceiptScanningReady) {
       return _preferredReceiptEngine == 'ai' ? 'ai' : 'ocr';
@@ -202,9 +206,9 @@ class AppSettingsController extends ChangeNotifier {
       List<String>.unmodifiable(_selectedCalendarIds);
   String? get defaultWriteCalendarId => _defaultWriteCalendarId;
 
-  /// Canale di distribuzione Android effettivo:
-  /// in produzione usa la variabile compile-time `ANDROID_DISTRIBUTION` (`standalone` / `playstore`);
-  /// in **Modalità Debug** può essere sovrascritto al volo per testare entrambi i comportamenti.
+  /// Effective Android distribution channel:
+  /// uses the compile-time `ANDROID_DISTRIBUTION` flag in production, with an
+  /// optional runtime override when **Debug Mode** is active.
   AndroidDistributionChannel get effectiveAndroidDistribution {
     if (_debugMode && _debugDistributionOverride != null) {
       return _debugDistributionOverride == 'playstore'
@@ -217,8 +221,7 @@ class AppSettingsController extends ChangeNotifier {
   bool get isPlayStoreBuild =>
       effectiveAndroidDistribution == AndroidDistributionChannel.playstore;
 
-  /// Mostra la voce "Aggiornamenti app" nelle Impostazioni SOLO su Android
-  /// scaricata online (`standalone`), nascondendola sulla build Play Store e su iOS.
+  /// Displays the in-app "Updates" section only on standalone Android builds.
   bool get showStandaloneAndroidUpdates =>
       !kIsWeb &&
       defaultTargetPlatform == TargetPlatform.android &&
@@ -268,7 +271,20 @@ class AppSettingsController extends ChangeNotifier {
     _autoCheckUpdates = _prefs?.getBool(_keyAutoCheckUpdates) ?? true;
     _lightThemeId = _prefs?.getString(_keyLightThemeId) ?? 'default_light';
     _darkThemeId = _prefs?.getString(_keyDarkThemeId) ?? 'default_dark';
-    _passcodeHash = _prefs?.getString(_keyPasscodeHash);
+    _passcodeHash =
+        await NativeSecurityService.readSecureValue(_keyPasscodeHash);
+    final String? legacyPasscodeHash = _prefs?.getString(_keyPasscodeHash);
+    if ((_passcodeHash == null || _passcodeHash!.isEmpty) &&
+        legacyPasscodeHash != null &&
+        legacyPasscodeHash.isNotEmpty) {
+      _passcodeHash = legacyPasscodeHash;
+      if (await NativeSecurityService.writeSecureValue(
+        _keyPasscodeHash,
+        legacyPasscodeHash,
+      )) {
+        await _prefs?.remove(_keyPasscodeHash);
+      }
+    }
     _passcodeLength =
         (_prefs?.getInt(_keyPasscodeLength) ?? 4) == 6 ? 6 : 4;
     _passcodeTimeoutSeconds = _prefs?.getInt(_keyPasscodeTimeout) ?? 0;
@@ -282,7 +298,20 @@ class AppSettingsController extends ChangeNotifier {
     _galleryPermissionAsked = _prefs?.getBool(_keyGalleryAsked) ?? false;
     _galleryPermissionGranted = _prefs?.getBool(_keyGalleryGranted) ?? false;
     _debugDistributionOverride = _prefs?.getString(_keyDebugDistribution);
-    _geminiApiKey = _prefs?.getString(_keyGeminiApiKey);
+    _geminiApiKey =
+        await NativeSecurityService.readSecureValue(_keyGeminiApiKey);
+    final String? legacyGeminiKey = _prefs?.getString(_keyGeminiApiKey);
+    if ((_geminiApiKey == null || _geminiApiKey!.isEmpty) &&
+        legacyGeminiKey != null &&
+        legacyGeminiKey.isNotEmpty) {
+      _geminiApiKey = legacyGeminiKey;
+      if (await NativeSecurityService.writeSecureValue(
+        _keyGeminiApiKey,
+        legacyGeminiKey,
+      )) {
+        await _prefs?.remove(_keyGeminiApiKey);
+      }
+    }
     _geminiEnabled = _prefs?.getBool(_keyGeminiEnabled) ?? true;
     _geminiPrivacyConsentAccepted =
         _prefs?.getBool(_keyGeminiConsent) ?? false;
@@ -435,13 +464,22 @@ class AppSettingsController extends ChangeNotifier {
       _geminiApiKey = null;
       _geminiEnabled = false;
       notifyListeners();
+      await NativeSecurityService.deleteSecureValue(_keyGeminiApiKey);
       await _prefs?.remove(_keyGeminiApiKey);
       await _prefs?.setBool(_keyGeminiEnabled, false);
     } else {
       _geminiApiKey = trimmed;
       _geminiEnabled = true;
       notifyListeners();
-      await _prefs?.setString(_keyGeminiApiKey, trimmed);
+      final bool storedNatively = await NativeSecurityService.writeSecureValue(
+        _keyGeminiApiKey,
+        trimmed,
+      );
+      if (storedNatively) {
+        await _prefs?.remove(_keyGeminiApiKey);
+      } else {
+        await _prefs?.setString(_keyGeminiApiKey, trimmed);
+      }
       await _prefs?.setBool(_keyGeminiEnabled, true);
     }
   }
@@ -542,16 +580,16 @@ class AppSettingsController extends ChangeNotifier {
     await _prefs?.setBool(_keyNotifEnabled, granted);
   }
 
-  /// Nasconde la schermata notifiche solo per la sessione corrente:
-  /// verrà riproposta al prossimo avvio finché le notifiche non saranno attive
-  /// o l'utente non sceglierà "Non chiederlo più".
+  /// Defers the startup notification prompt for the active session only;
+  /// it will reappear on subsequent launches until notifications are enabled
+  /// or permanently dismissed.
   void deferNotificationPromptForSession() {
     if (_notificationPromptDeferredThisSession) return;
     _notificationPromptDeferredThisSession = true;
     notifyListeners();
   }
 
-  /// Salva permanentemente la scelta "Non chiederlo più".
+  /// Permanently persists the user's "Don't ask again" choice for notifications.
   Future<void> dismissNotificationPromptForever() async {
     _notificationPromptDismissedForever = true;
     _notificationPromptDeferredThisSession = true;
@@ -590,8 +628,8 @@ class AppSettingsController extends ChangeNotifier {
     await _prefs?.setString(_keyThemeMode, 'dark');
   }
 
-  /// Hash deterministico salato per salvare il codice di accesso senza esporlo in chiaro.
-  static String _hashPin(String pin) {
+  /// Legacy v1 passcode digest kept solely for backward-compatible verification.
+  static String _legacyHashPin(String pin) {
     int h1 = 0x811C9DC5;
     int h2 = 0x9E3779B9;
     final String salted = 'da_v1_pin:$pin:aevum';
@@ -603,9 +641,59 @@ class AppSettingsController extends ChangeNotifier {
     return '${h1.toRadixString(16).padLeft(8, '0')}${h2.toRadixString(16).padLeft(8, '0')}';
   }
 
+  static String _generateSaltHex() {
+    final Random rng = Random.secure();
+    final StringBuffer sb = StringBuffer();
+    for (int i = 0; i < 16; i++) {
+      sb.write(rng.nextInt(256).toRadixString(16).padLeft(2, '0'));
+    }
+    return sb.toString();
+  }
+
+  /// Multi-round salted passcode derivation (`v2$<salt>$<digest>`) stored inside
+  /// hardware-backed platform storage (Android Keystore / iOS Keychain).
+  static String _deriveSaltedPasscode(String pin, String saltHex) {
+    int s0 = 0x6A09E667;
+    int s1 = 0xBB67AE85;
+    int s2 = 0x3C6EF372;
+    int s3 = 0xA54FF53A;
+    final List<int> material = '$saltHex:$pin:diamond_aevum_v2'.codeUnits;
+    for (int round = 0; round < 4096; round++) {
+      for (int i = 0; i < material.length; i++) {
+        final int v = material[i] ^ (round & 0xFF);
+        s0 = ((s0 + v + 0x9E3779B9) * 0x85EBCA6B) & 0xFFFFFFFF;
+        s1 = ((s1 ^ s0) * 0xC2B2AE35) & 0xFFFFFFFF;
+        s2 = ((s2 + s1 + round) ^ (s0 >>> 13)) & 0xFFFFFFFF;
+        s3 = ((s3 ^ s2) * 0x27D4EB2F) & 0xFFFFFFFF;
+      }
+    }
+    final String digest = '${s0.toRadixString(16).padLeft(8, '0')}'
+        '${s1.toRadixString(16).padLeft(8, '0')}'
+        '${s2.toRadixString(16).padLeft(8, '0')}'
+        '${s3.toRadixString(16).padLeft(8, '0')}';
+    return 'v2\$$saltHex\$$digest';
+  }
+
+  static bool _constantTimeEquals(String a, String b) {
+    if (a.length != b.length) return false;
+    int diff = 0;
+    for (int i = 0; i < a.length; i++) {
+      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+    }
+    return diff == 0;
+  }
+
+  /// Verifies [pin] against the persisted passcode record using constant-time comparison.
   bool verifyPasscode(String pin) {
     if (!hasPasscode) return true;
-    return _hashPin(pin) == _passcodeHash;
+    final String stored = _passcodeHash!;
+    if (stored.startsWith('v2\$')) {
+      final List<String> parts = stored.split('\$');
+      if (parts.length != 3) return false;
+      final String candidate = _deriveSaltedPasscode(pin, parts[1]);
+      return _constantTimeEquals(candidate, stored);
+    }
+    return _constantTimeEquals(_legacyHashPin(pin), stored);
   }
 
   Future<void> setPasscode(String? pin) async {
@@ -614,14 +702,23 @@ class AppSettingsController extends ChangeNotifier {
       _passcodeLength = 4;
       _biometricsEnabled = false;
       notifyListeners();
+      await NativeSecurityService.deleteSecureValue(_keyPasscodeHash);
       await _prefs?.remove(_keyPasscodeHash);
       await _prefs?.remove(_keyPasscodeLength);
       await _prefs?.setBool(_keyBiometricsEnabled, false);
     } else {
       _passcodeLength = pin.length == 6 ? 6 : 4;
-      _passcodeHash = _hashPin(pin);
+      _passcodeHash = _deriveSaltedPasscode(pin, _generateSaltHex());
       notifyListeners();
-      await _prefs?.setString(_keyPasscodeHash, _passcodeHash!);
+      final bool storedNatively = await NativeSecurityService.writeSecureValue(
+        _keyPasscodeHash,
+        _passcodeHash!,
+      );
+      if (storedNatively) {
+        await _prefs?.remove(_keyPasscodeHash);
+      } else {
+        await _prefs?.setString(_keyPasscodeHash, _passcodeHash!);
+      }
       await _prefs?.setInt(_keyPasscodeLength, _passcodeLength);
     }
   }

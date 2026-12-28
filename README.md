@@ -1,156 +1,234 @@
-<p align="center">
-  <img src="mobile/assets/icon/diamond_aevum_icon.svg" width="112" height="112" alt="Diamond-Aevum App Icon" />
-</p>
+<div align="center">
+  <img src="mobile/assets/icon/diamond_aevum_icon.svg" width="116" height="116" alt="Diamond-Aevum App Emblem" />
 
-<h1 align="center">Diamond-Aevum</h1>
+  <h1>Diamond-Aevum</h1>
 
-<p align="center">
-  <strong>Current version: <code>0.2.1</code> (build <code>11</code>)</strong><br />
-  Open-source personal productivity, payday-cycle finance, receipt scanning, and native calendar application for <strong>Android</strong> and <strong>iOS</strong>, built with Flutter &amp; Dart.
-</p>
+  <p>
+    <strong>Privacy-first personal finance, real payday-cycle budgeting, receipt scanning, and native calendar sync for Android &amp; iOS.</strong>
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/version-0.3.0%2B12-F59E0B?style=flat-square" alt="Version 0.3.0+12" />
+    <img src="https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50+" />
+    <img src="https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart 3.14+" />
+    <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-141414?style=flat-square" alt="Android & iOS" />
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-15803D?style=flat-square" alt="Apache License 2.0" /></a>
+  </p>
+</div>
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Core Principles](#core-principles)
+- [Feature Highlights](#feature-highlights)
+- [Security & Privacy Architecture](#security--privacy-architecture)
+- [System Architecture & Native Bridges](#system-architecture--native-bridges)
+- [Repository Layout](#repository-layout)
+- [Getting Started](#getting-started)
+- [Building Release Artifacts](#building-release-artifacts)
+- [Localization](#localization)
+- [Author & License](#author--license)
 
 ---
 
 ## Overview
 
-**Diamond-Aevum** is a clean, lightweight, privacy-first personal management application designed to track personal finances around your real payday cycle, scan receipts offline or with your own AI API key, and stay synced with your device's native calendars directly on your phone.
+**Diamond-Aevum** is an open-source, local-first personal management and financial tracking application engineered with **Flutter & Dart** and deep native **Kotlin** (Android) and **Swift** (iOS) integrations.
 
-The codebase is open-source under the **Apache License 2.0** — anyone is free to fork, modify, and adapt it to their own workflow.
+Rather than forcing personal cash flow into artificial `1st → 30th/31st` calendar boundaries or requiring cloud accounts, Diamond-Aevum aligns every financial view with your **actual payday**, runs **100% offline by default**, integrates directly with your device's native calendars, and offers optional receipt extraction either locally on-device or through your own AI API key.
 
 ---
 
-## Repository Structure
+## Core Principles
 
-Development is cleanly separated into two independent workspaces (**mobile** and **desktop**) with centralized versioning in `version.json`:
+| Principle | How Diamond-Aevum Implements It |
+| :--- | :--- |
+| **Local-First Ownership** | All transactions, budgets, categories, and preferences live locally on your device. No mandatory accounts, no telemetry, and full CSV / `.xlsx` portability at any time. |
+| **Real Payday Alignment** | Financial periods anchor to your real payday (`1–31`), accurately reflecting net availability and spending pace across custom cycles (e.g. `15th → 14th`) including shorter months. |
+| **Zero Intermediary Servers** | Offline OCR runs entirely inside native OS frameworks. Optional AI receipt extraction connects directly from your phone to the official provider endpoint using your own API key (BYOK). |
+| **Native Platform Craft** | Uses UIKit `UITabBar` (iOS 26 Liquid Glass & SF Symbols), `CupertinoDatePicker` wheels, `EventKit`, and `Keychain` on iOS; floating 120fps capsule navigation, `BiometricPrompt`, `CalendarContract`, `Keystore`, and `SAF` on Android. |
+
+---
+
+## Feature Highlights
+
+### 1. Real Payday-Cycle Engine (`PaydayCycle`)
+- Anchors income, expenses, savings rate, and countdown metrics to any payday from **day `1` to `31`**, automatically clamping across 28/29/30-day months.
+- **Central Home Hub**: Displays active cycle availability, days remaining until the next payday, previous-cycle balance delta *(shown only when prior cycle records exist)*, today's unified agenda, and recent transactions.
+- **Finance & Analytics**:
+  - **Finance Tab**: Interactive 5-bucket paired **column chart** (Income vs. Expenses), instant type filters, and a streamlined **2-step transaction creator** (Category → Amount, Receipt Scan, Note & Date) with live European thousands/decimal formatting (`1.250,50`).
+  - **Chart & Budget Tab**: Three interactive **donut-chart modes** (*Both*, *Expenses*, *Income*) with on-slice percentage labels, category manager CRUD (17 localized defaults + custom categories), and a dedicated **Budget Limits** screen supporting both **Payday Cycle** and **Calendar Month** tracking.
+
+### 2. Dual Receipt Scanning — Offline Native OCR & BYOK AI
+Configured under **Settings → Advanced** (and available directly inside the **Finance** transaction creator):
+- **On-Device Offline OCR *(optional, disabled by default)***:
+  - Powered by **Google ML Kit Text Recognition** on Android and **Apple Vision (`VNRecognizeTextRequest`)** on iOS — **100% offline**, zero API keys, zero network traffic.
+  - Includes an **Enhance image readability** pipeline (enabled automatically on first activation) performing physical EXIF rotation, proportional anti-OOM scaling without cropping, grayscale conversion, calibrated contrast boost, and luminance sharpening for faded thermal receipts.
+  - Uses normalized spatial bounding-box coordinates to reconstruct horizontal visual lines and pair left-hand total labels with right-hand monetary amounts.
+- **AI Receipt Scanning *(BYOK — Google Gemini)***:
+  - Full-screen two-step setup wizard with explicit privacy & free-tier training disclosure, direct link to Google AI Studio, and per-provider enable/disable controls.
+  - Sends preprocessed JPEG bytes directly over HTTPS with `temperature: 0.0` and a strict JSON `responseSchema`, backed by multi-model fallback and background completion notifications via `ReceiptScanCoordinator`.
+
+### 3. Native Two-Way Device Calendar Sync
+- Integrates directly with **Apple EventKit** (iOS) and **Android CalendarContract** (Android) — supporting **iCloud, Google Calendar, Outlook, Exchange, Samsung, and CalDAV** accounts already configured on the phone without extra OAuth tokens.
+- Pick which calendars appear in **Calendar** and **Home** (preserving native calendar colors), toggle **Two-way sync**, choose a default writable target calendar, and create, edit, or delete writable events straight from Diamond-Aevum.
+
+### 4. Editorial Design System, Search & Onboarding
+- **10-Step Linear Setup Wizard**: Guides first-time setup one topic per screen (Identity & Avatar, Gender, Birth Date, Email, Income & Haptic Slider, Payday `1–31` Grid, Top Spending, Auto-Scrolling AI Carousel, Appearance, and Optional Passcode & Biometrics), followed by a choreographed **Notifications** primer with *Enable*, *Not now*, and *Don't ask again*.
+- **18 Static-Cached Palettes**: 9 Light themes (*Classic White* + 8 curated palettes) and 9 Dark themes (*Classic Dark* + 8 curated palettes) pre-built in memory for zero-lag switching, presented inside a collapsible `Auto | Light | Dark` Appearance card (*Show more / Show less*), paired with bundled **Inter** typography.
+- **Live Highlighter Settings Search**: Floating capsule search bar in Settings that filters sections in real time and highlights matching terms across headers, titles, descriptions, and theme names.
+- **46 GPU-Rendered Avatar Presets & 1:1 Cropper**: Choose from 11 radial mesh styles and 35 theme palettes overlaid with user initials, or capture/pick a real photo with an interactive 1:1 square cropper.
+
+### 5. Zero-Dependency CSV & Excel (`.xlsx`) Portability
+- Pure-Dart exporter and duplicate-safe importer supporting **CSV (UTF-8 with BOM)** and **Office Open XML Excel (`.xlsx`)** across *Last 30 days*, *Last 60 days*, *Last 365 days*, *All time*, or *Custom date ranges*.
+
+---
+
+## Security & Privacy Architecture
+
+Diamond-Aevum applies defense-in-depth protections across both the Dart layer and native mobile platforms:
+
+- **Hardware-Backed Secret Storage**: Sensitive secrets (such as BYOK API keys and salted passcode digests) are encrypted at rest via **Android Keystore (`AES-256-GCM`)** on Android and stored in the **iOS Keychain (`AfterFirstUnlockThisDeviceOnly`)** on iOS, with automatic migration from legacy preferences.
+- **App Lock, Biometrics & Cooldown**: Full-screen 4-digit or 6-digit passcode lock with multi-round per-install random salt derivation, constant-time verification, automatic **Face ID / Touch ID / Android BiometricPrompt** unlock, configurable lock timeouts (`Immediate` up to `30 min`), and a 30-second cooldown after repeated failed attempts.
+- **Visual & Physical Privacy**: OS app-switcher privacy shield (`FLAG_SECURE` on Android, `UIVisualEffectView` blur shield on iOS when immediate lock is active) plus **Shake-to-Hide** accelerometer gesture to mask all monetary figures (`••••`) with haptic confirmation.
+- **Backup & File Surface Isolation**: Android cloud/ADB auto-backup is disabled (`android:allowBackup="false"`), `FileProvider` paths are scoped exclusively to `cache/camera_photos/` and `cache/updates/`, external links enforce `https://`, and standalone APK updates enforce HTTPS + official GitHub release host validation.
+- **Safe File Parsing & Redacted Diagnostics**: Spreadsheet exports neutralize leading formula characters (`=`, `+`, `-`, `@`) while preserving round-trip imports; `.xlsx` archive decompression enforces entry-count, path, and byte caps; and the local circular diagnostic logger (`diamond_aevum.log`, accessible only in hidden Debug Mode) automatically redacts API token patterns.
+
+---
+
+## System Architecture & Native Bridges
+
+Diamond-Aevum avoids heavy third-party native wrapper bloat by communicating directly with first-party OS APIs through dedicated Flutter `MethodChannel` and `PlatformView` bridges:
+
+| Channel / View ID | Android Implementation (`MainActivity.kt`) | iOS Implementation (`AppDelegate.swift`) |
+| :--- | :--- | :--- |
+| `diamond_aevum/security` | `BiometricPrompt`, `SensorManager` accelerometer, `FLAG_SECURE`, Android Keystore `AES/GCM/NoPadding` | `LocalAuthentication` (`LAContext`), `UIWindow.motionEnded`, blur shield, iOS `Keychain` (`SecItem`) |
+| `diamond_aevum/files` | `SAF` (`ACTION_CREATE_DOCUMENT` / `OPEN_DOCUMENT`), `FileProvider` camera & APK installer, `ML Kit` OCR | `UIActivityViewController`, `UIDocumentPicker`, `PHPicker`, `UIImagePickerController`, `Apple Vision` OCR |
+| `diamond_aevum/calendar` | `CalendarContract` (`Calendars`, `Instances`, `Events` CRUD) | `EventKit` (`EKEventStore`, `EKEvent` full-access CRUD) |
+| `diamond_aevum/notifications` | `POST_NOTIFICATIONS` (API 33+) & `NotificationCompat` high-priority channel | `UNUserNotificationCenter` authorization & foreground banners |
+| `diamond_aevum/permissions` | Runtime `CAMERA` / `READ_MEDIA_IMAGES` & system settings intents | `AVCaptureDevice`, `PHPhotoLibrary` & `openNotificationSettingsURLString` |
+| `diamond_aevum/ios_tab_bar` | *(Uses Flutter 120fps `FloatingPillNavBar`)* | Native UIKit `UITabBar` via `UiKitView` with symmetrical label balancing |
+
+---
+
+## Repository Layout
 
 ```text
 Diamond-Aevum/
-├── mobile/                       # Cross-platform Android & iOS app (Flutter & Dart) — v0.2.1+11
-│   ├── android/                  # Android project, adaptive icon, ML Kit OCR, CalendarContract, Biometric/Shake/SAF bridges
-│   ├── ios/                      # iOS project, Liquid Glass UITabBar, Apple Vision OCR, EventKit, LocalAuth/PHPicker bridges
+├── mobile/                          # Cross-platform Android & iOS Flutter workspace
+│   ├── android/                     # Kotlin host, Keystore/Biometric/SAF/Calendar/ML Kit bridges & R8 rules
+│   ├── ios/                         # Swift host, Keychain/LocalAuth/EventKit/Vision & Liquid Glass UITabBar
 │   ├── assets/
-│   │   ├── fonts/                # Bundled Inter font family (Regular, Medium, SemiBold, Bold)
-│   │   └── icon/                 # Master SVG icon (diamond_aevum_icon.svg)
-│   ├── hiden_icons/              # Archived prototype launcher icons
+│   │   ├── fonts/                   # Bundled Inter font weights (400, 500, 600, 700)
+│   │   └── icon/                    # Master vector emblem (diamond_aevum_icon.svg)
+│   ├── hiden_icons/                 # Archived prototype launcher icons
 │   ├── lib/
-│   │   ├── main.dart             # Entrypoint, edge-to-edge UI, and local store bootstrap
-│   │   ├── app/                  # Root application widget, RouteObserver, animated root switcher & cached themes
+│   │   ├── main.dart                # Application bootstrap, error hooks & state preloading
+│   │   ├── app/                     # Root MaterialApp, RouteObserver, lifecycle lock & animated switcher
 │   │   ├── core/
-│   │   │   ├── icons/            # Centralized UI and category icon registry
-│   │   │   ├── models/           # Finance models & 46 procedural avatar presets (mesh + palettes)
-│   │   │   ├── services/         # Native OCR, Gemini BYOK receipt scanner, EventKit/CalendarContract sync, CSV/XLSX & updater
-│   │   │   ├── state/            # AppSettingsController and FinanceController (SharedPreferences)
-│   │   │   ├── theme/            # 9 Light & 9 Dark static cached palettes + Inter typography
-│   │   │   ├── utils/            # PaydayCycle engine & Euro amount input formatter
-│   │   │   └── widgets/          # UI primitives, official AI brand icons, UserAvatar, top toast & adaptive pickers
+│   │   │   ├── config/              # Compile-time Android distribution channel (standalone vs playstore)
+│   │   │   ├── icons/               # Centralized PixiiUI & category icon registry
+│   │   │   ├── models/              # Immutable finance models & 46 compiled SVG avatar presets
+│   │   │   ├── services/            # Native bridges, OCR parser, Gemini BYOK client, CSV/XLSX & updater
+│   │   │   ├── state/               # AppSettingsController & FinanceController
+│   │   │   ├── theme/               # 18 static-cached editorial themes & semantic colors
+│   │   │   ├── utils/               # PaydayCycle engine & live European amount formatter
+│   │   │   └── widgets/             # Shared surfaces, highlighter text, AI brand marks & adaptive pickers
 │   │   ├── features/
-│   │   │   ├── onboarding/       # 10-step setup wizard with auto-scrolling AI carousel & final passcode step
-│   │   │   ├── notifications/    # Choreographed animated startup notifications screen with 'Don't ask again'
-│   │   │   ├── security/         # Full-screen 4/6-digit PIN lock screen, passcode setup & biometric unlock
-│   │   │   ├── profile/          # 46 SVG-derived avatar presets + 1:1 square gallery/camera photo cropper
-│   │   │   ├── shell/            # RouteAware shell, floating pill bar (Android), native UITabBar (iOS) & scan banner
-│   │   │   ├── home/             # Central hub: availability, payday countdown, previous-cycle delta & synced agenda
-│   │   │   ├── finance/          # Column chart, filters, 2-step transaction CRUD (+/-) & OCR/AI receipt scanning
-│   │   │   ├── budget/           # Donut/pie charts + dedicated Budget limits screen (cycle & month)
-│   │   │   ├── calendar/         # Monthly grid with payday marker, native two-way calendar sync & day transactions
-│   │   │   └── settings/         # Profile, Finance, Data Sync, Language, Themes, Permissions, Security, Advanced & Info
-│   │   └── l10n/                 # .arb localization bundles (it, en, es) and generated bindings
-│   ├── test/                     # Unit and end-to-end widget tests
-│   ├── l10n.yaml                 # Flutter gen-l10n configuration
-│   └── pubspec.yaml              # Dependencies, bundled fonts, and version (0.2.1+11)
-├── desktop/                      # Reserved workspace for the future Desktop client
-├── version.json                  # Project-wide version, build metadata & multilingual changelog
-├── LICENSE                       # Apache License 2.0
+│   │   │   ├── onboarding/          # 10-step setup wizard & auto-scrolling AI carousel
+│   │   │   ├── notifications/       # Choreographed startup notification permission screen
+│   │   │   ├── security/            # Full-screen PIN lock, verification, setup & cooldown timer
+│   │   │   ├── profile/             # Avatar preset grid & interactive 1:1 square photo cropper
+│   │   │   ├── shell/               # RouteAware 5-tab shell, Android pill bar & iOS native UITabBar
+│   │   │   ├── home/                # Central availability, payday countdown & daily agenda hub
+│   │   │   ├── finance/             # Paired column chart, transaction list & 2-step transaction editor
+│   │   │   ├── budget/              # 3-mode donut chart, category manager & Budget Limits screen
+│   │   │   ├── calendar/            # Monthly calendar grid, payday markers & two-way native event CRUD
+│   │   │   └── settings/            # Live-searchable Settings sections & hidden Debug Mode tools
+│   │   └── l10n/                    # Localization bundles (.arb) for English, Italian, and Spanish
+│   ├── test/                        # Unit & end-to-end widget test suite
+│   └── pubspec.yaml                 # Package manifest (v0.3.0+12)
+├── desktop/                         # Reserved workspace for the upcoming desktop client
+├── version.json                     # Release metadata, build number & multilingual changelog
+├── LICENSE                          # Apache License 2.0
 └── README.md
 ```
 
 ---
 
-## Key Features (`v0.2.1`, build `11`)
+## Getting Started
 
-### 1. Real Payday Cycle Engine (`PaydayCycle`)
-Instead of forcing finances into rigid calendar months (`1st → 30th/31st`), Diamond-Aevum anchors every financial period to your **actual payday (`1–31`)**. If your salary arrives on the 15th, each cycle runs cleanly from the **15th to the 14th of the following month** (automatically handling shorter months such as February).
+### Prerequisites
 
-### 2. Dual Receipt Scanning — Offline Native OCR & BYOK AI (under `Advanced`)
-- **On-Device Offline OCR *(optional, disabled by default)***: Uses **Android ML Kit Text Recognition** on Android and **Apple Vision (`VNRecognizeTextRequest`)** on iOS — 100% offline, zero API key, zero data leaving the phone. Includes a dedicated **Enhance image readability** pipeline (EXIF rotation, anti-OOM resize without cropping, contrast/sharpening boost for thermal receipts) enabled automatically on first activation, plus visual bounding-box row reconstruction to match left labels (`TOTALE COMPLESSIVO`) with right amounts accurately.
-- **AI Receipt Scanning (BYOK — Google Gemini)**: Direct device-to-Google HTTPS calls with your own API key (zero intermediary servers), mandatory privacy & free-tier terms consent screen, full-screen setup wizard, strict structured JSON extraction (`temperature: 0.0`), multi-model fallback, and local completion notifications.
-- When both OCR and Gemini AI are enabled, you can pick your default engine under **Settings → Advanced** or switch directly inside the **Scan receipt** sheet in **Finance**.
-
-### 3. Native Two-Way Device Calendar Sync
-Powered directly by **Apple EventKit** on iOS and **Android CalendarContract** on Android (zero extra sign-ins or third-party cloud tokens):
-- Automatically integrates all calendars configured on your phone (**iCloud, Google Calendar, Outlook, Exchange, CalDAV/Nextcloud**), working offline as well.
-- Choose which device calendars to display in **Calendar** and **Home** (preserving native calendar colors), enable **Two-way sync**, and select which writable device calendar receives new events created inside Diamond-Aevum.
-- Edit and delete synced writable events directly from Diamond-Aevum.
-
-### 4. 10-Step Setup Wizard & Animated Startup Notifications
-Each step focuses on a single topic with strict validation:
-1. **Identity & Avatar**: First name, last name, and optional profile photo (46 presets, gallery crop, or camera capture)
-2. **Gender**
-3. **Date of birth**: Native iOS wheel picker / Android Material date picker
-4. **Email**: Validated email address with native autofill
-5. **Income**: Source, currency (`€`, `$`, `£`, `CHF`), and haptic slider
-6. **Payday**: `1–31` grid with live cycle preview
-7. **Top spending**: Multi-select expense categories
-8. **AI Receipt Scanning *(optional)***: Auto-scrolling carousel (every 3 seconds) with official Gemini, ChatGPT, and Claude brand icons + full-screen **Configure** screen
-9. **Appearance**: Brightness mode (`Auto / Light / Dark`)
-10. **Passcode & Biometrics *(optional, final step)***: 4 or 6-digit PIN, lock timeout, and Face ID / Touch ID / Fingerprint
-
-After setup completes, an **animated Notifications screen** smoothly transitions in and reappears on launch while notifications remain off, offering **Enable notifications**, **Not now** (current session), and **Don't ask again**.
-
-### 5. Navigation, Themes, Security & Data Portability
-- **Five-Tab Navigation Centered on `Home`**: Native UIKit `UITabBar` (iOS 26 Liquid Glass & SF Symbols) on iOS; floating pill bar on Android.
-- **Collapsible Animated Theme Selector**: Clean `Auto | Light | Dark` slider by default; tap **Show more** for a lightweight transition revealing all 9 Light and 9 Dark cached palettes, and **Show less** to restore the compact slider.
-- **Security & Privacy**: Full-screen 4/6-digit PIN lock, automatic Face ID / Touch ID / Fingerprint prompt, configurable lock timeout, privacy shield, and Shake-to-Hide monetary amounts.
-- **CSV & Excel (`.xlsx`) Export / Import**: Pure-Dart exporter and duplicate-safe importer for 30/60/365 days, all time, or custom ranges.
-- **Multi-Language Support (`.arb`)**: Full localization in **Italian (`it`)**, **English (`en`)**, and **Spanish (`es`)**, including all 17 built-in financial categories.
-
----
-
-## Development Prerequisites
-
-| Tool | Recommended Version | Purpose |
+| Requirement | Recommended Version | Notes |
 | :--- | :--- | :--- |
-| **Flutter SDK** | `stable` (`3.50+`) | Cross-platform Android & iOS UI framework |
-| **Dart SDK** | `3.14+` *(bundled with Flutter)* | Language & CLI tooling |
-| **Java JDK** | `21` (Temurin / OpenJDK) | Android Gradle builds |
-| **Android SDK & NDK** | API `35/36`, NDK `28.2+` | Android APK builds & emulator |
-| **Xcode** *(macOS only)* | Latest stable | Local iOS signing & builds |
+| **Flutter SDK** | `stable` (`3.50+`) | Includes Dart SDK `3.14+` |
+| **Java JDK** | `21` (Temurin / OpenJDK) | Required for Android Gradle builds |
+| **Android SDK & NDK** | API `35+`, NDK `28.2+` | Required for Android builds & emulator |
+| **Xcode** *(macOS only)* | Latest stable | Required only for local iOS compilation & signing |
 
----
+### Local Setup & Verification
 
-## Local Setup & Commands (`mobile/`)
-
-```powershell
-# 1. Enter the mobile workspace
+```bash
+# 1. Navigate to the mobile workspace
 cd mobile
 
-# 2. Fetch dependencies and generate localization files (.arb)
+# 2. Install Dart/Flutter packages and generate localization bindings
 flutter pub get
 flutter gen-l10n
 
-# 3. Run static analysis and test suite
+# 3. Run static analysis and the automated test suite
 flutter analyze
 flutter test
 
-# 4. Run on a connected device or emulator
+# 4. Launch on a connected device or emulator
 flutter run
 ```
 
-### Build Android Release Locally
-```powershell
-cd mobile
-# Standalone APK (default — includes in-app update downloader & installer)
-flutter build apk --release --dart-define=ANDROID_DISTRIBUTION=standalone
+> **Tip:** To access diagnostic logs, sample data seeding, or distribution channel simulation on a running build, open **Settings → Info** and **long-press the Diamond-Aevum app icon** to toggle hidden **Debug Mode**.
 
-# Google Play Store App Bundle (hides standalone updater, uses store prompt)
+---
+
+## Building Release Artifacts
+
+### Android Standalone APK *(with built-in GitHub release updater)*
+```bash
+cd mobile
+flutter build apk --release --dart-define=ANDROID_DISTRIBUTION=standalone
+```
+Output binary: `mobile/build/app/outputs/flutter-apk/app-release.apk`
+
+### Android Google Play Store App Bundle *(store-compliant update prompt)*
+```bash
+cd mobile
 flutter build appbundle --release --dart-define=ANDROID_DISTRIBUTION=playstore
 ```
-The output APK is written to `mobile/build/app/outputs/flutter-apk/app-release.apk`.
+Output bundle: `mobile/build/app/outputs/bundle/release/app-release.aab`
+
+### iOS Release Build *(macOS with Xcode)*
+```bash
+cd mobile
+flutter build ios --release --no-codesign
+```
+
+---
+
+## Localization
+
+All user-facing strings — including the 17 default income and expense categories — are managed via standard Flutter `.arb` resource bundles under `mobile/lib/l10n/`:
+
+- `app_en.arb` — **English**
+- `app_it.arb` — **Italian**
+- `app_es.arb` — **Spanish**
+
+After editing any `.arb` file, regenerate type-safe Dart bindings with `flutter gen-l10n`.
 
 ---
 
 ## Author & License
 
-Created by **Shining126 - Luis Stefano Pislaru**.
+Designed and developed by **Shining126 - Luis Stefano Pislaru**.
 
-Licensed under the **Apache License 2.0** — see [LICENSE](./LICENSE) for full details.
+Released under the **Apache License 2.0** — see [LICENSE](./LICENSE) for full license terms.

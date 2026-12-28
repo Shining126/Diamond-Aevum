@@ -23,11 +23,10 @@ import '../settings/settings_tab.dart';
 import 'widgets/floating_nav_bar.dart';
 import 'widgets/native_ios_tab_bar.dart';
 
-/// Shell principale **Diamond-Aevum**:
-/// `[ Finanza | Grafico | HOME (centro) | Calendario | Impostazioni ]`
-/// Implementa `RouteAware` per nascondere istantaneamente la `UITabBar` nativa
-/// Liquid Glass su iOS whenever un bottom sheet, picker, dialog o nuova pagina
-/// viene aperto sopra la shell.
+/// Primary navigation shell for **Diamond-Aevum**:
+/// `[ Finance | Chart | HOME (center) | Calendar | Settings ]`
+/// Implements `RouteAware` to hide the native iOS Liquid Glass `UITabBar`
+/// whenever a modal bottom sheet, picker, dialog, or child route covers the shell.
 class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
@@ -44,13 +43,13 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell>
     with RouteAware, WidgetsBindingObserver {
-  /// Indice 2 = **Home** (al centro).
+  /// Index 2 = **Home** (centered).
   int _selectedIndex = 2;
 
-  /// Offset ciclo stipendio sincronizzato tra Finanza e Grafico (0 = ciclo corrente).
+  /// Shared payday-cycle offset synchronized between Finance and Chart (`0` = current cycle).
   int _cycleOffset = 0;
 
-  /// `true` quando un modal sheet, popup, dialog o route figlia copre la shell.
+  /// `true` whenever a modal sheet, popup, dialog, or child route covers the shell.
   bool _routeCovered = false;
   ModalRoute<void>? _subscribedRoute;
 

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Voce della barra inferiore flottante a capsula.
+/// Descriptor for an item inside [FloatingPillNavBar].
 class FloatingNavItem {
   const FloatingNavItem({
     required this.label,
@@ -15,9 +15,9 @@ class FloatingNavItem {
   final bool isCenterHighlight;
 }
 
-/// Capsula di navigazione flottante minimalista ad altissima fluidità (60/120fps):
-/// evita il blur full-screen costoso durante il cambio Chiaro/Scuro mantenendo
-/// un aspetto pulito, leggermente traslucido e ad alto contrasto.
+/// High-frame-rate (60/120fps) floating capsule navigation bar used on Android:
+/// avoids expensive full-screen backdrop blurs during theme transitions while
+/// maintaining crisp contrast and elevation.
 class FloatingPillNavBar extends StatelessWidget {
   const FloatingPillNavBar({
     super.key,

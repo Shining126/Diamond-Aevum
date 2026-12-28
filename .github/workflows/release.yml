@@ -36,12 +36,19 @@ jobs:
 
       - name: Resolve release tag
         id: meta
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          EVENT_NAME: ${{ github.event_name }}
         shell: bash
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ github.event.inputs.tag }}"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
           else
             TAG="${GITHUB_REF_NAME}"
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid release tag format: $TAG"
+            exit 1
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
@@ -93,9 +100,11 @@ jobs:
         run: rm -f android/release-keystore.jks android/key.properties
 
       - name: Prepare Android release artifact
+        env:
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
         run: |
           mkdir -p build/release-assets
-          cp build/app/outputs/flutter-apk/app-release.apk "build/release-assets/Diamond-Aevum-${{ steps.meta.outputs.tag }}-android.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "build/release-assets/Diamond-Aevum-${RELEASE_TAG}-android.apk"
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v6
@@ -117,12 +126,19 @@ jobs:
 
       - name: Resolve release tag
         id: meta
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          EVENT_NAME: ${{ github.event_name }}
         shell: bash
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ github.event.inputs.tag }}"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
           else
             TAG="${GITHUB_REF_NAME}"
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid release tag format: $TAG"
+            exit 1
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
@@ -146,11 +162,13 @@ jobs:
         run: flutter build ios --release --no-codesign
 
       - name: Package unsigned iOS .ipa
+        env:
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
         run: |
           mkdir -p build/ios/ipa/Payload build/release-assets
           cp -a build/ios/iphoneos/Runner.app build/ios/ipa/Payload/Runner.app
           cd build/ios/ipa
-          zip -ry "../../release-assets/Diamond-Aevum-${{ steps.meta.outputs.tag }}-ios-unsigned.ipa" Payload
+          zip -ry "../../release-assets/Diamond-Aevum-${RELEASE_TAG}-ios-unsigned.ipa" Payload
 
       - name: Upload iOS IPA artifact
         uses: actions/upload-artifact@v6
@@ -173,17 +191,25 @@ jobs:
 
       - name: Resolve release metadata
         id: meta
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          INPUT_PRERELEASE: ${{ github.event.inputs.prerelease }}
+          EVENT_NAME: ${{ github.event_name }}
         shell: bash
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ github.event.inputs.tag }}"
-            PRERELEASE="${{ github.event.inputs.prerelease }}"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+            PRERELEASE="$INPUT_PRERELEASE"
           else
             TAG="${GITHUB_REF_NAME}"
             PRERELEASE="false"
             if [[ "$TAG" == *-* ]]; then
               PRERELEASE="true"
             fi
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid release tag format: $TAG"
+            exit 1
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "prerelease=${PRERELEASE}" >> "$GITHUB_OUTPUT"

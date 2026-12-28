@@ -14,11 +14,10 @@ import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
 import '../finance/widgets/transaction_editor_sheet.dart';
 
-/// Sezione **Home** (al centro):
-/// design editoriale pulito ad alto contrasto con disponibilità del ciclo,
-/// conto alla rovescia al prossimo stipendio, confronto con il mese scorso
-/// (mostrato esclusivamente quando sono presenti dati del ciclo precedente),
-/// agenda di oggi e ultimi movimenti.
+/// Central **Home** tab:
+/// high-contrast editorial hub displaying active cycle availability, payday
+/// countdown, previous-cycle balance comparison (shown exclusively when prior
+/// cycle transactions exist), today's synced agenda, and recent transactions.
 class HomeTab extends StatelessWidget {
   const HomeTab({
     super.key,
@@ -48,7 +47,7 @@ class HomeTab extends StatelessWidget {
     final double balance = income - expense;
     final int daysLeft = cycle.daysRemainingFrom(now);
 
-    // Confronto con il mese/ciclo precedente: mostrato SOLO se esistono movimenti
+    // Previous payday cycle delta: displayed only when transactions exist in the prior cycle.
     final PaydayCycle prevCycle =
         PaydayCycle.forDate(now, settings.paydayDay, monthOffset: -1);
     final List<FinanceTransaction> prevCycleTransactions =
@@ -70,7 +69,7 @@ class HomeTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 124),
       children: <Widget>[
-        // Top bar editoriale: solo icona dell'app a sinistra e profilo a destra
+        // Top editorial bar: app emblem on the left and user avatar on the right.
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
@@ -111,7 +110,7 @@ class HomeTab extends StatelessWidget {
         ),
         const SizedBox(height: 22),
 
-        // Saluto editoriale pulito
+        // Personalized greeting header
         EditorialEyebrow(DateFormat.MMMMEEEEd(localeName).format(now)),
         const SizedBox(height: 4),
         Text(
@@ -126,7 +125,7 @@ class HomeTab extends StatelessWidget {
         ),
         const SizedBox(height: 18),
 
-        // Hero Card Disponibilità
+        // Cycle Availability Hero Card
         AppleGroupedCard(
           padding: const EdgeInsets.all(22),
           child: Column(
@@ -244,7 +243,7 @@ class HomeTab extends StatelessWidget {
           ),
         ),
 
-        // Oggi in calendario (locali + calendari sincronizzati del dispositivo)
+        // Today's Agenda (local events + synchronized device calendars)
         AppleSectionHeader(
           title: l10n.homeTodayAgenda,
           trailing: GestureDetector(
@@ -403,7 +402,7 @@ class HomeTab extends StatelessWidget {
           },
         ),
 
-        // Ultimi movimenti
+        // Recent transactions
         AppleSectionHeader(
           title: l10n.homeRecentMovements,
           trailing: GestureDetector(

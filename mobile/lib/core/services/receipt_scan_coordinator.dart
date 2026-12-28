@@ -22,10 +22,10 @@ class PendingReceiptReview {
   final ReceiptScanEngine engine;
 }
 
-/// Coordina la scansione scontrini (sia **OCR nativo locale** sia **Gemini AI**)
-/// in modo disaccoppiato dal lifecycle del bottom sheet: anche se l'utente chiude
-/// il modale durante un'analisi AI, l'analisi prosegue, invia una notifica locale
-/// al termine e rende disponibile il risultato per la conferma immediata in app.
+/// Coordinates receipt scanning (**offline native OCR** and **Gemini AI**)
+/// independently of modal bottom-sheet lifecycles: if the user closes the editor
+/// while an AI scan is running, the scan finishes in the background, triggers a
+/// local completion notification, and queues the result for one-tap review in-app.
 class ReceiptScanCoordinator extends ChangeNotifier {
   ReceiptScanCoordinator._();
 

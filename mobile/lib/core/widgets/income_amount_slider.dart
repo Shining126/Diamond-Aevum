@@ -5,11 +5,10 @@ import '../icons/pixii_icons.dart';
 import '../utils/amount_input_formatter.dart';
 import 'apple_surface.dart';
 
-/// Selettore ergonomico dello **Stipendio / Entrata mensile stimata** per iOS e Android:
-/// - Slider ampio a scatti precisi da `50` con **micro-vibrazione aptica** (`selectionClick`)
-///   a ogni tacca spostata
-/// - Pulsanti rapidi `-50` e `+50` per la regolazione fine (comodissimi su iOS)
-/// - Scorciatoie rapide (`1.000`, `1.500`, `2.000`, `3.000`) + tocco diretto sul valore
+/// Ergonomic **Estimated Monthly Income** selector for iOS and Android:
+/// - Wide discrete slider snapping to `50`-unit increments with per-tick haptic feedback
+/// - Fine `-50` / `+50` stepper buttons
+/// - One-tap quick presets (`1.000`, `1.500`, `2.000`, `3.000`) + direct tap-to-type dialog
 class IncomeAmountSlider extends StatefulWidget {
   const IncomeAmountSlider({
     super.key,
@@ -120,7 +119,7 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
           const SizedBox(height: 12),
         ],
 
-        // Controllo preciso: [-50]  1.500 € (toccabile)  [+50]
+        // Fine stepper header: [-50]  1.500 € (tappable)  [+50]
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
@@ -170,7 +169,7 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
         ),
         const SizedBox(height: 14),
 
-        // Slider ergonomico ad alta precisione (ugualmente fluido su iOS e Android)
+        // High-precision slider track smooth on both iOS and Android.
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             trackHeight: 8,
@@ -224,7 +223,7 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
         ),
         const SizedBox(height: 12),
 
-        // Preset rapidi a 1 tocco
+        // One-tap quick amount presets.
         Row(
           children: List<Widget>.generate(quickPresets.length, (int i) {
             final double p = quickPresets[i];

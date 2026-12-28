@@ -14,9 +14,9 @@ import '../../l10n/app_localizations.dart';
 
 enum _BudgetPeriodMode { paydayCycle, calendarMonth }
 
-/// Pagina dedicata **Budget**:
-/// consente di prefissare limiti di spesa per singola categoria e monitorare
-/// quanto è stato speso sia per **Ciclo di pagamento** che per **Mese solare**.
+/// Dedicated **Budget Limits** screen:
+/// allows configuring per-category spending limits and tracking actual spending
+/// across either the active **Payday Cycle** or a **Calendar Month**.
 class BudgetLimitsScreen extends StatefulWidget {
   const BudgetLimitsScreen({
     super.key,
@@ -222,7 +222,7 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
         final List<FinanceCategory> expenseCategories =
             widget.finance.categoriesByKind(TransactionKind.expense);
 
-        // Ordina prima le categorie con un budget impostato (per % usata decrescente), poi le altre
+        // Sort categories with active budget limits first (by % utilized descending), then unbudgeted categories.
         final List<FinanceCategory> sortedCategories =
             List<FinanceCategory>.from(expenseCategories)
               ..sort((FinanceCategory a, FinanceCategory b) {
@@ -304,7 +304,7 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
                   ),
                   const SizedBox(height: 18),
 
-                  // Selettore Ciclo di pagamento vs Mese solare
+                  // Payday Cycle vs Calendar Month switcher
                   AppleSegmentedControl<_BudgetPeriodMode>(
                     values: const <_BudgetPeriodMode>[
                       _BudgetPeriodMode.paydayCycle,
@@ -324,7 +324,7 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Navigatore periodo (< periodo >)
+                  // Period navigator (< period >)
                   AppleGroupedCard(
                     tintSoft: true,
                     padding:
@@ -354,7 +354,7 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
                   ),
                   const SizedBox(height: 14),
 
-                  // Card riepilogo budget complessivo
+                  // Overall budget summary card
                   AppleGroupedCard(
                     padding: const EdgeInsets.all(20),
                     child: totalLimit <= 0

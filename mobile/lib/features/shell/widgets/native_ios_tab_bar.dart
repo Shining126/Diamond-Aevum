@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Voce della tab bar nativa iOS (UIKit `UITabBar` con Liquid Glass su iOS 26+).
+/// Descriptor for an item inside the native iOS UIKit `UITabBar`.
 class NativeIosTabItem {
   const NativeIosTabItem({
     required this.label,
@@ -14,11 +14,11 @@ class NativeIosTabItem {
   final String selectedSfSymbol;
 }
 
-/// Ospita la vera `UITabBar` nativa di iOS tramite `UiKitView`.
-/// Compilata con iOS 26 SDK, eredita automaticamente il **Liquid Glass**
-/// di sistema, la rifrazione dinamica e le animazioni native della lente.
-/// Quando `hidden` è `true` (es. durante modali, bottom sheet, picker o tastiera),
-/// nasconde nativamente la `UITabBar` così non traspare mai sopra altri layer.
+/// Hosts the native iOS `UITabBar` via `UiKitView`.
+/// When built against the iOS 26 SDK, automatically inherits system **Liquid Glass**,
+/// dynamic refraction, and native lens animations.
+/// When [hidden] is `true` (e.g. during modal sheets, pickers, dialogs, or keyboard input),
+/// hides the underlying `UITabBar` natively so it never bleeds over foreground overlays.
 class NativeIosTabBar extends StatefulWidget {
   const NativeIosTabBar({
     super.key,
@@ -115,7 +115,7 @@ class _NativeIosTabBarState extends State<NativeIosTabBar> {
               }
             });
             _channel = channel;
-            // Sincronizza subito in caso hidden/tema siano cambiati durante il mount
+            // Sync immediately in case `hidden` or theme brightness changed during mount.
             _syncToNative(isDark);
           },
         ),

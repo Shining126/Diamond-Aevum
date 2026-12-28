@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'app_logger.dart';
@@ -12,21 +15,20 @@ class DeviceSecurityCapabilities {
     required this.shakeSupported,
   });
 
-  /// `true` se il dispositivo ha hardware biometrico (es. sensore impronte Pixel,
-  /// Face ID o Touch ID), anche qualora l'utente non abbia ancora registrato
-  /// un'impronta nelle impostazioni di sistema.
+  /// `true` when the device includes biometric hardware (fingerprint sensor,
+  /// Face ID, or Touch ID), even if no biometric credential is enrolled yet.
   final bool biometricsSupported;
 
-  /// `true` se la biometria è presente E pronta all'uso (almeno un'impronta/volto registrato).
+  /// `true` when biometric hardware is present and at least one credential is enrolled.
   final bool biometricsAvailable;
 
-  /// `true` se risulta registrata almeno una credenziale biometrica.
+  /// `true` when at least one biometric credential is registered on the device.
   final bool biometricsEnrolled;
 
   /// `'faceId' | 'touchId' | 'fingerprint' | 'biometric' | 'none'`
   final String biometryType;
 
-  /// Codice diagnostico nativo (es. `BIOMETRIC_SUCCESS`, `BIOMETRIC_ERROR_NONE_ENROLLED`).
+  /// Native diagnostic status code (e.g. `BIOMETRIC_SUCCESS`, `BIOMETRIC_ERROR_NONE_ENROLLED`).
   final String biometricStatus;
 
   final bool shakeSupported;
@@ -42,8 +44,9 @@ class DeviceSecurityCapabilities {
   );
 }
 
-/// Bridge nativo verso biometria (Face ID / Touch ID / Android BiometricPrompt)
-/// e rilevamento shake (UIWindow.motionEnded su iOS, Accelerometer su Android).
+/// Native bridge for biometric authentication (Face ID, Touch ID, Android BiometricPrompt),
+/// device shake gestures, privacy shields, and hardware-backed secret storage
+/// (Android Keystore AES-256-GCM / iOS Keychain).
 class NativeSecurityService {
   NativeSecurityService._();
 
@@ -53,7 +56,7 @@ class NativeSecurityService {
   static bool _handlerRegistered = false;
   static int _activeAuthCount = 0;
 
-  /// `true` mentre è attivo il prompt di sistema Face ID / Touch ID / BiometricPrompt.
+  /// `true` while an OS biometric authentication dialog is actively displayed.
   static bool get isAuthenticating => _activeAuthCount > 0;
 
   static void _ensureHandler() {
@@ -125,9 +128,61 @@ class NativeSecurityService {
         <String, Object>{'enabled': enabled},
       );
     } on MissingPluginException {
-      // Ignora su piattaforme di test
+      // Ignored in headless test environments without native platform channels.
     } on PlatformException {
-      // Ignora
+      // Ignored if window flags cannot be updated.
+    }
+  }
+
+  static bool get _isFlutterTestEnvironment =>
+      !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
+
+  /// Reads a value from native hardware-backed storage (Android Keystore / iOS Keychain).
+  /// Returns `null` if missing or when running inside the headless `flutter_tester` harness.
+  static Future<String?> readSecureValue(String key) async {
+    if (_isFlutterTestEnvironment) return null;
+    try {
+      return await _channel.invokeMethod<String>(
+        'readSecureValue',
+        <String, Object>{'key': key},
+      );
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  /// Writes a value to native hardware-backed storage.
+  /// Returns `true` when persisted natively, or `false` if unavailable (e.g. headless tests).
+  static Future<bool> writeSecureValue(String key, String value) async {
+    if (_isFlutterTestEnvironment) return false;
+    try {
+      final bool? ok = await _channel.invokeMethod<bool>(
+        'writeSecureValue',
+        <String, Object>{'key': key, 'value': value},
+      );
+      return ok ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  /// Deletes a value from native hardware-backed storage.
+  static Future<bool> deleteSecureValue(String key) async {
+    if (_isFlutterTestEnvironment) return false;
+    try {
+      final bool? ok = await _channel.invokeMethod<bool>(
+        'deleteSecureValue',
+        <String, Object>{'key': key},
+      );
+      return ok ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
     }
   }
 

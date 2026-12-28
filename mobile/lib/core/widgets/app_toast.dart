@@ -7,9 +7,8 @@ import '../icons/pixii_icons.dart';
 OverlayEntry? _activeToastEntry;
 Timer? _activeToastTimer;
 
-/// Mostra un banner toast elegante e leggero nella parte superiore dello schermo
-/// (sotto la status bar / Dynamic Island) evitando qualsiasi sovrapposizione con
-/// la tab bar Liquid Glass su iOS o con la pill bar su Android.
+/// Displays a lightweight top-aligned floating toast banner below the status bar /
+/// Dynamic Island, avoiding overlap with the bottom navigation bars on iOS and Android.
 void showAppToast(
   BuildContext context,
   String message, {

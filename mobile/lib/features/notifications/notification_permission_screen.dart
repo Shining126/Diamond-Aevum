@@ -11,13 +11,12 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Schermata gestione **Notifiche** (mostrata al termine del wizard e ad ogni
-/// avvio finché le notifiche non sono attive o l'utente sceglie
-/// **"Non chiederlo più"**, oltre che da *Impostazioni → Autorizzazioni*):
-/// - Ingresso coreografato a cascata (hero, titolo, benefit uno alla volta, azioni)
-/// - Onde concentriche pulsanti continue e campanella animata con micro-oscillazione
-/// - Pulsanti: **Attiva notifiche**, **Non ora** (solo per questa sessione) e
-///   **Non chiederlo più** (salvato in modo permanente).
+/// **Notifications** permission primer & management screen (displayed after
+/// onboarding and on startup while notifications remain disabled unless
+/// permanently dismissed via **"Don't ask again"**, as well as from *Settings → Permissions*):
+/// - Staggered entrance choreography (hero, title, benefit rows, action buttons)
+/// - Continuous concentric pulse rings and periodic bell chime oscillation
+/// - Actions: **Enable notifications**, **Not now** (session-only), and **Don't ask again**.
 class NotificationPermissionScreen extends StatefulWidget {
   const NotificationPermissionScreen({
     super.key,
@@ -184,7 +183,7 @@ class _NotificationPermissionScreenState
           child: Stack(
             alignment: Alignment.center,
             children: <Widget>[
-              // Due onde concentriche pulsanti continue
+              // Dual continuous concentric pulse rings
               AnimatedBuilder(
                 animation: _pulseCtrl,
                 builder: (BuildContext _, Widget? _) {
@@ -198,7 +197,7 @@ class _NotificationPermissionScreenState
                 },
               ),
 
-              // Tile centrale + campanella con oscillazione elastica periodica
+              // Central badge tile + animated bell with periodic damped oscillation
               AnimatedBuilder(
                 animation: _bellCtrl,
                 builder: (BuildContext _, Widget? _) {

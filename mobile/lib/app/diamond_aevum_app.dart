@@ -16,16 +16,15 @@ import '../features/security/app_lock_screen.dart';
 import '../features/shell/main_shell.dart';
 import '../l10n/app_localizations.dart';
 
-/// Osservatore globale delle route: permette a `MainShell` di nascondere
-/// istantaneamente la `UITabBar` nativa iOS Liquid Glass ogni volta che viene
-/// aperto un modal bottom sheet, un picker, un dialog o una schermata sopra.
+/// Global route observer allowing [MainShell] to hide the native iOS Liquid Glass
+/// `UITabBar` whenever a modal bottom sheet, picker, dialog, or child route is pushed.
 final RouteObserver<ModalRoute<void>> appRouteObserver =
     RouteObserver<ModalRoute<void>>();
 
-/// Root widget di **Diamond-Aevum v0.1.0**:
-/// - 9 temi Chiari + 9 temi Scuri in cache statica (cambio istantaneo zero lag)
-/// - Gestione blocco PIN / Face ID / Touch ID all'avvio e al ritorno dal background
-/// - Ascolto shake nativo per nascondere/mostrare gli importi
+/// Root application widget for **Diamond-Aevum**:
+/// - Pre-built static cache of 9 Light + 9 Dark editorial themes (zero-lag switching)
+/// - App-level passcode & Face ID / Touch ID / Fingerprint lock on startup and resume
+/// - Native accelerometer shake listener for instant monetary privacy masking
 class DiamondAevumApp extends StatefulWidget {
   const DiamondAevumApp({
     super.key,

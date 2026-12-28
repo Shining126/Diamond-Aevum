@@ -14,11 +14,11 @@ import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
 import '../finance/widgets/transaction_editor_sheet.dart';
 
-/// Sezione **Calendario** (ex Attività):
-/// - Griglia mensile pulita in stile Apple Calendar
-/// - Indicatore ambra sul giorno dello stipendio di ogni mese
-/// - Pallini su giorni con eventi o movimenti finanziari
-/// - CRUD completo per gli impegni del giorno + vista movimenti della data selezionata
+/// **Calendar** tab:
+/// - Clean monthly grid layout
+/// - Amber payday indicator on each month's payday
+/// - Color-coded indicators for days containing local/native events or transactions
+/// - Full CRUD for local and writable synced device calendar events + daily transactions view
 class CalendarTab extends StatefulWidget {
   const CalendarTab({
     super.key,
@@ -176,7 +176,7 @@ class _CalendarTabState extends State<CalendarTab> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Giorno (ruota nativa iOS / calendario Android) & Orario validato HH:mm
+                    // Date (native iOS wheel / Android picker) & validated HH:mm time
                     AppleGroupedCard(
                       tintSoft: true,
                       padding: EdgeInsets.zero,
@@ -353,7 +353,7 @@ class _CalendarTabState extends State<CalendarTab> {
     final DateTime today = PaydayCycle.dateOnly(DateTime.now());
     final int daysInMonth =
         DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0).day;
-    final int leadingBlanks = (_visibleMonth.weekday - 1) % 7; // Lunedì = 0
+    final int leadingBlanks = (_visibleMonth.weekday - 1) % 7; // Monday = 0
     final int totalCells = ((leadingBlanks + daysInMonth + 6) ~/ 7) * 7;
 
     final PaydayCycle cycleRef =
@@ -376,7 +376,7 @@ class _CalendarTabState extends State<CalendarTab> {
     final List<FinanceTransaction> dayTx =
         widget.finance.transactionsOnDate(_selectedDate);
 
-    // Intestazioni giorni settimana localizzate (Lun -> Dom)
+    // Localized weekday headers (Mon -> Sun)
     final DateTime mondaySample = DateTime(2026, 1, 5);
     final List<String> weekdayLabels = List<String>.generate(
       7,
@@ -416,7 +416,7 @@ class _CalendarTabState extends State<CalendarTab> {
         ),
         const SizedBox(height: 16),
 
-        // Griglia mensile Apple Calendar
+        // Monthly calendar grid
         AppleGroupedCard(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
           child: Column(
@@ -461,8 +461,7 @@ class _CalendarTabState extends State<CalendarTab> {
                     .toList(),
               ),
               const SizedBox(height: 8),
-              // Griglia statica a righe da 7 giorni: evita l'ereditarietà di
-              // MediaQuery.padding del GridView (che allargava la card su iOS).
+              // Static 7-column row grid: avoids GridView MediaQuery padding inheritance on iOS.
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: List<Widget>.generate(totalCells ~/ 7, (int row) {
@@ -623,7 +622,7 @@ class _CalendarTabState extends State<CalendarTab> {
           ),
         ],
 
-        // Impegni del giorno selezionato (locali + calendari sincronizzati del dispositivo)
+        // Events for the selected date (local + synchronized device calendars)
         AppleSectionHeader(
           title:
               '${l10n.calendarEventsForDay} · ${DateFormat('d MMM', localeName).format(_selectedDate)}',
@@ -842,7 +841,7 @@ class _CalendarTabState extends State<CalendarTab> {
             ),
           ),
 
-        // Movimenti finanziari registrati nella data selezionata
+        // Financial transactions recorded on the selected date
         if (dayTx.isNotEmpty) ...<Widget>[
           AppleSectionHeader(title: l10n.calendarMovementsForDay),
           AppleGroupedCard(

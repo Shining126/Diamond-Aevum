@@ -94,7 +94,7 @@ void main() {
     expect(settings.galleryPermissionAsked, isTrue);
     expect(settings.galleryPermissionGranted, isTrue);
 
-    // Canale distribuzione Android (Standalone vs Play Store in Modalità Debug)
+    // Android distribution channel override (Standalone vs Play Store in Debug Mode)
     expect(settings.effectiveAndroidDistribution, AndroidDistributionChannel.standalone);
     await settings.setDebugMode(true);
     await settings.setDebugAndroidDistribution(AndroidDistributionChannel.playstore);
@@ -120,13 +120,17 @@ void main() {
     await AppLogger.instance.clear();
     AppLogger.instance.info('CAMERA', 'Camera capture started');
     AppLogger.instance.warn('BIOMETRICS', 'Biometric status check');
-    AppLogger.instance.error('TEST', 'Sample diagnostic error');
+    AppLogger.instance.error(
+      'TEST',
+      'Sample diagnostic error key=AIzaSyDummyToken1234567890abcdef',
+    );
     await AppLogger.instance.flush();
 
     final String exported = AppLogger.instance.exportAsText();
     expect(exported, contains('[INFO] [CAMERA] Camera capture started'));
     expect(exported, contains('[WARN] [BIOMETRICS] Biometric status check'));
-    expect(exported, contains('[ERROR] [TEST] Sample diagnostic error'));
+    expect(exported, contains('AIza[REDACTED]'));
+    expect(exported, isNot(contains('AIzaSyDummyToken1234567890abcdef')));
   });
 
   test('UpdateCheckService compares build numbers reliably for update detection', () {
@@ -187,6 +191,25 @@ void main() {
     expect(parsed.androidDownloadUrl, contains('Diamond-Aevum-v0.1.2-android.apk'));
     expect(parsed.changelogForLocale('it'), contains('Download diretto APK'));
     expect(parsed.changelogForLocale('en'), contains('Direct APK download'));
+
+    expect(
+      UpdateCheckService.isTrustedDownloadUrl(
+        'https://github.com/Shining126/Diamond-Aevum/releases/download/v0.3.0/Diamond-Aevum-v0.3.0-android.apk',
+      ),
+      isTrue,
+    );
+    expect(
+      UpdateCheckService.isTrustedDownloadUrl(
+        'http://github.com/Shining126/Diamond-Aevum/releases/download/v0.3.0/app.apk',
+      ),
+      isFalse,
+    );
+    expect(
+      UpdateCheckService.isTrustedDownloadUrl(
+        'https://untrusted.example.org/Diamond-Aevum.apk',
+      ),
+      isFalse,
+    );
   });
 
   test('EuroAmountInputFormatter inserts thousands dot at 1.000 and uses comma for decimals', () {
@@ -212,7 +235,7 @@ void main() {
     expect(v.text, '1.000,50');
     expect(parseEuroAmount(v.text), 1000.5);
 
-    // Tasto punto '.' digitato come decimale viene convertito in virgola ','
+    // Typing '.' as a decimal key converts automatically into ',' decimal separator.
     TextEditingValue v2 = typeText(const TextEditingValue(), '1250');
     expect(v2.text, '1.250');
     v2 = typeText(v2, '1.250.');
@@ -328,7 +351,11 @@ void main() {
       categoryId: 'exp_shopping',
       amount: 49.90,
       date: DateTime(2026, 12, 18),
-      note: 'Spesa, mercato',
+      note: '=SUM(1+1) Spesa, mercato',
+    );
+    expect(
+      DataTransferService.sanitizeSpreadsheetText('=SUM(A1:A2)'),
+      "'=SUM(A1:A2)",
     );
 
     final Uint8List csvBytes = DataTransferService.buildCsvBytes(
@@ -342,7 +369,7 @@ void main() {
       currencySymbol: '€',
     );
 
-    // Importa CSV in uno store pulito
+    // Import CSV into a fresh store
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final FinanceController csvTarget = FinanceController();
     await csvTarget.load();
@@ -353,8 +380,14 @@ void main() {
     );
     expect(csvRes.importedCount, 2);
     expect(csvTarget.transactions.length, 2);
+    expect(
+      csvTarget.transactions.any(
+        (FinanceTransaction t) => t.note == '=SUM(1+1) Spesa, mercato',
+      ),
+      isTrue,
+    );
 
-    // Re-importando lo stesso XLSX nello stesso store: 0 duplicati!
+    // Re-importing the same XLSX into the same store produces zero duplicates.
     final ImportTransactionsResult dupRes = await DataTransferService.importBytes(
       fileName: 'export.xlsx',
       bytes: xlsxBytes,
@@ -362,7 +395,7 @@ void main() {
     );
     expect(dupRes.importedCount, 0);
 
-    // Importa XLSX in uno store vuoto
+    // Import XLSX into an empty store
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final FinanceController xlsxTarget = FinanceController();
     await xlsxTarget.load();
@@ -376,7 +409,7 @@ void main() {
   });
 
   testWidgets(
-    'v0.1.3+10 9-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
+    'v0.3.0+12 10-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -416,16 +449,16 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 200));
 
-      // Welcome: nessun pulsante Salta / Skip
+      // Welcome screen: no Skip action allowed
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.2.1'), findsOneWidget);
+      expect(find.textContaining('V0.3.0'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 01: Avatar mostra '?' prima di inserire il nome
+      // Step 01: Avatar displays '?' before entering user name
       expect(find.text('Come ti chiami?'), findsOneWidget);
       expect(find.text('?'), findsOneWidget);
       await tester.tap(find.text('Continua'));
@@ -439,7 +472,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 02: Sesso obbligatorio
+      // Step 02: Gender selection required
       expect(find.text('Come ti identifichi?'), findsOneWidget);
       await tester.tap(find.text('Uomo'));
       await tester.pump();
@@ -447,7 +480,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 03: Data di nascita obbligatoria
+      // Step 03: Date of birth required
       expect(find.text('Quando sei nato?'), findsOneWidget);
       await tester.tap(find.text('Seleziona data'));
       await tester.pumpAndSettle();
@@ -457,7 +490,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 04: Email valida obbligatoria (con autofillHints email)
+      // Step 04: Validated email required (with email autofillHints)
       expect(find.text('Qual è la tua email?'), findsOneWidget);
       final TextField emailField = tester.widget<TextField>(find.byType(TextField));
       expect(emailField.autofillHints, contains(AutofillHints.email));
@@ -467,7 +500,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 05: Entrate & stipendio tramite slider > 0
+      // Step 05: Income & salary via slider > 0
       expect(find.text('Entrate e stipendio'), findsOneWidget);
       await tester.ensureVisible(find.byType(Slider));
       await tester.pumpAndSettle();
@@ -477,7 +510,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 06: Giorno stipendio 1–31
+      // Step 06: Payday selection 1–31
       expect(find.text('Quando arriva lo stipendio?'), findsOneWidget);
       await tester.tap(find.text('15'));
       await tester.pump();
@@ -485,7 +518,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 07: Spese principali
+      // Step 07: Primary spending categories
       expect(find.text('In cosa spendi di più?'), findsOneWidget);
       await tester.tap(find.text('Svago'));
       await tester.pump();
@@ -493,7 +526,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 08: Carosello Scansione Scontrini AI OPZIONALE ('Configura' a schermo intero / 'Non ora')
+      // Step 08: Optional AI Receipt Scanning Carousel (full-screen 'Configura' / 'Non ora')
       expect(find.text("Scansiona gli scontrini con l'AI"), findsOneWidget);
       expect(find.text('Configura'), findsOneWidget);
       await tester.tap(find.text('Configura'));
@@ -508,13 +541,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 09: Aspetto
+      // Step 09: Appearance
       expect(find.text('Scegli la luminosità'), findsOneWidget);
       await tester.tap(find.text('Continua'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 10 (ultimo step): Codice di accesso OPZIONALE -> Schermata Notifiche animata -> Entra in app
+      // Step 10 (final step): Optional Passcode -> Animated Notifications screen -> Enter app
       expect(find.text('Proteggi con un codice'), findsOneWidget);
       await tester.tap(find.text('Entra in Diamond-Aevum'));
       await tester.pump();
@@ -529,25 +562,25 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       expect(requestedNativeNotificationPrompt, isTrue);
 
-      // Home -> Disponibilità, portafoglio vuoto
+      // Home -> Cycle Availability, empty initial wallet
       expect(finance.transactions, isEmpty);
       expect(find.text('DISPONIBILITÀ'), findsOneWidget);
 
-      // Finanza -> grafico a colonne
+      // Finance -> column chart
       await tester.tap(find.text('Finanza'));
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.byType(CycleColumnChart), findsOneWidget);
 
-      // Grafico -> Budget + 3 schede
+      // Chart -> Budget button + 3 donut views
       await tester.tap(find.text('Grafico'));
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Budget'), findsOneWidget);
 
-      // Impostazioni -> Ricerca con evidenziatore + Sincronizzazione dati -> Avanzate (Export/Import prima, OCR dopo) -> Aspetto -> Sicurezza -> Info (long-press Debug)
+      // Settings -> Highlighter Search + Data Sync -> Advanced -> Appearance -> Security -> Info (long-press Debug)
       await tester.tap(find.text('Impostazioni'));
       await tester.pumpAndSettle();
 
-      // Barra di ricerca filtra in tempo reale ed evidenzia i risultati
+      // Search bar filters in real time and highlights matching entries
       await tester.enterText(find.byType(TextField).first, 'scontrini');
       await tester.pumpAndSettle();
       expect(find.textContaining('Scansione scontrini AI'), findsOneWidget);
@@ -627,7 +660,7 @@ void main() {
       expect(find.text('Codice di accesso'), findsOneWidget);
       expect(find.text('Modalità Debug'), findsNothing);
 
-      // Long-press sull'icona in Info attiva e disattiva Modalità Debug
+      // Long-press on the Info app emblem toggles Debug Mode on and off
       await tester.scrollUntilVisible(
         find.byType(DiamondAevumLogo),
         300,

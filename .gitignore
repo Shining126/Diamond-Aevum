@@ -1,18 +1,18 @@
 # Diamond-Aevum — Workspace Git Ignore
 
-# Cartella di riferimento locale (vecchi progetti, keystore, APK, venv)
+# Local reference folder (legacy prototypes, signing assets, virtualenvs)
 INIT_PROJ/
 
-# Cartella export locale (note di rilascio e file esportati solo in locale)
+# Local export folder (release notes and locally built binaries)
 mobile/export/
 
-# Scontrini privati usati per test locali
+# Private receipts used for local OCR/AI testing
 mobile/test/scontrino-base/
 
-# Sorgenti SVG di riferimento locali (già compilati in Dart in avatar_presets.dart)
+# Local reference SVG sources (compiled into Dart in avatar_presets.dart)
 svg-profile-export/
 
-# IDE & Editor
+# IDEs & Editors
 .idea/
 .vscode/
 *.iml
@@ -22,7 +22,7 @@ svg-profile-export/
 Thumbs.db
 desktop.ini
 
-# Segreti & Configurazioni locali
+# Local Secrets & Signing Configurations
 *.jks
 *.keystore
 keystore.properties
@@ -35,7 +35,7 @@ config.toml
 *.p12
 *.mobileprovision
 
-# Build & Artefatti temporanei
+# Build Outputs & Temporary Artifacts
 **/build/
 **/.dart_tool/
 **/.packages

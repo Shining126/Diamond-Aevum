@@ -4,9 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/diamond_aevum_app.dart';
 import 'core/services/app_logger.dart';
+import 'core/services/update_check_service.dart';
 import 'core/state/app_settings_controller.dart';
 import 'core/state/finance_controller.dart';
 
+/// Application entrypoint: initializes Flutter bindings, enables edge-to-edge
+/// system chrome, configures global error logging, preloads persisted user
+/// settings and finance state, and launches [DiamondAevumApp].
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -14,7 +18,7 @@ Future<void> main() async {
   await AppLogger.instance.init();
   AppLogger.instance.info(
     'APP',
-    'Launch Diamond-Aevum v0.1.3+10 on ${defaultTargetPlatform.name}',
+    'Launch Diamond-Aevum v${UpdateCheckService.kCurrentVersion}+${UpdateCheckService.kCurrentBuildNumber} on ${defaultTargetPlatform.name}',
   );
 
   FlutterError.onError = (FlutterErrorDetails details) {

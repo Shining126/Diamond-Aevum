@@ -22,18 +22,18 @@ import '../security/app_lock_screen.dart';
 import '../settings/widgets/ai_receipts_sheet.dart';
 import 'widgets/ai_receipt_carousel.dart';
 
-/// Wizard iniziale moderno, lineare e arioso (un solo argomento per schermata):
-/// - Pagina 0: Benvenuto + lingua rapida
-/// - Step 01/10: Nome e cognome
-/// - Step 02/10: Sesso
-/// - Step 03/10: Data di nascita
-/// - Step 04/10: Email
-/// - Step 05/10: Entrata principale, valuta e stipendio stimato
-/// - Step 06/10: Giorno dello stipendio (griglia 1–31 coerente con Impostazioni)
-/// - Step 07/10: Spese principali
-/// - Step 08/10: Scansione scontrini AI (Carosello + Configura a schermo intero)
-/// - Step 09/10: Aspetto (Auto / Chiaro / Scuro)
-/// - Step 10/10: Codice di accesso & Biometria (ultimo step, opzionale)
+/// Linear 10-step onboarding wizard (one focused topic per screen):
+/// - Page 0: Welcome & quick language switcher
+/// - Step 01/10: First name, last name & optional avatar
+/// - Step 02/10: Gender
+/// - Step 03/10: Date of birth
+/// - Step 04/10: Email address
+/// - Step 05/10: Primary income source, currency & estimated monthly income
+/// - Step 06/10: Payday (`1–31` grid with live cycle preview)
+/// - Step 07/10: Top spending categories
+/// - Step 08/10: AI Receipt Scanning (auto-scrolling carousel + full-screen setup)
+/// - Step 09/10: Appearance (`Auto / Light / Dark`)
+/// - Step 10/10: Passcode & Biometrics (optional final step)
 class OnboardingWizardScreen extends StatefulWidget {
   const OnboardingWizardScreen({
     super.key,
@@ -366,7 +366,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     return Column(
       key: ValueKey<int>(_pageIndex),
       children: <Widget>[
-        // Header lineare minimale: Indietro + barra sottile + indice monospace 01/08
+        // Minimal linear header: Back button + progress bar + monospace step index 01/10
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 20, 6),
           child: Row(
@@ -480,7 +480,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 1: NOME E COGNOME ====================
+  // ==================== STEP 1: FIRST & LAST NAME ====================
   Widget _buildStepIdentity(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -591,7 +591,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 2: SESSO ====================
+  // ==================== STEP 2: GENDER ====================
   Widget _buildStepGender(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -687,7 +687,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 3: DATA DI NASCITA ====================
+  // ==================== STEP 3: DATE OF BIRTH ====================
   Widget _buildStepBirthDate(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -793,7 +793,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 5: ENTRATA PRINCIPALE & STIPENDIO ====================
+  // ==================== STEP 5: PRIMARY INCOME & ESTIMATED SALARY ====================
   Widget _buildStepIncome(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -895,7 +895,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 6: GIORNO DELLO STIPENDIO (GRIGLIA 1–31) ====================
+  // ==================== STEP 6: PAYDAY (1–31 GRID) ====================
   Widget _buildStepPayday(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -1044,7 +1044,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 7: SPESE PRINCIPALI ====================
+  // ==================== STEP 7: TOP SPENDING CATEGORIES ====================
   Widget _buildStepSpending(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -1113,7 +1113,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 8: CODICE DI ACCESSO (OPZIONALE) ====================
+  // ==================== STEP 10: PASSCODE & BIOMETRICS (OPTIONAL) ====================
   Widget _buildStepPasscode(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -1287,7 +1287,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 9: SCANSIONE SCONTRINI AI (CAROSELLO) ====================
+  // ==================== STEP 8: AI RECEIPT SCANNING (CAROUSEL) ====================
   Widget _buildStepAiReceipts(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -1360,7 +1360,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 10: ASPETTO ====================
+  // ==================== STEP 9: APPEARANCE ====================
   Widget _buildStepAppearance(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;

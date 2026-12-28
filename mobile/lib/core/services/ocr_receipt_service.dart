@@ -5,12 +5,12 @@ import 'app_logger.dart';
 import 'gemini_receipt_service.dart';
 import 'native_file_service.dart';
 
-/// Motore di scansione scontrini **OCR 100% locale su dispositivo**:
-/// - Android: Google ML Kit Text Recognition (Latin, offline)
-/// - iOS: Apple Vision (`VNRecognizeTextRequest`, offline)
-/// - Pre-elabora l'immagine per la massima leggibilità (EXIF, resize, contrasto/nitidezza)
-/// - Ricostruisce le righe visive reali dalle coordinate spaziali dei box OCR
-///   per associare con precisione etichette a sinistra e importi a destra.
+/// 100% offline **on-device OCR** receipt scanning engine:
+/// - **Android**: Google ML Kit Text Recognition (Latin script, offline)
+/// - **iOS**: Apple Vision (`VNRecognizeTextRequest`, offline)
+/// - Preprocesses receipt images for legibility (EXIF rotation, resize, contrast/sharpening)
+/// - Reconstructs visual horizontal lines from normalized bounding boxes to accurately
+///   pair left-hand labels (e.g. `TOTALE COMPLESSIVO`) with right-hand monetary amounts.
 class OcrReceiptService {
   OcrReceiptService._();
 
@@ -80,8 +80,8 @@ class OcrReceiptService {
     }
   }
 
-  /// Ricostruisce le righe visive da coordinate spaziali normalizzate ed estrae
-  /// `importo`, `valuta`, `data`, `ora` e `posto` in modo deterministico.
+  /// Reconstructs visual lines from normalized spatial coordinates and deterministically
+  /// extracts `amount`, `currency`, `date`, `time`, and `merchant`.
   static ReceiptScanData parseOcrPayload(
     NativeOcrPayload payload, {
     int latencyMs = 0,
@@ -101,9 +101,8 @@ class OcrReceiptService {
     );
   }
 
-  /// Raggruppa gli elementi OCR che giacciono sulla stessa riga orizzontale
-  /// (es. `"TOTALE COMPLESSIVO"` a sinistra e `"14,50"` a destra) e li ordina
-  /// dall'alto verso il basso e da sinistra verso destra.
+  /// Groups OCR text boxes that lie on the same horizontal row (e.g. `"TOTALE COMPLESSIVO"`
+  /// on the left and `"14,50"` on the right) and orders rows top-to-bottom, left-to-right.
   static List<String> reconstructVisualRows(List<OcrTextLine> inputLines) {
     if (inputLines.isEmpty) return const <String>[];
     final List<OcrTextLine> sorted = List<OcrTextLine>.from(inputLines)
@@ -166,7 +165,7 @@ class OcrReceiptService {
     return rows;
   }
 
-  /// Estrae i campi dello scontrino da una lista ordinata di righe visive.
+  /// Extracts structured receipt fields from an ordered list of visual text rows.
   static ReceiptScanData parseVisualRows(
     List<String> rows, {
     String engine = 'native_ocr',
@@ -203,7 +202,7 @@ class OcrReceiptService {
     return null;
   }
 
-  // ==================== IMPORTO TOTALE ====================
+  // ==================== TOTAL AMOUNT ====================
 
   static final RegExp _strongTotalRegex = RegExp(
     r'(TOTALE\s+COMPLESSIVO|TOTALE\s+EUR|TOTALE\s+EURO|TOTALE\s+PAGATO|'
@@ -244,10 +243,10 @@ class OcrReceiptService {
     final int lastComma = clean.lastIndexOf(',');
     final int lastDot = clean.lastIndexOf('.');
     if (lastComma > lastDot) {
-      // Formato europeo: 1.250,50 -> 1250.50
+      // European format: 1.250,50 -> 1250.50
       clean = clean.replaceAll('.', '').replaceAll(',', '.');
     } else if (lastDot > lastComma) {
-      // Formato anglosassone: 1,250.50 -> 1250.50
+      // Anglo-Saxon format: 1,250.50 -> 1250.50
       clean = clean.replaceAll(',', '');
     }
     final double? val = double.tryParse(clean);
@@ -256,7 +255,7 @@ class OcrReceiptService {
   }
 
   static List<double> _extractMoneyAmountsFromLine(String line) {
-    // Rimuove eventuali date/orari/percentuali per evitare falsi positivi
+    // Strip dates, timestamps, and percentages first to prevent false positives.
     final String scrubbed = line
         .replaceAll(RegExp(r'\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b'), ' ')
         .replaceAll(RegExp(r'\b\d{1,2}:\d{2}(?::\d{2})?\b'), ' ')
@@ -290,11 +289,11 @@ class OcrReceiptService {
         final int baseScore = isStrong
             ? 120
             : (isMedium ? 95 : 70);
-        // Preferisce righe nella metà inferiore dello scontrino
+        // Favor lines in the lower half of the receipt.
         final int posBonus = (i >= rows.length * 0.45) ? 10 : 0;
 
         if (amounts.isNotEmpty) {
-          // Su una riga TOTALE, l'ultimo importo a destra è quasi sempre il totale finale
+          // On a TOTAL line, the rightmost monetary token is typically the final amount paid.
           candidates.add((
             amount: amounts.last,
             score: baseScore + posBonus,
@@ -302,7 +301,7 @@ class OcrReceiptService {
           ));
         } else if (i + 1 < rows.length &&
             !_excludeTotalLineRegex.hasMatch(rows[i + 1])) {
-          // Etichetta TOTALE su una riga e importo subito sotto
+          // TOTAL label on one line with the amount printed immediately on the next line.
           final List<double> nextAmounts =
               _extractMoneyAmountsFromLine(rows[i + 1]);
           if (nextAmounts.isNotEmpty) {
@@ -320,13 +319,13 @@ class OcrReceiptService {
       candidates.sort((a, b) {
         final int s = b.score.compareTo(a.score);
         if (s != 0) return s;
-        // A parità di punteggio: preferisce la riga più in basso (totale finale)
+        // Tie-breaker: prefer lines closer to the bottom of the receipt.
         return b.lineIdx.compareTo(a.lineIdx);
       });
       return candidates.first.amount;
     }
 
-    // Fallback: importo monetario con 2 decimali più alto nella porzione inferiore
+    // Fallback: largest two-decimal monetary value in the lower 75% of the receipt.
     double? bestFallback;
     final int startIdx = (rows.length * 0.25).floor();
     for (int i = startIdx; i < rows.length; i++) {
@@ -341,7 +340,7 @@ class OcrReceiptService {
     return bestFallback;
   }
 
-  // ==================== DATA ====================
+  // ==================== ISSUE DATE ====================
 
   static final RegExp _dmyDateRegex = RegExp(
     r'(?<!\d)(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})(?!\d)',
@@ -411,7 +410,7 @@ class OcrReceiptService {
         final int a = int.parse(m.group(1)!);
         final int b = int.parse(m.group(2)!);
         final int c = int.parse(m.group(3)!);
-        // Preferisce formato europeo DD/MM/YYYY
+        // Prefer European DD/MM/YYYY interpretation when valid.
         final DateTime? d = _buildValidDate(c, b, a) ?? _buildValidDate(c, a, b);
         if (d != null) {
           matches.add((date: d, score: 85 + bonus, lineIdx: i));
@@ -437,7 +436,7 @@ class OcrReceiptService {
     return (date: matches.first.date, lineIndex: matches.first.lineIdx);
   }
 
-  // ==================== ORA ====================
+  // ==================== ISSUE TIME ====================
 
   static final RegExp _timeRegex = RegExp(
     r'(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?!\d)',
@@ -474,7 +473,7 @@ class OcrReceiptService {
     return candidates.first.time;
   }
 
-  // ==================== NEGOZIO / POSTO ====================
+  // ==================== MERCHANT NAME ====================
 
   static final RegExp _merchantNoiseRegex = RegExp(
     r'(DOCUMENTO\s+COMMERCIALE|SCONTRINO|RICEVUTA|FATTURA|NON\s+FISCALE|'
@@ -498,13 +497,13 @@ class OcrReceiptService {
       if (raw.length < 2 || raw.length > 52) continue;
       if (_merchantNoiseRegex.hasMatch(raw)) continue;
       if (_addressLineRegex.hasMatch(raw)) continue;
-      // Salta CAP + città (es. "20121 MILANO (MI)")
+      // Skip postal code + city lines (e.g. "20121 MILANO (MI)").
       if (RegExp(r'^\d{5}\s+[A-Za-z]').hasMatch(raw)) continue;
-      // Salta righe quasi solo numeriche o simboli
+      // Skip predominantly numeric or symbol-only lines.
       final int letters = RegExp(r'[A-Za-zÀ-ÖØ-öø-ÿ]').allMatches(raw).length;
       if (letters < 2) continue;
       if (letters / raw.length < 0.38) continue;
-      // Salta righe con importi monetari
+      // Skip lines containing monetary prices.
       if (_moneyTokenRegex.hasMatch(raw)) continue;
 
       return _cleanMerchantName(raw);
@@ -518,7 +517,7 @@ class OcrReceiptService {
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     if (collapsed.isEmpty) return raw;
-    // Se è tutto in MAIUSCOLO e lungo > 4 caratteri, converte in Title Case pulito
+    // Convert ALL-CAPS merchant headers longer than 4 chars into clean Title Case.
     if (collapsed.length > 4 && collapsed == collapsed.toUpperCase()) {
       const Set<String> keepUpper = <String>{
         'SRL',

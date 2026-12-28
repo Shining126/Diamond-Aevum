@@ -5,10 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 
-/// Selettore data adattivo:
-/// - Su **iOS** usa il vero `CupertinoDatePicker` nativo (ruota scorrevole iOS)
-///   all'interno di un foglio inferiore Cupertino con *Annulla* / *Fatto*.
-/// - Su **Android** (e altre piattaforme) usa il classico `showDatePicker`.
+/// Adaptive platform date picker:
+/// - **iOS**: Native `CupertinoDatePicker` wheel inside a modal sheet with *Cancel* / *Done*.
+/// - **Android** (and other platforms): Standard Material `showDatePicker`.
 Future<DateTime?> showAdaptiveDatePicker({
   required BuildContext context,
   required DateTime initialDate,
@@ -128,9 +127,9 @@ Future<DateTime?> showAdaptiveDatePicker({
   );
 }
 
-/// Selettore orario adattivo (garantisce sempre un orario valido `00:00` – `23:59`):
-/// - Su **iOS** usa il vero `CupertinoDatePicker` nativo in modalità ora 24h (ruota iOS).
-/// - Su **Android** usa il nativo `showTimePicker`.
+/// Adaptive platform 24-hour time picker (`00:00` – `23:59`):
+/// - **iOS**: Native `CupertinoDatePicker` wheel in 24-hour time mode.
+/// - **Android**: Standard Material `showTimePicker`.
 Future<TimeOfDay?> showAdaptiveTimePicker({
   required BuildContext context,
   required TimeOfDay initialTime,

@@ -35,9 +35,11 @@ import 'widgets/ai_receipts_sheet.dart';
 import 'widgets/calendar_sync_sheet.dart';
 import 'widgets/data_export_sheet.dart';
 
-/// Sezione **Impostazioni** in stile Apple InsetGrouped:
-/// Profilo (con Avatar preset/galleria), Finanze, PRO, Calendario, Lingua,
-/// Aspetto (9+9 temi), Autorizzazioni, Sicurezza, Avanzate (Export/Import CSV & Excel) e Info.
+/// Grouped **Settings** tab with live highlighter search:
+/// Profile (avatar presets & gallery/camera crop), Finance, Data Sync,
+/// Advanced (CSV/Excel export & import, AI & offline OCR receipt scanning),
+/// Language, Appearance (collapsible 9+9 themes), Permissions, Security,
+/// Updates (standalone Android), hidden Debug Mode tools, and Info.
 class SettingsTab extends StatefulWidget {
   const SettingsTab({
     super.key,
@@ -454,7 +456,7 @@ class _SettingsTabState extends State<SettingsTab>
                     ),
                     const SizedBox(height: 16),
 
-                    // Griglia pulita 1–31 coerente col calendario dell'app
+                    // Clean 1–31 grid aligned with the app's Calendar design
                     GridView.builder(
                       padding: EdgeInsets.zero,
                       shrinkWrap: true,
@@ -1410,7 +1412,7 @@ class _SettingsTabState extends State<SettingsTab>
 
     final List<Widget> sections = <Widget>[];
 
-    // 1. Profilo
+    // 1. Profile
     if (_matchesQuery(<String?>[
       l10n.settingsSectionProfile,
       profileDisplayName,
@@ -1469,7 +1471,7 @@ class _SettingsTabState extends State<SettingsTab>
       ]);
     }
 
-    // 2. Finanze
+    // 2. Finance
     sections.addAll(
       _buildFilteredSection(
         headerTitle: l10n.settingsSectionFinance,
@@ -1568,7 +1570,7 @@ class _SettingsTabState extends State<SettingsTab>
       ),
     );
 
-    // 3. Sincronizzazione dati (Account personale & Calendari del dispositivo)
+    // 3. Data Sync (Personal Server Account & Device Calendars)
     sections.addAll(
       _buildFilteredSection(
         headerTitle: l10n.settingsSectionDataSync,
@@ -1629,7 +1631,7 @@ class _SettingsTabState extends State<SettingsTab>
       ),
     );
 
-    // 4. Avanzate (subito dopo Sincronizzazione dati: prima Esporta/Importa, poi Scontrini AI & OCR)
+    // 4. Advanced (immediately after Data Sync: Export/Import first, then AI & OCR Receipt Scanning)
     sections.addAll(
       _buildFilteredSection(
         headerTitle: l10n.settingsSectionAdvanced,
@@ -1802,7 +1804,7 @@ class _SettingsTabState extends State<SettingsTab>
       ),
     );
 
-    // 5. Lingua (.arb)
+    // 5. Language (.arb)
     sections.addAll(
       _buildFilteredSection(
         headerTitle: l10n.settingsSectionLanguage,
@@ -1832,7 +1834,7 @@ class _SettingsTabState extends State<SettingsTab>
       ),
     );
 
-    // 6. Aspetto (slider Auto/Chiaro/Scuro + espansione animata leggera dei 18 temi)
+    // 6. Appearance (Auto/Light/Dark segmented control + lightweight animated expansion for all 18 themes)
     final List<String> allThemeNames = <String>[
       for (final AppPalettePreset p in AppTheme.lightPresets)
         _paletteName(l10n, p.id),
@@ -1897,7 +1899,7 @@ class _SettingsTabState extends State<SettingsTab>
       ]);
     }
 
-    // 7. Autorizzazioni (Notifiche, Fotocamera, Galleria, Calendario)
+    // 7. Permissions (Notifications, Camera, Gallery, Calendar)
     sections.addAll(
       _buildFilteredSection(
         headerTitle: l10n.settingsSectionPermissions,
@@ -2047,7 +2049,7 @@ class _SettingsTabState extends State<SettingsTab>
       ),
     );
 
-    // 8. Sicurezza (PIN 4/6 cifre, Tempo richiesta, Face ID / Touch ID / Biometria, Scuoti)
+    // 8. Security (4/6-digit Passcode, Lock Timeout, Face ID / Touch ID / Biometrics, Shake-to-Hide)
     sections.addAll(
       _buildFilteredSection(
         headerTitle: l10n.securitySectionTitle,
@@ -2190,7 +2192,7 @@ class _SettingsTabState extends State<SettingsTab>
       ),
     );
 
-    // 9. Aggiornamenti (sezione dedicata, solo su Android Standalone)
+    // 9. Updates (dedicated section, visible on Standalone Android builds only)
     if (settings.showStandaloneAndroidUpdates) {
       sections.addAll(
         _buildFilteredSection(
@@ -2221,7 +2223,7 @@ class _SettingsTabState extends State<SettingsTab>
       );
     }
 
-    // 10. Strumenti Debug (visibili SOLO quando Modalità Debug è attiva tramite long-press sull'icona in Info)
+    // 10. Debug Tools (visible exclusively when Debug Mode is toggled via long-press on the Info app icon)
     if (settings.debugMode) {
       sections.addAll(
         _buildFilteredSection(
@@ -2418,7 +2420,7 @@ class _SettingsTabState extends State<SettingsTab>
       );
     }
 
-    // 11. Info (Nome app, versione, autore, licenza — long-press sull'icona attiva/disattiva Debug Mode)
+    // 11. Info (App name, version, author, license — long-press app icon toggles hidden Debug Mode)
     if (_matchesQuery(<String?>[
       l10n.settingsSectionInfo,
       l10n.appName,
@@ -2527,7 +2529,7 @@ class _SettingsTabState extends State<SettingsTab>
           ),
           const SizedBox(height: 14),
 
-          // Barra di ricerca a capsula flottante coerente con il design di Diamond-Aevum
+          // Floating capsule search bar matching Diamond-Aevum's editorial surface styling
           GestureDetector(
             onTap: () => _searchFocusNode.requestFocus(),
             child: AnimatedContainer(
@@ -2690,11 +2692,10 @@ class _SettingsTabState extends State<SettingsTab>
   }
 }
 
-/// Card **Aspetto** compatta e reattiva:
-/// di base mostra lo slider `Auto | Chiaro | Scuro` + **Mostra altro**;
-/// premendo **Mostra altro** lo slider si smaterializza con una transizione
-/// leggera (fade + micro-scala) e compaiono tutte le palette chiare/scure
-/// con **Mostra di meno** per ripristinare lo slider.
+/// Compact & reactive **Appearance** card:
+/// displays the `Auto | Light | Dark` segmented control + **Show more** by default;
+/// tapping **Show more** smoothly transitions (fade + subtle scale) into the full
+/// 9 Light + 9 Dark palette grid with a **Show less** action to collapse back.
 class _AppearanceThemesCard extends StatefulWidget {
   const _AppearanceThemesCard({
     required this.settings,

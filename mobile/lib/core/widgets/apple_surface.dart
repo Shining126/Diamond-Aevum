@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../icons/pixii_icons.dart';
 
-/// Normalizza una stringa in minuscolo rimuovendo gli accenti comuni 1-a-1
-/// (stessa lunghezza garantita per il calcolo esatto degli indici di evidenziazione).
+/// Normalizes [input] to lowercase and folds common accented Latin characters 1-to-1
+/// (preserving exact string length so highlight span indices remain aligned).
 String normalizeSearchText(String input) {
   final String lower = input.toLowerCase();
   final StringBuffer out = StringBuffer();
@@ -24,8 +24,8 @@ String normalizeSearchText(String input) {
   return out.toString();
 }
 
-/// Scope leggero per propagare la query di ricerca nelle Impostazioni ed
-/// evidenziare automaticamente ogni occorrenza stile evidenziatore.
+/// Lightweight `InheritedWidget` propagating the active Settings search query
+/// so descendant [HighlightedText] widgets highlight matches automatically.
 class SearchHighlightScope extends InheritedWidget {
   const SearchHighlightScope({
     super.key,
@@ -46,8 +46,8 @@ class SearchHighlightScope extends InheritedWidget {
       oldWidget.query != query;
 }
 
-/// Testo con evidenziazione automatica stile "evidenziatore" quando è attiva
-/// una ricerca dentro [SearchHighlightScope].
+/// Renders [text] with a warm marker-pen highlight across substrings matching
+/// the active [SearchHighlightScope] query.
 class HighlightedText extends StatelessWidget {
   const HighlightedText(
     this.text, {
@@ -130,8 +130,7 @@ class HighlightedText extends StatelessWidget {
   }
 }
 
-/// Sfondo pulito e calmo (senza macchie o bagliori finti: il lusso nasce
-/// dallo spazio bianco, dalla tipografia nitida e dal contrasto reale).
+/// Clean solid canvas backdrop matching the active theme surface color.
 class PremiumBackdrop extends StatelessWidget {
   const PremiumBackdrop({super.key, required this.child});
 
@@ -146,7 +145,7 @@ class PremiumBackdrop extends StatelessWidget {
   }
 }
 
-/// Etichetta editoriale monospaziata in stile svizzero/Apple (`START HERE`, `01`, `CICLO ATTIVO`).
+/// Monospaced uppercase section eyebrow label (`FINANCE`, `01`, `ACTIVE CYCLE`).
 class EditorialEyebrow extends StatelessWidget {
   const EditorialEyebrow(
     this.text, {
@@ -173,7 +172,7 @@ class EditorialEyebrow extends StatelessWidget {
   }
 }
 
-/// Intestazione di sezione editoriale con etichetta monospaziata e azione discreta.
+/// Section header pairing a monospaced [EditorialEyebrow] with an optional trailing action.
 class AppleSectionHeader extends StatelessWidget {
   const AppleSectionHeader({
     super.key,
@@ -198,7 +197,7 @@ class AppleSectionHeader extends StatelessWidget {
   }
 }
 
-/// Card bianca/grafite flottante con ombra sussurrata e bordo quasi impercettibile.
+/// Grouped card container with subtle hairline border and soft elevation in light themes.
 class AppleGroupedCard extends StatelessWidget {
   const AppleGroupedCard({
     super.key,
@@ -210,7 +209,7 @@ class AppleGroupedCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
 
-  /// Se `true`, usa la superficie morbida `#F2F2F2` / `#161619` (stile callout editoriale).
+  /// When `true`, uses the muted `surfaceContainerHigh` fill (callout style).
   final bool tintSoft;
 
   @override
@@ -261,7 +260,7 @@ class AppleGroupedCard extends StatelessWidget {
   }
 }
 
-/// Pillola soft cliccabile (stile pulsanti header `Video kit` / `Playbooks`).
+/// Capsule action pill button with subtle haptic feedback.
 class SoftPillButton extends StatelessWidget {
   const SoftPillButton({
     super.key,
@@ -331,8 +330,8 @@ class SoftPillButton extends StatelessWidget {
   }
 }
 
-/// Riga pulita dentro una card raggruppata: icona monocromatica in quadrato morbido `#F2F2F2`,
-/// tipografia sobria e divisore sottile (mai card ridondanti per ogni riga).
+/// Grouped list row with a rounded icon badge, primary/subtitle text, optional
+/// trailing metadata or control, and an indented hairline divider.
 class AppleListRow extends StatelessWidget {
   const AppleListRow({
     super.key,
@@ -466,8 +465,7 @@ class AppleListRow extends StatelessWidget {
   }
 }
 
-/// Controllo segmentato a capsula piena (identico allo switcher `Ask your AI | Scan it yourself`):
-/// binario neutro `#EFEFEF`, pillola attiva bianca pura flottante con ombra leggerissima.
+/// Full-pill segmented switcher with animated active capsule and selection haptics.
 class AppleSegmentedControl<T> extends StatelessWidget {
   const AppleSegmentedControl({
     super.key,
@@ -555,14 +553,14 @@ class AppleSegmentedControl<T> extends StatelessWidget {
   }
 }
 
-/// Helper per formattare cifre monetarie con cifre tabellari (allineamento preciso).
+/// Applies tabular figure OpenType features (`tnum`) for aligned monetary columns.
 TextStyle tabularAmountStyle(TextStyle? base) {
   return (base ?? const TextStyle()).copyWith(
     fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
   );
 }
 
-/// Maschera un importo formattato quando è attiva la modalità privacy (es. shake-to-hide).
+/// Masks a formatted monetary string when privacy mode (e.g. shake-to-hide) is active.
 String formatPrivateAmount(
   String formatted, {
   required bool hidden,

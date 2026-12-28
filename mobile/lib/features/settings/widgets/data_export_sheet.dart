@@ -14,8 +14,8 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Apre il foglio di esportazione dati in **CSV** o **Excel (.xlsx)**
-/// con scelta dell'intervallo: 30 gg, 60 gg, 365 gg, Tutto o Personalizzato.
+/// Opens the data export modal bottom sheet supporting **CSV** and **Excel (`.xlsx`)**
+/// across presets: Last 30 days, Last 60 days, Last 365 days, All time, or Custom range.
 Future<void> showDataExportSheet({
   required BuildContext context,
   required AppSettingsController settings,

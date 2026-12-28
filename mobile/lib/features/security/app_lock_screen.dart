@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,15 +12,15 @@ import '../../core/widgets/biometric_icon.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Intervalli supportati per richiedere nuovamente il codice di accesso (in secondi).
+/// Supported inactivity timeout intervals (in seconds) before re-locking the app.
 const List<int> kPasscodeTimeoutOptions = <int>[
-  0, // Appena uscito
-  60, // 1 minuto
-  120, // 2 minuti
-  300, // 5 minuti
-  600, // 10 minuti
-  1200, // 20 minuti
-  1800, // 30 minuti
+  0, // Immediately upon leaving the app
+  60, // 1 minute
+  120, // 2 minutes
+  300, // 5 minutes
+  600, // 10 minutes
+  1200, // 20 minutes
+  1800, // 30 minutes
 ];
 
 String formatPasscodeTimeoutLabel(AppLocalizations l10n, int seconds) {
@@ -34,9 +36,9 @@ String formatPasscodeTimeoutLabel(AppLocalizations l10n, int seconds) {
   };
 }
 
-/// Schermata di sblocco **a tutto schermo** con **PIN a 4 o 6 cifre** +
-/// sblocco automatico **Face ID / Touch ID / Impronta digitale** all'avvio
-/// e a ogni ritorno in primo piano.
+/// Full-screen lock view supporting 4-digit and 6-digit passcodes, automatic
+/// Face ID / Touch ID / Fingerprint unlock on launch and foreground resume,
+/// and a temporary cooldown timer after repeated failed attempts.
 class AppLockScreen extends StatefulWidget {
   const AppLockScreen({
     super.key,
@@ -55,6 +57,9 @@ class _AppLockScreenState extends State<AppLockScreen>
     with WidgetsBindingObserver {
   String _entered = '';
   bool _error = false;
+  int _failedAttempts = 0;
+  int _cooldownSeconds = 0;
+  Timer? _cooldownTimer;
   DeviceSecurityCapabilities _caps = DeviceSecurityCapabilities.unsupported;
   bool _capsLoaded = false;
   bool _promptedThisForeground = false;
@@ -71,6 +76,7 @@ class _AppLockScreenState extends State<AppLockScreen>
 
   @override
   void dispose() {
+    _cooldownTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -101,8 +107,7 @@ class _AppLockScreenState extends State<AppLockScreen>
 
     final AppLifecycleState? life = WidgetsBinding.instance.lifecycleState;
     if (life != null && life != AppLifecycleState.resumed) {
-      // L'app è ancora in background (es. blocco attivato su pause):
-      // attenderà automaticamente `resumed` per aprire Face ID / Impronta.
+      // App is still transitioning out; wait for `resumed` before prompting biometrics.
       return;
     }
 
@@ -138,8 +143,32 @@ class _AppLockScreenState extends State<AppLockScreen>
     }
   }
 
+  void _startCooldown(int seconds) {
+    _cooldownTimer?.cancel();
+    setState(() {
+      _cooldownSeconds = seconds;
+      _entered = '';
+      _error = true;
+    });
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_cooldownSeconds <= 1) {
+        timer.cancel();
+        setState(() {
+          _cooldownSeconds = 0;
+          _error = false;
+        });
+      } else {
+        setState(() => _cooldownSeconds -= 1);
+      }
+    });
+  }
+
   void _onDigit(String d) {
-    if (_entered.length >= _pinLength) return;
+    if (_cooldownSeconds > 0 || _entered.length >= _pinLength) return;
     HapticFeedback.selectionClick();
     setState(() {
       _error = false;
@@ -147,13 +176,20 @@ class _AppLockScreenState extends State<AppLockScreen>
     });
     if (_entered.length == _pinLength) {
       if (widget.settings.verifyPasscode(_entered)) {
+        _failedAttempts = 0;
         HapticFeedback.mediumImpact();
         widget.onUnlocked();
       } else {
+        _failedAttempts += 1;
         HapticFeedback.heavyImpact();
+        if (_failedAttempts >= 5) {
+          _failedAttempts = 0;
+          _startCooldown(30);
+          return;
+        }
         setState(() => _error = true);
         Future<void>.delayed(const Duration(milliseconds: 360), () {
-          if (mounted) {
+          if (mounted && _cooldownSeconds == 0) {
             setState(() {
               _entered = '';
               _error = false;
@@ -213,16 +249,26 @@ class _AppLockScreenState extends State<AppLockScreen>
                     const SizedBox(height: 10),
                     SizedBox(
                       height: 20,
-                      child: _error
+                      child: _cooldownSeconds > 0
                           ? Text(
-                              l10n.securityPinWrong,
+                              '${l10n.securityPinWrong} (${_cooldownSeconds}s)',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 color: AppTheme.expenseColor(scheme.brightness),
                               ),
                             )
-                          : null,
+                          : _error
+                              ? Text(
+                                  l10n.securityPinWrong,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color:
+                                        AppTheme.expenseColor(scheme.brightness),
+                                  ),
+                                )
+                              : null,
                     ),
                   ],
                 ),
@@ -251,8 +297,7 @@ class _AppLockScreenState extends State<AppLockScreen>
   }
 }
 
-/// Schermata **a tutto schermo** obbligatoria per verificare il codice attuale
-/// prima di rimuovere o modificare il codice di accesso.
+/// Full-screen verification dialog required before changing or removing an active passcode.
 Future<bool> showPasscodeVerifySheet({
   required BuildContext context,
   required AppSettingsController settings,
@@ -287,11 +332,44 @@ class _PasscodeVerifyScreen extends StatefulWidget {
 class _PasscodeVerifyScreenState extends State<_PasscodeVerifyScreen> {
   String _entered = '';
   bool _error = false;
+  int _failedAttempts = 0;
+  int _cooldownSeconds = 0;
+  Timer? _cooldownTimer;
 
   int get _pinLength => widget.settings.passcodeLength;
 
+  @override
+  void dispose() {
+    _cooldownTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startCooldown(int seconds) {
+    _cooldownTimer?.cancel();
+    setState(() {
+      _cooldownSeconds = seconds;
+      _entered = '';
+      _error = true;
+    });
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_cooldownSeconds <= 1) {
+        timer.cancel();
+        setState(() {
+          _cooldownSeconds = 0;
+          _error = false;
+        });
+      } else {
+        setState(() => _cooldownSeconds -= 1);
+      }
+    });
+  }
+
   void _onDigit(String d) {
-    if (_entered.length >= _pinLength) return;
+    if (_cooldownSeconds > 0 || _entered.length >= _pinLength) return;
     HapticFeedback.selectionClick();
     setState(() {
       _error = false;
@@ -299,13 +377,20 @@ class _PasscodeVerifyScreenState extends State<_PasscodeVerifyScreen> {
     });
     if (_entered.length == _pinLength) {
       if (widget.settings.verifyPasscode(_entered)) {
+        _failedAttempts = 0;
         HapticFeedback.mediumImpact();
         Navigator.of(context).pop(true);
       } else {
+        _failedAttempts += 1;
         HapticFeedback.heavyImpact();
+        if (_failedAttempts >= 5) {
+          _failedAttempts = 0;
+          _startCooldown(30);
+          return;
+        }
         setState(() => _error = true);
         Future<void>.delayed(const Duration(milliseconds: 360), () {
-          if (mounted) {
+          if (mounted && _cooldownSeconds == 0) {
             setState(() {
               _entered = '';
               _error = false;
@@ -374,16 +459,26 @@ class _PasscodeVerifyScreenState extends State<_PasscodeVerifyScreen> {
                     const SizedBox(height: 10),
                     SizedBox(
                       height: 20,
-                      child: _error
+                      child: _cooldownSeconds > 0
                           ? Text(
-                              l10n.securityPinWrong,
+                              '${l10n.securityPinWrong} (${_cooldownSeconds}s)',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 color: AppTheme.expenseColor(scheme.brightness),
                               ),
                             )
-                          : null,
+                          : _error
+                              ? Text(
+                                  l10n.securityPinWrong,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color:
+                                        AppTheme.expenseColor(scheme.brightness),
+                                  ),
+                                )
+                              : null,
                     ),
                   ],
                 ),
@@ -403,8 +498,7 @@ class _PasscodeVerifyScreenState extends State<_PasscodeVerifyScreen> {
   }
 }
 
-/// Schermata **a tutto schermo** a 2 step per impostare o modificare il codice
-/// di accesso scegliendo tra **4 cifre** o **6 cifre**.
+/// Full-screen two-step setup screen for creating or updating a 4-digit or 6-digit passcode.
 Future<String?> showPasscodeSetupSheet({
   required BuildContext context,
   String? titleOverride,
@@ -595,7 +689,7 @@ class _PasscodeSetupScreenState extends State<_PasscodeSetupScreen> {
   }
 }
 
-/// Foglio per scegliere dopo quanto tempo richiedere nuovamente il codice di accesso.
+/// Bottom sheet for selecting the inactivity timeout before re-requiring the passcode.
 Future<int?> showPasscodeTimeoutSheet({
   required BuildContext context,
   required int currentSeconds,

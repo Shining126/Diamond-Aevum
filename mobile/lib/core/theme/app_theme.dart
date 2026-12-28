@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Definizione di una palette cromatica curata per Diamond-Aevum.
+/// Definition of a curated color palette preset for Diamond-Aevum.
 class AppPalettePreset {
   const AppPalettePreset({
     required this.id,
@@ -29,11 +29,11 @@ class AppPalettePreset {
   final List<Color> swatches;
 }
 
-/// Design system editoriale **Diamond-Aevum**:
-/// - Font principale **Inter** (bundled offline) + etichette monospace
-/// - **9 temi Chiari** (a partire da `Classic White`) + **9 temi Scuri**
-///   (a partire da `Classic Dark`) pre-costruiti e memorizzati in cache statica
-///   per un cambio istantaneo senza lag.
+/// Editorial design system for **Diamond-Aevum**:
+/// - Primary **Inter** font family (bundled offline) paired with monospace eyebrows
+/// - **9 Light themes** (starting with `Classic White`) + **9 Dark themes**
+///   (starting with `Classic Dark`) pre-built and held in a static cache
+///   for instant, zero-lag theme transitions.
 class AppTheme {
   AppTheme._();
 
@@ -41,7 +41,7 @@ class AppTheme {
   static const String defaultLightId = 'default_light';
   static const String defaultDarkId = 'default_dark';
 
-  /// Colori semantici finanziari calibrati.
+  /// Calibrated semantic financial colors.
   static const Color incomeGreenLight = Color(0xFF15803D);
   static const Color incomeGreenDark = Color(0xFF34D399);
   static const Color expenseRedLight = Color(0xFFDC2626);
@@ -54,7 +54,7 @@ class AppTheme {
   static Color expenseColor(Brightness brightness) =>
       brightness == Brightness.dark ? expenseRedDark : expenseRedLight;
 
-  /// 9 temi Chiari (griglia 3×3: Classic White predefinito + 8 palette curate).
+  /// 9 Light themes (3×3 grid: default Classic White + 8 curated palettes).
   static const List<AppPalettePreset> lightPresets = <AppPalettePreset>[
     AppPalettePreset(
       id: defaultLightId,
@@ -175,7 +175,7 @@ class AppTheme {
     ),
   ];
 
-  /// 9 temi Scuri (griglia 3×3: Classic Dark predefinito + 8 palette curate).
+  /// 9 Dark themes (3×3 grid: default Classic Dark + 8 curated palettes).
   static const List<AppPalettePreset> darkPresets = <AppPalettePreset>[
     AppPalettePreset(
       id: defaultDarkId,

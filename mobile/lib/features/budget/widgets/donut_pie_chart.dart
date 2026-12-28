@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Singola fetta del grafico a torta / ciambella di Budget.
+/// Single slice model rendered by [DonutPieChart].
 @immutable
 class DonutSlice {
   const DonutSlice({
@@ -16,8 +16,8 @@ class DonutSlice {
   final Color color;
 }
 
-/// Grafico a torta premium con percentuali disegnate **direttamente sulle fette**
-/// (leggibili ad alto contrasto) e riepilogo centrale pulito.
+/// Donut chart rendering high-contrast percentage labels directly on slices
+/// alongside a centered summary metric.
 class DonutPieChart extends StatelessWidget {
   const DonutPieChart({
     super.key,
@@ -143,7 +143,7 @@ class _DonutPiePainter extends CustomPainter {
 
       canvas.drawArc(rect, startAngle + gap / 2, drawSweep, false, paint);
 
-      // Percentuale disegnata direttamente sopra la fetta (se >= 7% per evitare sovrapposizioni)
+      // Draw percentage label directly on the slice when >= 7% to prevent label overlap.
       if (showPercentagesOnSlices && fraction >= 0.07) {
         final double midAngle = startAngle + sweep / 2;
         final Offset labelCenter = Offset(

@@ -7,8 +7,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Modale completo CRUD per aggiungere, modificare o eliminare le categorie
-/// di Entrate e Uscite.
+/// Full CRUD modal bottom sheet for creating, editing, and deleting
+/// customizable Income and Expense categories.
 Future<void> showCategoryManagerSheet({
   required BuildContext context,
   required FinanceController finance,

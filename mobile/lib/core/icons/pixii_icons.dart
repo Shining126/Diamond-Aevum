@@ -1,15 +1,14 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Livello icone **PixiiUI** per Diamond-Aevum.
+/// Centralized **PixiiUI** icon registry for Diamond-Aevum.
 ///
-/// Centralizza tutte le icone a tratto geometrico pulito (regular / fill)
-/// combinando `CupertinoIcons` (stile Apple HIG) e icone vettoriali arrotondate
-/// per categorie finanziarie e controlli UI.
+/// Maps clean geometric line and filled glyphs across navigation, UI controls,
+/// and customizable financial categories.
 class PixiiIcons {
   PixiiIcons._();
 
-  // Navigazione principale (5 tab con Home al centro)
+  // Primary navigation tabs (5 tabs centered on Home)
   static IconData get finance => CupertinoIcons.graph_square;
   static IconData get financeFill => CupertinoIcons.graph_square_fill;
 
@@ -25,7 +24,7 @@ class PixiiIcons {
   static IconData get settings => CupertinoIcons.slider_horizontal_3;
   static IconData get settingsFill => CupertinoIcons.slider_horizontal_3;
 
-  // Azioni e controlli UI
+  // Common UI actions and controls
   static IconData get add => CupertinoIcons.plus;
   static IconData get edit => CupertinoIcons.pencil;
   static IconData get delete => CupertinoIcons.trash;
@@ -81,7 +80,7 @@ class PixiiIcons {
   static IconData get exportFile => CupertinoIcons.share;
   static IconData get importFile => CupertinoIcons.arrow_down_doc;
 
-  /// Catalogo icone selezionabili dall'utente per le categorie Entrate / Uscite.
+  /// Selectable icon catalog for income and expense categories.
   static final Map<String, IconData> categoryIcons = <String, IconData>{
     'salary': CupertinoIcons.money_euro_circle,
     'gift': CupertinoIcons.gift,

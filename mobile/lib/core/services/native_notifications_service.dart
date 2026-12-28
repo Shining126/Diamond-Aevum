@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-/// Bridge leggero senza dipendenze esterne verso i permessi notifiche nativi:
+/// Lightweight zero-dependency bridge to native OS notification permissions and banners:
 /// - **iOS**: `UNUserNotificationCenter.requestAuthorization`
 /// - **Android**: `POST_NOTIFICATIONS` runtime permission (API 33+)
 class NativeNotificationsService {
@@ -9,7 +9,7 @@ class NativeNotificationsService {
   static const MethodChannel _channel =
       MethodChannel('diamond_aevum/notifications');
 
-  /// Apre il prompt di sistema nativo (iOS / Android) e restituisce `true` se concesso.
+  /// Triggers the native OS notification permission dialog and returns `true` if granted.
   static Future<bool> requestPermission() async {
     try {
       final bool? granted =
@@ -22,7 +22,7 @@ class NativeNotificationsService {
     }
   }
 
-  /// Legge lo stato attuale del permesso notifiche dal sistema operativo.
+  /// Reads the current notification authorization state from the operating system.
   static Future<bool> getStatus() async {
     try {
       final bool? enabled = await _channel.invokeMethod<bool>('getStatus');
@@ -34,7 +34,7 @@ class NativeNotificationsService {
     }
   }
 
-  /// Mostra una notifica locale nativa immediata (es. fine scansione scontrino AI).
+  /// Posts an immediate local notification (e.g. when background AI receipt scanning completes).
   static Future<void> showLocalNotification({
     required String title,
     required String body,
@@ -48,9 +48,9 @@ class NativeNotificationsService {
         },
       );
     } on MissingPluginException {
-      // Ignora su test
+      // Ignored in test environments.
     } on PlatformException {
-      // Ignora
+      // Ignored if notifications are suppressed by the OS.
     }
   }
 }

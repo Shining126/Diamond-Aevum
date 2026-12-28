@@ -1,10 +1,11 @@
 import 'package:intl/intl.dart';
 
-/// Motore dei **cicli stipendio reali** di Diamond-Aevum.
+/// Core **real payday-cycle** calculation engine for Diamond-Aevum.
 ///
-/// Invece di spezzare il mese dal giorno 1 al 30/31 (falsando entrate e saldo
-/// per chi riceve lo stipendio es. il 15 del mese), calcola il periodo reale
-/// da `[giornoStipendio Mese A]` fino al giorno precedente a `[giornoStipendio Mese B]`.
+/// Instead of forcing personal finances into calendar months (`1st → 30th/31st`),
+/// computes periods anchored to the user's actual payday (`[paydayDay of Month A]`
+/// through the day preceding `[paydayDay of Month B]`), clamping cleanly on shorter
+/// months such as February.
 class PaydayCycle {
   const PaydayCycle({
     required this.start,
@@ -25,7 +26,7 @@ class PaydayCycle {
 
   static DateTime dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
 
-  /// Restituisce il ciclo stipendio attivo alla data `reference` (con eventuale `monthOffset`).
+  /// Computes the payday cycle containing [reference], shifted by [monthOffset] cycles.
   factory PaydayCycle.forDate(
     DateTime reference,
     int paydayDay, {
@@ -58,7 +59,7 @@ class PaydayCycle {
 
   int get totalDays => end.difference(start).inDays + 1;
 
-  /// Giorni rimanenti al prossimo stipendio (almeno 1 per dividere il budget giornaliero).
+  /// Days remaining until the next payday (inclusive of [now] when inside the cycle).
   int daysRemainingFrom(DateTime now) {
     final DateTime today = dateOnly(now);
     if (today.isAfter(end)) return 0;

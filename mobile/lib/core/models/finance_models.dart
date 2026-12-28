@@ -4,10 +4,10 @@ import '../../l10n/app_localizations.dart';
 
 enum TransactionKind { income, expense }
 
-/// Categoria di entrata o uscita personalizzabile (aggiungibile, modificabile, eliminabile).
+/// Customizable income or expense category (supports creation, editing, and deletion).
 ///
-/// Le 17 categorie predefinite si traducono automaticamente in base alla lingua attiva
-/// finché l'utente non le rinomina manualmente (`isCustomName = true`).
+/// The 17 built-in categories translate dynamically to the active locale until
+/// manually renamed by the user (`isCustomName = true`).
 @immutable
 class FinanceCategory {
   const FinanceCategory({
@@ -28,8 +28,7 @@ class FinanceCategory {
 
   Color get color => Color(colorValue);
 
-  /// Restituisce il nome tradotto nella lingua corrente per le categorie di base,
-  /// oppure il nome personalizzato inserito dall'utente.
+  /// Returns the localized label for built-in categories, or the user's custom label.
   String localizedName(AppLocalizations l10n) {
     if (isCustomName) return name;
     return switch (id) {
@@ -115,9 +114,9 @@ class FinanceCategory {
     'exp_fuel',
   };
 
-  /// Categorie predefinite richieste (7 Entrate + 10 Uscite).
+  /// Default built-in categories (7 Income + 10 Expense).
   static List<FinanceCategory> defaults() => const <FinanceCategory>[
-        // Entrate
+        // Income categories
         FinanceCategory(
           id: 'inc_salary',
           name: 'Stipendio',
@@ -168,7 +167,7 @@ class FinanceCategory {
           colorValue: 0xFF8E8E93,
         ),
 
-        // Uscite
+        // Expense categories
         FinanceCategory(
           id: 'exp_leisure',
           name: 'Svago',
@@ -242,7 +241,7 @@ class FinanceCategory {
       ];
 }
 
-/// Singolo movimento finanziario (entrata `+` o uscita `-`).
+/// Immutable financial transaction record (income `+` or expense `-`).
 @immutable
 class FinanceTransaction {
   const FinanceTransaction({
@@ -303,7 +302,7 @@ class FinanceTransaction {
   }
 }
 
-/// Evento o impegno salvato nel Calendario.
+/// Scheduled event or task stored in the Calendar module.
 @immutable
 class CalendarEvent {
   const CalendarEvent({

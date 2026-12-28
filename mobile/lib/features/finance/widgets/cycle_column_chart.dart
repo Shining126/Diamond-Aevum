@@ -7,9 +7,9 @@ import '../../../core/state/finance_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/apple_surface.dart';
 
-/// Grafico a **colonne** premium per la sezione Finanza:
-/// mostra colonne affiancate arrotondate (Entrate in verde, Uscite in corallo)
-/// suddivise lungo il ciclo stipendio attivo, con ispezione interattiva al tocco.
+/// Interactive **column chart** for the Finance tab:
+/// renders paired rounded columns (Income in green, Expenses in coral) across
+/// sub-periods of the active payday cycle with tap-to-inspect tooltips.
 class CycleColumnChart extends StatefulWidget {
   const CycleColumnChart({
     super.key,
@@ -55,7 +55,7 @@ class _CycleColumnChartState extends State<CycleColumnChart> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Legenda + tooltip interattivo della colonna selezionata
+        // Legend + interactive tooltip for the selected bucket
         Row(
           children: <Widget>[
             _LegendDot(color: incomeCol, label: widget.incomeLabel),
@@ -127,12 +127,12 @@ class _CycleColumnChartState extends State<CycleColumnChart> {
 
         const SizedBox(height: 14),
 
-        // Area colonne con guide orizzontali
+        // Column plot area with horizontal guide lines
         SizedBox(
           height: 176,
           child: Stack(
             children: <Widget>[
-              // 3 linee guida orizzontali leggere
+              // Three subtle horizontal guide lines
               Positioned.fill(
                 bottom: 24,
                 child: Column(
@@ -148,7 +148,7 @@ class _CycleColumnChartState extends State<CycleColumnChart> {
                 ),
               ),
 
-              // Colonne affiancate per ogni periodo del ciclo
+              // Paired columns for each sub-period of the cycle
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: List<Widget>.generate(widget.buckets.length, (int i) {

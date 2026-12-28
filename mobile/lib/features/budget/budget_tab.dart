@@ -14,10 +14,10 @@ import 'widgets/donut_pie_chart.dart';
 
 enum _BudgetChartMode { both, expenses, income }
 
-/// Sezione **Budget** con 3 viste a grafico a torta:
-/// 1. **Entrambi** (Entrate vs Uscite)
-/// 2. **Uscite** (Dettaglio uscite con percentuali direttamente sul grafico)
-/// 3. **Entrate** (Dettaglio entrate con percentuali direttamente sul grafico)
+/// **Chart / Budget** tab providing three interactive donut-chart views:
+/// 1. **Both** (Income vs Expenses overview)
+/// 2. **Expenses** (Category expense breakdown with on-slice percentages)
+/// 3. **Income** (Category income breakdown with on-slice percentages)
 class BudgetTab extends StatefulWidget {
   const BudgetTab({
     super.key,
@@ -180,7 +180,7 @@ class _BudgetTabState extends State<BudgetTab> {
         ),
         const SizedBox(height: 16),
 
-        // Selettore ciclo stipendio
+        // Payday cycle selector
         AppleGroupedCard(
           tintSoft: true,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -211,7 +211,7 @@ class _BudgetTabState extends State<BudgetTab> {
         ),
         const SizedBox(height: 14),
 
-        // 3 sezioni del grafico a torta: Entrambi | Uscite | Entrate
+        // Three donut-chart modes: Both | Expenses | Income
         AppleSegmentedControl<_BudgetChartMode>(
           values: const <_BudgetChartMode>[
             _BudgetChartMode.both,
@@ -228,7 +228,7 @@ class _BudgetTabState extends State<BudgetTab> {
         ),
         const SizedBox(height: 14),
 
-        // Card Grafico a torta con percentuali direttamente sulle fette
+        // Donut chart card rendering percentage labels directly on slices
         AppleGroupedCard(
           padding: const EdgeInsets.fromLTRB(18, 24, 18, 20),
           child: Column(

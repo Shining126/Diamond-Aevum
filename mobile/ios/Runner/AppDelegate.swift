@@ -5,6 +5,7 @@ import Flutter
 import LocalAuthentication
 import Photos
 import PhotosUI
+import Security
 import UIKit
 import UniformTypeIdentifiers
 import UserNotifications
@@ -14,6 +15,7 @@ private extension Notification.Name {
   static let diamondAevumShakeDetected = Notification.Name("diamondAevumShakeDetected")
 }
 
+/// Broadcasts device shake gestures to the active Flutter security bridge.
 extension UIWindow {
   open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
     super.motionEnded(motion, with: event)
@@ -23,8 +25,18 @@ extension UIWindow {
   }
 }
 
+/// Main iOS application delegate registering native UIKit views and platform channels:
+/// - `diamond_aevum/ios_tab_bar`: Native UIKit `UITabBar` with iOS 26 Liquid Glass support.
+/// - `diamond_aevum/notifications`: `UNUserNotificationCenter` permissions and foreground banners.
+/// - `diamond_aevum/permissions`: Camera (`AVCaptureDevice`) and Photo Library (`PHPhotoLibrary`).
+/// - `diamond_aevum/security`: Face ID / Touch ID (`LAContext`), shake gestures, blur privacy shield,
+///   and hardware-protected iOS Keychain storage.
+/// - `diamond_aevum/files`: Share sheet export, bounded document import, `PHPicker`, camera capture,
+///   and offline Apple Vision (`VNRecognizeTextRequest`) receipt OCR.
+/// - `diamond_aevum/calendar`: Two-way device calendar integration via Apple `EventKit`.
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private static let keychainService = "com.diamondaevum.diamond_aevum.secure"
   private var notificationChannel: FlutterMethodChannel?
   private var permissionsChannel: FlutterMethodChannel?
   private var securityChannel: FlutterMethodChannel?
@@ -320,6 +332,29 @@ extension UIWindow {
             self.hidePrivacyShield()
           }
           result(nil)
+        case "readSecureValue":
+          let args = call.arguments as? [String: Any]
+          guard let key = args?["key"] as? String, !key.isEmpty else {
+            result(nil)
+            return
+          }
+          result(Self.readKeychainSecret(account: key))
+        case "writeSecureValue":
+          let args = call.arguments as? [String: Any]
+          guard let key = args?["key"] as? String, !key.isEmpty,
+            let value = args?["value"] as? String
+          else {
+            result(false)
+            return
+          }
+          result(Self.writeKeychainSecret(account: key, value: value))
+        case "deleteSecureValue":
+          let args = call.arguments as? [String: Any]
+          guard let key = args?["key"] as? String, !key.isEmpty else {
+            result(false)
+            return
+          }
+          result(Self.deleteKeychainSecret(account: key))
         default:
           result(FlutterMethodNotImplemented)
         }
@@ -405,6 +440,50 @@ extension UIWindow {
       self.calendarChannel = channel
     }
   }
+
+  /// Stores a UTF-8 secret inside the iOS Keychain bound to this device only.
+  private static func writeKeychainSecret(account: String, value: String) -> Bool {
+    guard let data = value.data(using: .utf8) else { return false }
+    let baseQuery: [String: Any] = [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: keychainService,
+      kSecAttrAccount as String: account,
+    ]
+    SecItemDelete(baseQuery as CFDictionary)
+    var addQuery = baseQuery
+    addQuery[kSecValueData as String] = data
+    addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+    let status = SecItemAdd(addQuery as CFDictionary, nil)
+    return status == errSecSuccess
+  }
+
+  /// Reads a UTF-8 secret from the iOS Keychain for the given account key.
+  private static func readKeychainSecret(account: String) -> String? {
+    let query: [String: Any] = [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: keychainService,
+      kSecAttrAccount as String: account,
+      kSecReturnData as String: true,
+      kSecMatchLimit as String: kSecMatchLimitOne,
+    ]
+    var item: CFTypeRef?
+    let status = SecItemCopyMatching(query as CFDictionary, &item)
+    guard status == errSecSuccess, let data = item as? Data else {
+      return nil
+    }
+    return String(data: data, encoding: .utf8)
+  }
+
+  /// Removes a secret from the iOS Keychain.
+  private static func deleteKeychainSecret(account: String) -> Bool {
+    let query: [String: Any] = [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: keychainService,
+      kSecAttrAccount as String: account,
+    ]
+    let status = SecItemDelete(query as CFDictionary)
+    return status == errSecSuccess || status == errSecItemNotFound
+  }
 }
 
 private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PHPickerViewControllerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIAdaptivePresentationControllerDelegate {
@@ -475,7 +554,9 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     case "openExternalUrl":
       guard let args = call.arguments as? [String: Any],
         let urlStr = args["url"] as? String,
-        let url = URL(string: urlStr)
+        let url = URL(string: urlStr.trimmingCharacters(in: .whitespacesAndNewlines)),
+        url.scheme?.lowercased() == "https",
+        let host = url.host, !host.isEmpty
       else {
         result(false)
         return
@@ -520,13 +601,16 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     case "exportFile":
       guard
         let args = call.arguments as? [String: Any],
-        let fileName = args["fileName"] as? String,
+        let rawFileName = args["fileName"] as? String,
         let typedData = args["bytes"] as? FlutterStandardTypedData,
         let presenter = topViewController()
       else {
         result(false)
         return
       }
+      // Strip any directory components so the temporary export file stays strictly inside temporaryDirectory.
+      let safeName = (rawFileName as NSString).lastPathComponent
+      let fileName = safeName.isEmpty ? "diamond_aevum_export.dat" : safeName
       let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
       do {
         try typedData.data.write(to: tempURL, options: .atomic)
@@ -544,6 +628,7 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
           )
         }
         activityVC.completionWithItemsHandler = { [weak self] _, _, _, _ in
+          try? FileManager.default.removeItem(at: tempURL)
           self?.markModalClosed()
         }
         markModalOpened()
@@ -551,6 +636,7 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
           result(true)
         }
       } catch {
+        try? FileManager.default.removeItem(at: tempURL)
         markModalClosed()
         result(false)
       }
@@ -635,7 +721,14 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     markModalClosed()
     let res = pendingImportResult
     pendingImportResult = nil
-    guard let url = urls.first, let data = try? Data(contentsOf: url) else {
+    let maxImportBytes = 20 * 1024 * 1024
+    guard let url = urls.first,
+      let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+      let fileSize = (attrs[.size] as? NSNumber)?.intValue,
+      fileSize > 0,
+      fileSize <= maxImportBytes,
+      let data = try? Data(contentsOf: url)
+    else {
       res?(nil)
       return
     }
@@ -718,8 +811,7 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     res?(nil)
   }
 
-  /// Normalizza l'orientamento EXIF e ridimensiona proporzionalmente a `maxSide`
-  /// senza mai effettuare crop.
+  /// Normalizes EXIF orientation and scales proportionally to `maxSide` without cropping.
   private static func renderUprightReceiptImage(path: String, maxSide: CGFloat) -> UIImage? {
     guard let image = UIImage(contentsOfFile: path) else { return nil }
     let size = image.size
@@ -739,8 +831,8 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     }
   }
 
-  /// Migliora la leggibilità degli scontrini con CoreImage (scala di grigi,
-  /// contrasto calibrato e nitidezza luminanza) prima di Apple Vision OCR.
+  /// Enhances receipt legibility with CoreImage (grayscale conversion, calibrated
+  /// contrast, and luminance sharpening) prior to running Apple Vision OCR.
   private static func enhanceReceiptCGImageForOcr(_ cgImage: CGImage) -> CGImage? {
     var ciImage = CIImage(cgImage: cgImage)
     if let colorControls = CIFilter(name: "CIColorControls") {
@@ -788,7 +880,7 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
       if clean.isEmpty { continue }
       rawParts.append(clean)
       let box = obs.boundingBox
-      // Converte coordinate Vision (origine in basso a sinistra) in top-left normalizzate
+      // Convert Vision bottom-left normalized coordinates into top-left normalized coordinates.
       let top = max(0.0, min(1.0, 1.0 - Double(box.maxY)))
       let bottom = max(0.0, min(1.0, 1.0 - Double(box.minY)))
       let left = max(0.0, min(1.0, Double(box.minX)))
@@ -834,8 +926,8 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     ]
   }
 
-  /// Normalizza l'orientamento EXIF, ridimensiona proporzionalmente a max 2048px
-  /// senza mai fare crop e comprime in JPEG 88% (max 18 MB).
+  /// Normalizes EXIF orientation, scales proportionally up to 2048px without cropping,
+  /// and encodes as JPEG at 88% quality (capped at 18 MB).
   private static func prepareReceiptJpegData(path: String) -> Data? {
     let maxPayloadBytes = 18 * 1024 * 1024
     let url = URL(fileURLWithPath: path)
@@ -1107,7 +1199,7 @@ private final class NativeIosTabBarPlatformView: NSObject, FlutterPlatformView, 
     tabBar = UITabBar()
     tabBar.translatesAutoresizingMaskIntoConstraints = false
     tabBar.tintColor = .label
-    // Forza distribuzione equa (20% ciascuno): Home resta perfettamente al centro.
+    // Enforce equal item distribution (20% each) so Home stays centered on screen.
     tabBar.itemPositioning = .fill
 
     channel = FlutterMethodChannel(
@@ -1149,10 +1241,10 @@ private final class NativeIosTabBarPlatformView: NSObject, FlutterPlatformView, 
     return container
   }
 
-  /// Bilancia simmetricamente le larghezze tipografiche delle coppie speculari
-  /// `(0, 4)` e `(1, 3)` attorno a **Home (2)** usando spazi sottili `\u{2009}`
-  /// racchiusi in word-joiner `\u{2060}` (non rimossi da UIKit): così la capsula
-  /// Liquid Glass di iOS 26 mantiene Home perfettamente centrata sull'asse dello schermo.
+  /// Symmetrically balances the typographic widths of mirrored tab pairs `(0, 4)`
+  /// and `(1, 3)` around **Home (2)** using thin spaces `\u{2009}` wrapped inside
+  /// word-joiners `\u{2060}` (preserved by UIKit) so the iOS 26 Liquid Glass
+  /// capsule keeps Home centered on the screen axis.
   private func symmetricallyBalancedLabels(_ rawLabels: [String]) -> [String] {
     guard rawLabels.count == 5 else { return rawLabels }
     let font = UIFont.systemFont(ofSize: 10.0, weight: .medium)

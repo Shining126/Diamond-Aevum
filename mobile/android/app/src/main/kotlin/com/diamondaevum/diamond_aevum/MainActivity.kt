@@ -39,6 +39,9 @@ import android.os.CancellationSignal
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
 import android.util.Log
 import android.view.WindowManager
 import androidx.core.app.ActivityCompat
@@ -49,11 +52,30 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 import kotlin.math.sqrt
 
+/**
+ * Main Android activity hosting the Flutter engine and native platform channels:
+ * - `diamond_aevum/notifications`: Runtime notification authorization and local notifications.
+ * - `diamond_aevum/permissions`: Camera, media gallery, and OS settings deep links.
+ * - `diamond_aevum/security`: BiometricPrompt, accelerometer shake detection, FLAG_SECURE privacy shield,
+ *   and hardware-backed Android Keystore (AES-256-GCM) secret storage.
+ * - `diamond_aevum/files`: SAF document export/import, gallery/camera image capture, APK installer,
+ *   and offline on-device ML Kit receipt OCR.
+ * - `diamond_aevum/calendar`: Two-way device calendar sync via Android CalendarContract.
+ */
 class MainActivity : FlutterActivity(), SensorEventListener {
     companion object {
         private const val TAG = "DiamondAevum"
+        private const val ANDROID_KEYSTORE = "AndroidKeyStore"
+        private const val MASTER_KEY_ALIAS = "diamond_aevum_master_key_v1"
+        private const val SECURE_PREFS_NAME = "diamond_aevum_secure_store"
+        private const val MAX_IMPORT_FILE_BYTES = 20 * 1024 * 1024L
         private const val CHANNEL_NOTIFICATIONS = "diamond_aevum/notifications"
         private const val CHANNEL_PERMISSIONS = "diamond_aevum/permissions"
         private const val CHANNEL_SECURITY = "diamond_aevum/security"
@@ -249,6 +271,31 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                     }
                     result.success(null)
                 }
+                "readSecureValue" -> {
+                    val key = call.argument<String>("key")
+                    if (key.isNullOrBlank()) {
+                        result.success(null)
+                    } else {
+                        result.success(readKeystoreSecret(key))
+                    }
+                }
+                "writeSecureValue" -> {
+                    val key = call.argument<String>("key")
+                    val value = call.argument<String>("value")
+                    if (key.isNullOrBlank() || value == null) {
+                        result.success(false)
+                    } else {
+                        result.success(writeKeystoreSecret(key, value))
+                    }
+                }
+                "deleteSecureValue" -> {
+                    val key = call.argument<String>("key")
+                    if (key.isNullOrBlank()) {
+                        result.success(false)
+                    } else {
+                        result.success(deleteKeystoreSecret(key))
+                    }
+                }
                 else -> result.notImplemented()
             }
         }
@@ -266,7 +313,14 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             result.success(false)
                         } else {
                             try {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                val parsedUri = Uri.parse(url.trim())
+                                // Allow strictly HTTPS external links to block unsafe URI schemes.
+                                if (parsedUri.scheme?.lowercase() != "https" || parsedUri.host.isNullOrBlank()) {
+                                    Log.w(TAG, "Blocked non-HTTPS external URL")
+                                    result.success(false)
+                                    return@setMethodCallHandler
+                                }
+                                val intent = Intent(Intent.ACTION_VIEW, parsedUri).apply {
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 }
                                 startActivity(intent)
@@ -311,7 +365,15 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             return@setMethodCallHandler
                         }
                         val apkFile = File(path)
-                        if (!apkFile.exists() || apkFile.length() <= 0L) {
+                        val allowedUpdatesDir = File(cacheDir, "updates")
+                        val isScopedToUpdatesDir = try {
+                            apkFile.canonicalPath.startsWith(
+                                allowedUpdatesDir.canonicalPath + File.separator
+                            )
+                        } catch (_: Exception) {
+                            false
+                        }
+                        if (!isScopedToUpdatesDir || !apkFile.exists() || apkFile.length() <= 0L) {
                             result.success("missing_file")
                             return@setMethodCallHandler
                         }
@@ -843,7 +905,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                 if (resultCode == Activity.RESULT_OK && uri != null) {
                     try {
                         val name = queryFileName(uri) ?: "import.csv"
-                        val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        val bytes = readBoundedBytes(uri, MAX_IMPORT_FILE_BYTES)
                         if (bytes != null) {
                             res?.success(mapOf("name" to name, "bytes" to bytes))
                         } else {
@@ -1002,8 +1064,10 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         return bmp
     }
 
-    /// Migliora la leggibilità degli scontrini termici (scala di grigi + contrasto
-    /// calibrato + leggero boost di luminosità) senza tagliare alcuna porzione.
+    /**
+     * Enhances thermal receipt legibility using grayscale conversion, calibrated
+     * contrast scaling, and a subtle brightness offset without cropping any region.
+     */
     private fun enhanceReceiptBitmapForOcr(source: Bitmap): Bitmap {
         val out = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
@@ -1318,5 +1382,112 @@ class MainActivity : FlutterActivity(), SensorEventListener {
             }
         }
         return uri.lastPathSegment
+    }
+
+    /**
+     * Reads at most [maxBytes] from a content [Uri] to prevent excessive memory allocation
+     * when importing user-selected files.
+     */
+    private fun readBoundedBytes(uri: Uri, maxBytes: Long): ByteArray? {
+        contentResolver.openInputStream(uri)?.use { input ->
+            val out = ByteArrayOutputStream()
+            val buffer = ByteArray(16 * 1024)
+            var total = 0L
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                total += read
+                if (total > maxBytes) {
+                    Log.w(TAG, "Import file exceeds $maxBytes bytes limit")
+                    return null
+                }
+                out.write(buffer, 0, read)
+            }
+            return out.toByteArray()
+        }
+        return null
+    }
+
+    /**
+     * Retrieves or generates a non-exportable 256-bit AES-GCM master key inside
+     * the hardware-backed Android Keystore.
+     */
+    private fun getOrCreateMasterSecretKey(): SecretKey {
+        val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+        val existing = keyStore.getEntry(MASTER_KEY_ALIAS, null) as? KeyStore.SecretKeyEntry
+        if (existing != null) {
+            return existing.secretKey
+        }
+        val keyGenerator = KeyGenerator.getInstance(
+            KeyProperties.KEY_ALGORITHM_AES,
+            ANDROID_KEYSTORE
+        )
+        val spec = KeyGenParameterSpec.Builder(
+            MASTER_KEY_ALIAS,
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+        )
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256)
+            .build()
+        keyGenerator.init(spec)
+        return keyGenerator.generateKey()
+    }
+
+    /**
+     * Encrypts [value] with AES-256-GCM under the Android Keystore master key
+     * and stores `base64(iv):base64(ciphertext)` in private preferences.
+     */
+    private fun writeKeystoreSecret(key: String, value: String): Boolean {
+        return try {
+            val secretKey = getOrCreateMasterSecretKey()
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.ENCRYPT_MODE, secretKey)
+            val iv = cipher.iv
+            val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+            val payload = Base64.encodeToString(iv, Base64.NO_WRAP) + ":" +
+                Base64.encodeToString(encrypted, Base64.NO_WRAP)
+            getSharedPreferences(SECURE_PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(key, payload)
+                .apply()
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "writeKeystoreSecret failed for key=$key: ${e.message}")
+            false
+        }
+    }
+
+    /**
+     * Decrypts a secret previously stored by [writeKeystoreSecret].
+     */
+    private fun readKeystoreSecret(key: String): String? {
+        return try {
+            val raw = getSharedPreferences(SECURE_PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(key, null) ?: return null
+            val parts = raw.split(":", limit = 2)
+            if (parts.size != 2) return null
+            val iv = Base64.decode(parts[0], Base64.NO_WRAP)
+            val ciphertext = Base64.decode(parts[1], Base64.NO_WRAP)
+            val secretKey = getOrCreateMasterSecretKey()
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, GCMParameterSpec(128, iv))
+            String(cipher.doFinal(ciphertext), Charsets.UTF_8)
+        } catch (e: Exception) {
+            Log.e(TAG, "readKeystoreSecret failed for key=$key: ${e.message}")
+            null
+        }
+    }
+
+    private fun deleteKeystoreSecret(key: String): Boolean {
+        return try {
+            getSharedPreferences(SECURE_PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .remove(key)
+                .apply()
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 }

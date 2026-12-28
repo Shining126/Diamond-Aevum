@@ -11,8 +11,8 @@ import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Visualizzatore ed esportatore dei **Log di sistema** accessibile
-/// esclusivamente quando la **Modalità Debug** è attiva.
+/// Diagnostic **System Logs** viewer and exporter screen, accessible
+/// exclusively when **Debug Mode** is active.
 class DebugLogsScreen extends StatefulWidget {
   const DebugLogsScreen({super.key});
 

@@ -19,13 +19,13 @@ import '../../../core/widgets/apple_surface.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../budget/widgets/category_manager_sheet.dart';
 
-/// Modale Apple-HIG per aggiungere, modificare o eliminare un'entrata (+) o un'uscita (-):
-/// - **Nuovo movimento (`existing == null`)**: flusso lineare in **2 step**:
-///   1) Tipo (Uscita / Entrata) e scelta **Categoria**
-///   2) **Scansiona scontrino** (se Gemini è configurato), **Importo**, **Descrizione**
-///      e **Data** (di default oggi, con ruota nativa iOS)
-/// - **Modifica movimento (`existing != null`)**: schermata unica compatta con
-///   importo colorato in **verde (entrata)** o **rosso (uscita)**.
+/// Modal editor sheet for adding, updating, or deleting an income (`+`) or expense (`−`):
+/// - **New transaction (`existing == null`)**: focused **2-step** workflow:
+///   1) Transaction type (Expense / Income) and **Category** selection
+///   2) **Scan receipt** (when offline OCR or Gemini AI is enabled), **Amount**,
+///      **Note**, and **Date** (defaults to today; uses native wheel picker on iOS)
+/// - **Edit transaction (`existing != null`)**: compact single-screen editor with
+///   semantic **green (income)** or **red (expense)** amount styling.
 Future<void> showTransactionEditorSheet({
   required BuildContext context,
   required FinanceController finance,
@@ -89,7 +89,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
   late final TextEditingController _amountCtrl;
   late final TextEditingController _noteCtrl;
 
-  /// Solo per creazione (`existing == null`): `0` = scegli categoria, `1` = importo, nota, data.
+  /// Used only during creation (`existing == null`): `0` = choose category, `1` = amount, note, date.
   int _createStep = 0;
 
   bool _scanningReceipt = false;
@@ -350,7 +350,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     );
 
     if (!mounted) return;
-    // Foglio ancora aperto: consumiamo subito il risultato pendente e precompiliamo
+    // Sheet is still open: consume the pending review immediately and prefill fields.
     ReceiptScanCoordinator.instance.consumePendingReview();
     setState(() {
       _scanningReceipt = false;
@@ -639,7 +639,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
           ],
         ),
 
-        // Pulsante Scansiona scontrino (OCR locale su dispositivo o Gemini AI)
+        // Scan receipt action card (on-device offline OCR or Gemini AI)
         if (scanReady) ...<Widget>[
           const SizedBox(height: 14),
           AppleGroupedCard(
@@ -741,7 +741,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
           ),
         ],
 
-        // Esito scansione scontrino (conferma o avviso)
+        // Receipt scan outcome banner (confirmation or warning)
         if (_lastScanResult != null) ...<Widget>[
           const SizedBox(height: 10),
           Builder(
@@ -797,7 +797,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         ],
         const SizedBox(height: 16),
 
-        // Importo
+        // Amount input
         TextField(
           controller: _amountCtrl,
           autofocus: widget.prefilledScanResult == null && !scanReady,
@@ -829,7 +829,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         ),
         const SizedBox(height: 16),
 
-        // Descrizione / Nota
+        // Description / Note
         Text(
           '${l10n.commonNote} (${l10n.commonOptional})',
           style: textTheme.labelMedium?.copyWith(
@@ -848,7 +848,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         ),
         const SizedBox(height: 14),
 
-        // Data (default oggi; ruota nativa iOS / calendario Android)
+        // Date (defaults to today; native iOS wheel / Android picker)
         AppleGroupedCard(
           tintSoft: true,
           padding: EdgeInsets.zero,

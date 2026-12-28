@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../icons/pixii_icons.dart';
 
-/// Renderizza l'icona biometrica coerente con l'hardware reale del dispositivo:
-/// - **Face ID** su iPhone con Face ID: glifo vettoriale Face ID (angoli + volto)
-/// - **Touch ID / Impronta digitale**: icona impronta digitale
+/// Renders a biometric glyph matching the device's actual biometric hardware:
+/// - **Face ID** on Face ID-equipped iPhones: custom vector Face ID frame & face glyph
+/// - **Touch ID / Fingerprint**: standard fingerprint icon
 class BiometricIcon extends StatelessWidget {
   const BiometricIcon({
     super.key,
@@ -59,8 +59,8 @@ class _FaceIdGlyphPainter extends CustomPainter {
     final double r = w * 0.16;
     final double leg = w * 0.16;
 
-    // 4 angoli arrotondati (cornice Face ID)
-    // Alto sinistra
+    // Four rounded corner brackets (Face ID frame)
+    // Top-left
     canvas.drawPath(
       Path()
         ..moveTo(m, m + r + leg)
@@ -69,7 +69,7 @@ class _FaceIdGlyphPainter extends CustomPainter {
         ..lineTo(m + r + leg, m),
       paint,
     );
-    // Alto destra
+    // Top-right
     canvas.drawPath(
       Path()
         ..moveTo(w - m - r - leg, m)
@@ -78,7 +78,7 @@ class _FaceIdGlyphPainter extends CustomPainter {
         ..lineTo(w - m, m + r + leg),
       paint,
     );
-    // Basso destra
+    // Bottom-right
     canvas.drawPath(
       Path()
         ..moveTo(w - m, h - m - r - leg)
@@ -87,7 +87,7 @@ class _FaceIdGlyphPainter extends CustomPainter {
         ..lineTo(w - m - r - leg, h - m),
       paint,
     );
-    // Basso sinistra
+    // Bottom-left
     canvas.drawPath(
       Path()
         ..moveTo(m + r + leg, h - m)
@@ -97,13 +97,13 @@ class _FaceIdGlyphPainter extends CustomPainter {
       paint,
     );
 
-    // Occhi (due tratti verticali corti)
+    // Eyes (two short vertical strokes)
     final double eyeTop = h * 0.34;
     final double eyeBottom = h * 0.44;
     canvas.drawLine(Offset(w * 0.35, eyeTop), Offset(w * 0.35, eyeBottom), paint);
     canvas.drawLine(Offset(w * 0.65, eyeTop), Offset(w * 0.65, eyeBottom), paint);
 
-    // Naso (L morbida al centro)
+    // Nose (soft centered L-curve)
     canvas.drawPath(
       Path()
         ..moveTo(w * 0.50, h * 0.35)
@@ -112,7 +112,7 @@ class _FaceIdGlyphPainter extends CustomPainter {
       paint,
     );
 
-    // Sorriso
+    // Smile arc
     canvas.drawPath(
       Path()
         ..moveTo(w * 0.35, h * 0.65)

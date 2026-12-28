@@ -2,13 +2,13 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Logo ufficiale **Diamond-Aevum** (Studio Crystal Edition):
-/// 4 quadranti con angoli arrotondati interni ed esterni, ruotati di 45°:
-/// - **Superiore (HERO)**: cristallo ambra sfaccettato (`#FCD34D` → `#F59E0B` → `#D97706`)
-///   con riflesso diagonale e bordo speculare cristallino
-/// - **Destro**: platino lucido (`#DCE4EE` → `#A8B5C6`)
-/// - **Sinistro**: titanio spazzolato (`#CBD5E1` → `#94A3B8`)
-/// - **Inferiore**: ardesia architettonica (`#B8C4D4` → `#8090A6`)
+/// Official **Diamond-Aevum** emblem (Studio Crystal Edition):
+/// four rounded quadrants rotated by 45°:
+/// - **Top (HERO)**: faceted amber crystal (`#FCD34D` → `#F59E0B` → `#D97706`)
+///   with diagonal sheen and inner specular highlight
+/// - **Right**: bright platinum (`#DCE4EE` → `#A8B5C6`)
+/// - **Left**: brushed titanium (`#CBD5E1` → `#94A3B8`)
+/// - **Bottom**: architectural slate (`#B8C4D4` → `#8090A6`)
 class DiamondAevumLogo extends StatelessWidget {
   const DiamondAevumLogo({
     super.key,
@@ -67,7 +67,7 @@ class DiamondAevumLogo extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: <Widget>[
-          // Leggero alone ambientale ambra dietro il quadrante superiore
+          // Subtle ambient amber halo behind the top hero quadrant.
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -140,7 +140,7 @@ class _DiamondAevumCrystalPainter extends CustomPainter {
       bottomLeft: const Radius.circular(6.8),
     );
 
-    // 1. Ombre di contatto morbide
+    // 1. Soft grounding contact shadows.
     canvas.save();
     canvas.translate(size.width / 2, size.height / 2 + side * 0.022);
     canvas.rotate(math.pi / 4);
@@ -165,7 +165,7 @@ class _DiamondAevumCrystalPainter extends CustomPainter {
     );
     canvas.restore();
 
-    // 2. Quadranti Studio Crystal
+    // 2. Studio Crystal quadrants.
     canvas.save();
     canvas.translate(size.width / 2, size.height / 2);
     canvas.rotate(math.pi / 4);
@@ -236,7 +236,7 @@ class _DiamondAevumCrystalPainter extends CustomPainter {
         ).createShader(topQuad.outerRect),
     );
 
-    // Crystal diagonal sheen sul quadrante ambra
+    // Crystal diagonal sheen across the amber hero quadrant.
     canvas.save();
     canvas.clipRRect(topQuad);
     final Path sheenPath = Path()
@@ -261,7 +261,7 @@ class _DiamondAevumCrystalPainter extends CustomPainter {
     );
     canvas.restore();
 
-    // Bordo interno cristallino sottile
+    // Subtle inner specular highlight stroke.
     canvas.drawRRect(
       topQuad.deflate(0.45),
       Paint()

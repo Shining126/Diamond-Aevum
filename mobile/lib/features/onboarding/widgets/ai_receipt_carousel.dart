@@ -8,11 +8,10 @@ import '../../../core/widgets/ai_provider_icons.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Carosello automatico del Wizard (ogni 3 secondi):
-/// - Striscia orizzontale continua con le **icone ufficiali grandi e centrate**
-///   di **Google Gemini**, **ChatGPT** e **Claude** (con scala/opacità morbida
-///   sui lati e scorrimento automatico fluido ogni 3 secondi).
-/// - Scheda esplicativa sincronizzata sotto, auto-adattiva all'altezza del testo.
+/// Auto-scrolling onboarding carousel (advances every 3 seconds):
+/// - Continuous horizontal strip rendering large centered official brand marks for
+///   **Google Gemini**, **ChatGPT**, and **Claude** with smooth lateral scale/opacity falloff.
+/// - Synchronized auto-sizing explanatory card underneath.
 class AiReceiptCarousel extends StatefulWidget {
   const AiReceiptCarousel({super.key});
 
@@ -21,7 +20,7 @@ class AiReceiptCarousel extends StatefulWidget {
 }
 
 class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
-  static const int _initialPage = 300; // multiplo di 3 → parte sempre da Gemini
+  static const int _initialPage = 300; // Multiple of 3 -> always starts on Gemini
 
   late final PageController _pageCtrl;
   Timer? _autoTimer;
@@ -132,7 +131,7 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Icone ufficiali grandi e centrate che scorrono continuamente ogni 3s
+        // Large centered official brand marks auto-scrolling every 3 seconds
         SizedBox(
           height: 128,
           child: PageView.builder(
@@ -202,7 +201,7 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
         ),
         const SizedBox(height: 16),
 
-        // Scheda esplicativa sincronizzata sotto (auto-adattiva, zero overflow)
+        // Synchronized auto-sizing explanatory card (zero vertical overflow)
         GestureDetector(
           onHorizontalDragEnd: (DragEndDetails details) {
             final double v = details.primaryVelocity ?? 0;
@@ -276,7 +275,7 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
         ),
         const SizedBox(height: 14),
 
-        // Indicatori a pillola centrati (toccabili)
+        // Centered tappable pill page indicators
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List<Widget>.generate(slides.length, (int i) {

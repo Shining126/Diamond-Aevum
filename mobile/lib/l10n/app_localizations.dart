@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.2.1'**
+  /// **'v0.3.0'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -1216,7 +1216,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.2.1 (build 11) · Autogestione & Finanze'**
+  /// **'Mobile v0.3.0 (build 12) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionDataSync.

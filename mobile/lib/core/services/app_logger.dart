@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import 'native_file_service.dart';
+import 'update_check_service.dart';
 
 enum AppLogLevel { info, warn, error }
 
@@ -54,9 +55,12 @@ class AppLogEntry {
   }
 }
 
-/// Logger locale persistente sempre attivo a prescindere dalla Modalità Debug.
-/// I log vengono salvati su file locale e diventano consultabili ed esportabili
-/// quando l'utente attiva **Modalità Debug** nelle Impostazioni.
+/// Always-on local diagnostic logger backed by an in-app circular buffer and a
+/// size-capped local log file (`diamond_aevum.log`).
+///
+/// Diagnostic entries are recorded continuously and become viewable/exportable
+/// when the user enables **Debug Mode** in Settings. Sensitive credential tokens
+/// are automatically redacted before being stored.
 class AppLogger extends ChangeNotifier {
   AppLogger._();
 
@@ -65,6 +69,10 @@ class AppLogger extends ChangeNotifier {
   static const int _maxEntries = 1000;
   static const int _maxFileBytes = 512 * 1024;
   static const String _fileName = 'diamond_aevum.log';
+  static final RegExp _apiKeyRedactRegex =
+      RegExp(r'AIza[0-9A-Za-z\-_]{20,}');
+  static final RegExp _bearerRedactRegex =
+      RegExp(r'Bearer\s+[A-Za-z0-9\-._~+/]+=*', caseSensitive: false);
 
   final List<AppLogEntry> _entries = <AppLogEntry>[];
   File? _logFile;
@@ -110,7 +118,7 @@ class AppLogger extends ChangeNotifier {
         }
       }
     } catch (_) {
-      // Fallback silenzioso in memoria (es. widget test senza plugin nativi)
+      // Silent in-memory fallback (e.g. widget tests without native file channels).
     }
     notifyListeners();
   }
@@ -124,8 +132,17 @@ class AppLogger extends ChangeNotifier {
   void error(String tag, String message) =>
       _append(AppLogLevel.error, tag, message);
 
+  /// Redacts API credentials that might appear inside unexpected exception strings.
+  static String sanitizeMessage(String raw) {
+    return raw
+        .replaceAll('\r', ' ')
+        .replaceAll('\n', ' | ')
+        .replaceAll(_apiKeyRedactRegex, 'AIza[REDACTED]')
+        .replaceAll(_bearerRedactRegex, 'Bearer [REDACTED]');
+  }
+
   void _append(AppLogLevel level, String tag, String message) {
-    final String cleanMsg = message.replaceAll('\r', ' ').replaceAll('\n', ' | ');
+    final String cleanMsg = sanitizeMessage(message);
     final AppLogEntry entry = AppLogEntry(
       timestamp: DateTime.now(),
       level: level,
@@ -177,7 +194,9 @@ class AppLogger extends ChangeNotifier {
   String exportAsText() {
     final StringBuffer sb = StringBuffer()
       ..writeln('=== Diamond-Aevum Diagnostic Logs ===')
-      ..writeln('App Version: v0.1.3 (build 10)')
+      ..writeln(
+        'App Version: v${UpdateCheckService.kCurrentVersion} (build ${UpdateCheckService.kCurrentBuildNumber})',
+      )
       ..writeln('Platform: ${defaultTargetPlatform.name}')
       ..writeln('Generated: ${DateTime.now().toIso8601String()}')
       ..writeln('Entries: ${_entries.length}')

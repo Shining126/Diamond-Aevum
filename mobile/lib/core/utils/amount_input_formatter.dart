@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 
-/// Formatta un numero intero positivo inserendo il punto `.` come separatore
-/// delle migliaia (es. `1000` -> `1.000`, `1250000` -> `1.250.000`).
+/// Formats a positive integer digit string by inserting `.` as the thousands
+/// separator (e.g. `1000` -> `1.000`, `1250000` -> `1.250.000`).
 String formatThousandsDigits(String rawDigits) {
   if (rawDigits.isEmpty) return '';
   final StringBuffer out = StringBuffer();
@@ -15,9 +15,8 @@ String formatThousandsDigits(String rawDigits) {
   return out.toString();
 }
 
-/// Formatta un importo numerico per pre-compilare un campo di testo nel formato
-/// europeo/italiano: punto `.` per le migliaia e virgola `,` per i decimali.
-/// Esempi: `1000.0` -> `"1.000"`, `1250.5` -> `"1.250,50"`, `49.9` -> `"49,90"`.
+/// Formats a numeric amount for European-style text inputs using `.` for
+/// thousands and `,` for decimals (`1000.0` -> `"1.000"`, `1250.5` -> `"1.250,50"`).
 String formatEuroAmountInput(double value, {bool allowDecimals = true}) {
   if (value <= 0) return '';
   final bool isWhole = value.truncateToDouble() == value || !allowDecimals;
@@ -29,8 +28,8 @@ String formatEuroAmountInput(double value, {bool allowDecimals = true}) {
   return '${formatThousandsDigits(parts[0])},${parts[1]}';
 }
 
-/// Interpreta una stringa formattata con punto `.` per le migliaia e virgola `,`
-/// per i decimali (es. `"1.250,50"` -> `1250.5`, `"1.000"` -> `1000.0`).
+/// Parses a European-formatted monetary string (`.` thousands, `,` decimals)
+/// into a `double` (e.g. `"1.250,50"` -> `1250.5`, `"1.000"` -> `1000.0`).
 double? parseEuroAmount(String raw) {
   final String trimmed = raw.trim();
   if (trimmed.isEmpty) return null;
@@ -38,12 +37,12 @@ double? parseEuroAmount(String raw) {
   return double.tryParse(normalized);
 }
 
-/// Formatter in tempo reale per importi in stile europeo/italiano:
-/// - Inserisce **automaticamente il punto `.` per le migliaia** appena si supera `999`
+/// Live input formatter for European monetary amounts:
+/// - Automatically inserts `.` thousands separators as soon as values exceed `999`
 ///   (`1000` -> `1.000`, `12500` -> `12.500`).
-/// - Usa **la virgola `,` come separatore decimale** (max 2 cifre decimali).
-/// - Se la tastiera del dispositivo digita un nuovo `.` (es. tastierino numerico
-///   iOS senza virgola), lo converte automaticamente in `,` decimale.
+/// - Uses `,` as the decimal separator (up to 2 decimal places).
+/// - Automatically converts a newly typed `.` on decimal keypads lacking a comma
+///   key (such as the iOS numeric keypad) into a `,` decimal separator.
 class EuroAmountInputFormatter extends TextInputFormatter {
   const EuroAmountInputFormatter({
     this.allowDecimals = true,
@@ -73,8 +72,8 @@ class EuroAmountInputFormatter extends TextInputFormatter {
       return const TextEditingValue();
     }
 
-    // Se l'utente ha appena digitato un nuovo punto '.' (es. tastierino numerico
-    // che espone solo '.') e non c'è ancora la virgola decimale, trattalo come ','.
+    // If the user just typed a new '.' (e.g. on a numeric keypad exposing only '.')
+    // and no decimal comma exists yet, convert that '.' into a decimal ','.
     if (allowDecimals && !oldValue.text.contains(',') && !raw.contains(',')) {
       final int oldDots = _countChar(oldValue.text, '.');
       final int newDots = _countChar(raw, '.');
@@ -89,7 +88,7 @@ class EuroAmountInputFormatter extends TextInputFormatter {
       }
     }
 
-    // Conta quanti caratteri significativi (cifre + eventuale prima virgola) precedono il cursore.
+    // Count how many significant characters (digits + first comma) precede the caret.
     int significantBeforeCursor = 0;
     bool seenCommaBeforeCursor = false;
     for (int i = 0; i < selectionEnd; i++) {
@@ -103,7 +102,7 @@ class EuroAmountInputFormatter extends TextInputFormatter {
       }
     }
 
-    // Estrai solo parte intera (cifre) e parte decimale (dopo la prima virgola).
+    // Extract integer digits and optional fractional digits (after the first comma).
     final int commaIdx = allowDecimals ? raw.indexOf(',') : -1;
     final String rawIntPart =
         commaIdx >= 0 ? raw.substring(0, commaIdx) : raw;
@@ -120,17 +119,17 @@ class EuroAmountInputFormatter extends TextInputFormatter {
       decDigits = decDigits.substring(0, 2);
     }
 
-    // Normalizza zeri iniziali superflui ("00" -> "0", "05" -> "5").
+    // Strip redundant leading zeros ("00" -> "0", "05" -> "5").
     if (intDigits.length > 1) {
       final String stripped = intDigits.replaceFirst(RegExp(r'^0+'), '');
       intDigits = stripped.isEmpty ? '0' : stripped;
     }
 
-    // Se l'utente digita direttamente ',' -> "0,"
+    // Leading ',' expands to "0,".
     if (commaIdx >= 0 && intDigits.isEmpty) {
       intDigits = '0';
       if (significantBeforeCursor == 1) {
-        significantBeforeCursor = 2; // dopo "0,"
+        significantBeforeCursor = 2; // place caret after "0,"
       }
     }
 
@@ -142,7 +141,7 @@ class EuroAmountInputFormatter extends TextInputFormatter {
     final String formatted =
         commaIdx >= 0 ? '$formattedInt,$decDigits' : formattedInt;
 
-    // Rimappa la posizione del cursore sullo stesso indice logico (cifre + virgola).
+    // Remap the caret position to the matching logical character offset.
     int newCursorOffset = 0;
     int seenSignificant = 0;
     while (newCursorOffset < formatted.length &&

@@ -14,10 +14,10 @@ import 'widgets/transaction_editor_sheet.dart';
 
 enum _TxFilter { all, income, expense }
 
-/// Sezione **Finanza**:
-/// - Ciclo mensile reale ancorato al giorno dello stipendio
-/// - Grafico a **colonne** (Entrate vs Uscite per periodo del ciclo)
-/// - Aggiunta, modifica ed eliminazione manuale di entrate (+) e uscite (-)
+/// **Finance** tab:
+/// - Real monthly financial period anchored to the user's payday
+/// - Paired **column chart** (Income vs Expenses across cycle sub-periods)
+/// - Full creation, editing, and deletion of income (`+`) and expense (`−`) transactions
 class FinanceTab extends StatefulWidget {
   const FinanceTab({
     super.key,
@@ -103,7 +103,7 @@ class _FinanceTabState extends State<FinanceTab> {
         ),
         const SizedBox(height: 16),
 
-        // Selettore Ciclo Stipendio (< 15 Dic – 14 Gen >)
+        // Payday Cycle Selector (< 15 Dec – 14 Jan >)
         AppleGroupedCard(
           tintSoft: true,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -145,7 +145,7 @@ class _FinanceTabState extends State<FinanceTab> {
         ),
         const SizedBox(height: 14),
 
-        // Card Saldo + Grafico a COLONNE del ciclo
+        // Net Balance Card + Cycle Column Chart
         AppleGroupedCard(
           padding: const EdgeInsets.all(20),
           child: Column(

@@ -82,18 +82,25 @@ class RemoteVersionInfo {
   }
 }
 
-/// Gestisce il controllo aggiornamenti reale contro `version.json` sul repository:
-/// - **iOS**: prompt nativo (`CupertinoAlertDialog`) con changelog e solo pulsante `OK`.
-/// - **Android `playstore`**: prompt nativo (`AlertDialog`) con changelog e solo pulsante `OK`.
-/// - **Android `standalone`**: scarica realmente l'APK da `androidDownloadUrl`
-///   con barra di avanzamento e avvia l'installer nativo di Android.
+/// Coordinates remote release checks against `version.json` on GitHub:
+/// - **iOS**: Native `CupertinoAlertDialog` displaying the changelog and an `OK` action.
+/// - **Android `playstore`**: Native `AlertDialog` displaying the changelog and an `OK` action.
+/// - **Android `standalone`**: Downloads the signed release APK over HTTPS from an
+///   allowlisted GitHub release host and invokes the system package installer.
 class UpdateCheckService {
   UpdateCheckService._();
 
-  static const String kCurrentVersion = '0.2.1';
-  static const int kCurrentBuildNumber = 11;
+  static const String kCurrentVersion = '0.3.0';
+  static const int kCurrentBuildNumber = 12;
   static const String _versionJsonUrl =
       'https://raw.githubusercontent.com/Shining126/Diamond-Aevum/main/version.json';
+  static const int _maxApkBytes = 200 * 1024 * 1024;
+  static const Set<String> _trustedDownloadHosts = <String>{
+    'github.com',
+    'objects.githubusercontent.com',
+    'release-assets.githubusercontent.com',
+    'raw.githubusercontent.com',
+  };
 
   static bool _startupChecked = false;
 
@@ -101,8 +108,21 @@ class UpdateCheckService {
     _startupChecked = false;
   }
 
-  /// Confronta prima il **numero di build** (`remoteBuild > localBuild`), così
-  /// qualsiasi nuova build viene rilevata con precisione assoluta.
+  /// Verifies that an APK download URL uses HTTPS and points to an official GitHub release host.
+  static bool isTrustedDownloadUrl(String rawUrl) {
+    final Uri? uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null || uri.scheme.toLowerCase() != 'https') return false;
+    final String host = uri.host.toLowerCase();
+    if (!_trustedDownloadHosts.contains(host)) return false;
+    if (host == 'github.com' &&
+        !uri.path.toLowerCase().startsWith('/shining126/diamond-aevum/')) {
+      return false;
+    }
+    return true;
+  }
+
+  /// Compares build numbers first (`remoteBuild > localBuild`), falling back to
+  /// semantic version comparison when build numbers are absent.
   static bool isRemoteNewer({
     required String remoteVersion,
     required int remoteBuild,
@@ -131,7 +151,7 @@ class UpdateCheckService {
     );
   }
 
-  /// Legge `version.json` da GitHub (senza cache, timeout 6s).
+  /// Fetches `version.json` from GitHub over HTTPS (cache-busted, 6s timeout).
   static Future<RemoteVersionInfo?> fetchRemoteVersion() async {
     if (kIsWeb) return null;
     final HttpClient client = HttpClient()
@@ -170,12 +190,19 @@ class UpdateCheckService {
     }
   }
 
-  /// Scarica davvero l'APK dall'URL specificato in `version.json` nella cache app.
+  /// Downloads the standalone release APK from a verified GitHub HTTPS URL into the app cache.
   static Future<String?> downloadAndroidApk({
     required String url,
     required String versionTag,
     required void Function(double progress) onProgress,
   }) async {
+    if (!isTrustedDownloadUrl(url)) {
+      AppLogger.instance.error(
+        'UPDATES',
+        'Rejected untrusted APK download URL: $url',
+      );
+      return null;
+    }
     final String? cacheDir = await NativeFileService.getAppCacheDir();
     if (cacheDir == null || cacheDir.isEmpty) {
       AppLogger.instance.error('UPDATES', 'App cache directory unavailable');
@@ -217,12 +244,19 @@ class UpdateCheckService {
       }
 
       final int totalBytes = res.contentLength;
+      if (totalBytes > _maxApkBytes) {
+        AppLogger.instance.error('UPDATES', 'APK exceeds maximum allowed size');
+        return null;
+      }
       int received = 0;
       final IOSink sink = outFile.openWrite();
       try {
         await for (final List<int> chunk in res) {
-          sink.add(chunk);
           received += chunk.length;
+          if (received > _maxApkBytes) {
+            throw const FileSystemException('APK download exceeded size limit');
+          }
+          sink.add(chunk);
           if (totalBytes > 0) {
             onProgress((received / totalBytes).clamp(0.0, 0.99));
           }
@@ -249,7 +283,7 @@ class UpdateCheckService {
     }
   }
 
-  /// Eseguito una volta per sessione all'ingresso in `MainShell`.
+  /// Runs once per app session when entering `MainShell`.
   static Future<void> checkOnStartup(
     BuildContext context,
     AppSettingsController settings,
@@ -288,8 +322,8 @@ class UpdateCheckService {
     }
   }
 
-  /// Mostra il prompt / flusso di aggiornamento coerente con piattaforma e canale.
-  /// Richiamabile anche manualmente da *Modalità Debug → Testa prompt aggiornamento*.
+  /// Displays the platform-appropriate update prompt or standalone installer sheet.
+  /// Can also be invoked manually from *Debug Mode → Test update prompt*.
   static Future<void> showUpdatePrompt(
     BuildContext context,
     AppSettingsController settings, {
@@ -369,7 +403,7 @@ class UpdateCheckService {
       return;
     }
 
-    // Android Standalone: download diretto reale dell'APK + installer di sistema
+    // Android Standalone: direct signed APK download + native system package installer.
     AppLogger.instance.info(
       'UPDATES',
       'Showing Android Standalone direct update sheet',

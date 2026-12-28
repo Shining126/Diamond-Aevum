@@ -10,8 +10,8 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Apre il foglio inferiore **Provider AI per scontrini** (da Impostazioni → PRO);
-/// premendo **Configura** o **Modifica** si apre il **Wizard a tutto schermo**.
+/// Opens the **AI Receipt Providers** modal bottom sheet (from *Settings → Advanced*);
+/// tapping **Configure** or **Edit** launches the full-screen provider setup wizard.
 Future<void> showAiReceiptsConfigSheet({
   required BuildContext context,
   required AppSettingsController settings,
@@ -25,9 +25,8 @@ Future<void> showAiReceiptsConfigSheet({
   );
 }
 
-/// Apre **Provider AI per scontrini** **a schermo intero** (usato premendo
-/// **Configura** nello Step AI del Wizard iniziale) con transizione fluida
-/// dal basso verso l'alto.
+/// Opens **AI Receipt Providers** as a **full-screen route** (invoked when tapping
+/// **Configure** during the onboarding wizard AI step) with a smooth upward transition.
 Future<void> showAiReceiptsConfigScreen({
   required BuildContext context,
   required AppSettingsController settings,
@@ -300,7 +299,7 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
               padding: EdgeInsets.zero,
               child: Column(
                 children: <Widget>[
-                  // 1. Google Gemini (attivo)
+                  // 1. Google Gemini (active)
                   _AiProviderRow(
                     provider: AiProviderKind.gemini,
                     name: 'Gemini',
@@ -325,7 +324,7 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
                     showDivider: true,
                   ),
 
-                  // 2. Claude (in arrivo)
+                  // 2. Claude (coming soon)
                   _AiProviderRow(
                     provider: AiProviderKind.claude,
                     name: 'Claude',
@@ -345,7 +344,7 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
                     showDivider: true,
                   ),
 
-                  // 3. ChatGPT (in arrivo)
+                  // 3. ChatGPT (coming soon)
                   _AiProviderRow(
                     provider: AiProviderKind.chatgpt,
                     name: 'ChatGPT',
@@ -368,7 +367,7 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
               ),
             ),
 
-            // Selettore provider predefinito quando più provider sono configurati
+            // Default AI provider selector shown when multiple providers are configured
             if (configured.length > 1) ...<Widget>[
               const SizedBox(height: 16),
               AppleGroupedCard(
@@ -407,11 +406,11 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
   }
 }
 
-/// Wizard **a tutto schermo** per configurare o modificare la API Key di Google Gemini:
-/// - **Step 1 / 2** (solo la prima volta): Consenso Termini Google, dati che escono
-///   dal telefono e addestramento modelli nei piani gratuiti
-/// - **Step 2 / 2** (o schermata diretta in Modifica): inserimento/modifica chiave,
-///   link diretto Google AI Studio, interruttore Abilita/Disabilita Gemini e Rimuovi chiave
+/// **Full-screen** setup wizard for configuring or updating the Google Gemini API Key:
+/// - **Step 1 / 2** (first time only): Google Terms disclosure, off-device data
+///   transmission notice, and Free-Tier model training consent
+/// - **Step 2 / 2** (or direct screen when editing): API key input, direct Google
+///   AI Studio portal link, Enable/Disable toggle, and Remove Key action
 class _GeminiSetupWizardScreen extends StatefulWidget {
   const _GeminiSetupWizardScreen({required this.settings});
 
@@ -423,7 +422,7 @@ class _GeminiSetupWizardScreen extends StatefulWidget {
 }
 
 class _GeminiSetupWizardScreenState extends State<_GeminiSetupWizardScreen> {
-  late int _step; // 0 = Termini & Privacy, 1 = API Key & Stato
+  late int _step; // 0 = Terms & Privacy Consent, 1 = API Key & Status
   late final bool _needsConsentStep;
   bool _consentChecked = false;
   late final TextEditingController _keyCtrl;
@@ -494,7 +493,7 @@ class _GeminiSetupWizardScreenState extends State<_GeminiSetupWizardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              // Barra superiore stile Wizard
+              // Wizard-style top progress header
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 20, 8),
                 child: Row(
@@ -550,7 +549,7 @@ class _GeminiSetupWizardScreenState extends State<_GeminiSetupWizardScreen> {
                 ),
               ),
 
-              // Barra azioni inferiore
+              // Bottom primary action bar
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
                 child: _step == 0

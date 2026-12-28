@@ -1,9 +1,8 @@
-/// Canale di distribuzione della build Android:
-/// - [AndroidDistributionChannel.standalone]: APK scaricata online (es. GitHub Releases),
-///   con controllo, download e aggiornamento diretto in-app.
-/// - [AndroidDistributionChannel.playstore]: build pubblicata su Google Play Store;
-///   nasconde la sezione "Aggiornamenti app" nelle Impostazioni e mostra solo il
-///   prompt informativo di sistema con il pulsante OK.
+/// Target distribution channel for Android builds:
+/// - [AndroidDistributionChannel.standalone]: Direct APK distribution (e.g. GitHub Releases)
+///   with built-in version checks, HTTPS download, and native package installation.
+/// - [AndroidDistributionChannel.playstore]: Google Play Store distribution; hides the
+///   standalone APK downloader in Settings and displays an informational store alert.
 enum AndroidDistributionChannel {
   standalone,
   playstore,
@@ -12,14 +11,13 @@ enum AndroidDistributionChannel {
 class AppDistribution {
   AppDistribution._();
 
-  /// Variabile di build compile-time (`ANDROID_DISTRIBUTION`).
+  /// Compile-time build variable (`ANDROID_DISTRIBUTION`).
   ///
-  /// **Come attivarla in futuro per la versione Play Store:**
-  /// - Da terminale / CI:
+  /// **Usage:**
+  /// - Google Play Store App Bundle:
   ///   `flutter build appbundle --release --dart-define=ANDROID_DISTRIBUTION=playstore`
-  /// - Per la versione scaricata online (default):
+  /// - Standalone APK (default):
   ///   `flutter build apk --release --dart-define=ANDROID_DISTRIBUTION=standalone`
-  /// - In alternativa puoi cambiare `defaultValue` qui sotto da `'standalone'` a `'playstore'`.
   static const String rawBuildChannel = String.fromEnvironment(
     'ANDROID_DISTRIBUTION',
     defaultValue: 'standalone',

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Least-privilege FileProvider paths: expose only camera captures and downloaded APK updates. -->
 <paths>
-    <cache-path name="camera_cache" path="." />
-    <files-path name="app_files" path="." />
+    <cache-path name="camera_photos" path="camera_photos/" />
+    <cache-path name="apk_updates" path="updates/" />
 </paths>

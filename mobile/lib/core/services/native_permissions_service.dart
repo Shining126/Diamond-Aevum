@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 
 import 'app_logger.dart';
 
-/// Bridge nativo per permessi **Fotocamera** e **Galleria** (accesso completo
-/// richiesto tramite il prompt nativo di iOS e Android).
+/// Native platform bridge for **Camera** and **Photo Gallery** runtime permissions
+/// and system settings deep links on iOS and Android.
 class NativePermissionsService {
   NativePermissionsService._();
 
@@ -93,9 +93,9 @@ class NativePermissionsService {
       AppLogger.instance.info('PERMISSIONS', 'Opening OS notification settings');
       await _channel.invokeMethod<bool>('openNotificationSettings');
     } on MissingPluginException {
-      // Ignora su piattaforme di test
+      // Ignored in test environments.
     } on PlatformException {
-      // Ignora
+      // Ignored if settings intent cannot be resolved.
     }
   }
 
@@ -104,9 +104,9 @@ class NativePermissionsService {
       AppLogger.instance.info('PERMISSIONS', 'Opening OS app settings');
       await _channel.invokeMethod<bool>('openAppSettings');
     } on MissingPluginException {
-      // Ignora su piattaforme di test
+      // Ignored in test environments.
     } on PlatformException {
-      // Ignora
+      // Ignored if settings intent cannot be resolved.
     }
   }
 }
