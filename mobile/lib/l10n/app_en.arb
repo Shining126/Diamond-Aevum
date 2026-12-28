@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.3.0",
+  "appVersionTag": "v0.4.0",
   "navFinance": "Finance",
   "navBudget": "Chart",
   "navHome": "Home",
@@ -233,7 +233,7 @@
   "settingsDebugResetCategoriesDone": "Default categories restored",
   "settingsRestartWizard": "Replay initial wizard",
   "settingsRestartWizardSub": "Reconfigure profile, payday and preferences",
-  "settingsVersionInfo": "Mobile v0.3.0 (build 12) · Self-Management & Finance",
+  "settingsVersionInfo": "Mobile v0.4.0 (build 13) · Self-Management & Finance",
 
   "settingsSectionDataSync": "Data sync",
   "settingsSearchHint": "Search settings...",
@@ -510,6 +510,8 @@
   "debugLogsEmpty": "No logs for the selected filter",
   "debugDistributionTitle": "Android channel (ANDROID_DISTRIBUTION)",
   "debugDistributionSub": "Simulate online standalone APK or Google Play Store build",
+  "debugPlayIntro": "Play opening animation",
+  "debugPlayIntroSub": "Replays the first-launch animation without touching your data",
   "debugTestUpdatePrompt": "Test update prompt",
   "debugTestUpdatePromptSub": "Preview the update prompt for the active platform/channel",
   "updatePromptTitle": "Update available",

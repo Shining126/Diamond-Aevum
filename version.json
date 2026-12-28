@@ -1,39 +1,33 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.3.0",
-  "buildNumber": 12,
+  "version": "0.4.0",
+  "buildNumber": 13,
   "components": {
     "mobile": {
-      "version": "0.3.0",
+      "version": "0.4.0",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.3.0/Diamond-Aevum-v0.3.0-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.0/Diamond-Aevum-v0.4.0-android.apk",
       "changelog": {
         "it": [
-          "Codice di accesso e chiave API Gemini ora custoditi nell'archivio sicuro del telefono (Android Keystore / Portachiavi iOS), con migrazione automatica dei dati esistenti",
-          "Blocco app rafforzato: dopo 5 codici errati bisogna attendere 30 secondi prima di riprovare",
-          "Aggiornamenti più sicuri: l'APK viene scaricato solo tramite HTTPS dalle release ufficiali su GitHub",
-          "Import ed export CSV/Excel più sicuri: limiti di dimensione e protezione dalle formule nei file esportati",
-          "Privacy: backup automatico di Android disattivato e chiavi API oscurate nei log diagnostici",
-          "Nuove voci in Impostazioni: 'Elimina tutti i dati', 'Privacy e note legali' e 'Licenze open source'",
-          "Scansione Gemini: avviso sulla privacy aggiornato, da accettare di nuovo (riservata a chi ha almeno 18 anni)"
+          "Nuova icona 'Crescita': il diamante diventa un fiore, su Android, iPhone e dentro l'app",
+          "Animazione di apertura al primo avvio (un tocco per saltarla)",
+          "Schermata di benvenuto con l'icona in 3D: gira da sola, si ferma se la tocchi e segue il dito",
+          "Nuova barra di avanzamento della configurazione, divisa in un segmento per ogni passo",
+          "Corretto: gli importi rapidi del reddito si illuminano solo quando li premi"
         ],
         "en": [
-          "Passcode and Gemini API key are now kept in the phone's secure storage (Android Keystore / iOS Keychain), with automatic migration of existing data",
-          "Stronger app lock: after 5 wrong passcodes you must wait 30 seconds before trying again",
-          "Safer updates: the APK is only downloaded over HTTPS from the official GitHub releases",
-          "Safer CSV/Excel import and export: size limits and formula protection in exported files",
-          "Privacy: Android automatic backup disabled and API keys redacted in diagnostic logs",
-          "New in Settings: 'Delete all data', 'Privacy & legal notes', and 'Open-source licenses'",
-          "Gemini scanning: updated privacy notice, to be accepted again (for users aged 18 or over)"
+          "New 'Growth' icon: the diamond becomes a flower, on Android, iPhone, and inside the app",
+          "Opening animation on first launch (tap to skip it)",
+          "Welcome screen with a 3D icon: it spins on its own, stops when touched, and follows your finger",
+          "New setup progress bar, split into one segment per step",
+          "Fixed: quick income amounts only light up when you tap them"
         ],
         "es": [
-          "El código de acceso y la clave API de Gemini ahora se guardan en el almacenamiento seguro del teléfono (Android Keystore / Llavero de iOS), con migración automática de los datos existentes",
-          "Bloqueo de la app reforzado: tras 5 códigos incorrectos hay que esperar 30 segundos antes de volver a intentarlo",
-          "Actualizaciones más seguras: el APK solo se descarga por HTTPS desde las versiones oficiales en GitHub",
-          "Importación y exportación CSV/Excel más seguras: límites de tamaño y protección frente a fórmulas en los archivos exportados",
-          "Privacidad: copia de seguridad automática de Android desactivada y claves API ocultas en los registros de diagnóstico",
-          "Novedades en Ajustes: 'Eliminar todos los datos', 'Privacidad y notas legales' y 'Licencias de código abierto'",
-          "Escaneo con Gemini: aviso de privacidad actualizado, que debe aceptarse de nuevo (solo para mayores de 18 años)"
+          "Nuevo icono 'Crecimiento': el diamante se convierte en una flor, en Android, iPhone y dentro de la app",
+          "Animación de apertura en el primer inicio (toca para saltarla)",
+          "Pantalla de bienvenida con el icono en 3D: gira solo, se detiene al tocarlo y sigue tu dedo",
+          "Nueva barra de progreso de la configuración, dividida en un segmento por paso",
+          "Corregido: los importes rápidos de ingresos solo se iluminan cuando los pulsas"
         ]
       }
     },

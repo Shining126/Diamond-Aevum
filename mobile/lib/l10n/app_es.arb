@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.3.0",
+  "appVersionTag": "v0.4.0",
   "navFinance": "Finanzas",
   "navBudget": "Gráfico",
   "navHome": "Inicio",
@@ -233,7 +233,7 @@
   "settingsDebugResetCategoriesDone": "Categorías base restauradas",
   "settingsRestartWizard": "Repetir asistente inicial",
   "settingsRestartWizardSub": "Reconfigura perfil, día de cobro y preferencias",
-  "settingsVersionInfo": "Mobile v0.3.0 (build 12) · Autogestión y Finanzas",
+  "settingsVersionInfo": "Mobile v0.4.0 (build 13) · Autogestión y Finanzas",
 
   "settingsSectionDataSync": "Sincronización de datos",
   "settingsSearchHint": "Buscar en ajustes...",
@@ -510,6 +510,8 @@
   "debugLogsEmpty": "No hay registros para el filtro seleccionado",
   "debugDistributionTitle": "Canal Android (ANDROID_DISTRIBUTION)",
   "debugDistributionSub": "Simula la versión descargada online (Standalone) o Play Store",
+  "debugPlayIntro": "Reproducir animación inicial",
+  "debugPlayIntroSub": "Repite la animación del primer inicio sin tocar los datos",
   "debugTestUpdatePrompt": "Probar aviso de actualización",
   "debugTestUpdatePromptSub": "Muestra el aviso de actualización para el canal activo",
   "updatePromptTitle": "Actualización disponible",

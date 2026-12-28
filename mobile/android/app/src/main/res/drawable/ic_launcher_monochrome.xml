@@ -4,28 +4,46 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Variante monocromatica per icone tematizzate Android 13+ -->
+    <!-- Monochrome variant for Android 13+ themed icons -->
     <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:rotation="45"
-        android:scaleX="0.54"
-        android:scaleY="0.54">
+        android:translateX="18"
+        android:translateY="18"
+        android:scaleX="0.140625"
+        android:scaleY="0.140625">
+        <!-- Stem and leaves -->
+        <path
+            android:pathData="M256,300 L256,436"
+            android:strokeWidth="22"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M256,414 C196,416 158,388 146,334 C206,332 246,358 256,414 Z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M256,414 C316,416 354,388 366,334 C306,332 266,358 256,414 Z" />
 
-        <path
-            android:fillColor="#000000"
-            android:pathData="M34.8,28 L49.8,28 Q52.2,28 52.2,30.4 L52.2,50.4 Q52.2,52.2 50.4,52.2 L30.4,52.2 Q28,52.2 28,49.8 L28,34.8 Q28,28 34.8,28 Z" />
-        <path
-            android:fillAlpha="0.52"
-            android:fillColor="#000000"
-            android:pathData="M58.2,28 L73.2,28 Q80,28 80,34.8 L80,49.8 Q80,52.2 77.6,52.2 L57.6,52.2 Q55.8,52.2 55.8,50.4 L55.8,30.4 Q55.8,28 58.2,28 Z" />
-        <path
-            android:fillAlpha="0.52"
-            android:fillColor="#000000"
-            android:pathData="M57.6,55.8 L77.6,55.8 Q80,55.8 80,58.2 L80,73.2 Q80,80 73.2,80 L58.2,80 Q55.8,80 55.8,77.6 L55.8,57.6 Q55.8,55.8 57.6,55.8 Z" />
-        <path
-            android:fillAlpha="0.52"
-            android:fillColor="#000000"
-            android:pathData="M30.4,55.8 L50.4,55.8 Q52.2,55.8 52.2,57.6 L52.2,77.6 Q52.2,80 49.8,80 L34.8,80 Q28,80 28,73.2 L28,58.2 Q28,55.8 30.4,55.8 Z" />
+        <!-- Four-quadrant diamond in bloom -->
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:translateX="202"
+            android:translateY="142"
+            android:rotation="45"
+            android:scaleX="3.55"
+            android:scaleY="3.55">
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M58.2,28 L73.2,28 Q80,28 80,34.8 L80,49.8 Q80,52.2 77.6,52.2 L57.6,52.2 Q55.8,52.2 55.8,50.4 L55.8,30.4 Q55.8,28 58.2,28 Z" />
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M30.4,55.8 L50.4,55.8 Q52.2,55.8 52.2,57.6 L52.2,77.6 Q52.2,80 49.8,80 L34.8,80 Q28,80 28,73.2 L28,58.2 Q28,55.8 30.4,55.8 Z" />
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M57.6,55.8 L77.6,55.8 Q80,55.8 80,58.2 L80,73.2 Q80,80 73.2,80 L58.2,80 Q55.8,80 55.8,77.6 L55.8,57.6 Q55.8,55.8 57.6,55.8 Z" />
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M34.8,28 L49.8,28 Q52.2,28 52.2,30.4 L52.2,50.4 Q52.2,52.2 50.4,52.2 L30.4,52.2 Q28,52.2 28,49.8 L28,34.8 Q28,28 34.8,28 Z" />
+        </group>
     </group>
 </vector>

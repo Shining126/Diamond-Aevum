@@ -13,7 +13,7 @@ import '../../core/widgets/adaptive_date_picker.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/biometric_icon.dart';
-import '../../core/widgets/diamond_aevum_logo.dart';
+import '../../core/widgets/diamond_aevum_logo_3d.dart';
 import '../../core/widgets/income_amount_slider.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
@@ -21,6 +21,8 @@ import '../profile/avatar_picker_sheet.dart';
 import '../security/app_lock_screen.dart';
 import '../settings/widgets/ai_receipts_sheet.dart';
 import 'widgets/ai_receipt_carousel.dart';
+import 'widgets/first_launch_intro.dart';
+import 'widgets/step_progress_bar.dart';
 
 /// Linear 10-step onboarding wizard (one focused topic per screen):
 /// - Page 0: Welcome & quick language switcher
@@ -52,7 +54,8 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   static const int _totalSteps = 10;
   static const double _maxSliderIncome = 10000;
 
-  int _pageIndex = 0; // 0 = Welcome, 1..8 = Focused setup steps
+  int _pageIndex = 0; // 0 = Welcome, 1..10 = Focused setup steps
+  late bool _showIntro;
   late final TextEditingController _firstNameCtrl;
   late final TextEditingController _lastNameCtrl;
   late final TextEditingController _emailCtrl;
@@ -79,6 +82,9 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   void initState() {
     super.initState();
     final AppSettingsController s = widget.settings;
+    _showIntro = !s.introSeen;
+    // Recorded as soon as it starts: closing the app midway must not replay it.
+    s.markIntroSeen();
     _firstNameCtrl = TextEditingController(text: s.firstName);
     _lastNameCtrl = TextEditingController(text: s.lastName);
     _emailCtrl = TextEditingController(text: s.email);
@@ -130,6 +136,19 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
       await widget.settings.setBiometricsEnabled(true);
       if (mounted) setState(() {});
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduced motion: go straight to the welcome page.
+    if (_showIntro && MediaQuery.disableAnimationsOf(context)) {
+      _showIntro = false;
+    }
+  }
+
+  void _finishIntro() {
+    if (mounted) setState(() => _showIntro = false);
   }
 
   @override
@@ -239,7 +258,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final Widget wizard = Scaffold(
       body: PremiumBackdrop(
         child: SafeArea(
           child: AnimatedSwitcher(
@@ -252,6 +271,13 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
           ),
         ),
       ),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        ExcludeSemantics(excluding: _showIntro, child: wizard),
+        if (_showIntro) FirstLaunchIntro(onFinished: _finishIntro),
+      ],
     );
   }
 
@@ -285,11 +311,8 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 36),
                   child: Column(
                     children: <Widget>[
-                      const DiamondAevumLogo(
-                        size: 86,
-                        showSurfaceTile: true,
-                      ),
-                      const SizedBox(height: 28),
+                      const DiamondAevumLogo3D(size: 132),
+                      const SizedBox(height: 16),
                       EditorialEyebrow('${l10n.appName} · ${l10n.appVersionTag}'),
                       const SizedBox(height: 8),
                       Text(
@@ -364,9 +387,10 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     final int step = _pageIndex;
 
     return Column(
-      key: ValueKey<int>(_pageIndex),
+      // Constant key: the header must survive step changes to animate them.
+      key: const ValueKey<String>('wizard-steps'),
       children: <Widget>[
-        // Minimal linear header: Back button + progress bar + monospace step index 01/10
+        // Linear header: Back button + segmented progress bar + monospace step index 01/10
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 20, 6),
           child: Row(
@@ -381,13 +405,9 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
               ),
               const SizedBox(width: 14),
               Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: step / _totalSteps,
-                    minHeight: 4,
-                    backgroundColor: scheme.surfaceContainerHigh,
-                  ),
+                child: StepProgressBar(
+                  step: step,
+                  totalSteps: _totalSteps,
                 ),
               ),
               const SizedBox(width: 12),
@@ -405,20 +425,31 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         ),
 
         Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
-            child: switch (step) {
-              1 => _buildStepIdentity(context, l10n),
-              2 => _buildStepGender(context, l10n),
-              3 => _buildStepBirthDate(context, l10n),
-              4 => _buildStepEmail(context, l10n),
-              5 => _buildStepIncome(context, l10n),
-              6 => _buildStepPayday(context, l10n),
-              7 => _buildStepSpending(context, l10n),
-              8 => _buildStepAiReceipts(context, l10n),
-              9 => _buildStepAppearance(context, l10n),
-              _ => _buildStepPasscode(context, l10n),
-            },
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            // The default layout centers short pages; keep every step at the top.
+            layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
+              fit: StackFit.expand,
+              children: <Widget>[...previous, ?current],
+            ),
+            child: SingleChildScrollView(
+              key: ValueKey<int>(step),
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+              child: switch (step) {
+                1 => _buildStepIdentity(context, l10n),
+                2 => _buildStepGender(context, l10n),
+                3 => _buildStepBirthDate(context, l10n),
+                4 => _buildStepEmail(context, l10n),
+                5 => _buildStepIncome(context, l10n),
+                6 => _buildStepPayday(context, l10n),
+                7 => _buildStepSpending(context, l10n),
+                8 => _buildStepAiReceipts(context, l10n),
+                9 => _buildStepAppearance(context, l10n),
+                _ => _buildStepPasscode(context, l10n),
+              },
+            ),
           ),
         ),
 

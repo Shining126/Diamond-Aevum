@@ -1,90 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Diamond-Aevum App Icon">
   <defs>
-    <!-- Studio ceramic background gradient -->
-    <linearGradient id="bgGrad" x1="10%" y1="6%" x2="92%" y2="95%">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="58%" stop-color="#F8FAFC" />
-      <stop offset="100%" stop-color="#EDF2F7" />
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" />
+      <stop offset="0.6" stop-color="#F8FAFC" />
+      <stop offset="1" stop-color="#E8EEF5" />
     </linearGradient>
-
-    <!-- Subtle warm amber ambient halo behind the top quadrant -->
-    <radialGradient id="amberHalo" cx="50%" cy="33%" r="42%">
-      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.17" />
-      <stop offset="55%" stop-color="#D97706" stop-opacity="0.06" />
-      <stop offset="100%" stop-color="#D97706" stop-opacity="0" />
-    </radialGradient>
-
-    <!-- Top HERO quadrant: faceted amber crystal -->
-    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FCD34D" />
-      <stop offset="46%" stop-color="#F59E0B" />
-      <stop offset="100%" stop-color="#D97706" />
+    <linearGradient id="right" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34D399" />
+      <stop offset="1" stop-color="#059669" />
     </linearGradient>
-
-    <!-- Crystal diagonal sheen on amber top quadrant -->
-    <linearGradient id="amberSheen" x1="0%" y1="0%" x2="80%" y2="80%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
-      <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.08" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    <linearGradient id="left" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6EE7B7" />
+      <stop offset="1" stop-color="#10B981" />
     </linearGradient>
-
-    <!-- Right quadrant: bright platinum -->
-    <linearGradient id="rightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#DCE4EE" />
-      <stop offset="55%" stop-color="#C3CEDC" />
-      <stop offset="100%" stop-color="#A8B5C6" />
+    <linearGradient id="bottom" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10B981" />
+      <stop offset="1" stop-color="#047857" />
     </linearGradient>
-
-    <!-- Left quadrant: brushed titanium -->
-    <linearGradient id="leftGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#CBD5E1" />
-      <stop offset="55%" stop-color="#ADB9C8" />
-      <stop offset="100%" stop-color="#94A3B8" />
-    </linearGradient>
-
-    <!-- Bottom quadrant: architectural slate -->
-    <linearGradient id="bottomGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#B8C4D4" />
-      <stop offset="55%" stop-color="#9AA8BC" />
-      <stop offset="100%" stop-color="#8090A6" />
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FCD34D" />
+      <stop offset="0.46" stop-color="#F59E0B" />
+      <stop offset="1" stop-color="#D97706" />
     </linearGradient>
   </defs>
 
-  <!-- Rounded squircle container -->
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" stroke="#CBD5E1" stroke-opacity="0.55" stroke-width="4" />
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#amberHalo)" />
+  <!-- Rounded container -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)" stroke="#CBD5E1" stroke-opacity="0.55" stroke-width="4" />
 
-  <!-- Grounding contact shadows -->
-  <g transform="translate(256 266) rotate(45) scale(4.25) translate(-54 -54)">
-    <path fill="#D97706" fill-opacity="0.24"
-          d="M34.8,28 L49.8,28 Q52.2,28 52.2,30.4 L52.2,50.4 Q52.2,52.2 50.4,52.2 L30.4,52.2 Q28,52.2 28,49.8 L28,34.8 Q28,28 34.8,28 Z" />
-    <path fill="#0F172A" fill-opacity="0.09"
-          d="M58.2,28 L73.2,28 Q80,28 80,34.8 L80,49.8 Q80,52.2 77.6,52.2 L57.6,52.2 Q55.8,52.2 55.8,50.4 L55.8,30.4 Q55.8,28 58.2,28 Z" />
-    <path fill="#0F172A" fill-opacity="0.10"
-          d="M57.6,55.8 L77.6,55.8 Q80,55.8 80,58.2 L80,73.2 Q80,80 73.2,80 L58.2,80 Q55.8,80 55.8,77.6 L55.8,57.6 Q55.8,55.8 57.6,55.8 Z" />
-    <path fill="#0F172A" fill-opacity="0.09"
-          d="M30.4,55.8 L50.4,55.8 Q52.2,55.8 52.2,57.6 L52.2,77.6 Q52.2,80 49.8,80 L34.8,80 Q28,80 28,73.2 L28,58.2 Q28,55.8 30.4,55.8 Z" />
-  </g>
+  <!-- Stem and leaves -->
+  <path d="M256,300 L256,436" fill="none" stroke="#065F46" stroke-width="22" stroke-linecap="round" />
+  <path fill="#059669" d="M256,414 C196,416 158,388 146,334 C206,332 246,358 256,414 Z" />
+  <path fill="#10B981" d="M256,414 C316,416 354,388 366,334 C306,332 266,358 256,414 Z" />
 
-  <!-- Main 4-quadrant diamond mark -->
-  <g transform="translate(256 256) rotate(45) scale(4.25) translate(-54 -54)">
-    <!-- Right quadrant: bright platinum -->
-    <path fill="url(#rightGrad)"
-          d="M58.2,28 L73.2,28 Q80,28 80,34.8 L80,49.8 Q80,52.2 77.6,52.2 L57.6,52.2 Q55.8,52.2 55.8,50.4 L55.8,30.4 Q55.8,28 58.2,28 Z" />
-    <!-- Left quadrant: brushed titanium -->
-    <path fill="url(#leftGrad)"
-          d="M30.4,55.8 L50.4,55.8 Q52.2,55.8 52.2,57.6 L52.2,77.6 Q52.2,80 49.8,80 L34.8,80 Q28,80 28,73.2 L28,58.2 Q28,55.8 30.4,55.8 Z" />
-    <!-- Bottom quadrant: architectural slate -->
-    <path fill="url(#bottomGrad)"
-          d="M57.6,55.8 L77.6,55.8 Q80,55.8 80,58.2 L80,73.2 Q80,80 73.2,80 L58.2,80 Q55.8,80 55.8,77.6 L55.8,57.6 Q55.8,55.8 57.6,55.8 Z" />
-    <!-- Top HERO quadrant: faceted amber crystal -->
-    <path fill="url(#amberGrad)"
-          d="M34.8,28 L49.8,28 Q52.2,28 52.2,30.4 L52.2,50.4 Q52.2,52.2 50.4,52.2 L30.4,52.2 Q28,52.2 28,49.8 L28,34.8 Q28,28 34.8,28 Z" />
-    <!-- Crystal diagonal sheen on amber top quadrant -->
-    <path fill="url(#amberSheen)"
-          d="M34.8,28 L49.8,28 Q52.2,28 52.2,30.4 L28.4,50.2 Q28,49.8 28,49.0 L28,34.8 Q28,28 34.8,28 Z" />
-    <!-- Crisp inner crystal specular rim -->
-    <path fill="none" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="0.8"
-          d="M35.0,28.4 L49.6,28.4 Q51.8,28.4 51.8,30.6 L51.8,50.2 Q51.8,51.8 50.2,51.8 L30.6,51.8 Q28.4,51.8 28.4,49.6 L28.4,35.0 Q28.4,28.4 35.0,28.4 Z" />
+  <!-- Four-quadrant diamond in bloom -->
+  <g transform="translate(256 196) rotate(45) scale(3.55) translate(-54 -54)">
+    <path fill="url(#right)" d="M58.2,28 L73.2,28 Q80,28 80,34.8 L80,49.8 Q80,52.2 77.6,52.2 L57.6,52.2 Q55.8,52.2 55.8,50.4 L55.8,30.4 Q55.8,28 58.2,28 Z" />
+    <path fill="url(#left)" d="M30.4,55.8 L50.4,55.8 Q52.2,55.8 52.2,57.6 L52.2,77.6 Q52.2,80 49.8,80 L34.8,80 Q28,80 28,73.2 L28,58.2 Q28,55.8 30.4,55.8 Z" />
+    <path fill="url(#bottom)" d="M57.6,55.8 L77.6,55.8 Q80,55.8 80,58.2 L80,73.2 Q80,80 73.2,80 L58.2,80 Q55.8,80 55.8,77.6 L55.8,57.6 Q55.8,55.8 57.6,55.8 Z" />
+    <path fill="url(#top)" d="M34.8,28 L49.8,28 Q52.2,28 52.2,30.4 L52.2,50.4 Q52.2,52.2 50.4,52.2 L30.4,52.2 Q28,52.2 28,49.8 L28,34.8 Q28,28 34.8,28 Z" />
   </g>
 </svg>

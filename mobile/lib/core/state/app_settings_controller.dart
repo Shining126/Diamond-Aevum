@@ -27,6 +27,7 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyLocaleCode = 'app_locale_code';
   static const String _keyDebugMode = 'debug_mode_enabled';
   static const String _keyNotifPromptSeen = 'notification_prompt_seen_v1';
+  static const String _keyIntroSeen = 'first_launch_intro_seen_v1';
   static const String _keyNotifDismissedForever =
       'notification_prompt_dismissed_forever_v1';
   static const String _keyNotifEnabled = 'notifications_enabled_v1';
@@ -82,6 +83,7 @@ class AppSettingsController extends ChangeNotifier {
   String? _localeCode; // null = system language
   bool _debugMode = false;
   bool _notificationPromptSeen = false;
+  bool _introSeen = false;
   bool _notificationPromptDismissedForever = false;
   bool _notificationPromptDeferredThisSession = false;
   bool _notificationsEnabled = false;
@@ -142,6 +144,7 @@ class AppSettingsController extends ChangeNotifier {
   Locale? get locale => _localeCode == null ? null : Locale(_localeCode!);
   bool get debugMode => _debugMode;
   bool get notificationPromptSeen => _notificationPromptSeen;
+  bool get introSeen => _introSeen;
   bool get notificationPromptDismissedForever =>
       _notificationPromptDismissedForever;
   bool get shouldShowNotificationPrompt =>
@@ -266,6 +269,7 @@ class AppSettingsController extends ChangeNotifier {
     _localeCode = _prefs?.getString(_keyLocaleCode);
     _debugMode = _prefs?.getBool(_keyDebugMode) ?? false;
     _notificationPromptSeen = _prefs?.getBool(_keyNotifPromptSeen) ?? false;
+    _introSeen = _prefs?.getBool(_keyIntroSeen) ?? false;
     _notificationPromptDismissedForever =
         _prefs?.getBool(_keyNotifDismissedForever) ?? false;
     _notificationsEnabled = _prefs?.getBool(_keyNotifEnabled) ?? false;
@@ -585,6 +589,13 @@ class AppSettingsController extends ChangeNotifier {
     }
   }
 
+  /// The opening animation plays once per installation (or data deletion).
+  Future<void> markIntroSeen() async {
+    if (_introSeen) return;
+    _introSeen = true;
+    await _prefs?.setBool(_keyIntroSeen, true);
+  }
+
   Future<void> markNotificationPromptSeen({required bool granted}) async {
     _notificationPromptSeen = true;
     _notificationsEnabled = granted;
@@ -827,6 +838,9 @@ class AppSettingsController extends ChangeNotifier {
   }
 
   Future<void> restartOnboarding() async {
+    // Reopening the wizard is not a first launch, even for users who updated
+    // from a version without the opening animation.
+    await markIntroSeen();
     _onboardingCompleted = false;
     _notificationPromptDeferredThisSession = false;
     _notificationPromptDismissedForever = false;

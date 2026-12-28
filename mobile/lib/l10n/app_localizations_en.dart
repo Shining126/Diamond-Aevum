@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.3.0';
+  String get appVersionTag => 'v0.4.0';
 
   @override
   String get navFinance => 'Finance';
@@ -603,7 +603,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.3.0 (build 12) · Self-Management & Finance';
+      'Mobile v0.4.0 (build 13) · Self-Management & Finance';
 
   @override
   String get settingsSectionDataSync => 'Data sync';
@@ -1253,6 +1253,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get debugDistributionSub =>
       'Simulate online standalone APK or Google Play Store build';
+
+  @override
+  String get debugPlayIntro => 'Play opening animation';
+
+  @override
+  String get debugPlayIntroSub =>
+      'Replays the first-launch animation without touching your data';
 
   @override
   String get debugTestUpdatePrompt => 'Test update prompt';

@@ -34,7 +34,23 @@ class IncomeAmountSlider extends StatefulWidget {
 class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
   int _lastHapticStep = -1;
 
+  /// Preset the user actually tapped; reaching the same amount with the slider
+  /// or the stepper buttons must not highlight it.
+  double? _tappedPreset;
+
+  @override
+  void didUpdateWidget(IncomeAmountSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != _tappedPreset) _tappedPreset = null;
+  }
+
+  void _selectPreset(double preset) {
+    _emitValue(preset);
+    setState(() => _tappedPreset = preset);
+  }
+
   void _emitValue(double raw, {bool haptic = true}) {
+    _tappedPreset = null;
     final double clamped = raw.clamp(0, widget.maxValue);
     final double snapped = (clamped / widget.step).round() * widget.step;
     final int stepIndex = (snapped / widget.step).round();
@@ -94,6 +110,7 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
     ctrl.dispose();
     if (typed != null) {
       HapticFeedback.selectionClick();
+      _tappedPreset = null;
       widget.onChanged(typed.clamp(0, widget.maxValue));
     }
   }
@@ -227,12 +244,12 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
         Row(
           children: List<Widget>.generate(quickPresets.length, (int i) {
             final double p = quickPresets[i];
-            final bool selected = clamped.round() == p.round();
+            final bool selected = _tappedPreset == p && clamped == p;
             return Expanded(
               child: Padding(
                 padding: EdgeInsets.only(right: i < quickPresets.length - 1 ? 6 : 0),
                 child: GestureDetector(
-                  onTap: () => _emitValue(p),
+                  onTap: () => _selectPreset(p),
                   child: Container(
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(vertical: 8),

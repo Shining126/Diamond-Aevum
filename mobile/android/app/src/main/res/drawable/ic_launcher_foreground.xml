@@ -5,121 +5,86 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Ombre di contatto morbide sotto i 4 quadranti (scala 0.54) -->
     <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:translateY="1.5"
-        android:rotation="45"
-        android:scaleX="0.54"
-        android:scaleY="0.54">
+        android:translateX="18"
+        android:translateY="18"
+        android:scaleX="0.140625"
+        android:scaleY="0.140625">
+        <!-- Stem and leaves -->
         <path
-            android:fillColor="#3DD97706"
-            android:pathData="M34.8,28 L49.8,28 Q52.2,28 52.2,30.4 L52.2,50.4 Q52.2,52.2 50.4,52.2 L30.4,52.2 Q28,52.2 28,49.8 L28,34.8 Q28,28 34.8,28 Z" />
+            android:pathData="M256,300 L256,436"
+            android:strokeWidth="22"
+            android:strokeColor="#FF065F46"
+            android:strokeLineCap="round" />
         <path
-            android:fillColor="#170F172A"
-            android:pathData="M58.2,28 L73.2,28 Q80,28 80,34.8 L80,49.8 Q80,52.2 77.6,52.2 L57.6,52.2 Q55.8,52.2 55.8,50.4 L55.8,30.4 Q55.8,28 58.2,28 Z" />
+            android:fillColor="#FF059669"
+            android:pathData="M256,414 C196,416 158,388 146,334 C206,332 246,358 256,414 Z" />
         <path
-            android:fillColor="#1A0F172A"
-            android:pathData="M57.6,55.8 L77.6,55.8 Q80,55.8 80,58.2 L80,73.2 Q80,80 73.2,80 L58.2,80 Q55.8,80 55.8,77.6 L55.8,57.6 Q55.8,55.8 57.6,55.8 Z" />
-        <path
-            android:fillColor="#170F172A"
-            android:pathData="M30.4,55.8 L50.4,55.8 Q52.2,55.8 52.2,57.6 L52.2,77.6 Q52.2,80 49.8,80 L34.8,80 Q28,80 28,73.2 L28,58.2 Q28,55.8 30.4,55.8 Z" />
-    </group>
+            android:fillColor="#FF10B981"
+            android:pathData="M256,414 C316,416 354,388 366,334 C306,332 266,358 256,414 Z" />
 
-    <!-- Marchio diamante 4 quadranti Studio Crystal (Ambra in ALTO, scala 0.54) -->
-    <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:rotation="45"
-        android:scaleX="0.54"
-        android:scaleY="0.54">
-
-        <!-- Quadrante Destro: bright platinum -->
-        <path android:pathData="M58.2,28 L73.2,28 Q80,28 80,34.8 L80,49.8 Q80,52.2 77.6,52.2 L57.6,52.2 Q55.8,52.2 55.8,50.4 L55.8,30.4 Q55.8,28 58.2,28 Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:startX="55.8"
-                    android:startY="28"
-                    android:endX="80"
-                    android:endY="52.2"
-                    android:type="linear">
-                    <item android:color="#FFDCE4EE" android:offset="0.0" />
-                    <item android:color="#FFC3CEDC" android:offset="0.55" />
-                    <item android:color="#FFA8B5C6" android:offset="1.0" />
-                </gradient>
-            </aapt:attr>
-        </path>
-
-        <!-- Quadrante Sinistro: brushed titanium -->
-        <path android:pathData="M30.4,55.8 L50.4,55.8 Q52.2,55.8 52.2,57.6 L52.2,77.6 Q52.2,80 49.8,80 L34.8,80 Q28,80 28,73.2 L28,58.2 Q28,55.8 30.4,55.8 Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:startX="28"
-                    android:startY="55.8"
-                    android:endX="52.2"
-                    android:endY="80"
-                    android:type="linear">
-                    <item android:color="#FFCBD5E1" android:offset="0.0" />
-                    <item android:color="#FFADB9C8" android:offset="0.55" />
-                    <item android:color="#FF94A3B8" android:offset="1.0" />
-                </gradient>
-            </aapt:attr>
-        </path>
-
-        <!-- Quadrante Inferiore: architectural slate -->
-        <path android:pathData="M57.6,55.8 L77.6,55.8 Q80,55.8 80,58.2 L80,73.2 Q80,80 73.2,80 L58.2,80 Q55.8,80 55.8,77.6 L55.8,57.6 Q55.8,55.8 57.6,55.8 Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:startX="55.8"
-                    android:startY="55.8"
-                    android:endX="80"
-                    android:endY="80"
-                    android:type="linear">
-                    <item android:color="#FFB8C4D4" android:offset="0.0" />
-                    <item android:color="#FF9AA8BC" android:offset="0.55" />
-                    <item android:color="#FF8090A6" android:offset="1.0" />
-                </gradient>
-            </aapt:attr>
-        </path>
-
-        <!-- Quadrante Superiore HERO: faceted amber crystal -->
-        <path android:pathData="M34.8,28 L49.8,28 Q52.2,28 52.2,30.4 L52.2,50.4 Q52.2,52.2 50.4,52.2 L30.4,52.2 Q28,52.2 28,49.8 L28,34.8 Q28,28 34.8,28 Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:startX="28"
-                    android:startY="28"
-                    android:endX="52.2"
-                    android:endY="52.2"
-                    android:type="linear">
-                    <item android:color="#FFFCD34D" android:offset="0.0" />
-                    <item android:color="#FFF59E0B" android:offset="0.46" />
-                    <item android:color="#FFD97706" android:offset="1.0" />
-                </gradient>
-            </aapt:attr>
-        </path>
-
-        <!-- Riflesso cristallo diagonale sul quadrante ambra -->
-        <path android:pathData="M34.8,28 L49.8,28 Q52.2,28 52.2,30.4 L28.4,50.2 Q28,49.8 28,49.0 L28,34.8 Q28,28 34.8,28 Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:startX="28"
-                    android:startY="28"
-                    android:endX="48"
-                    android:endY="48"
-                    android:type="linear">
-                    <item android:color="#57FFFFFF" android:offset="0.0" />
-                    <item android:color="#14FFFFFF" android:offset="0.65" />
-                    <item android:color="#00FFFFFF" android:offset="1.0" />
-                </gradient>
-            </aapt:attr>
-        </path>
-
-        <!-- Bordo interno cristallino sottile -->
-        <path
-            android:fillColor="#00000000"
-            android:strokeColor="#42FFFFFF"
-            android:strokeWidth="0.8"
-            android:pathData="M35.0,28.4 L49.6,28.4 Q51.8,28.4 51.8,30.6 L51.8,50.2 Q51.8,51.8 50.2,51.8 L30.6,51.8 Q28.4,51.8 28.4,49.6 L28.4,35.0 Q28.4,28.4 35.0,28.4 Z" />
+        <!-- Four-quadrant diamond in bloom -->
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:translateX="202"
+            android:translateY="142"
+            android:rotation="45"
+            android:scaleX="3.55"
+            android:scaleY="3.55">
+            <path android:pathData="M58.2,28 L73.2,28 Q80,28 80,34.8 L80,49.8 Q80,52.2 77.6,52.2 L57.6,52.2 Q55.8,52.2 55.8,50.4 L55.8,30.4 Q55.8,28 58.2,28 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:startX="55.8"
+                        android:startY="28"
+                        android:endX="80"
+                        android:endY="52.2"
+                        android:type="linear">
+                        <item android:color="#FF34D399" android:offset="0.0" />
+                        <item android:color="#FF059669" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path android:pathData="M30.4,55.8 L50.4,55.8 Q52.2,55.8 52.2,57.6 L52.2,77.6 Q52.2,80 49.8,80 L34.8,80 Q28,80 28,73.2 L28,58.2 Q28,55.8 30.4,55.8 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:startX="28"
+                        android:startY="55.8"
+                        android:endX="52.2"
+                        android:endY="80"
+                        android:type="linear">
+                        <item android:color="#FF6EE7B7" android:offset="0.0" />
+                        <item android:color="#FF10B981" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path android:pathData="M57.6,55.8 L77.6,55.8 Q80,55.8 80,58.2 L80,73.2 Q80,80 73.2,80 L58.2,80 Q55.8,80 55.8,77.6 L55.8,57.6 Q55.8,55.8 57.6,55.8 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:startX="55.8"
+                        android:startY="55.8"
+                        android:endX="80"
+                        android:endY="80"
+                        android:type="linear">
+                        <item android:color="#FF10B981" android:offset="0.0" />
+                        <item android:color="#FF047857" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path android:pathData="M34.8,28 L49.8,28 Q52.2,28 52.2,30.4 L52.2,50.4 Q52.2,52.2 50.4,52.2 L30.4,52.2 Q28,52.2 28,49.8 L28,34.8 Q28,28 34.8,28 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:startX="28"
+                        android:startY="28"
+                        android:endX="52.2"
+                        android:endY="52.2"
+                        android:type="linear">
+                        <item android:color="#FFFCD34D" android:offset="0.0" />
+                        <item android:color="#FFF59E0B" android:offset="0.46" />
+                        <item android:color="#FFD97706" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+        </group>
     </group>
 </vector>

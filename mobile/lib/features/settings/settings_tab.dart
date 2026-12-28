@@ -29,6 +29,7 @@ import '../../l10n/app_localizations.dart';
 import '../budget/budget_limits_screen.dart';
 import '../budget/widgets/category_manager_sheet.dart';
 import '../notifications/notification_permission_screen.dart';
+import '../onboarding/widgets/first_launch_intro.dart';
 import '../profile/avatar_picker_sheet.dart';
 import '../security/app_lock_screen.dart';
 import 'debug_logs_screen.dart';
@@ -2396,6 +2397,21 @@ class _SettingsTabState extends State<SettingsTab>
                 showDivider: div,
                 onTap: () =>
                     UpdateCheckService.showUpdatePrompt(context, settings),
+              ),
+            ),
+            (
+              keywords: <String?>[
+                l10n.debugPlayIntro,
+                l10n.debugPlayIntroSub,
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.sparkles,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.debugPlayIntro,
+                subtitle: l10n.debugPlayIntroSub,
+                showDivider: div,
+                onTap: () => FirstLaunchIntro.preview(context),
               ),
             ),
             (

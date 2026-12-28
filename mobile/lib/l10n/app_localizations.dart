@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.3.0'**
+  /// **'v0.4.0'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -1216,7 +1216,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.3.0 (build 12) · Autogestione & Finanze'**
+  /// **'Mobile v0.4.0 (build 13) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionDataSync.
@@ -2358,6 +2358,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Simula versione scaricata online (Standalone) o Play Store'**
   String get debugDistributionSub;
+
+  /// No description provided for @debugPlayIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvia animazione iniziale'**
+  String get debugPlayIntro;
+
+  /// No description provided for @debugPlayIntroSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Riproduce l\'animazione del primo avvio, senza toccare i dati'**
+  String get debugPlayIntroSub;
 
   /// No description provided for @debugTestUpdatePrompt.
   ///
