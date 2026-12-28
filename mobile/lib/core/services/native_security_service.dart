@@ -134,8 +134,14 @@ class NativeSecurityService {
     }
   }
 
+  /// Lets tests that mock the security channel exercise secure storage calls.
+  @visibleForTesting
+  static bool secureStorageEnabledInTests = false;
+
   static bool get _isFlutterTestEnvironment =>
-      !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
+      !secureStorageEnabledInTests &&
+      !kIsWeb &&
+      Platform.environment.containsKey('FLUTTER_TEST');
 
   /// Reads a value from native hardware-backed storage (Android Keystore / iOS Keychain).
   /// Returns `null` if missing or when running inside the headless `flutter_tester` harness.

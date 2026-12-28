@@ -13,21 +13,27 @@
           "Blocco app rafforzato: dopo 5 codici errati bisogna attendere 30 secondi prima di riprovare",
           "Aggiornamenti più sicuri: l'APK viene scaricato solo tramite HTTPS dalle release ufficiali su GitHub",
           "Import ed export CSV/Excel più sicuri: limiti di dimensione e protezione dalle formule nei file esportati",
-          "Privacy: backup automatico di Android disattivato e chiavi API oscurate nei log diagnostici"
+          "Privacy: backup automatico di Android disattivato e chiavi API oscurate nei log diagnostici",
+          "Nuove voci in Impostazioni: 'Elimina tutti i dati', 'Privacy e note legali' e 'Licenze open source'",
+          "Scansione Gemini: avviso sulla privacy aggiornato, da accettare di nuovo (riservata a chi ha almeno 18 anni)"
         ],
         "en": [
           "Passcode and Gemini API key are now kept in the phone's secure storage (Android Keystore / iOS Keychain), with automatic migration of existing data",
           "Stronger app lock: after 5 wrong passcodes you must wait 30 seconds before trying again",
           "Safer updates: the APK is only downloaded over HTTPS from the official GitHub releases",
           "Safer CSV/Excel import and export: size limits and formula protection in exported files",
-          "Privacy: Android automatic backup disabled and API keys redacted in diagnostic logs"
+          "Privacy: Android automatic backup disabled and API keys redacted in diagnostic logs",
+          "New in Settings: 'Delete all data', 'Privacy & legal notes', and 'Open-source licenses'",
+          "Gemini scanning: updated privacy notice, to be accepted again (for users aged 18 or over)"
         ],
         "es": [
           "El código de acceso y la clave API de Gemini ahora se guardan en el almacenamiento seguro del teléfono (Android Keystore / Llavero de iOS), con migración automática de los datos existentes",
           "Bloqueo de la app reforzado: tras 5 códigos incorrectos hay que esperar 30 segundos antes de volver a intentarlo",
           "Actualizaciones más seguras: el APK solo se descarga por HTTPS desde las versiones oficiales en GitHub",
           "Importación y exportación CSV/Excel más seguras: límites de tamaño y protección frente a fórmulas en los archivos exportados",
-          "Privacidad: copia de seguridad automática de Android desactivada y claves API ocultas en los registros de diagnóstico"
+          "Privacidad: copia de seguridad automática de Android desactivada y claves API ocultas en los registros de diagnóstico",
+          "Novedades en Ajustes: 'Eliminar todos los datos', 'Privacidad y notas legales' y 'Licencias de código abierto'",
+          "Escaneo con Gemini: aviso de privacidad actualizado, que debe aceptarse de nuevo (solo para mayores de 18 años)"
         ]
       }
     },

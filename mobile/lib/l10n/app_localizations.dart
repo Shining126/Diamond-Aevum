@@ -1414,13 +1414,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiGeminiConsentTrainingHeading.
   ///
   /// In it, this message translates to:
-  /// **'Addestramento IA nei piani gratuiti e costi'**
+  /// **'Come Google usa le foto'**
   String get aiGeminiConsentTrainingHeading;
 
   /// No description provided for @aiGeminiConsentTrainingBody.
   ///
   /// In it, this message translates to:
-  /// **'• Secondo i Termini di Google AI Studio, nei piani gratuiti Google può utilizzare i dati e le immagini inviati per migliorare e addestrare i propri modelli AI.\n• L\'uso è gratuito fino alle quote stabilite da Google; eventuali tariffe o piani a pagamento dipendono esclusivamente dal tuo account Google.'**
+  /// **'• Spazio Economico Europeo, Svizzera e Regno Unito: secondo i termini di Google, le foto e i dati inviati non vengono usati per migliorare i suoi prodotti.\n• Altri Paesi: con la quota gratuita Google può usare foto e dati per migliorare i propri prodotti e modelli AI, e dei revisori umani possono leggerli.\n• Limiti ed eventuali costi dipendono dal tuo account Google.'**
   String get aiGeminiConsentTrainingBody;
 
   /// No description provided for @aiGeminiTermsLinkLabel.
@@ -1432,7 +1432,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiGeminiConsentCheckbox.
   ///
   /// In it, this message translates to:
-  /// **'Accetto i Termini di Google e comprendo che le foto degli scontrini escono dal dispositivo verso Google Gemini e possono essere usate da Google per addestrare i modelli nel piano gratuito.'**
+  /// **'Ho almeno 18 anni, accetto i Termini di Google e comprendo che le foto degli scontrini vengono inviate dal mio dispositivo a Google Gemini.'**
   String get aiGeminiConsentCheckbox;
 
   /// No description provided for @aiGeminiConsentAcceptButton.
@@ -1564,7 +1564,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsOcrRowSubAndroid.
   ///
   /// In it, this message translates to:
-  /// **'Motore nativo Android · 100% offline, nessuna API Key'**
+  /// **'Foto elaborate sul telefono · nessuna API Key'**
   String get settingsOcrRowSubAndroid;
 
   /// No description provided for @settingsOcrRowSubIos.
@@ -2790,6 +2790,192 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Carburante'**
   String get catExpFuel;
+
+  /// No description provided for @legalRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Privacy e note legali'**
+  String get legalRowTitle;
+
+  /// No description provided for @legalRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Come vengono trattati i tuoi dati e cosa sapere'**
+  String get legalRowSub;
+
+  /// No description provided for @legalUpdated.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo aggiornamento: 28 dicembre 2026'**
+  String get legalUpdated;
+
+  /// No description provided for @legalStorageTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati restano sul dispositivo'**
+  String get legalStorageTitle;
+
+  /// No description provided for @legalStorageBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo, movimenti, budget, categorie, impegni e preferenze sono salvati solo su questo dispositivo. Lo sviluppatore non ha server che li ricevono, non può vederli e non li raccoglie. Il codice di accesso (in forma di hash) e la tua chiave API sono custoditi nell\'archivio sicuro del sistema.'**
+  String get legalStorageBody;
+
+  /// No description provided for @legalNetworkTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando l\'app si collega a Internet'**
+  String get legalNetworkTitle;
+
+  /// No description provided for @legalNetworkBody.
+  ///
+  /// In it, this message translates to:
+  /// **'• Aggiornamenti: l\'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l\'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini, solo se la attivi: la foto dello scontrino viene inviata a Google con la tua chiave API.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.'**
+  String get legalNetworkBody;
+
+  /// No description provided for @legalPermissionsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Autorizzazioni'**
+  String get legalPermissionsTitle;
+
+  /// No description provided for @legalPermissionsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Fotocamera, foto, calendario, notifiche e biometria sono facoltativi e usati solo per le relative funzioni. L\'app non riceve mai i dati della tua impronta o del tuo volto. Puoi revocare i permessi in qualsiasi momento dalle impostazioni di sistema.'**
+  String get legalPermissionsBody;
+
+  /// No description provided for @legalRightsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il controllo sui tuoi dati'**
+  String get legalRightsTitle;
+
+  /// No description provided for @legalRightsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi modificare i tuoi dati nell\'app, esportare i movimenti in CSV o Excel ed eliminare tutto da Impostazioni → Zona pericolosa → Elimina tutti i dati. Per i dati trattati da Google o GitHub valgono le loro informative.'**
+  String get legalRightsBody;
+
+  /// No description provided for @legalFinanceTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna consulenza finanziaria'**
+  String get legalFinanceTitle;
+
+  /// No description provided for @legalFinanceBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Diamond-Aevum è uno strumento di annotazione personale. Non fornisce consulenza finanziaria, fiscale, contabile o di investimento, non si collega a conti bancari e non muove denaro.'**
+  String get legalFinanceBody;
+
+  /// No description provided for @legalReceiptsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scontrini e lettura automatica'**
+  String get legalReceiptsTitle;
+
+  /// No description provided for @legalReceiptsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'I valori letti da AI o OCR possono essere errati: controllali sempre prima di salvare. La scansione non sostituisce il documento originale: conservalo quando ti serve per garanzie, detrazioni o obblighi fiscali.'**
+  String get legalReceiptsBody;
+
+  /// No description provided for @legalTrademarksTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Marchi'**
+  String get legalTrademarksTitle;
+
+  /// No description provided for @legalTrademarksBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Google, Gemini, Claude, ChatGPT, Apple e gli altri nomi e loghi appartengono ai rispettivi proprietari. Diamond-Aevum è un progetto indipendente, non affiliato né approvato da loro.'**
+  String get legalTrademarksBody;
+
+  /// No description provided for @legalContactTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Contatti'**
+  String get legalContactTitle;
+
+  /// No description provided for @legalContactBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Per domande, apri una segnalazione sulla pagina GitHub del progetto. Le segnalazioni sono pubbliche: non inserire dati personali.'**
+  String get legalContactBody;
+
+  /// No description provided for @legalContactLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il progetto su GitHub'**
+  String get legalContactLink;
+
+  /// No description provided for @licensesRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Licenze open source'**
+  String get licensesRowTitle;
+
+  /// No description provided for @licensesRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Font Inter, Flutter e librerie'**
+  String get licensesRowSub;
+
+  /// No description provided for @settingsSectionDanger.
+  ///
+  /// In it, this message translates to:
+  /// **'Zona pericolosa'**
+  String get settingsSectionDanger;
+
+  /// No description provided for @eraseRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina tutti i dati'**
+  String get eraseRowTitle;
+
+  /// No description provided for @eraseRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella tutto e ricomincia da zero'**
+  String get eraseRowSub;
+
+  /// No description provided for @eraseConfirmTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare tutti i dati?'**
+  String get eraseConfirmTitle;
+
+  /// No description provided for @eraseConfirmBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Verranno eliminati da questo dispositivo profilo, movimenti, budget, categorie, impegni dell\'app, foto, codice di accesso, chiave API, preferenze e log.\n\nI file esportati e gli eventi nei calendari del telefono resteranno. Se vuoi una copia, esporta prima i dati.'**
+  String get eraseConfirmBody;
+
+  /// No description provided for @eraseVerifyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci il codice per eliminare i dati'**
+  String get eraseVerifyTitle;
+
+  /// No description provided for @eraseFinalTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'operazione è irreversibile'**
+  String get eraseFinalTitle;
+
+  /// No description provided for @eraseFinalBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sarà possibile recuperare i dati. Vuoi eliminarli definitivamente?'**
+  String get eraseFinalBody;
+
+  /// No description provided for @eraseFinalAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina tutto'**
+  String get eraseFinalAction;
 }
 
 class _AppLocalizationsDelegate

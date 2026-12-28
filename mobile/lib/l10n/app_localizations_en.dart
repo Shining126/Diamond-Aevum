@@ -721,18 +721,18 @@ class AppLocalizationsEn extends AppLocalizations {
       '• When you scan a receipt, the photo leaves your phone and is sent directly over HTTPS to Google Gemini APIs using your personal API key.\n• This app uses no intermediary servers: extracted data and your key remain stored only on your device.\n• Cover any unnecessary sensitive details (such as card numbers) before taking a photo.';
 
   @override
-  String get aiGeminiConsentTrainingHeading => 'Free-tier AI training & quotas';
+  String get aiGeminiConsentTrainingHeading => 'How Google uses your photos';
 
   @override
   String get aiGeminiConsentTrainingBody =>
-      '• Under Google AI Studio Terms, on free-tier plans Google may use submitted data and receipt photos to improve and train its AI models.\n• Usage is free within Google\'s published quotas; any billing or paid limits are managed strictly by Google.';
+      '• European Economic Area, Switzerland and United Kingdom: under Google\'s terms, submitted photos and data are not used to improve its products.\n• Other countries: with the free quota, Google may use photos and data to improve its products and AI models, and human reviewers may read them.\n• Limits and any costs depend on your Google account.';
 
   @override
   String get aiGeminiTermsLinkLabel => 'Read Google Gemini API Terms';
 
   @override
   String get aiGeminiConsentCheckbox =>
-      'I accept Google\'s Terms and understand that receipt photos leave my device to Google Gemini and may be used by Google to train its models on free-tier plans.';
+      'I am at least 18 years old, I accept Google\'s Terms and I understand that receipt photos are sent from my device to Google Gemini.';
 
   @override
   String get aiGeminiConsentAcceptButton => 'Accept & continue';
@@ -812,7 +812,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOcrRowSubAndroid =>
-      'Native Android engine · 100% offline, no API key';
+      'Photos processed on your phone · no API key';
 
   @override
   String get settingsOcrRowSubIos =>
@@ -1476,4 +1476,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catExpFuel => 'Fuel';
+
+  @override
+  String get legalRowTitle => 'Privacy & legal notes';
+
+  @override
+  String get legalRowSub => 'How your data is handled and what to know';
+
+  @override
+  String get legalUpdated => 'Last updated: 28 December 2026';
+
+  @override
+  String get legalStorageTitle => 'Your data stays on your device';
+
+  @override
+  String get legalStorageBody =>
+      'Profile, transactions, budgets, categories, events and preferences are stored only on this device. The developer has no servers for them, cannot see them and does not collect them. The passcode (as a digest) and your API key are kept in the system\'s secure storage.';
+
+  @override
+  String get legalNetworkTitle => 'When the app connects to the Internet';
+
+  @override
+  String get legalNetworkBody =>
+      '• Updates: the app reads a version file from GitHub and, if you choose, downloads the update from there. GitHub receives technical data such as your IP address.\n• Gemini scanning, only if you enable it: the receipt photo is sent to Google with your API key.\n• On-device OCR on Android: photos and text are processed on the phone, but Google\'s ML Kit component sends Google technical usage and performance metrics. On iPhone, recognition uses Apple Vision on the device.';
+
+  @override
+  String get legalPermissionsTitle => 'Permissions';
+
+  @override
+  String get legalPermissionsBody =>
+      'Camera, photos, calendar, notifications and biometrics are optional and used only for the related features. The app never receives your fingerprint or face data. You can revoke permissions at any time in the system settings.';
+
+  @override
+  String get legalRightsTitle => 'Your control over data';
+
+  @override
+  String get legalRightsBody =>
+      'You can edit your data in the app, export transactions to CSV or Excel, and delete everything under Settings → Danger zone → Delete all data. For data handled by Google or GitHub, refer to their privacy policies.';
+
+  @override
+  String get legalFinanceTitle => 'Not financial advice';
+
+  @override
+  String get legalFinanceBody =>
+      'Diamond-Aevum is a personal record-keeping tool. It does not provide financial, tax, accounting or investment advice, does not connect to bank accounts and does not move money.';
+
+  @override
+  String get legalReceiptsTitle => 'Receipts and automatic reading';
+
+  @override
+  String get legalReceiptsBody =>
+      'Values read by AI or OCR may be wrong: always check them before saving. A scan does not replace the original document: keep it when you need it for warranties, deductions or tax obligations.';
+
+  @override
+  String get legalTrademarksTitle => 'Trademarks';
+
+  @override
+  String get legalTrademarksBody =>
+      'Google, Gemini, Claude, ChatGPT, Apple and the other names and logos belong to their respective owners. Diamond-Aevum is an independent project, not affiliated with or endorsed by them.';
+
+  @override
+  String get legalContactTitle => 'Contact';
+
+  @override
+  String get legalContactBody =>
+      'For questions, open an issue on the project\'s GitHub page. Issues are public: do not include personal data.';
+
+  @override
+  String get legalContactLink => 'Open the project on GitHub';
+
+  @override
+  String get licensesRowTitle => 'Open-source licenses';
+
+  @override
+  String get licensesRowSub => 'Inter font, Flutter and libraries';
+
+  @override
+  String get settingsSectionDanger => 'Danger zone';
+
+  @override
+  String get eraseRowTitle => 'Delete all data';
+
+  @override
+  String get eraseRowSub => 'Erase everything and start over';
+
+  @override
+  String get eraseConfirmTitle => 'Delete all data?';
+
+  @override
+  String get eraseConfirmBody =>
+      'Profile, transactions, budgets, categories, app events, photo, passcode, API key, preferences and logs will be deleted from this device.\n\nExported files and events in your phone\'s calendars will remain. If you want a copy, export your data first.';
+
+  @override
+  String get eraseVerifyTitle => 'Enter passcode to delete data';
+
+  @override
+  String get eraseFinalTitle => 'This cannot be undone';
+
+  @override
+  String get eraseFinalBody =>
+      'Your data cannot be recovered. Do you want to delete it permanently?';
+
+  @override
+  String get eraseFinalAction => 'Delete everything';
 }

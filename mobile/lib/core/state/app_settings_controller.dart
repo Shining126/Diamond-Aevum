@@ -48,8 +48,8 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyDebugDistribution = 'debug_android_distribution_v1';
   static const String _keyGeminiApiKey = 'ai_gemini_api_key_v1';
   static const String _keyGeminiEnabled = 'ai_gemini_enabled_v1';
-  static const String _keyGeminiConsent = 'ai_gemini_privacy_consent_v1';
-  static const String _keyGeminiConsentAt = 'ai_gemini_privacy_consent_at_v1';
+  static const String _keyGeminiConsent = 'ai_gemini_privacy_consent_v2';
+  static const String _keyGeminiConsentAt = 'ai_gemini_privacy_consent_at_v2';
   static const String _keyDefaultAiProvider = 'ai_default_provider_v1';
   static const String _keyOcrReceiptEnabled = 'receipt_ocr_enabled_v1';
   static const String _keyOcrActivatedOnce = 'receipt_ocr_activated_once_v1';
@@ -244,6 +244,7 @@ class AppSettingsController extends ChangeNotifier {
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
+    await _clearSecretsLeftByPreviousInstall();
     _onboardingCompleted = _prefs?.getBool(_keyOnboardingDone) ?? false;
 
     _firstName = _prefs?.getString(_keyFirstName) ??
@@ -337,6 +338,19 @@ class AppSettingsController extends ChangeNotifier {
 
     _loaded = true;
     notifyListeners();
+  }
+
+  /// The iOS Keychain survives app uninstalls while preferences do not. On a fresh
+  /// install (no stored preferences at all), removes any passcode or API key left
+  /// by a previous installation. Updates keep their preferences, so are unaffected.
+  Future<void> _clearSecretsLeftByPreviousInstall() async {
+    if (_prefs == null || _prefs!.getKeys().isNotEmpty) return;
+    for (final String key in <String>[_keyPasscodeHash, _keyGeminiApiKey]) {
+      final String? leftover = await NativeSecurityService.readSecureValue(key);
+      if (leftover != null) {
+        await NativeSecurityService.deleteSecureValue(key);
+      }
+    }
   }
 
   Future<void> updateProfile({
@@ -800,6 +814,16 @@ class AppSettingsController extends ChangeNotifier {
     _notificationPromptDeferredThisSession = false;
     notifyListeners();
     await _prefs?.setBool(_keyOnboardingDone, true);
+  }
+
+  /// Deletes all preferences and secrets, then reloads the first-launch defaults,
+  /// which sends the app back to the setup wizard.
+  Future<void> eraseAllData() async {
+    await NativeSecurityService.deleteSecureValue(_keyPasscodeHash);
+    await NativeSecurityService.deleteSecureValue(_keyGeminiApiKey);
+    await _prefs?.clear();
+    _notificationPromptDeferredThisSession = false;
+    await load();
   }
 
   Future<void> restartOnboarding() async {

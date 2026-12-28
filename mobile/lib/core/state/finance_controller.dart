@@ -217,6 +217,23 @@ class FinanceController extends ChangeNotifier {
     ]);
   }
 
+  /// Deletes every category, transaction, event, and budget limit from storage.
+  Future<void> eraseAllData() async {
+    _categories = FinanceCategory.defaults();
+    _transactions = <FinanceTransaction>[];
+    _events = <CalendarEvent>[];
+    _categoryBudgets = <String, double>{};
+    for (final String key in <String>[
+      _keyCategories,
+      _keyTransactions,
+      _keyEvents,
+      _keyCategoryBudgets,
+    ]) {
+      await _prefs?.remove(key);
+    }
+    notifyListeners();
+  }
+
   /// Restores the 7 default income and 10 default expense categories (Debug Mode only).
   Future<void> resetCategoriesToDefaults() async {
     _categories = FinanceCategory.defaults();

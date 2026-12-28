@@ -37,7 +37,7 @@
 
 **Diamond-Aevum** is an open-source, local-first personal management and financial tracking application engineered with **Flutter & Dart** and deep native **Kotlin** (Android) and **Swift** (iOS) integrations.
 
-Rather than forcing personal cash flow into artificial `1st → 30th/31st` calendar boundaries or requiring cloud accounts, Diamond-Aevum aligns every financial view with your **actual payday**, runs **100% offline by default**, integrates directly with your device's native calendars, and offers optional receipt extraction either locally on-device or through your own AI API key.
+Rather than forcing personal cash flow into artificial `1st → 30th/31st` calendar boundaries or requiring cloud accounts, Diamond-Aevum aligns every financial view with your **actual payday**, keeps your **data on your device**, integrates directly with your device's native calendars, and offers optional receipt extraction either locally on-device or through your own AI API key.
 
 ---
 
@@ -45,9 +45,9 @@ Rather than forcing personal cash flow into artificial `1st → 30th/31st` calen
 
 | Principle | How Diamond-Aevum Implements It |
 | :--- | :--- |
-| **Local-First Ownership** | All transactions, budgets, categories, and preferences live locally on your device. No mandatory accounts, no telemetry, and full CSV / `.xlsx` portability at any time. |
+| **Local-First Ownership** | All transactions, budgets, categories, and preferences live locally on your device. No accounts, no analytics added by the developer, and full CSV / `.xlsx` portability at any time. |
 | **Real Payday Alignment** | Financial periods anchor to your real payday (`1–31`), accurately reflecting net availability and spending pace across custom cycles (e.g. `15th → 14th`) including shorter months. |
-| **Zero Intermediary Servers** | Offline OCR runs entirely inside native OS frameworks. Optional AI receipt extraction connects directly from your phone to the official provider endpoint using your own API key (BYOK). |
+| **Zero Intermediary Servers** | On-device OCR processes photos without uploading them. Optional AI receipt extraction connects directly from your phone to the official provider endpoint using your own API key (BYOK). |
 | **Native Platform Craft** | Uses UIKit `UITabBar` (iOS 26 Liquid Glass & SF Symbols), `CupertinoDatePicker` wheels, `EventKit`, and `Keychain` on iOS; floating 120fps capsule navigation, `BiometricPrompt`, `CalendarContract`, `Keystore`, and `SAF` on Android. |
 
 ---
@@ -61,14 +61,14 @@ Rather than forcing personal cash flow into artificial `1st → 30th/31st` calen
   - **Finance Tab**: Interactive 5-bucket paired **column chart** (Income vs. Expenses), instant type filters, and a streamlined **2-step transaction creator** (Category → Amount, Receipt Scan, Note & Date) with live European thousands/decimal formatting (`1.250,50`).
   - **Chart & Budget Tab**: Three interactive **donut-chart modes** (*Both*, *Expenses*, *Income*) with on-slice percentage labels, category manager CRUD (17 localized defaults + custom categories), and a dedicated **Budget Limits** screen supporting both **Payday Cycle** and **Calendar Month** tracking.
 
-### 2. Dual Receipt Scanning — Offline Native OCR & BYOK AI
+### 2. Dual Receipt Scanning — On-Device OCR & BYOK AI
 Configured under **Settings → Advanced** (and available directly inside the **Finance** transaction creator):
-- **On-Device Offline OCR *(optional, disabled by default)***:
-  - Powered by **Google ML Kit Text Recognition** on Android and **Apple Vision (`VNRecognizeTextRequest`)** on iOS — **100% offline**, zero API keys, zero network traffic.
+- **On-Device OCR *(optional, disabled by default)***:
+  - Powered by **Google ML Kit Text Recognition** on Android and **Apple Vision (`VNRecognizeTextRequest`)** on iOS — photos and recognized text are processed on the device, with no API key. On Android, ML Kit sends Google technical usage and performance metrics, never photos or text.
   - Includes an **Enhance image readability** pipeline (enabled automatically on first activation) performing physical EXIF rotation, proportional anti-OOM scaling without cropping, grayscale conversion, calibrated contrast boost, and luminance sharpening for faded thermal receipts.
   - Uses normalized spatial bounding-box coordinates to reconstruct horizontal visual lines and pair left-hand total labels with right-hand monetary amounts.
 - **AI Receipt Scanning *(BYOK — Google Gemini)***:
-  - Full-screen two-step setup wizard with explicit privacy & free-tier training disclosure, direct link to Google AI Studio, and per-provider enable/disable controls.
+  - Full-screen two-step setup wizard with an explicit privacy, data-use & 18+ notice, direct link to Google AI Studio, and per-provider enable/disable controls.
   - Sends preprocessed JPEG bytes directly over HTTPS with `temperature: 0.0` and a strict JSON `responseSchema`, backed by multi-model fallback and background completion notifications via `ReceiptScanCoordinator`.
 
 ### 3. Native Two-Way Device Calendar Sync
@@ -95,6 +95,9 @@ Diamond-Aevum applies defense-in-depth protections across both the Dart layer an
 - **Visual & Physical Privacy**: OS app-switcher privacy shield (`FLAG_SECURE` on Android, `UIVisualEffectView` blur shield on iOS when immediate lock is active) plus **Shake-to-Hide** accelerometer gesture to mask all monetary figures (`••••`) with haptic confirmation.
 - **Backup & File Surface Isolation**: Android cloud/ADB auto-backup is disabled (`android:allowBackup="false"`), `FileProvider` paths are scoped exclusively to `cache/camera_photos/` and `cache/updates/`, external links enforce `https://`, and standalone APK updates enforce HTTPS + official GitHub release host validation.
 - **Safe File Parsing & Redacted Diagnostics**: Spreadsheet exports neutralize leading formula characters (`=`, `+`, `-`, `@`) while preserving round-trip imports; `.xlsx` archive decompression enforces entry-count, path, and byte caps; and the local circular diagnostic logger (`diamond_aevum.log`, accessible only in hidden Debug Mode) automatically redacts API token patterns.
+- **Data Deletion**: **Settings → Danger zone → Delete all data** erases every local record, secret, photo, and log after two confirmations and passcode verification (when set).
+
+The app connects to the Internet only for GitHub update checks, optional Gemini scanning, and ML Kit technical metrics on Android. See the [Privacy Policy & Legal Notes](./PRIVACY_POLICY.md).
 
 ---
 
@@ -232,3 +235,5 @@ After editing any `.arb` file, regenerate type-safe Dart bindings with `flutter 
 Designed and developed by **Shining126 - Luis Stefano Pislaru**.
 
 Released under the **Apache License 2.0** — see [LICENSE](./LICENSE) for full license terms.
+
+The bundled **Inter** font is licensed under the [SIL Open Font License 1.1](./mobile/assets/fonts/OFL.txt). All third-party licenses are listed in the app under **Settings → Info → Open-source licenses**.

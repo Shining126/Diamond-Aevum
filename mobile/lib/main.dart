@@ -13,6 +13,12 @@ import 'core/state/finance_controller.dart';
 /// settings and finance state, and launches [DiamondAevumApp].
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      const <String>['Inter'],
+      await rootBundle.loadString('assets/fonts/OFL.txt'),
+    );
+  });
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
   await AppLogger.instance.init();

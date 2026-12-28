@@ -408,7 +408,7 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
 
 /// **Full-screen** setup wizard for configuring or updating the Google Gemini API Key:
 /// - **Step 1 / 2** (first time only): Google Terms disclosure, off-device data
-///   transmission notice, and Free-Tier model training consent
+///   transmission notice, Google data-use summary, and 18+ consent
 /// - **Step 2 / 2** (or direct screen when editing): API key input, direct Google
 ///   AI Studio portal link, Enable/Disable toggle, and Remove Key action
 class _GeminiSetupWizardScreen extends StatefulWidget {

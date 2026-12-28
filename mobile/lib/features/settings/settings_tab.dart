@@ -7,6 +7,7 @@ import '../../core/config/app_distribution.dart';
 import '../../core/icons/pixii_icons.dart';
 import '../../core/services/app_logger.dart';
 import '../../core/services/data_transfer_service.dart';
+import '../../core/services/local_data_eraser.dart';
 import '../../core/services/native_calendar_service.dart';
 import '../../core/services/native_file_service.dart';
 import '../../core/services/native_notifications_service.dart';
@@ -31,6 +32,7 @@ import '../notifications/notification_permission_screen.dart';
 import '../profile/avatar_picker_sheet.dart';
 import '../security/app_lock_screen.dart';
 import 'debug_logs_screen.dart';
+import 'legal_screen.dart';
 import 'widgets/ai_receipts_sheet.dart';
 import 'widgets/calendar_sync_sheet.dart';
 import 'widgets/data_export_sheet.dart';
@@ -39,7 +41,7 @@ import 'widgets/data_export_sheet.dart';
 /// Profile (avatar presets & gallery/camera crop), Finance, Data Sync,
 /// Advanced (CSV/Excel export & import, AI & offline OCR receipt scanning),
 /// Language, Appearance (collapsible 9+9 themes), Permissions, Security,
-/// Updates (standalone Android), hidden Debug Mode tools, and Info.
+/// Updates (standalone Android), hidden Debug Mode tools, Info, and Danger zone.
 class SettingsTab extends StatefulWidget {
   const SettingsTab({
     super.key,
@@ -1343,6 +1345,64 @@ class _SettingsTabState extends State<SettingsTab>
     );
   }
 
+  Future<bool> _confirmErase({
+    required String title,
+    required String body,
+    required String action,
+  }) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogCtx) => AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(child: Text(body)),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: Text(AppLocalizations.of(dialogCtx).commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor:
+                  AppTheme.expenseColor(Theme.of(dialogCtx).brightness),
+            ),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
+  /// Two confirmations, plus the passcode when one is set.
+  Future<void> _handleEraseAllData() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool wantsErase = await _confirmErase(
+      title: l10n.eraseConfirmTitle,
+      body: l10n.eraseConfirmBody,
+      action: l10n.commonContinue,
+    );
+    if (!wantsErase || !mounted) return;
+    if (widget.settings.hasPasscode) {
+      final bool verified = await showPasscodeVerifySheet(
+        context: context,
+        settings: widget.settings,
+        titleOverride: l10n.eraseVerifyTitle,
+      );
+      if (!verified || !mounted) return;
+    }
+    final bool confirmed = await _confirmErase(
+      title: l10n.eraseFinalTitle,
+      body: l10n.eraseFinalBody,
+      action: l10n.eraseFinalAction,
+    );
+    if (!confirmed) return;
+    await LocalDataEraser.eraseAll(
+      settings: widget.settings,
+      finance: widget.finance,
+    );
+  }
+
   Future<void> _openCurrencySheet(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     const List<({String symbol, String code})> currencies =
@@ -2429,6 +2489,10 @@ class _SettingsTabState extends State<SettingsTab>
       'Shining126 - Luis Stefano Pislaru',
       l10n.settingsLicenseRow,
       'Apache 2.0',
+      l10n.legalRowTitle,
+      l10n.legalRowSub,
+      l10n.licensesRowTitle,
+      l10n.licensesRowSub,
     ])) {
       sections.addAll(<Widget>[
         AppleSectionHeader(title: l10n.settingsSectionInfo),
@@ -2505,12 +2569,73 @@ class _SettingsTabState extends State<SettingsTab>
                 useMonochromeIcon: true,
                 title: l10n.settingsLicenseRow,
                 trailingText: 'Apache 2.0',
+                showDivider: true,
+              ),
+              AppleListRow(
+                icon: PixiiIcons.lockShield,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.legalRowTitle,
+                subtitle: l10n.legalRowSub,
+                onTap: () => Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(builder: (_) => const LegalScreen()),
+                ),
+                showDivider: true,
+              ),
+              AppleListRow(
+                icon: PixiiIcons.license,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.licensesRowTitle,
+                subtitle: l10n.licensesRowSub,
+                onTap: () => Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext pageCtx) {
+                      final ThemeData theme = Theme.of(pageCtx);
+                      // An opaque app bar keeps status bar icons readable.
+                      return Theme(
+                        data: theme.copyWith(
+                          appBarTheme: theme.appBarTheme.copyWith(
+                            backgroundColor: theme.scaffoldBackgroundColor,
+                          ),
+                        ),
+                        child: LicensePage(
+                          applicationName: l10n.appName,
+                          applicationVersion: l10n.settingsVersionInfo,
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
             ],
           ),
         ),
       ]);
     }
+
+    // 12. Danger zone (irreversible actions, always last)
+    sections.addAll(
+      _buildFilteredSection(
+        headerTitle: l10n.settingsSectionDanger,
+        rows: <({
+          List<String?> keywords,
+          Widget Function(bool showDivider) builder
+        })>[
+          (
+            keywords: <String?>[l10n.eraseRowTitle, l10n.eraseRowSub],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.delete,
+              iconColor: AppTheme.expenseColor(scheme.brightness),
+              title: l10n.eraseRowTitle,
+              subtitle: l10n.eraseRowSub,
+              onTap: _handleEraseAllData,
+              showDivider: div,
+            ),
+          ),
+        ],
+      ),
+    );
 
     return SearchHighlightScope(
       query: _searchQuery,

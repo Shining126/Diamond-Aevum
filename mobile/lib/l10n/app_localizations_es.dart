@@ -723,19 +723,18 @@ class AppLocalizationsEs extends AppLocalizations {
       '• Al escanear un recibo, la foto sale de tu teléfono y se envía directamente por HTTPS a las APIs de Google Gemini usando tu clave API personal.\n• La app no utiliza servidores intermedios: los datos extraídos y tu clave permanecen guardados solo en tu dispositivo.\n• Cubre cualquier dato sensible innecesario antes de tomar la foto.';
 
   @override
-  String get aiGeminiConsentTrainingHeading =>
-      'Entrenamiento IA en planes gratuitos y cuotas';
+  String get aiGeminiConsentTrainingHeading => 'Cómo usa Google las fotos';
 
   @override
   String get aiGeminiConsentTrainingBody =>
-      '• Según los Términos de Google AI Studio, en los planes gratuitos Google puede usar los datos e imágenes enviados para mejorar y entrenar sus modelos IA.\n• Es gratuito hasta las cuotas de Google; cualquier coste depende exclusivamente de tu cuenta de Google.';
+      '• Espacio Económico Europeo, Suiza y Reino Unido: según los términos de Google, las fotos y los datos enviados no se usan para mejorar sus productos.\n• Otros países: con la cuota gratuita, Google puede usar fotos y datos para mejorar sus productos y modelos de IA, y revisores humanos pueden leerlos.\n• Los límites y posibles costes dependen de tu cuenta de Google.';
 
   @override
   String get aiGeminiTermsLinkLabel => 'Leer los Términos de Google Gemini API';
 
   @override
   String get aiGeminiConsentCheckbox =>
-      'Acepto los Términos de Google y entiendo que las fotos de recibos salen de mi dispositivo hacia Google Gemini y pueden usarse para entrenar sus modelos en el plan gratuito.';
+      'Tengo al menos 18 años, acepto los Términos de Google y entiendo que las fotos de los recibos se envían desde mi dispositivo a Google Gemini.';
 
   @override
   String get aiGeminiConsentAcceptButton => 'Aceptar y continuar';
@@ -815,7 +814,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsOcrRowSubAndroid =>
-      'Motor nativo de Android · 100% sin conexión';
+      'Fotos procesadas en el teléfono · sin clave API';
 
   @override
   String get settingsOcrRowSubIos => 'Apple Vision nativo · 100% sin conexión';
@@ -1488,4 +1487,107 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get catExpFuel => 'Combustible';
+
+  @override
+  String get legalRowTitle => 'Privacidad y notas legales';
+
+  @override
+  String get legalRowSub => 'Cómo se tratan tus datos y qué debes saber';
+
+  @override
+  String get legalUpdated => 'Última actualización: 28 de diciembre de 2026';
+
+  @override
+  String get legalStorageTitle => 'Tus datos permanecen en tu dispositivo';
+
+  @override
+  String get legalStorageBody =>
+      'El perfil, los movimientos, presupuestos, categorías, eventos y preferencias se guardan solo en este dispositivo. El desarrollador no tiene servidores que los reciban, no puede verlos ni los recopila. El código de acceso (como hash) y tu clave API se guardan en el almacenamiento seguro del sistema.';
+
+  @override
+  String get legalNetworkTitle => 'Cuándo se conecta la app a Internet';
+
+  @override
+  String get legalNetworkBody =>
+      '• Actualizaciones: la app lee un archivo de versión de GitHub y, si lo eliges, descarga desde allí la actualización. GitHub recibe datos técnicos como tu dirección IP.\n• Escaneo con Gemini, solo si lo activas: la foto del recibo se envía a Google con tu clave API.\n• OCR en el dispositivo Android: las fotos y el texto se procesan en el teléfono, pero el componente ML Kit de Google envía a Google datos técnicos de uso y rendimiento. En iPhone el reconocimiento usa Apple Vision en el dispositivo.';
+
+  @override
+  String get legalPermissionsTitle => 'Permisos';
+
+  @override
+  String get legalPermissionsBody =>
+      'Cámara, fotos, calendario, notificaciones y biometría son opcionales y se usan solo para sus funciones. La app nunca recibe los datos de tu huella o rostro. Puedes revocar los permisos en cualquier momento desde los ajustes del sistema.';
+
+  @override
+  String get legalRightsTitle => 'El control de tus datos';
+
+  @override
+  String get legalRightsBody =>
+      'Puedes editar tus datos en la app, exportar los movimientos a CSV o Excel y eliminarlo todo en Ajustes → Zona de peligro → Eliminar todos los datos. Para los datos tratados por Google o GitHub se aplican sus políticas.';
+
+  @override
+  String get legalFinanceTitle => 'No es asesoramiento financiero';
+
+  @override
+  String get legalFinanceBody =>
+      'Diamond-Aevum es una herramienta de registro personal. No ofrece asesoramiento financiero, fiscal, contable ni de inversión, no se conecta a cuentas bancarias y no mueve dinero.';
+
+  @override
+  String get legalReceiptsTitle => 'Recibos y lectura automática';
+
+  @override
+  String get legalReceiptsBody =>
+      'Los valores leídos por la IA o el OCR pueden ser incorrectos: revísalos siempre antes de guardar. El escaneo no sustituye al documento original: consérvalo cuando lo necesites para garantías, deducciones u obligaciones fiscales.';
+
+  @override
+  String get legalTrademarksTitle => 'Marcas';
+
+  @override
+  String get legalTrademarksBody =>
+      'Google, Gemini, Claude, ChatGPT, Apple y los demás nombres y logotipos pertenecen a sus respectivos propietarios. Diamond-Aevum es un proyecto independiente, no afiliado ni respaldado por ellos.';
+
+  @override
+  String get legalContactTitle => 'Contacto';
+
+  @override
+  String get legalContactBody =>
+      'Si tienes preguntas, abre una incidencia en la página de GitHub del proyecto. Las incidencias son públicas: no incluyas datos personales.';
+
+  @override
+  String get legalContactLink => 'Abrir el proyecto en GitHub';
+
+  @override
+  String get licensesRowTitle => 'Licencias de código abierto';
+
+  @override
+  String get licensesRowSub => 'Fuente Inter, Flutter y bibliotecas';
+
+  @override
+  String get settingsSectionDanger => 'Zona de peligro';
+
+  @override
+  String get eraseRowTitle => 'Eliminar todos los datos';
+
+  @override
+  String get eraseRowSub => 'Borra todo y empieza de cero';
+
+  @override
+  String get eraseConfirmTitle => '¿Eliminar todos los datos?';
+
+  @override
+  String get eraseConfirmBody =>
+      'Se eliminarán de este dispositivo el perfil, los movimientos, presupuestos, categorías, eventos de la app, foto, código de acceso, clave API, preferencias y registros.\n\nLos archivos exportados y los eventos de los calendarios del teléfono permanecerán. Si quieres una copia, exporta antes tus datos.';
+
+  @override
+  String get eraseVerifyTitle => 'Introduce el código para eliminar los datos';
+
+  @override
+  String get eraseFinalTitle => 'Esta acción es irreversible';
+
+  @override
+  String get eraseFinalBody =>
+      'No será posible recuperar los datos. ¿Quieres eliminarlos definitivamente?';
+
+  @override
+  String get eraseFinalAction => 'Eliminar todo';
 }
