@@ -9,7 +9,9 @@ import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/apple_surface.dart';
+import '../../core/widgets/stage_badge.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
+import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -82,29 +84,7 @@ class HomeTab extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                if (settings.debugMode) ...<Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.paydayAmber.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: const Text(
-                      'DEBUG',
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: AppTheme.paydayAmber,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
+                StageBadge(debug: settings.debugMode),
                 GestureDetector(
                   onTap: () => onNavigateToTab(4),
                   child: UserAvatar(settings: settings, size: 36),
@@ -164,7 +144,7 @@ class HomeTab extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 formatPrivateAmount(
-                  '${balance >= 0 ? '' : '−'}${balance.abs().toStringAsFixed(2)} $currency',
+                  '${balance >= 0 ? '' : '−'}${formatAmount(balance.abs())} $currency',
                   hidden: settings.amountsHidden,
                   currency: currency,
                 ),
@@ -194,7 +174,7 @@ class HomeTab extends StatelessWidget {
                       child: _EditorialStatPill(
                         label: l10n.homeVsLastMonth,
                         value: formatPrivateAmount(
-                          '${diffVsPrev >= 0 ? '+' : '−'}${diffVsPrev.abs().toStringAsFixed(2)} $currency',
+                          '${diffVsPrev >= 0 ? '+' : '−'}${formatAmount(diffVsPrev.abs())} $currency',
                           hidden: settings.amountsHidden,
                           currency: currency,
                         ),
@@ -213,7 +193,7 @@ class HomeTab extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     formatPrivateAmount(
-                      '+${income.toStringAsFixed(2)} $currency',
+                      '+${formatAmount(income)} $currency',
                       hidden: settings.amountsHidden,
                       currency: currency,
                     ),
@@ -230,7 +210,7 @@ class HomeTab extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     formatPrivateAmount(
-                      '−${expense.toStringAsFixed(2)} $currency',
+                      '−${formatAmount(expense)} $currency',
                       hidden: settings.amountsHidden,
                       currency: currency,
                     ),
@@ -460,7 +440,7 @@ class HomeTab extends StatelessWidget {
                       ),
                       trailing: Text(
                         formatPrivateAmount(
-                          '${isIncome ? '+' : '−'}${total.toStringAsFixed(2)} $currency',
+                          '${isIncome ? '+' : '−'}${formatAmount(total)} $currency',
                           hidden: settings.amountsHidden,
                           currency: currency,
                         ),

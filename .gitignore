@@ -3,6 +3,9 @@
 # Local reference folder (legacy prototypes, signing assets, virtualenvs)
 INIT_PROJ/
 
+# Local guidelines for AI agents
+agents/
+
 # Local export folder (release notes and locally built binaries)
 mobile/export/
 

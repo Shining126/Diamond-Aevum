@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_distribution.dart';
 import '../../core/icons/pixii_icons.dart';
+import '../../core/models/currencies.dart';
 import '../../core/models/finance_models.dart';
 import '../../core/services/native_security_service.dart';
 import '../../core/state/app_settings_controller.dart';
@@ -16,6 +17,7 @@ import '../../core/widgets/adaptive_date_picker.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/biometric_icon.dart';
+import '../../core/widgets/currency_picker.dart';
 import '../../core/widgets/diamond_aevum_logo_3d.dart';
 import '../../core/widgets/income_amount_slider.dart';
 import '../../core/widgets/user_avatar.dart';
@@ -55,7 +57,6 @@ class OnboardingWizardScreen extends StatefulWidget {
 
 class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   static const int _totalSteps = 10;
-  static const double _maxSliderIncome = 10000;
   static const List<String> _genderIds = <String>[
     'male',
     'female',
@@ -78,14 +79,6 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   DeviceSecurityCapabilities _securityCaps =
       DeviceSecurityCapabilities.unsupported;
 
-  static const List<({String symbol, String code})> _currencies =
-      <({String symbol, String code})>[
-    (symbol: '€', code: 'EUR'),
-    (symbol: r'$', code: 'USD'),
-    (symbol: '£', code: 'GBP'),
-    (symbol: 'CHF', code: 'CHF'),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -100,7 +93,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     // Options removed since the first setup have to be chosen again.
     _genderDraft = _genderIds.contains(s.gender) ? s.gender : null;
     _incomeSourceDraft = s.mainIncomeSource;
-    _incomeAmountDraft = s.estimatedMonthlyIncome.clamp(0, _maxSliderIncome);
+    _incomeAmountDraft = s.estimatedMonthlyIncome;
     _paydayDraft = s.onboardingCompleted ? s.paydayDay : null;
     NativeSecurityService.getCapabilities().then((
       DeviceSecurityCapabilities caps,
@@ -877,7 +870,20 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   }
 
   // ==================== STEP 5: PRIMARY INCOME & ESTIMATED SALARY ====================
+  Future<void> _pickCurrency() async {
+    final AppCurrency old = widget.settings.currency;
+    final AppCurrency? picked =
+        await showCurrencyPicker(context: context, selected: old);
+    if (picked == null || !mounted) return;
+    await widget.settings.updateIncomeSetup(currencyCode: picked.code);
+    if (!mounted) return;
+    // The same income, expressed in the new currency.
+    setState(() => _incomeAmountDraft =
+        picked.fromEuros(_incomeAmountDraft / old.perEuro));
+  }
+
   Widget _buildStepIncome(BuildContext context, AppLocalizations l10n) {
+    final AppCurrency currency = widget.settings.currency;
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
 
@@ -945,18 +951,38 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: <Widget>[
-                  for (final ({String symbol, String code}) cur in _currencies)
-                    ChoiceChip(
-                      label: Text('${cur.symbol} ${cur.code}'),
-                      selected: widget.settings.currencySymbol == cur.symbol,
-                      onSelected: (_) => widget.settings
-                          .updateIncomeSetup(currencySymbol: cur.symbol),
+              InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: _pickCurrency,
+                child: Row(
+                  children: <Widget>[
+                    CurrencyFlag(currency: currency),
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Text(
+                        currency.name(
+                          Localizations.localeOf(context).languageCode,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                ],
+                    Text(
+                      currency.symbol == currency.code
+                          ? currency.code
+                          : '${currency.code} ${currency.symbol}',
+                      style: TextStyle(color: scheme.onSurfaceVariant),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      PixiiIcons.chevronRight,
+                      size: 15,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -967,8 +993,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
           child: IncomeAmountSlider(
             title: l10n.wizardEstimatedIncome,
             value: _incomeAmountDraft,
-            currencySymbol: widget.settings.currencySymbol,
-            maxValue: _maxSliderIncome,
+            currency: currency,
             onChanged: (double v) {
               setState(() => _incomeAmountDraft = v);
             },

@@ -63,6 +63,14 @@ class DeviceCalendarEvent {
   Color get calendarColor => Color(calendarColorValue);
   DateTime get dateOnly => PaydayCycle.dateOnly(start);
 
+  /// Whole days for all-day events, whatever daylight saving time does.
+  Duration get duration {
+    final Duration raw = end.difference(start);
+    if (!allDay) return raw;
+    final int days = (raw.inHours / 24).round();
+    return Duration(days: days < 1 ? 1 : days);
+  }
+
   String get timeLabel {
     if (allDay) return '';
     final String hh = start.hour.toString().padLeft(2, '0');
@@ -193,6 +201,7 @@ class NativeCalendarService {
   static ({int startMs, int endMs, bool allDay}) _computeTimeBounds({
     required DateTime date,
     required String timeLabel,
+    Duration? duration,
   }) {
     final DateTime d = PaydayCycle.dateOnly(date);
     final RegExpMatch? m =
@@ -201,7 +210,7 @@ class NativeCalendarService {
       final int hh = int.parse(m.group(1)!).clamp(0, 23);
       final int mm = int.parse(m.group(2)!).clamp(0, 59);
       final DateTime start = DateTime(d.year, d.month, d.day, hh, mm);
-      final DateTime end = start.add(const Duration(hours: 1));
+      final DateTime end = start.add(duration ?? const Duration(hours: 1));
       return (
         startMs: start.millisecondsSinceEpoch,
         endMs: end.millisecondsSinceEpoch,
@@ -209,7 +218,7 @@ class NativeCalendarService {
       );
     }
     final DateTime startUtc = DateTime.utc(d.year, d.month, d.day);
-    final DateTime endUtc = startUtc.add(const Duration(days: 1));
+    final DateTime endUtc = startUtc.add(duration ?? const Duration(days: 1));
     return (
       startMs: startUtc.millisecondsSinceEpoch,
       endMs: endUtc.millisecondsSinceEpoch,
@@ -217,11 +226,14 @@ class NativeCalendarService {
     );
   }
 
+  /// Creates an event in the phone's own calendar and returns its id.
+  /// [reminderMinutes] is how long before the start the phone alerts.
   static Future<String?> createEvent({
     required String calendarId,
     required String title,
     required DateTime date,
     String timeLabel = '',
+    int? reminderMinutes,
   }) async {
     try {
       final ({int startMs, int endMs, bool allDay}) bounds =
@@ -234,6 +246,7 @@ class NativeCalendarService {
           'startMs': bounds.startMs,
           'endMs': bounds.endMs,
           'allDay': bounds.allDay,
+          'reminderMinutes': ?reminderMinutes,
         },
       );
     } on MissingPluginException {
@@ -244,15 +257,21 @@ class NativeCalendarService {
     }
   }
 
+  /// [duration] keeps the original length; without it the event lasts one hour,
+  /// or the whole day when it has no time.
   static Future<bool> updateEvent({
     required String eventId,
     required String title,
     required DateTime date,
     String timeLabel = '',
+    Duration? duration,
   }) async {
     try {
-      final ({int startMs, int endMs, bool allDay}) bounds =
-          _computeTimeBounds(date: date, timeLabel: timeLabel);
+      final ({int startMs, int endMs, bool allDay}) bounds = _computeTimeBounds(
+        date: date,
+        timeLabel: timeLabel,
+        duration: duration,
+      );
       return await _channel.invokeMethod<bool>(
             'updateEvent',
             <String, Object>{

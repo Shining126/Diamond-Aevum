@@ -9,10 +9,11 @@ import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
-import '../../core/widgets/adaptive_date_picker.dart';
+import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
 import '../finance/widgets/transaction_editor_sheet.dart';
+import 'widgets/event_editor_sheet.dart';
 
 /// **Calendar** tab:
 /// - Clean monthly grid layout
@@ -62,277 +63,23 @@ class _CalendarTabState extends State<CalendarTab> {
     }
   }
 
-  TimeOfDay? _parseTimeLabel(String? raw) {
-    if (raw == null || raw.trim().isEmpty) return null;
-    final RegExpMatch? m =
-        RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(raw.trim());
-    if (m == null) return null;
-    final int? h = int.tryParse(m.group(1)!);
-    final int? min = int.tryParse(m.group(2)!);
-    if (h == null || min == null || h < 0 || h > 23 || min < 0 || min > 59) {
-      return null;
-    }
-    return TimeOfDay(hour: h, minute: min);
-  }
-
-  String _formatTimeOfDay(TimeOfDay t) {
-    final String hh = t.hour.toString().padLeft(2, '0');
-    final String mm = t.minute.toString().padLeft(2, '0');
-    return '$hh:$mm';
-  }
-
-  String? _resolveTargetWriteCalendarId() {
-    final DeviceCalendarStore store = DeviceCalendarStore.instance;
-    if (!widget.settings.calendarSyncEnabled ||
-        !widget.settings.calendarTwoWaySync ||
-        !store.hasPermission) {
-      return null;
-    }
-    final List<DeviceCalendar> writable = store.writableCalendars;
-    if (writable.isEmpty) return null;
-    final String? saved = widget.settings.defaultWriteCalendarId;
-    if (saved != null && writable.any((DeviceCalendar c) => c.id == saved)) {
-      return saved;
-    }
-    final DeviceCalendar primary = writable.firstWhere(
-      (DeviceCalendar c) => c.isPrimary,
-      orElse: () => writable.first,
-    );
-    return primary.id;
-  }
-
   Future<void> _openEventEditor({
     CalendarEvent? existing,
     DeviceCalendarEvent? existingNative,
   }) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final TextEditingController titleCtrl = TextEditingController(
-      text: existing?.title ?? existingNative?.title ?? '',
-    );
-    DateTime eventDate = PaydayCycle.dateOnly(
-      existing?.date ?? existingNative?.dateOnly ?? _selectedDate,
-    );
-    TimeOfDay? eventTime = _parseTimeLabel(
-      existing?.timeLabel ?? existingNative?.timeLabel,
-    );
-    final bool isEditing = existing != null || existingNative != null;
-
-    await showModalBottomSheet<void>(
+    final DateTime? saved = await showEventEditorSheet(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (BuildContext sheetCtx) {
-        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
-        final TextTheme textTheme = Theme.of(sheetCtx).textTheme;
-        final String localeName =
-            Localizations.localeOf(sheetCtx).toLanguageTag();
-
-        return StatefulBuilder(
-          builder: (BuildContext ctx, StateSetter setLocal) {
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 4,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    EditorialEyebrow(
-                      existingNative != null &&
-                              existingNative.calendarName.isNotEmpty
-                          ? existingNative.calendarName
-                          : l10n.calendarTitle,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      !isEditing
-                          ? l10n.calendarAddEvent
-                          : l10n.calendarEditEvent,
-                      style: textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      l10n.calendarEventTitle,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextField(
-                      controller: titleCtrl,
-                      autofocus: !isEditing,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(
-                        hintText: l10n.calendarEventTitleHint,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Date (native iOS wheel / Android picker) & validated HH:mm time
-                    AppleGroupedCard(
-                      tintSoft: true,
-                      padding: EdgeInsets.zero,
-                      child: Column(
-                        children: <Widget>[
-                          AppleListRow(
-                            icon: PixiiIcons.calendar,
-                            iconColor: scheme.onSurface,
-                            useMonochromeIcon: true,
-                            title: l10n.commonDate,
-                            trailingText:
-                                DateFormat.yMMMd(localeName).format(eventDate),
-                            showDivider: true,
-                            onTap: () async {
-                              FocusScope.of(ctx).unfocus();
-                              final DateTime? picked =
-                                  await showAdaptiveDatePicker(
-                                context: ctx,
-                                initialDate: eventDate,
-                                firstDate: DateTime(2000),
-                                lastDate: DateTime(2100),
-                              );
-                              if (picked != null) {
-                                setLocal(
-                                  () => eventDate = PaydayCycle.dateOnly(picked),
-                                );
-                              }
-                            },
-                          ),
-                          AppleListRow(
-                            icon: PixiiIcons.clock,
-                            iconColor: scheme.onSurface,
-                            useMonochromeIcon: true,
-                            title:
-                                '${l10n.calendarEventTime} (${l10n.commonOptional})',
-                            trailingText: eventTime != null
-                                ? _formatTimeOfDay(eventTime!)
-                                : '--:--',
-                            trailing: eventTime != null
-                                ? GestureDetector(
-                                    onTap: () {
-                                      HapticFeedback.selectionClick();
-                                      setLocal(() => eventTime = null);
-                                    },
-                                    child: Icon(
-                                      PixiiIcons.close,
-                                      size: 16,
-                                      color: scheme.onSurfaceVariant,
-                                    ),
-                                  )
-                                : null,
-                            onTap: () async {
-                              FocusScope.of(ctx).unfocus();
-                              final TimeOfDay? picked =
-                                  await showAdaptiveTimePicker(
-                                context: ctx,
-                                initialTime: eventTime ?? TimeOfDay.now(),
-                              );
-                              if (picked != null) {
-                                setLocal(() => eventTime = picked);
-                              }
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: () async {
-                        final String title = titleCtrl.text.trim();
-                        if (title.isEmpty) return;
-                        HapticFeedback.mediumImpact();
-                        final String formattedTime = eventTime != null
-                            ? _formatTimeOfDay(eventTime!)
-                            : '';
-
-                        if (existingNative != null) {
-                          await NativeCalendarService.updateEvent(
-                            eventId: existingNative.eventId,
-                            title: title,
-                            date: eventDate,
-                            timeLabel: formattedTime,
-                          );
-                          await DeviceCalendarStore.instance.refresh(
-                            syncEnabled: widget.settings.calendarSyncEnabled,
-                            selectedCalendarIds:
-                                widget.settings.selectedCalendarIds,
-                            anchorMonth: eventDate,
-                          );
-                        } else if (existing == null) {
-                          final String? writeCalId =
-                              _resolveTargetWriteCalendarId();
-                          String? createdNativeId;
-                          if (writeCalId != null) {
-                            createdNativeId =
-                                await NativeCalendarService.createEvent(
-                              calendarId: writeCalId,
-                              title: title,
-                              date: eventDate,
-                              timeLabel: formattedTime,
-                            );
-                            if (createdNativeId != null) {
-                              await DeviceCalendarStore.instance.refresh(
-                                syncEnabled: true,
-                                selectedCalendarIds:
-                                    widget.settings.selectedCalendarIds,
-                                anchorMonth: eventDate,
-                              );
-                            }
-                          }
-                          if (createdNativeId == null) {
-                            await widget.finance.addEvent(
-                              title: title,
-                              date: eventDate,
-                              timeLabel: formattedTime,
-                            );
-                          }
-                        } else {
-                          if (existing.externalEventId != null) {
-                            await NativeCalendarService.updateEvent(
-                              eventId: existing.externalEventId!,
-                              title: title,
-                              date: eventDate,
-                              timeLabel: formattedTime,
-                            );
-                          }
-                          await widget.finance.updateEvent(
-                            existing.copyWith(
-                              title: title,
-                              date: eventDate,
-                              timeLabel: formattedTime,
-                            ),
-                          );
-                        }
-                        if (mounted) {
-                          setState(() {
-                            _selectedDate = eventDate;
-                            _visibleMonth = DateTime(
-                              eventDate.year,
-                              eventDate.month,
-                              1,
-                            );
-                          });
-                        }
-                        if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
-                      },
-                      child: Text(l10n.commonSave),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+      settings: widget.settings,
+      finance: widget.finance,
+      initialDate: _selectedDate,
+      existing: existing,
+      existingNative: existingNative,
     );
+    if (saved == null || !mounted) return;
+    setState(() {
+      _selectedDate = saved;
+      _visibleMonth = DateTime(saved.year, saved.month, 1);
+    });
   }
 
   @override
@@ -861,7 +608,7 @@ class _CalendarTabState extends State<CalendarTab> {
                   subtitle: catLabel,
                   trailing: Text(
                     formatPrivateAmount(
-                      '${isIncome ? '+' : '−'}${tx.amount.toStringAsFixed(2)} $currency',
+                      '${isIncome ? '+' : '−'}${formatAmount(tx.amount)} $currency',
                       hidden: widget.settings.amountsHidden,
                       currency: currency,
                     ),

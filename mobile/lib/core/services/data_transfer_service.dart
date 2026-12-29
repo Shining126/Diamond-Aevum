@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../../l10n/app_localizations.dart';
 import '../models/finance_models.dart';
 import '../state/finance_controller.dart';
+import '../utils/amount_input_formatter.dart';
 import '../utils/payday_cycle.dart';
 
 enum ExportRangePreset { last30, last60, last365, all, custom }
@@ -128,7 +130,7 @@ class DataTransferService {
         tx.kind == TransactionKind.income ? 'income' : 'expense',
         sanitizeSpreadsheetText(tx.categoryId),
         sanitizeSpreadsheetText(catLabel),
-        tx.amount.toStringAsFixed(2),
+        tx.amount.toStringAsFixed(math.max(2, currencyDecimals)),
         sanitizeSpreadsheetText(currencySymbol),
         sanitizeSpreadsheetText(tx.note),
       ]);

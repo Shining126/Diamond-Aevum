@@ -13,7 +13,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.4.4';
+  String get appVersionTag => 'v0.4.5';
 
   @override
   String get navFinance => 'Finanzas';
@@ -624,7 +624,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.4.4 (build 17) · Autogestión y Finanzas';
+      'Mobile v0.4.5 (build 18) · Autogestión y Finanzas';
 
   @override
   String get settingsSectionDataSync => 'Sincronización de datos';
@@ -889,9 +889,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsCalendarConnect => 'Conectar';
 
   @override
-  String get settingsCalendarTwoWaySync => 'Sincronización bidireccional';
-
-  @override
   String get settingsCalendarSyncPreviewNotice =>
       'La sincronización de cuentas estará disponible próximamente.';
 
@@ -917,10 +914,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get calendarSyncToggleSub =>
       'Muestra los eventos del dispositivo en Calendario e Inicio';
-
-  @override
-  String get calendarSyncTwoWaySub =>
-      'Guarda los nuevos eventos creados aquí directamente en el dispositivo';
 
   @override
   String get calendarSyncVisibleHeading => 'CALENDARIOS VISIBLES';
@@ -1684,4 +1677,121 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get eraseFinalAction => 'Eliminar todo';
+
+  @override
+  String get currencyCommonHeading => 'MÁS COMUNES';
+
+  @override
+  String get currencyAllHeading => 'TODAS LAS DIVISAS';
+
+  @override
+  String get currencySearchHint => 'Busca divisa o país';
+
+  @override
+  String get currencySearchEmpty => 'No se ha encontrado ninguna divisa.';
+
+  @override
+  String get currencyNoConversionNote =>
+      'Los importes ya guardados no se convierten.';
+
+  @override
+  String get calendarTypeEvent => 'Evento';
+
+  @override
+  String get calendarTypeChecklist => 'Checklist';
+
+  @override
+  String get calendarTypeEventSub =>
+      'Se guarda en el calendario del teléfono, con un aviso.';
+
+  @override
+  String get calendarTypeChecklistSub =>
+      'Se queda solo en esta app y se puede marcar. No envía avisos.';
+
+  @override
+  String get calendarReminderRow => 'Aviso';
+
+  @override
+  String get calendarReminderNone => 'Ninguno';
+
+  @override
+  String get calendarReminderAtTime => 'A la hora del evento';
+
+  @override
+  String calendarReminderMinutesBefore(int count) {
+    return '$count min antes';
+  }
+
+  @override
+  String get calendarReminderHourBefore => '1 hora antes';
+
+  @override
+  String get calendarReminderDayBefore => '1 día antes';
+
+  @override
+  String get calendarReminderDayBeforeAt9 => 'Día anterior, 9:00';
+
+  @override
+  String calendarEventSavedToast(String name) {
+    return 'Guardado en el calendario $name';
+  }
+
+  @override
+  String get calendarErrorPermission =>
+      'Para guardar el evento en el teléfono hace falta el permiso del calendario. Concédelo o elige Checklist.';
+
+  @override
+  String get calendarErrorSave =>
+      'El calendario del teléfono no ha aceptado el cambio. Inténtalo de nuevo o hazlo desde la app del calendario.';
+
+  @override
+  String get betaDialogTitle => 'Versión beta';
+
+  @override
+  String get betaDialogBody =>
+      'Diamond-Aevum sigue en desarrollo: algunas cosas pueden cambiar o no funcionar a la perfección. Por seguridad, exporta tus datos desde Ajustes de vez en cuando.';
+
+  @override
+  String get aiKeyCheckingTitle => 'Probando la clave…';
+
+  @override
+  String get aiKeyCheckingBody =>
+      'Envío a Gemini una pequeña solicitud de prueba.';
+
+  @override
+  String get aiKeyWorkingTitle => 'La clave funciona';
+
+  @override
+  String get aiKeyWorkingBody =>
+      'Gemini ha respondido. Ya puedes escanear recibos.';
+
+  @override
+  String get aiKeyQuotaTitle => 'Clave válida, límite alcanzado';
+
+  @override
+  String get aiKeyQuotaBody =>
+      'Google reconoce la clave, pero las solicitudes disponibles se han agotado por ahora. Se ha guardado: inténtalo más tarde.';
+
+  @override
+  String get aiKeyRejectedTitle => 'La clave no funciona';
+
+  @override
+  String get aiKeyRejectedBody =>
+      'Google la ha rechazado, así que no se ha guardado. Comprueba que la has copiado entera.';
+
+  @override
+  String get aiKeyUnreachableTitle => 'No se puede comprobar';
+
+  @override
+  String get aiKeyUnreachableBody =>
+      'Gemini no ha respondido. Comprueba la conexión e inténtalo de nuevo.';
+
+  @override
+  String get aiKeyFixAction => 'Corregir la clave';
+
+  @override
+  String get aiKeyRetryAction => 'Reintentar';
+
+  @override
+  String get aiKeySaveAnywayAction => 'Guardar sin comprobar';
 }

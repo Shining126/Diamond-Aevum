@@ -1,37 +1,44 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../icons/pixii_icons.dart';
+import '../models/currencies.dart';
 import '../utils/amount_input_formatter.dart';
 import 'apple_surface.dart';
 
 /// Ergonomic **Estimated Monthly Income** selector for iOS and Android:
-/// - Wide discrete slider snapping to `50`-unit increments with per-tick haptic feedback
-/// - Fine `-50` / `+50` stepper buttons
+/// - Wide discrete slider snapping to `50`-unit increments (or their equivalent) with per-tick haptic feedback
+/// - Fine `-50` / `+50` stepper buttons, not limited by the end of the slider
 /// - One-tap quick presets (`1.000`, `1.500`, `2.000`, `3.000`) + direct tap-to-type dialog
 class IncomeAmountSlider extends StatefulWidget {
   const IncomeAmountSlider({
     super.key,
     required this.value,
-    required this.currencySymbol,
+    required this.currency,
     required this.onChanged,
     this.title,
-    this.maxValue = 10000,
-    this.step = 50,
   });
 
   final double value;
-  final String currencySymbol;
+  final AppCurrency currency;
   final ValueChanged<double> onChanged;
   final String? title;
-  final double maxValue;
-  final double step;
+
+  /// The slider covers about 0–6,000 euros in this currency; the `+` button and
+  /// the typed amount can go beyond.
+  double get maxValue => currency.incomeMax;
+  double get step => currency.incomeStep;
 
   @override
   State<IncomeAmountSlider> createState() => _IncomeAmountSliderState();
 }
 
 class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
+  /// As many digits as the text field accepts.
+  static const double _limit = 999999999999;
+
   int _lastHapticStep = -1;
 
   /// Preset the user actually tapped; reaching the same amount with the slider
@@ -51,7 +58,7 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
 
   void _emitValue(double raw, {bool haptic = true}) {
     _tappedPreset = null;
-    final double clamped = raw.clamp(0, widget.maxValue);
+    final double clamped = raw.clamp(0, _limit);
     final double snapped = (clamped / widget.step).round() * widget.step;
     final int stepIndex = (snapped / widget.step).round();
     if (haptic && stepIndex != _lastHapticStep) {
@@ -62,56 +69,18 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
   }
 
   Future<void> _openExactInput(BuildContext context) async {
-    final TextEditingController ctrl = TextEditingController(
-      text: widget.value > 0
-          ? formatEuroAmountInput(widget.value, allowDecimals: false)
-          : '',
-    );
     final double? typed = await showDialog<double>(
       context: context,
-      builder: (BuildContext dialogCtx) {
-        return AlertDialog(
-          title: Text(widget.title ?? widget.currencySymbol),
-          content: TextField(
-            controller: ctrl,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: const <TextInputFormatter>[
-              EuroAmountInputFormatter(allowDecimals: false),
-            ],
-            style: tabularAmountStyle(
-              Theme.of(dialogCtx).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-            decoration: InputDecoration(
-              suffixText: widget.currencySymbol,
-              hintText: '1.500',
-            ),
-            onSubmitted: (String v) {
-              Navigator.of(dialogCtx).pop(parseEuroAmount(v));
-            },
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogCtx).pop(),
-              child: const Text('✕'),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.of(dialogCtx).pop(parseEuroAmount(ctrl.text));
-              },
-              child: const Text('OK'),
-            ),
-          ],
-        );
-      },
+      builder: (BuildContext _) => _ExactAmountDialog(
+        title: widget.title ?? widget.currency.symbol,
+        value: widget.value,
+        currency: widget.currency,
+      ),
     );
-    ctrl.dispose();
-    if (typed != null) {
+    if (typed != null && mounted) {
       HapticFeedback.selectionClick();
       _tappedPreset = null;
-      widget.onChanged(typed.clamp(0, widget.maxValue));
+      widget.onChanged(typed.clamp(0, _limit));
     }
   }
 
@@ -119,9 +88,13 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final double clamped = widget.value.clamp(0, widget.maxValue);
+    final double value = widget.value.clamp(0, _limit);
+    final double onSlider = math.min(value, widget.maxValue);
     final int divisions = (widget.maxValue / widget.step).round();
-    const List<double> quickPresets = <double>[1000, 1500, 2000, 3000];
+    final List<double> quickPresets = <double>[
+      for (final double euros in const <double>[1000, 1500, 2000, 3000])
+        widget.currency.fromEuros(euros),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -129,9 +102,7 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
         if (widget.title != null) ...<Widget>[
           Text(
             widget.title!,
-            style: textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
         ],
@@ -142,45 +113,52 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
           children: <Widget>[
             _StepperPillButton(
               icon: Icons.remove_rounded,
-              enabled: clamped >= widget.step,
-              onTap: () => _emitValue(clamped - widget.step),
+              enabled: value >= widget.step,
+              onTap: () => _emitValue(value - widget.step),
             ),
-            GestureDetector(
-              onTap: () => _openExactInput(context),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      '${formatThousandsDigits(clamped.round().toString())} ${widget.currencySymbol}',
-                      style: tabularAmountStyle(
-                        textTheme.headlineSmall?.copyWith(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.6,
+            Flexible(
+              child: GestureDetector(
+                onTap: () => _openExactInput(context),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          '${formatThousandsDigits(value.round().toString())} ${widget.currency.symbol}',
+                          style: tabularAmountStyle(
+                            textTheme.headlineSmall?.copyWith(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.6,
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 6),
+                        Icon(
+                          PixiiIcons.edit,
+                          size: 14,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 6),
-                    Icon(
-                      PixiiIcons.edit,
-                      size: 14,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
             _StepperPillButton(
               icon: Icons.add_rounded,
-              enabled: clamped + widget.step <= widget.maxValue,
-              onTap: () => _emitValue(clamped + widget.step),
+              enabled: value + widget.step <= _limit,
+              onTap: () => _emitValue(value + widget.step),
             ),
           ],
         ),
@@ -204,12 +182,12 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
             trackShape: const RoundedRectSliderTrackShape(),
           ),
           child: Slider(
-            value: clamped,
+            value: onSlider,
             min: 0,
             max: widget.maxValue,
             divisions: divisions,
             onChangeStart: (_) {
-              _lastHapticStep = (clamped / widget.step).round();
+              _lastHapticStep = (value / widget.step).round();
             },
             onChanged: (double v) => _emitValue(v),
           ),
@@ -220,7 +198,7 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Text(
-                '0 ${widget.currencySymbol}',
+                '0 ${widget.currency.symbol}',
                 style: tabularAmountStyle(
                   textTheme.labelSmall?.copyWith(
                     color: scheme.onSurfaceVariant,
@@ -228,7 +206,7 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
                 ),
               ),
               Text(
-                '${formatThousandsDigits(widget.maxValue.round().toString())} ${widget.currencySymbol}',
+                '${formatThousandsDigits(widget.maxValue.round().toString())}+ ${widget.currency.symbol}',
                 style: tabularAmountStyle(
                   textTheme.labelSmall?.copyWith(
                     color: scheme.onSurfaceVariant,
@@ -244,10 +222,12 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
         Row(
           children: List<Widget>.generate(quickPresets.length, (int i) {
             final double p = quickPresets[i];
-            final bool selected = _tappedPreset == p && clamped == p;
+            final bool selected = _tappedPreset == p && value == p;
             return Expanded(
               child: Padding(
-                padding: EdgeInsets.only(right: i < quickPresets.length - 1 ? 6 : 0),
+                padding: EdgeInsets.only(
+                  right: i < quickPresets.length - 1 ? 6 : 0,
+                ),
                 child: GestureDetector(
                   onTap: () => _selectPreset(p),
                   child: Container(
@@ -259,16 +239,20 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
                           : scheme.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(11),
                     ),
-                    child: Text(
-                      formatThousandsDigits(p.round().toString()),
-                      style: tabularAmountStyle(
-                        TextStyle(
-                          fontSize: 12.5,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
-                          color: selected
-                              ? scheme.onPrimary
-                              : scheme.onSurface,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        formatThousandsDigits(p.round().toString()),
+                        style: tabularAmountStyle(
+                          TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: selected
+                                ? scheme.onPrimary
+                                : scheme.onSurface,
+                          ),
                         ),
                       ),
                     ),
@@ -278,6 +262,71 @@ class _IncomeAmountSliderState extends State<IncomeAmountSlider> {
             );
           }),
         ),
+      ],
+    );
+  }
+}
+
+/// Owns its text controller, which must outlive the closing animation.
+class _ExactAmountDialog extends StatefulWidget {
+  const _ExactAmountDialog({
+    required this.title,
+    required this.value,
+    required this.currency,
+  });
+
+  final String title;
+  final double value;
+  final AppCurrency currency;
+
+  @override
+  State<_ExactAmountDialog> createState() => _ExactAmountDialogState();
+}
+
+class _ExactAmountDialogState extends State<_ExactAmountDialog> {
+  late final TextEditingController _ctrl = TextEditingController(
+    text: formatEuroAmountInput(widget.value, allowDecimals: false),
+  );
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() => Navigator.of(context).pop(parseEuroAmount(_ctrl.text));
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        inputFormatters: const <TextInputFormatter>[
+          EuroAmountInputFormatter(allowDecimals: false),
+        ],
+        style: tabularAmountStyle(
+          Theme.of(context)
+              .textTheme
+              .headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        decoration: InputDecoration(
+          suffixText: widget.currency.symbol,
+          hintText: formatThousandsDigits(
+            widget.currency.fromEuros(1500).round().toString(),
+          ),
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('✕'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('OK')),
       ],
     );
   }
@@ -308,10 +357,7 @@ class _StepperPillButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: scheme.outlineVariant,
-              width: 0.7,
-            ),
+            border: Border.all(color: scheme.outlineVariant, width: 0.7),
           ),
           child: Icon(icon, size: 20, color: scheme.onSurface),
         ),

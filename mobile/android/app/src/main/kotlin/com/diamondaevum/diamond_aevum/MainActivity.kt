@@ -568,8 +568,9 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             val startMs = (call.argument<Number>("startMs") ?: 0L).toLong()
                             val endMs = (call.argument<Number>("endMs") ?: 0L).toLong()
                             val allDay = call.argument<Boolean>("allDay") ?: false
+                            val reminder = call.argument<Number>("reminderMinutes")?.toInt()
                             Thread {
-                                val createdId = createDeviceCalendarEvent(calId, title, startMs, endMs, allDay)
+                                val createdId = createDeviceCalendarEvent(calId, title, startMs, endMs, allDay, reminder)
                                 runOnUiThread { result.success(createdId) }
                             }.start()
                         }
@@ -1313,7 +1314,8 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         title: String,
         startMs: Long,
         endMs: Long,
-        allDay: Boolean
+        allDay: Boolean,
+        reminderMinutes: Int?
     ): String? {
         val calLong = calendarId.toLongOrNull() ?: return null
         return try {
@@ -1321,7 +1323,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                 put(CalendarContract.Events.CALENDAR_ID, calLong)
                 put(CalendarContract.Events.TITLE, title)
                 put(CalendarContract.Events.DTSTART, startMs)
-                put(CalendarContract.Events.DTEND, maxOf(endMs, startMs + 3600000L))
+                put(CalendarContract.Events.DTEND, maxOf(endMs, startMs))
                 put(CalendarContract.Events.ALL_DAY, if (allDay) 1 else 0)
                 put(
                     CalendarContract.Events.EVENT_TIMEZONE,
@@ -1329,10 +1331,28 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                 )
             }
             val uri = contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
-            uri?.lastPathSegment
+            val eventId = uri?.lastPathSegment
+            if (eventId != null && reminderMinutes != null) {
+                addDeviceCalendarReminder(eventId, reminderMinutes)
+            }
+            eventId
         } catch (e: Exception) {
             Log.e(TAG, "createDeviceCalendarEvent failed: ${e.message}", e)
             null
+        }
+    }
+
+    /** The event already exists here, so a failure must not report it as not created. */
+    private fun addDeviceCalendarReminder(eventId: String, minutes: Int) {
+        try {
+            val values = ContentValues().apply {
+                put(CalendarContract.Reminders.EVENT_ID, eventId.toLong())
+                put(CalendarContract.Reminders.MINUTES, minutes)
+                put(CalendarContract.Reminders.METHOD, CalendarContract.Reminders.METHOD_ALERT)
+            }
+            contentResolver.insert(CalendarContract.Reminders.CONTENT_URI, values)
+        } catch (e: Exception) {
+            Log.e(TAG, "addDeviceCalendarReminder failed: ${e.message}", e)
         }
     }
 
@@ -1348,7 +1368,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
             val values = ContentValues().apply {
                 put(CalendarContract.Events.TITLE, title)
                 put(CalendarContract.Events.DTSTART, startMs)
-                put(CalendarContract.Events.DTEND, maxOf(endMs, startMs + 3600000L))
+                put(CalendarContract.Events.DTEND, maxOf(endMs, startMs))
                 put(CalendarContract.Events.ALL_DAY, if (allDay) 1 else 0)
                 put(
                     CalendarContract.Events.EVENT_TIMEZONE,

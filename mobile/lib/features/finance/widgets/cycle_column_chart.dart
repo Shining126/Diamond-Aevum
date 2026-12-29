@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/state/finance_controller.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/widgets/apple_surface.dart';
 
 /// Interactive **column chart** for the Finance tab:
@@ -96,7 +97,7 @@ class _CycleColumnChartState extends State<CycleColumnChart> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: <Widget>[
                 Text(
-                  '+${activeBucket.income.toStringAsFixed(2)} ${widget.currencySymbol}',
+                  '+${formatAmount(activeBucket.income)} ${widget.currencySymbol}',
                   style: tabularAmountStyle(
                     TextStyle(
                       fontSize: 13,
@@ -111,7 +112,7 @@ class _CycleColumnChartState extends State<CycleColumnChart> {
                   color: scheme.outlineVariant,
                 ),
                 Text(
-                  '−${activeBucket.expense.toStringAsFixed(2)} ${widget.currencySymbol}',
+                  '−${formatAmount(activeBucket.expense)} ${widget.currencySymbol}',
                   style: tabularAmountStyle(
                     TextStyle(
                       fontSize: 13,

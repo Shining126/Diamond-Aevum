@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/pixii_icons.dart';
+import '../../../core/services/gemini_receipt_service.dart';
 import '../../../core/services/native_file_service.dart';
 import '../../../core/state/app_settings_controller.dart';
 import '../../../core/theme/app_theme.dart';
@@ -10,6 +11,7 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../core/widgets/ocr_mark.dart';
 import '../../../l10n/app_localizations.dart';
+import 'key_check_view.dart';
 import 'ocr_intro_sheet.dart';
 
 /// Opens the **Receipt Providers** (on-device OCR and AI) modal bottom sheet (from *Settings → Advanced*);
@@ -267,7 +269,7 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
     await Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) => _GeminiSetupWizardScreen(settings: settings),
+        builder: (_) => GeminiSetupWizardScreen(settings: settings),
       ),
     );
   }
@@ -455,23 +457,28 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
 ///   transmission notice, Google data-use summary, and 18+ consent
 /// - **Step 2 / 2** (or direct screen when editing): API key input, direct Google
 ///   AI Studio portal link, Enable/Disable toggle, and Remove Key action
-class _GeminiSetupWizardScreen extends StatefulWidget {
-  const _GeminiSetupWizardScreen({required this.settings});
+class GeminiSetupWizardScreen extends StatefulWidget {
+  const GeminiSetupWizardScreen({super.key, required this.settings});
 
   final AppSettingsController settings;
 
   @override
-  State<_GeminiSetupWizardScreen> createState() =>
+  State<GeminiSetupWizardScreen> createState() =>
       _GeminiSetupWizardScreenState();
 }
 
-class _GeminiSetupWizardScreenState extends State<_GeminiSetupWizardScreen> {
+class _GeminiSetupWizardScreenState extends State<GeminiSetupWizardScreen> {
   late int _step; // 0 = Terms & Privacy Consent, 1 = API Key & Status
   late final bool _needsConsentStep;
   bool _consentChecked = false;
   late final TextEditingController _keyCtrl;
   bool _obscureKey = true;
   late bool _enabledDraft;
+
+  /// `null` while the key is being typed.
+  KeyCheckStatus? _check;
+  String? _checkDetail;
+  int _checkRun = 0;
 
   @override
   void initState() {
@@ -498,13 +505,49 @@ class _GeminiSetupWizardScreenState extends State<_GeminiSetupWizardScreen> {
   }
 
   Future<void> _saveKey() async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final String clean = _keyCtrl.text.trim();
-    if (clean.isEmpty) return;
+    if (clean.isEmpty || _check == KeyCheckStatus.checking) return;
     FocusScope.of(context).unfocus();
     HapticFeedback.mediumImpact();
-    await widget.settings.setGeminiApiKey(clean);
+    // Turning Gemini off with the same key: nothing to check.
+    if (!_enabledDraft && clean == widget.settings.geminiApiKey) {
+      await _storeKey();
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+
+    final int run = ++_checkRun;
+    setState(() => _check = KeyCheckStatus.checking);
+    // The animation stays readable even when Google answers at once.
+    final (({String? errorCode, String? detail}) result, _) = await (
+      GeminiReceiptService.verifyKey(clean),
+      Future<void>.delayed(const Duration(milliseconds: 900)),
+    ).wait;
+    if (!mounted || run != _checkRun) return;
+    final KeyCheckStatus status =
+        KeyCheckStatus.fromErrorCode(result.errorCode);
+    if (status.accepted) {
+      await _storeKey();
+      if (!mounted) return;
+      HapticFeedback.mediumImpact();
+    } else {
+      HapticFeedback.heavyImpact();
+    }
+    setState(() {
+      _check = status;
+      // Without a connection the detail is a system message, not Google's.
+      _checkDetail = result.errorCode == 'network' ? null : result.detail;
+    });
+  }
+
+  Future<void> _storeKey() async {
+    await widget.settings.setGeminiApiKey(_keyCtrl.text.trim());
     await widget.settings.setGeminiEnabled(_enabledDraft);
+  }
+
+  Future<void> _storeUncheckedKey() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    await _storeKey();
     if (!mounted) return;
     showAppToast(
       context,
@@ -512,6 +555,11 @@ class _GeminiSetupWizardScreenState extends State<_GeminiSetupWizardScreen> {
       icon: PixiiIcons.check,
     );
     Navigator.of(context).pop();
+  }
+
+  void _backToKey() {
+    _checkRun++;
+    setState(() => _check = null);
   }
 
   Future<void> _removeKey() async {
@@ -546,7 +594,11 @@ class _GeminiSetupWizardScreenState extends State<_GeminiSetupWizardScreen> {
                       onPressed: () {
                         HapticFeedback.selectionClick();
                         FocusScope.of(context).unfocus();
-                        if (_step == 1 && _needsConsentStep) {
+                        if (_check != null && !_check!.accepted) {
+                          _backToKey();
+                        } else if (_check == null &&
+                            _step == 1 &&
+                            _needsConsentStep) {
                           setState(() => _step = 0);
                         } else {
                           Navigator.of(context).pop();
@@ -587,7 +639,9 @@ class _GeminiSetupWizardScreenState extends State<_GeminiSetupWizardScreen> {
               Expanded(
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 220),
-                  child: _step == 0
+                  child: _check != null
+                      ? KeyCheckView(status: _check!, detail: _checkDetail)
+                      : _step == 0
                       ? _buildConsentStep(context, l10n, scheme, textTheme)
                       : _buildKeyStep(context, l10n, scheme, textTheme),
                 ),
@@ -596,7 +650,9 @@ class _GeminiSetupWizardScreenState extends State<_GeminiSetupWizardScreen> {
               // Bottom primary action bar
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-                child: _step == 0
+                child: _check != null
+                    ? _buildCheckActions(l10n)
+                    : _step == 0
                     ? FilledButton(
                         onPressed:
                             _consentChecked ? _acceptConsentAndContinue : null,
@@ -632,6 +688,41 @@ class _GeminiSetupWizardScreenState extends State<_GeminiSetupWizardScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildCheckActions(AppLocalizations l10n) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: switch (_check!) {
+        KeyCheckStatus.checking => <Widget>[
+            TextButton(onPressed: _backToKey, child: Text(l10n.commonCancel)),
+          ],
+        KeyCheckStatus.working || KeyCheckStatus.quota => <Widget>[
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.commonDone),
+            ),
+          ],
+        KeyCheckStatus.rejected => <Widget>[
+            FilledButton(
+              onPressed: _backToKey,
+              child: Text(l10n.aiKeyFixAction),
+            ),
+          ],
+        KeyCheckStatus.unreachable => <Widget>[
+            FilledButton(
+              onPressed: _saveKey,
+              child: Text(l10n.aiKeyRetryAction),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: _storeUncheckedKey,
+              child: Text(l10n.aiKeySaveAnywayAction),
+            ),
+          ],
+      },
     );
   }
 

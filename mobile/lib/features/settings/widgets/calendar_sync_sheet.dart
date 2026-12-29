@@ -254,7 +254,7 @@ class _CalendarSyncSheetState extends State<_CalendarSyncSheet> {
                       ),
                     ),
                   ] else ...<Widget>[
-                    // Primary toggles: Sync enabled + Two-way sync
+                    // Shows the phone's events in the app
                     AppleGroupedCard(
                       padding: EdgeInsets.zero,
                       child: Column(
@@ -288,27 +288,7 @@ class _CalendarSyncSheetState extends State<_CalendarSyncSheet> {
                                     widget.settings.selectedCalendarIds,
                               );
                             },
-                            showDivider: syncOn,
                           ),
-                          if (syncOn)
-                            AppleListRow(
-                              icon: PixiiIcons.repeat,
-                              iconColor: scheme.onSurface,
-                              useMonochromeIcon: true,
-                              title: l10n.settingsCalendarTwoWaySync,
-                              subtitle: l10n.calendarSyncTwoWaySub,
-                              trailing: Switch.adaptive(
-                                value: widget.settings.calendarTwoWaySync,
-                                onChanged: (bool v) {
-                                  HapticFeedback.selectionClick();
-                                  widget.settings.setCalendarTwoWaySync(v);
-                                },
-                              ),
-                              onTap: () => widget.settings
-                                  .setCalendarTwoWaySync(
-                                !widget.settings.calendarTwoWaySync,
-                              ),
-                            ),
                         ],
                       ),
                     ),
@@ -443,9 +423,8 @@ class _CalendarSyncSheetState extends State<_CalendarSyncSheet> {
                           ),
                         ),
 
-                      // Default target calendar for newly created events (when two-way sync is active)
-                      if (widget.settings.calendarTwoWaySync &&
-                          writable.isNotEmpty) ...<Widget>[
+                      // Default target calendar for newly created events
+                      if (writable.isNotEmpty) ...<Widget>[
                         const SizedBox(height: 16),
                         EditorialEyebrow(l10n.calendarSyncDefaultWriteHeading),
                         const SizedBox(height: 8),

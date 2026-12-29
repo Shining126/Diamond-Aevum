@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.4.4'**
+  /// **'v0.4.5'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -1234,7 +1234,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.4.4 (build 17) · Autogestione & Finanze'**
+  /// **'Mobile v0.4.5 (build 18) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionDataSync.
@@ -1681,12 +1681,6 @@ abstract class AppLocalizations {
   /// **'Collega'**
   String get settingsCalendarConnect;
 
-  /// No description provided for @settingsCalendarTwoWaySync.
-  ///
-  /// In it, this message translates to:
-  /// **'Sincronizzazione bidirezionale'**
-  String get settingsCalendarTwoWaySync;
-
   /// No description provided for @settingsCalendarSyncPreviewNotice.
   ///
   /// In it, this message translates to:
@@ -1728,12 +1722,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Mostra gli eventi del dispositivo in Calendario e Home'**
   String get calendarSyncToggleSub;
-
-  /// No description provided for @calendarSyncTwoWaySub.
-  ///
-  /// In it, this message translates to:
-  /// **'Salva i nuovi impegni creati qui direttamente sul dispositivo'**
-  String get calendarSyncTwoWaySub;
 
   /// No description provided for @calendarSyncVisibleHeading.
   ///
@@ -3132,6 +3120,210 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Elimina tutto'**
   String get eraseFinalAction;
+
+  /// No description provided for @currencyCommonHeading.
+  ///
+  /// In it, this message translates to:
+  /// **'PIÙ COMUNI'**
+  String get currencyCommonHeading;
+
+  /// No description provided for @currencyAllHeading.
+  ///
+  /// In it, this message translates to:
+  /// **'TUTTE LE VALUTE'**
+  String get currencyAllHeading;
+
+  /// No description provided for @currencySearchHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca valuta o Paese'**
+  String get currencySearchHint;
+
+  /// No description provided for @currencySearchEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna valuta trovata.'**
+  String get currencySearchEmpty;
+
+  /// No description provided for @currencyNoConversionNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli importi già salvati non vengono convertiti.'**
+  String get currencyNoConversionNote;
+
+  /// No description provided for @calendarTypeEvent.
+  ///
+  /// In it, this message translates to:
+  /// **'Evento'**
+  String get calendarTypeEvent;
+
+  /// No description provided for @calendarTypeChecklist.
+  ///
+  /// In it, this message translates to:
+  /// **'Checklist'**
+  String get calendarTypeChecklist;
+
+  /// No description provided for @calendarTypeEventSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvato nel calendario del telefono, con un avviso.'**
+  String get calendarTypeEventSub;
+
+  /// No description provided for @calendarTypeChecklistSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta solo in quest\'app e si può spuntare. Non invia avvisi.'**
+  String get calendarTypeChecklistSub;
+
+  /// No description provided for @calendarReminderRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Avviso'**
+  String get calendarReminderRow;
+
+  /// No description provided for @calendarReminderNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuno'**
+  String get calendarReminderNone;
+
+  /// No description provided for @calendarReminderAtTime.
+  ///
+  /// In it, this message translates to:
+  /// **'All\'ora dell\'evento'**
+  String get calendarReminderAtTime;
+
+  /// No description provided for @calendarReminderMinutesBefore.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} min prima'**
+  String calendarReminderMinutesBefore(int count);
+
+  /// No description provided for @calendarReminderHourBefore.
+  ///
+  /// In it, this message translates to:
+  /// **'1 ora prima'**
+  String get calendarReminderHourBefore;
+
+  /// No description provided for @calendarReminderDayBefore.
+  ///
+  /// In it, this message translates to:
+  /// **'1 giorno prima'**
+  String get calendarReminderDayBefore;
+
+  /// No description provided for @calendarReminderDayBeforeAt9.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno prima, 9:00'**
+  String get calendarReminderDayBeforeAt9;
+
+  /// No description provided for @calendarEventSavedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvato nel calendario {name}'**
+  String calendarEventSavedToast(String name);
+
+  /// No description provided for @calendarErrorPermission.
+  ///
+  /// In it, this message translates to:
+  /// **'Per salvare l\'evento nel telefono serve il permesso per il calendario. Consentilo, oppure scegli Checklist.'**
+  String get calendarErrorPermission;
+
+  /// No description provided for @calendarErrorSave.
+  ///
+  /// In it, this message translates to:
+  /// **'Il calendario del telefono non ha accettato la modifica. Riprova, oppure falla dall\'app del calendario.'**
+  String get calendarErrorSave;
+
+  /// No description provided for @betaDialogTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione beta'**
+  String get betaDialogTitle;
+
+  /// No description provided for @betaDialogBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Diamond-Aevum è ancora in sviluppo: qualcosa può cambiare o non funzionare alla perfezione. Per sicurezza esporta ogni tanto i tuoi dati dalle Impostazioni.'**
+  String get betaDialogBody;
+
+  /// No description provided for @aiKeyCheckingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Provo la chiave…'**
+  String get aiKeyCheckingTitle;
+
+  /// No description provided for @aiKeyCheckingBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Invio a Gemini una piccola richiesta di prova.'**
+  String get aiKeyCheckingBody;
+
+  /// No description provided for @aiKeyWorkingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'La chiave funziona'**
+  String get aiKeyWorkingTitle;
+
+  /// No description provided for @aiKeyWorkingBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Gemini ha risposto. Ora puoi scansionare gli scontrini.'**
+  String get aiKeyWorkingBody;
+
+  /// No description provided for @aiKeyQuotaTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave valida, limite raggiunto'**
+  String get aiKeyQuotaTitle;
+
+  /// No description provided for @aiKeyQuotaBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Google riconosce la chiave, ma le richieste disponibili sono finite per ora. È stata salvata: riprova più tardi.'**
+  String get aiKeyQuotaBody;
+
+  /// No description provided for @aiKeyRejectedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'La chiave non funziona'**
+  String get aiKeyRejectedTitle;
+
+  /// No description provided for @aiKeyRejectedBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Google l\'ha rifiutata, quindi non è stata salvata. Controlla di averla copiata per intero.'**
+  String get aiKeyRejectedBody;
+
+  /// No description provided for @aiKeyUnreachableTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a verificarla'**
+  String get aiKeyUnreachableTitle;
+
+  /// No description provided for @aiKeyUnreachableBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Gemini non ha risposto. Controlla la connessione e riprova.'**
+  String get aiKeyUnreachableBody;
+
+  /// No description provided for @aiKeyFixAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Correggi la chiave'**
+  String get aiKeyFixAction;
+
+  /// No description provided for @aiKeyRetryAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova'**
+  String get aiKeyRetryAction;
+
+  /// No description provided for @aiKeySaveAnywayAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva senza verificare'**
+  String get aiKeySaveAnywayAction;
 }
 
 class _AppLocalizationsDelegate

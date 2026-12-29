@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.4",
+  "appVersionTag": "v0.4.5",
   "navFinance": "Finance",
   "navBudget": "Chart",
   "navHome": "Home",
@@ -247,7 +247,7 @@
   "settingsDebugResetCategoriesDone": "Default categories restored",
   "settingsRestartWizard": "Replay initial wizard",
   "settingsRestartWizardSub": "Reconfigure profile, payday and preferences",
-  "settingsVersionInfo": "Mobile v0.4.4 (build 17) · Self-Management & Finance",
+  "settingsVersionInfo": "Mobile v0.4.5 (build 18) · Self-Management & Finance",
 
   "settingsSectionDataSync": "Data sync",
   "settingsSearchHint": "Search settings...",
@@ -361,7 +361,6 @@
   "settingsCalendarSyncSubtitle": "Connect calendars already configured on your device (iCloud, Google Calendar, Outlook, CalDAV) with real two-way sync and zero extra sign-ins.",
   "settingsCalendarSyncComingSoon": "Coming soon",
   "settingsCalendarConnect": "Connect",
-  "settingsCalendarTwoWaySync": "Two-way sync",
   "settingsCalendarSyncPreviewNotice": "Account sync will be available in an upcoming update.",
   "calendarSyncNativeExplain": "With a single system permission, Diamond-Aevum reads and updates calendars already set up on your phone (iCloud, Google, Outlook, CalDAV), even offline.",
   "calendarSyncGrantButton": "Connect device calendars",
@@ -374,7 +373,6 @@
   },
   "calendarSyncToggleTitle": "Sync device calendars",
   "calendarSyncToggleSub": "Display device events in Calendar and Home",
-  "calendarSyncTwoWaySub": "Save new events created here directly to your device calendar",
   "calendarSyncVisibleHeading": "VISIBLE CALENDARS",
   "calendarSyncRefreshAction": "Refresh",
   "calendarSyncNoCalendarsFound": "No calendars found on this device. Add a Google, iCloud, or Outlook account in system settings first.",
@@ -652,5 +650,49 @@
   "eraseVerifyTitle": "Enter passcode to delete data",
   "eraseFinalTitle": "This cannot be undone",
   "eraseFinalBody": "Your data cannot be recovered. Do you want to delete it permanently?",
-  "eraseFinalAction": "Delete everything"
+  "eraseFinalAction": "Delete everything",
+  "currencyCommonHeading": "MOST COMMON",
+  "currencyAllHeading": "ALL CURRENCIES",
+  "currencySearchHint": "Search currency or country",
+  "currencySearchEmpty": "No currency found.",
+  "currencyNoConversionNote": "Amounts already saved are not converted.",
+  "calendarTypeEvent": "Event",
+  "calendarTypeChecklist": "Checklist",
+  "calendarTypeEventSub": "Saved in your phone's calendar, with an alert.",
+  "calendarTypeChecklistSub": "Stays in this app only and can be ticked off. It sends no alerts.",
+  "calendarReminderRow": "Alert",
+  "calendarReminderNone": "None",
+  "calendarReminderAtTime": "At time of event",
+  "calendarReminderMinutesBefore": "{count} min before",
+  "@calendarReminderMinutesBefore": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "calendarReminderHourBefore": "1 hour before",
+  "calendarReminderDayBefore": "1 day before",
+  "calendarReminderDayBeforeAt9": "Day before, 9:00",
+  "calendarEventSavedToast": "Saved to the {name} calendar",
+  "@calendarEventSavedToast": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "calendarErrorPermission": "Saving the event on your phone needs calendar access. Allow it, or choose Checklist.",
+  "calendarErrorSave": "Your phone's calendar did not accept the change. Try again, or make it in the calendar app.",
+  "betaDialogTitle": "Beta version",
+  "betaDialogBody": "Diamond-Aevum is still in development: some things may change or not work perfectly. To be safe, export your data from Settings now and then.",
+  "aiKeyCheckingTitle": "Testing your key…",
+  "aiKeyCheckingBody": "Sending Gemini a tiny test request.",
+  "aiKeyWorkingTitle": "Your key works",
+  "aiKeyWorkingBody": "Gemini replied. You can now scan receipts.",
+  "aiKeyQuotaTitle": "Valid key, limit reached",
+  "aiKeyQuotaBody": "Google recognises the key, but its available requests have run out for now. It has been saved: try again later.",
+  "aiKeyRejectedTitle": "This key doesn't work",
+  "aiKeyRejectedBody": "Google refused it, so it was not saved. Check that you copied all of it.",
+  "aiKeyUnreachableTitle": "Couldn't check the key",
+  "aiKeyUnreachableBody": "Gemini did not reply. Check your connection and try again.",
+  "aiKeyFixAction": "Fix the key",
+  "aiKeyRetryAction": "Try again",
+  "aiKeySaveAnywayAction": "Save without checking"
 }

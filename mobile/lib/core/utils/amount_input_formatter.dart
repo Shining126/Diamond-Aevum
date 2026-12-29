@@ -1,5 +1,12 @@
 import 'package:flutter/services.dart';
 
+/// Decimals of the currency in use, kept up to date by `AppSettingsController`:
+/// 2 for the euro, 0 for the yen, 3 for the Kuwaiti dinar.
+int currencyDecimals = 2;
+
+/// An amount as shown on screen, without currency (`14.50`, or `1500` in yen).
+String formatAmount(double value) => value.toStringAsFixed(currencyDecimals);
+
 /// Formats a positive integer digit string by inserting `.` as the thousands
 /// separator (e.g. `1000` -> `1.000`, `1250000` -> `1.250.000`).
 String formatThousandsDigits(String rawDigits) {
@@ -19,11 +26,13 @@ String formatThousandsDigits(String rawDigits) {
 /// thousands and `,` for decimals (`1000.0` -> `"1.000"`, `1250.5` -> `"1.250,50"`).
 String formatEuroAmountInput(double value, {bool allowDecimals = true}) {
   if (value <= 0) return '';
-  final bool isWhole = value.truncateToDouble() == value || !allowDecimals;
+  final bool isWhole = value.truncateToDouble() == value ||
+      !allowDecimals ||
+      currencyDecimals == 0;
   if (isWhole) {
     return formatThousandsDigits(value.round().toString());
   }
-  final String fixed = value.toStringAsFixed(2);
+  final String fixed = formatAmount(value);
   final List<String> parts = fixed.split('.');
   return '${formatThousandsDigits(parts[0])},${parts[1]}';
 }
@@ -40,16 +49,17 @@ double? parseEuroAmount(String raw) {
 /// Live input formatter for European monetary amounts:
 /// - Automatically inserts `.` thousands separators as soon as values exceed `999`
 ///   (`1000` -> `1.000`, `12500` -> `12.500`).
-/// - Uses `,` as the decimal separator (up to 2 decimal places).
+/// - Uses `,` as the decimal separator (as many decimals as the currency has).
 /// - Automatically converts a newly typed `.` on decimal keypads lacking a comma
 ///   key (such as the iOS numeric keypad) into a `,` decimal separator.
 class EuroAmountInputFormatter extends TextInputFormatter {
   const EuroAmountInputFormatter({
-    this.allowDecimals = true,
-    this.maxIntegerDigits = 9,
+    this._allowDecimals = true,
+    this.maxIntegerDigits = 12,
   });
 
-  final bool allowDecimals;
+  final bool _allowDecimals;
+  bool get allowDecimals => _allowDecimals && currencyDecimals > 0;
   final int maxIntegerDigits;
 
   int _countChar(String text, String ch) {
@@ -115,8 +125,8 @@ class EuroAmountInputFormatter extends TextInputFormatter {
     if (intDigits.length > maxIntegerDigits) {
       intDigits = intDigits.substring(0, maxIntegerDigits);
     }
-    if (decDigits.length > 2) {
-      decDigits = decDigits.substring(0, 2);
+    if (decDigits.length > currencyDecimals) {
+      decDigits = decDigits.substring(0, currencyDecimals);
     }
 
     // Strip redundant leading zeros ("00" -> "0", "05" -> "5").

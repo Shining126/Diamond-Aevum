@@ -2,6 +2,7 @@ import 'package:diamond_aevum/app/diamond_aevum_app.dart';
 import 'package:diamond_aevum/core/state/app_settings_controller.dart';
 import 'package:diamond_aevum/core/state/finance_controller.dart';
 import 'package:diamond_aevum/core/widgets/diamond_aevum_logo_3d.dart';
+import 'package:diamond_aevum/core/models/currencies.dart';
 import 'package:diamond_aevum/core/widgets/income_amount_slider.dart';
 import 'package:diamond_aevum/features/onboarding/widgets/first_launch_intro.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -155,7 +156,7 @@ void main() {
             builder: (BuildContext context, StateSetter setState) =>
                 IncomeAmountSlider(
               value: value,
-              currencySymbol: '€',
+                  currency: resolveCurrency(code: 'EUR'),
               onChanged: (double v) => setState(() => value = v),
             ),
           ),

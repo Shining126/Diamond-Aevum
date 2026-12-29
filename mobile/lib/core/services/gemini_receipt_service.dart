@@ -182,75 +182,16 @@ class GeminiReceiptService {
       };
       final List<int> payloadBytes = utf8.encode(jsonEncode(requestBody));
 
-      // 2. Multi-model execution strategy with dynamic fallback discovery.
-      final List<String> candidates = List<String>.from(_initialModels);
-      bool discoveryDone = false;
-      String lastErrorCode = 'unknown';
-      String? lastDetail;
-
-      for (int mIdx = 0; mIdx < candidates.length; mIdx++) {
-        final String model = candidates[mIdx];
-        final _ModelCallOutcome outcome = await _callGenerateContent(
-          model: model,
-          apiKey: cleanKey,
-          payloadBytes: payloadBytes,
-          allowNetworkRetry: mIdx == 0,
-        );
-
-        AppLogger.instance.info(
-          'GEMINI',
-          'Model=$model http=${outcome.statusCode} elapsed=${sw.elapsedMilliseconds}ms',
-        );
-
-        if (outcome.statusCode >= 200 && outcome.statusCode < 300) {
-          final ReceiptScanResult parsed = parseGeminiApiResponse(
-            outcome.body ?? '',
-            modelUsed: model,
-            latencyMs: sw.elapsedMilliseconds,
-          );
-          if (parsed.isSuccess) {
-            return parsed;
-          }
-          return parsed;
-        }
-
-        final int code = outcome.statusCode;
-        lastDetail = outcome.errorDetail;
-
-        if (code == 400 || code == 401 || code == 403) {
-          return ReceiptScanResult.failure('invalid_key', outcome.errorDetail);
-        }
-        if (code == 429 && mIdx == 0) {
-          return ReceiptScanResult.failure('quota', outcome.errorDetail);
-        }
-
-        // On 5xx, 404, fallback 429, or network timeout: try next candidate or run discovery.
-        if (code == 500 || code == 502 || code == 503 || code == 504) {
-          lastErrorCode = 'server_overload';
-          await Future<void>.delayed(const Duration(milliseconds: 400));
-        } else if (code == 429) {
-          lastErrorCode = 'quota';
-        } else if (code == -1) {
-          lastErrorCode = 'network';
-        } else {
-          lastErrorCode = 'unknown';
-        }
-
-        if (mIdx == candidates.length - 1 && !discoveryDone) {
-          discoveryDone = true;
-          final List<String> discovered =
-              await _discoverFlashModels(cleanKey, exclude: candidates);
-          if (discovered.isNotEmpty) {
-            AppLogger.instance.info(
-              'GEMINI',
-              'Dynamic model discovery added: ${discovered.join(', ')}',
-            );
-            candidates.addAll(discovered);
-          }
-        }
+      final ({_ModelCallOutcome? ok, String model, String? code, String? detail})
+          call = await _callWithFallback(cleanKey, payloadBytes);
+      if (call.ok == null) {
+        return ReceiptScanResult.failure(call.code, call.detail);
       }
-
-      return ReceiptScanResult.failure(lastErrorCode, lastDetail);
+      return parseGeminiApiResponse(
+        call.ok!.body ?? '',
+        modelUsed: call.model,
+        latencyMs: sw.elapsedMilliseconds,
+      );
     } finally {
       if (deleteSourceAfter) {
         try {
@@ -259,6 +200,105 @@ class GeminiReceiptService {
         } catch (_) {}
       }
     }
+  }
+
+  /// Replaces the network request of [verifyKey] in tests.
+  @visibleForTesting
+  static Future<({String? errorCode, String? detail})> Function(String key)?
+      verifyKeyOverride;
+
+  /// Sends a one-word request with the same models used for receipts, so a
+  /// positive answer means that scans will work too. `errorCode` is `null` when
+  /// the key works, otherwise one of [ReceiptScanResult.errorCode].
+  static Future<({String? errorCode, String? detail})> verifyKey(
+    String apiKey,
+  ) async {
+    if (verifyKeyOverride != null) return verifyKeyOverride!(apiKey);
+    final List<int> payload = utf8.encode(
+      jsonEncode(<String, Object>{
+        'contents': <Object>[
+          <String, Object>{
+            'parts': <Object>[
+              <String, Object>{'text': 'Reply with OK'},
+            ],
+          },
+        ],
+        'generationConfig': <String, Object>{'maxOutputTokens': 16},
+      }),
+    );
+    try {
+      final ({_ModelCallOutcome? ok, String model, String? code, String? detail})
+          call = await _callWithFallback(apiKey.trim(), payload)
+              .timeout(const Duration(seconds: 25));
+      return (errorCode: call.code, detail: call.detail);
+    } on TimeoutException {
+      return (errorCode: 'network', detail: null);
+    }
+  }
+
+  /// Tries the known models in turn, then the ones Google lists for this key.
+  static Future<
+          ({_ModelCallOutcome? ok, String model, String? code, String? detail})>
+      _callWithFallback(String apiKey, List<int> payloadBytes) async {
+    final Stopwatch sw = Stopwatch()..start();
+    final List<String> candidates = List<String>.from(_initialModels);
+    bool discoveryDone = false;
+    String lastErrorCode = 'unknown';
+    String? lastDetail;
+
+    for (int i = 0; i < candidates.length; i++) {
+      final String model = candidates[i];
+      final _ModelCallOutcome outcome = await _callGenerateContent(
+        model: model,
+        apiKey: apiKey,
+        payloadBytes: payloadBytes,
+        allowNetworkRetry: i == 0,
+      );
+      final int code = outcome.statusCode;
+      AppLogger.instance.info(
+        'GEMINI',
+        'Model=$model http=$code elapsed=${sw.elapsedMilliseconds}ms',
+      );
+
+      if (code >= 200 && code < 300) {
+        return (ok: outcome, model: model, code: null, detail: null);
+      }
+      lastDetail = outcome.errorDetail;
+      if (code == 400 || code == 401 || code == 403) {
+        lastErrorCode = 'invalid_key';
+        break;
+      }
+      if (code == 429 && i == 0) {
+        lastErrorCode = 'quota';
+        break;
+      }
+
+      // On 5xx, 404, fallback 429, or network timeout: next candidate or discovery.
+      if (code == 500 || code == 502 || code == 503 || code == 504) {
+        lastErrorCode = 'server_overload';
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      } else if (code == 429) {
+        lastErrorCode = 'quota';
+      } else if (code == -1) {
+        lastErrorCode = 'network';
+      } else {
+        lastErrorCode = 'unknown';
+      }
+
+      if (i == candidates.length - 1 && !discoveryDone) {
+        discoveryDone = true;
+        final List<String> discovered =
+            await _discoverFlashModels(apiKey, exclude: candidates);
+        if (discovered.isNotEmpty) {
+          AppLogger.instance.info(
+            'GEMINI',
+            'Dynamic model discovery added: ${discovered.join(', ')}',
+          );
+          candidates.addAll(discovered);
+        }
+      }
+    }
+    return (ok: null, model: '', code: lastErrorCode, detail: lastDetail);
   }
 
   static Future<_ModelCallOutcome> _callGenerateContent({
@@ -474,7 +514,7 @@ class GeminiReceiptService {
       val = double.tryParse(cleaned);
     }
     if (val == null || val.isNaN || val.isInfinite || val <= 0) return null;
-    return double.parse(val.toStringAsFixed(2));
+    return double.parse(val.toStringAsFixed(3));
   }
 
   static DateTime? _normalizeDate(Object? raw) {

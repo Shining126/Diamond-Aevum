@@ -10,6 +10,7 @@ import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
 import 'widgets/cycle_column_chart.dart';
@@ -193,7 +194,7 @@ class _FinanceTabState extends State<FinanceTab> {
               const SizedBox(height: 6),
               Text(
                 formatPrivateAmount(
-                  '${net >= 0 ? '+' : '−'}${net.abs().toStringAsFixed(2)} $currency',
+                  '${net >= 0 ? '+' : '−'}${formatAmount(net.abs())} $currency',
                   hidden: widget.settings.amountsHidden,
                   currency: currency,
                 ),
@@ -216,7 +217,7 @@ class _FinanceTabState extends State<FinanceTab> {
                       icon: PixiiIcons.arrowDownLeft,
                       label: l10n.commonIncome,
                       amount: formatPrivateAmount(
-                        '+${totalIncome.toStringAsFixed(2)} $currency',
+                        '+${formatAmount(totalIncome)} $currency',
                         hidden: widget.settings.amountsHidden,
                         currency: currency,
                       ),
@@ -229,7 +230,7 @@ class _FinanceTabState extends State<FinanceTab> {
                       icon: PixiiIcons.arrowUpRight,
                       label: l10n.commonExpense,
                       amount: formatPrivateAmount(
-                        '−${totalExpense.toStringAsFixed(2)} $currency',
+                        '−${formatAmount(totalExpense)} $currency',
                         hidden: widget.settings.amountsHidden,
                         currency: currency,
                       ),
@@ -432,7 +433,7 @@ class _FinanceTabState extends State<FinanceTab> {
                       const SizedBox(width: 8),
                       Text(
                         formatPrivateAmount(
-                          '${isIncome ? '+' : '−'}${tx.amount.toStringAsFixed(2)} $currency',
+                          '${isIncome ? '+' : '−'}${formatAmount(tx.amount)} $currency',
                           hidden: widget.settings.amountsHidden,
                           currency: currency,
                         ),

@@ -1,39 +1,39 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.4.4",
-  "buildNumber": 17,
+  "version": "0.4.5",
+  "buildNumber": 18,
   "components": {
     "mobile": {
-      "version": "0.4.4",
+      "version": "0.4.5",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.4/Diamond-Aevum-v0.4.4-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.5/Diamond-Aevum-v0.4.5-android.apk",
       "changelog": {
         "it": [
-          "Nuovo movimento in una sola schermata: importo, categoria, nota e data insieme, e passi da uscita a entrata con un tocco",
-          "Entrate e uscite hanno 12 categorie ciascuna: nuove Spesa, Casa, Rimborsi, Vendite, Investimenti, Bonus e Affitti",
-          "Quando scegli la categoria, trovi prima quelle che hai appena creato e poi le più usate",
-          "Un movimento non può più avere una data futura",
-          "Finanza: i movimenti sono divisi per giorno, con entrate e uscite sempre insieme",
-          "Finanza: i periodi con molti movimenti ne mostrano 50 alla volta, con il pulsante Mostra altro",
-          "Home: le ultime 3 categorie usate, con il totale del periodo"
+          "Calendario: scegli se creare un evento vero nel calendario del telefono, con avviso, o una voce di checklist che resta nell'app",
+          "Gemini: quando inserisci la chiave, l'app la prova subito e ti dice se funziona",
+          "Più di 150 valute, con bandiera e ricerca per nome, codice o Paese",
+          "Stipendio stimato: il cursore si adatta alla valuta scelta, e con + puoi superarne il limite",
+          "Badge BETA nella Home: l'app è ancora in sviluppo",
+          "Modificare un evento del telefono non ne cambia più la durata",
+          "iPhone: gli eventi di tutto il giorno compaiono nel giorno giusto"
         ],
         "en": [
-          "New transaction on a single screen: amount, category, note and date together, switching between expense and income with a tap",
-          "Income and expenses have 12 categories each: new Groceries, Home, Refunds, Sales, Investments, Bonus and Rent",
-          "When choosing a category, the ones you just created come first, then the most used",
-          "A transaction can no longer have a future date",
-          "Finance: transactions are split by day, with income and expenses always together",
-          "Finance: periods with many transactions show 50 at a time, with a Show more button",
-          "Home: the last 3 categories used, with their total for the period"
+          "Calendar: choose between a real event in your phone's calendar, with an alert, and a checklist item that stays in the app",
+          "Gemini: when you enter your key, the app tests it right away and tells you if it works",
+          "More than 150 currencies, with flags and search by name, code or country",
+          "Estimated income: the slider adapts to the chosen currency, and + goes past its limit",
+          "BETA badge on Home: the app is still in development",
+          "Editing a phone event no longer changes its length",
+          "iPhone: all-day events appear on the right day"
         ],
         "es": [
-          "Nuevo movimiento en una sola pantalla: importe, categoría, nota y fecha juntos, y cambias de gasto a ingreso con un toque",
-          "Ingresos y gastos tienen 12 categorías cada uno: nuevas Supermercado, Casa, Reembolsos, Ventas, Inversiones, Bonus y Alquileres",
-          "Al elegir la categoría, primero aparecen las que acabas de crear y luego las más usadas",
-          "Un movimiento ya no puede tener una fecha futura",
-          "Finanzas: los movimientos se separan por día, con ingresos y gastos siempre juntos",
-          "Finanzas: los periodos con muchos movimientos muestran 50 a la vez, con el botón Mostrar más",
-          "Inicio: las últimas 3 categorías usadas, con su total del periodo"
+          "Calendario: elige entre un evento real en el calendario del teléfono, con aviso, y un elemento de checklist que se queda en la app",
+          "Gemini: al introducir la clave, la app la prueba enseguida y te dice si funciona",
+          "Más de 150 divisas, con bandera y búsqueda por nombre, código o país",
+          "Ingreso estimado: el control se adapta a la divisa elegida, y con + puedes superar su límite",
+          "Distintivo BETA en Inicio: la app sigue en desarrollo",
+          "Editar un evento del teléfono ya no cambia su duración",
+          "iPhone: los eventos de todo el día aparecen en el día correcto"
         ]
       }
     },

@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_distribution.dart';
+import '../models/currencies.dart';
 import '../services/native_security_service.dart';
+import '../utils/amount_input_formatter.dart';
 
 /// Persistent user preferences and security state controller for Diamond-Aevum:
 /// manages profile metadata, payday cycle setup, estimated income, spending
@@ -24,6 +26,7 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyTopSpending = 'top_spending_categories';
   static const String _keyThemeMode = 'theme_mode';
   static const String _keyCurrency = 'currency_symbol';
+  static const String _keyCurrencyCode = 'currency_code_v1';
   static const String _keyLocaleCode = 'app_locale_code';
   static const String _keyDebugMode = 'debug_mode_enabled';
   static const String _keyNotifPromptSeen = 'notification_prompt_seen_v1';
@@ -60,7 +63,9 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyPreferredReceiptEngine =
       'receipt_preferred_engine_v1';
   static const String _keyCalendarSyncEnabled = 'calendar_sync_enabled_v1';
+  // Replaced by the choice in the event editor; still read as its default.
   static const String _keyCalendarTwoWaySync = 'calendar_two_way_sync_v1';
+  static const String _keyNewEntryOnDevice = 'calendar_new_entry_on_device_v1';
   static const String _keyCalendarSelectedIds = 'calendar_selected_ids_v1';
   static const String _keyCalendarWriteId = 'calendar_write_id_v1';
 
@@ -81,7 +86,7 @@ class AppSettingsController extends ChangeNotifier {
   List<String> _topSpendingCategoryIds = <String>[];
 
   ThemeMode _themeMode = ThemeMode.system;
-  String _currencySymbol = '€';
+  AppCurrency _currency = kCurrencies.first;
   String? _localeCode; // null = system language
   bool _debugMode = false;
   bool _notificationPromptSeen = false;
@@ -115,7 +120,7 @@ class AppSettingsController extends ChangeNotifier {
   bool _ocrEnhanceImage = true;
   String _preferredReceiptEngine = 'ocr'; // 'ocr' | 'ai'
   bool _calendarSyncEnabled = false;
-  bool _calendarTwoWaySync = true;
+  bool _newEntryOnDevice = true;
   List<String> _selectedCalendarIds = <String>[];
   String? _defaultWriteCalendarId;
 
@@ -142,7 +147,8 @@ class AppSettingsController extends ChangeNotifier {
       List<String>.unmodifiable(_topSpendingCategoryIds);
 
   ThemeMode get themeMode => _themeMode;
-  String get currencySymbol => _currencySymbol;
+  AppCurrency get currency => _currency;
+  String get currencySymbol => _currency.symbol;
   String? get localeCode => _localeCode;
   Locale? get locale => _localeCode == null ? null : Locale(_localeCode!);
   bool get debugMode => _debugMode;
@@ -212,7 +218,10 @@ class AppSettingsController extends ChangeNotifier {
   }
 
   bool get calendarSyncEnabled => _calendarSyncEnabled;
-  bool get calendarTwoWaySync => _calendarTwoWaySync;
+
+  /// Last choice made in the event editor: a real event in the phone's
+  /// calendar, or a checklist item that stays in the app.
+  bool get newEntryOnDevice => _newEntryOnDevice;
   List<String> get selectedCalendarIds =>
       List<String>.unmodifiable(_selectedCalendarIds);
   String? get defaultWriteCalendarId => _defaultWriteCalendarId;
@@ -273,7 +282,10 @@ class AppSettingsController extends ChangeNotifier {
     _topSpendingCategoryIds =
         _prefs?.getStringList(_keyTopSpending) ?? <String>[];
 
-    _currencySymbol = _prefs?.getString(_keyCurrency) ?? '€';
+    _setCurrency(resolveCurrency(
+      code: _prefs?.getString(_keyCurrencyCode),
+      symbol: _prefs?.getString(_keyCurrency),
+    ));
     _localeCode = _prefs?.getString(_keyLocaleCode);
     _debugMode = _prefs?.getBool(_keyDebugMode) ?? false;
     _notificationPromptSeen = _prefs?.getBool(_keyNotifPromptSeen) ?? false;
@@ -338,7 +350,9 @@ class AppSettingsController extends ChangeNotifier {
     _preferredReceiptEngine =
         _prefs?.getString(_keyPreferredReceiptEngine) ?? 'ocr';
     _calendarSyncEnabled = _prefs?.getBool(_keyCalendarSyncEnabled) ?? false;
-    _calendarTwoWaySync = _prefs?.getBool(_keyCalendarTwoWaySync) ?? true;
+    _newEntryOnDevice = _prefs?.getBool(_keyNewEntryOnDevice) ??
+        _prefs?.getBool(_keyCalendarTwoWaySync) ??
+        true;
     _selectedCalendarIds =
         _prefs?.getStringList(_keyCalendarSelectedIds) ?? <String>[];
     _defaultWriteCalendarId = _prefs?.getString(_keyCalendarWriteId);
@@ -401,27 +415,33 @@ class AppSettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _setCurrency(AppCurrency currency) {
+    _currency = currency;
+    currencyDecimals = currency.decimals;
+  }
+
   Future<void> updateIncomeSetup({
     String? mainIncomeSource,
     double? estimatedMonthlyIncome,
     int? paydayDay,
-    String? currencySymbol,
+    String? currencyCode,
   }) async {
     if (mainIncomeSource != null) {
       _mainIncomeSource = mainIncomeSource;
       await _prefs?.setString(_keyMainIncomeSource, _mainIncomeSource);
     }
     if (estimatedMonthlyIncome != null) {
-      _estimatedMonthlyIncome = estimatedMonthlyIncome.clamp(0, 1000000);
+      _estimatedMonthlyIncome = estimatedMonthlyIncome.clamp(0, 999999999999);
       await _prefs?.setDouble(_keyEstimatedIncome, _estimatedMonthlyIncome);
     }
     if (paydayDay != null) {
       _paydayDay = paydayDay.clamp(1, 31);
       await _prefs?.setInt(_keyPaydayDay, _paydayDay);
     }
-    if (currencySymbol != null) {
-      _currencySymbol = currencySymbol;
-      await _prefs?.setString(_keyCurrency, _currencySymbol);
+    if (currencyCode != null) {
+      _setCurrency(resolveCurrency(code: currencyCode));
+      await _prefs?.setString(_keyCurrencyCode, _currency.code);
+      await _prefs?.setString(_keyCurrency, _currency.symbol);
     }
     notifyListeners();
   }
@@ -560,11 +580,11 @@ class AppSettingsController extends ChangeNotifier {
     await _prefs?.setBool(_keyCalendarSyncEnabled, enabled);
   }
 
-  Future<void> setCalendarTwoWaySync(bool enabled) async {
-    if (_calendarTwoWaySync == enabled) return;
-    _calendarTwoWaySync = enabled;
+  Future<void> setNewEntryOnDevice(bool enabled) async {
+    if (_newEntryOnDevice == enabled) return;
+    _newEntryOnDevice = enabled;
     notifyListeners();
-    await _prefs?.setBool(_keyCalendarTwoWaySync, enabled);
+    await _prefs?.setBool(_keyNewEntryOnDevice, enabled);
   }
 
   Future<void> setSelectedCalendarIds(List<String> ids) async {

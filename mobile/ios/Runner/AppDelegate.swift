@@ -1033,6 +1033,41 @@ private final class NativeIosCalendarBridge {
     return (0xFF << 24) | (ri << 16) | (gi << 8) | bi
   }
 
+  private static func midnight(of date: Date, from source: Calendar, to target: Calendar) -> Date {
+    target.date(from: source.dateComponents([.year, .month, .day], from: date)) ?? date
+  }
+
+  private static func gregorian(_ timeZone: TimeZone) -> Calendar {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone
+    return calendar
+  }
+
+  /// All-day events travel as UTC midnights with an exclusive end, as Android
+  /// stores them, while EventKit wants local dates with an inclusive end.
+  private static func eventDates(startMs: Double, endMs: Double, allDay: Bool) -> (Date, Date) {
+    let start = Date(timeIntervalSince1970: startMs / 1000.0)
+    let end = Date(timeIntervalSince1970: max(endMs, startMs) / 1000.0)
+    guard allDay else { return (start, end) }
+    let utc = gregorian(TimeZone(secondsFromGMT: 0)!)
+    let local = gregorian(.current)
+    let first = midnight(of: start, from: utc, to: local)
+    let last = midnight(of: end.addingTimeInterval(-1), from: utc, to: local)
+    return (first, max(first, last))
+  }
+
+  /// The reverse of `eventDates`.
+  private static func eventBounds(_ ev: EKEvent) -> (Double, Double) {
+    guard ev.isAllDay else {
+      return (ev.startDate.timeIntervalSince1970, ev.endDate.timeIntervalSince1970)
+    }
+    let utc = gregorian(TimeZone(secondsFromGMT: 0)!)
+    let local = gregorian(.current)
+    let first = midnight(of: ev.startDate, from: local, to: utc)
+    let last = midnight(of: ev.endDate, from: local, to: utc)
+    return (first.timeIntervalSince1970, last.timeIntervalSince1970 + 86400.0)
+  }
+
   func handle(call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "getPermissionStatus":
@@ -1104,14 +1139,15 @@ private final class NativeIosCalendarBridge {
         let title = (ev.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty, let evId = ev.eventIdentifier else { return nil }
         let cal = ev.calendar
+        let (startSeconds, endSeconds) = Self.eventBounds(ev)
         return [
           "eventId": evId,
           "calendarId": cal?.calendarIdentifier ?? "",
           "calendarName": cal?.title ?? "",
           "calendarColor": Self.cgColorToArgb(cal?.cgColor),
           "title": title,
-          "startMs": Int64(ev.startDate.timeIntervalSince1970 * 1000.0),
-          "endMs": Int64(ev.endDate.timeIntervalSince1970 * 1000.0),
+          "startMs": Int64(startSeconds * 1000.0),
+          "endMs": Int64(endSeconds * 1000.0),
           "allDay": ev.isAllDay,
           "isWritable": cal?.allowsContentModifications ?? false,
         ]
@@ -1136,9 +1172,13 @@ private final class NativeIosCalendarBridge {
       let ev = EKEvent(eventStore: store)
       ev.calendar = cal
       ev.title = title
-      ev.startDate = Date(timeIntervalSince1970: startMs / 1000.0)
-      ev.endDate = Date(timeIntervalSince1970: max(endMs, startMs + 3600000.0) / 1000.0)
+      let (startDate, endDate) = Self.eventDates(startMs: startMs, endMs: endMs, allDay: allDay)
       ev.isAllDay = allDay
+      ev.startDate = startDate
+      ev.endDate = endDate
+      if let minutes = (args["reminderMinutes"] as? NSNumber)?.doubleValue {
+        ev.addAlarm(EKAlarm(relativeOffset: -minutes * 60.0))
+      }
       do {
         try store.save(ev, span: .thisEvent, commit: true)
         result(ev.eventIdentifier)
@@ -1160,9 +1200,10 @@ private final class NativeIosCalendarBridge {
       let endMs = (args["endMs"] as? NSNumber)?.doubleValue ?? (startMs + 3600000.0)
       let allDay = args["allDay"] as? Bool ?? false
       ev.title = title
-      ev.startDate = Date(timeIntervalSince1970: startMs / 1000.0)
-      ev.endDate = Date(timeIntervalSince1970: max(endMs, startMs + 3600000.0) / 1000.0)
+      let (startDate, endDate) = Self.eventDates(startMs: startMs, endMs: endMs, allDay: allDay)
       ev.isAllDay = allDay
+      ev.startDate = startDate
+      ev.endDate = endDate
       do {
         try store.save(ev, span: .thisEvent, commit: true)
         result(true)

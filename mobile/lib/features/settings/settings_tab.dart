@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_distribution.dart';
 import '../../core/icons/pixii_icons.dart';
+import '../../core/models/currencies.dart';
 import '../../core/services/app_logger.dart';
 import '../../core/services/data_transfer_service.dart';
 import '../../core/services/local_data_eraser.dart';
@@ -22,6 +23,7 @@ import '../../core/widgets/adaptive_date_picker.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/biometric_icon.dart';
+import '../../core/widgets/currency_picker.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
 import '../../core/widgets/income_amount_slider.dart';
 import '../../core/widgets/user_avatar.dart';
@@ -524,7 +526,7 @@ class _SettingsTabState extends State<SettingsTab>
 
   Future<void> _openEstimatedIncomeDialog(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    double incomeDraft = settings.estimatedMonthlyIncome.clamp(0, 10000);
+    double incomeDraft = settings.estimatedMonthlyIncome;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -554,7 +556,7 @@ class _SettingsTabState extends State<SettingsTab>
                     const SizedBox(height: 18),
                     IncomeAmountSlider(
                       value: incomeDraft,
-                      currencySymbol: settings.currencySymbol,
+                      currency: settings.currency,
                       onChanged: (double v) =>
                           setLocal(() => incomeDraft = v),
                     ),
@@ -1409,55 +1411,13 @@ class _SettingsTabState extends State<SettingsTab>
   }
 
   Future<void> _openCurrencySheet(BuildContext context) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    const List<({String symbol, String code})> currencies =
-        <({String symbol, String code})>[
-      (symbol: '€', code: 'EUR'),
-      (symbol: r'$', code: 'USD'),
-      (symbol: '£', code: 'GBP'),
-      (symbol: 'CHF', code: 'CHF'),
-    ];
-    await showModalBottomSheet<void>(
+    final AppCurrency? picked = await showCurrencyPicker(
       context: context,
-      builder: (BuildContext sheetCtx) {
-        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  l10n.settingsCurrencyRow,
-                  style: Theme.of(sheetCtx).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                for (final ({String symbol, String code}) cur in currencies)
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-                    title: Text(
-                      '${cur.symbol}  ${cur.code}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    trailing: settings.currencySymbol == cur.symbol
-                        ? Icon(PixiiIcons.check, color: scheme.primary)
-                        : null,
-                    onTap: () async {
-                      await settings.updateIncomeSetup(
-                        currencySymbol: cur.symbol,
-                      );
-                      if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
-                    },
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
+      selected: settings.currency,
     );
+    if (picked != null) {
+      await settings.updateIncomeSetup(currencyCode: picked.code);
+    }
   }
 
   @override
@@ -1579,13 +1539,18 @@ class _SettingsTabState extends State<SettingsTab>
             keywords: <String?>[
               l10n.settingsCurrencyRow,
               settings.currencySymbol,
+              settings.currency.code,
+              settings.currency.name(
+                Localizations.localeOf(context).languageCode,
+              ),
             ],
             builder: (bool div) => AppleListRow(
               icon: PixiiIcons.wallet,
               iconColor: scheme.onSurface,
               useMonochromeIcon: true,
               title: l10n.settingsCurrencyRow,
-              trailingText: settings.currencySymbol,
+              trailingText:
+                  '${settings.currency.flag} ${settings.currency.code}',
               onTap: () => _openCurrencySheet(context),
               showDivider: div,
             ),
@@ -2614,7 +2579,7 @@ class _SettingsTabState extends State<SettingsTab>
                 iconColor: scheme.onSurface,
                 useMonochromeIcon: true,
                 title: l10n.settingsLicenseRow,
-                trailingText: 'Apache 2.0',
+                subtitle: 'Apache 2.0',
                 showDivider: true,
               ),
               AppleListRow(

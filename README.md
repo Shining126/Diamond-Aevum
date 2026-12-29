@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.4.4%2B17-F59E0B?style=flat-square" alt="Version 0.4.4+17" />
+    <img src="https://img.shields.io/badge/version-0.4.5%2B18-F59E0B?style=flat-square" alt="Version 0.4.5+18" />
     <img src="https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50+" />
     <img src="https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart 3.14+" />
     <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-141414?style=flat-square" alt="Android & iOS" />
@@ -59,7 +59,7 @@ Rather than forcing personal cash flow into artificial `1st → 30th/31st` calen
 - **Central Home Hub**: Displays active cycle availability, days remaining until the next payday, previous-cycle balance delta *(shown only when prior cycle records exist)*, today's unified agenda, and recent transactions.
 - **Finance & Analytics**:
   - **Finance Tab**: Interactive 5-bucket paired **column chart** (Income vs. Expenses), instant type filters, and a streamlined **2-step transaction creator** (Category → Amount, Receipt Scan, Note & Date) with live European thousands/decimal formatting (`1.250,50`).
-  - **Chart & Budget Tab**: Three interactive **donut-chart modes** (*Both*, *Expenses*, *Income*) with on-slice percentage labels, category manager CRUD (17 localized defaults + custom categories), and a dedicated **Budget Limits** screen supporting both **Payday Cycle** and **Calendar Month** tracking.
+  - **Chart & Budget Tab**: Three interactive **donut-chart modes** (*Both*, *Expenses*, *Income*) with on-slice percentage labels, category manager CRUD (24 localized defaults + custom categories), and a dedicated **Budget Limits** screen supporting both **Payday Cycle** and **Calendar Month** tracking.
 
 ### 2. Dual Receipt Scanning — On-Device OCR & BYOK AI
 Configured under **Settings → Advanced** (and available directly inside the **Finance** transaction creator):
@@ -152,7 +152,7 @@ Diamond-Aevum/
 │   │   │   └── settings/            # Live-searchable Settings sections & hidden Debug Mode tools
 │   │   └── l10n/                    # Localization bundles (.arb) for English, Italian, and Spanish
 │   ├── test/                        # Unit & end-to-end widget test suite
-│   └── pubspec.yaml                 # Package manifest (v0.4.4+17)
+│   └── pubspec.yaml                 # Package manifest (v0.4.5+18)
 ├── desktop/                         # Reserved workspace for the upcoming desktop client
 ├── version.json                     # Release metadata, build number & multilingual changelog
 ├── LICENSE                          # Apache License 2.0
@@ -222,7 +222,7 @@ flutter build ios --release --no-codesign
 
 ## Localization
 
-All user-facing strings — including the 17 default income and expense categories — are managed via standard Flutter `.arb` resource bundles under `mobile/lib/l10n/`:
+All user-facing strings — including the 24 default income and expense categories — are managed via standard Flutter `.arb` resource bundles under `mobile/lib/l10n/`:
 
 - `app_en.arb` — **English**
 - `app_it.arb` — **Italian**

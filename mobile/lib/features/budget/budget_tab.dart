@@ -6,6 +6,7 @@ import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
+import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
 import 'budget_limits_screen.dart';
@@ -408,7 +409,7 @@ class _CategoryBreakdownCard extends StatelessWidget {
                     const SizedBox(width: 10),
                     Text(
                       formatPrivateAmount(
-                        '${entry.value.toStringAsFixed(2)} $currency',
+                        '${formatAmount(entry.value)} $currency',
                         hidden: hideAmounts,
                         currency: currency,
                       ),

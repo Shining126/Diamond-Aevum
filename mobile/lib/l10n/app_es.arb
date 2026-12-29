@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.4",
+  "appVersionTag": "v0.4.5",
   "navFinance": "Finanzas",
   "navBudget": "Gráfico",
   "navHome": "Inicio",
@@ -247,7 +247,7 @@
   "settingsDebugResetCategoriesDone": "Categorías base restauradas",
   "settingsRestartWizard": "Repetir asistente inicial",
   "settingsRestartWizardSub": "Reconfigura perfil, día de cobro y preferencias",
-  "settingsVersionInfo": "Mobile v0.4.4 (build 17) · Autogestión y Finanzas",
+  "settingsVersionInfo": "Mobile v0.4.5 (build 18) · Autogestión y Finanzas",
 
   "settingsSectionDataSync": "Sincronización de datos",
   "settingsSearchHint": "Buscar en ajustes...",
@@ -361,7 +361,6 @@
   "settingsCalendarSyncSubtitle": "Conecta los calendarios ya configurados en tu dispositivo (iCloud, Google Calendar, Outlook, CalDAV) con sincronización bidireccional real y sin inicios de sesión extra.",
   "settingsCalendarSyncComingSoon": "Disponible próximamente",
   "settingsCalendarConnect": "Conectar",
-  "settingsCalendarTwoWaySync": "Sincronización bidireccional",
   "settingsCalendarSyncPreviewNotice": "La sincronización de cuentas estará disponible próximamente.",
   "calendarSyncNativeExplain": "Con un único permiso del sistema, Diamond-Aevum lee y actualiza los calendarios ya presentes en tu teléfono (iCloud, Google, Outlook, CalDAV), incluso sin conexión.",
   "calendarSyncGrantButton": "Conectar calendarios del dispositivo",
@@ -374,7 +373,6 @@
   },
   "calendarSyncToggleTitle": "Sincronizar calendarios",
   "calendarSyncToggleSub": "Muestra los eventos del dispositivo en Calendario e Inicio",
-  "calendarSyncTwoWaySub": "Guarda los nuevos eventos creados aquí directamente en el dispositivo",
   "calendarSyncVisibleHeading": "CALENDARIOS VISIBLES",
   "calendarSyncRefreshAction": "Actualizar",
   "calendarSyncNoCalendarsFound": "No se encontraron calendarios en este dispositivo. Añade una cuenta de Google, iCloud u Outlook en los ajustes del sistema.",
@@ -652,5 +650,49 @@
   "eraseVerifyTitle": "Introduce el código para eliminar los datos",
   "eraseFinalTitle": "Esta acción es irreversible",
   "eraseFinalBody": "No será posible recuperar los datos. ¿Quieres eliminarlos definitivamente?",
-  "eraseFinalAction": "Eliminar todo"
+  "eraseFinalAction": "Eliminar todo",
+  "currencyCommonHeading": "MÁS COMUNES",
+  "currencyAllHeading": "TODAS LAS DIVISAS",
+  "currencySearchHint": "Busca divisa o país",
+  "currencySearchEmpty": "No se ha encontrado ninguna divisa.",
+  "currencyNoConversionNote": "Los importes ya guardados no se convierten.",
+  "calendarTypeEvent": "Evento",
+  "calendarTypeChecklist": "Checklist",
+  "calendarTypeEventSub": "Se guarda en el calendario del teléfono, con un aviso.",
+  "calendarTypeChecklistSub": "Se queda solo en esta app y se puede marcar. No envía avisos.",
+  "calendarReminderRow": "Aviso",
+  "calendarReminderNone": "Ninguno",
+  "calendarReminderAtTime": "A la hora del evento",
+  "calendarReminderMinutesBefore": "{count} min antes",
+  "@calendarReminderMinutesBefore": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "calendarReminderHourBefore": "1 hora antes",
+  "calendarReminderDayBefore": "1 día antes",
+  "calendarReminderDayBeforeAt9": "Día anterior, 9:00",
+  "calendarEventSavedToast": "Guardado en el calendario {name}",
+  "@calendarEventSavedToast": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "calendarErrorPermission": "Para guardar el evento en el teléfono hace falta el permiso del calendario. Concédelo o elige Checklist.",
+  "calendarErrorSave": "El calendario del teléfono no ha aceptado el cambio. Inténtalo de nuevo o hazlo desde la app del calendario.",
+  "betaDialogTitle": "Versión beta",
+  "betaDialogBody": "Diamond-Aevum sigue en desarrollo: algunas cosas pueden cambiar o no funcionar a la perfección. Por seguridad, exporta tus datos desde Ajustes de vez en cuando.",
+  "aiKeyCheckingTitle": "Probando la clave…",
+  "aiKeyCheckingBody": "Envío a Gemini una pequeña solicitud de prueba.",
+  "aiKeyWorkingTitle": "La clave funciona",
+  "aiKeyWorkingBody": "Gemini ha respondido. Ya puedes escanear recibos.",
+  "aiKeyQuotaTitle": "Clave válida, límite alcanzado",
+  "aiKeyQuotaBody": "Google reconoce la clave, pero las solicitudes disponibles se han agotado por ahora. Se ha guardado: inténtalo más tarde.",
+  "aiKeyRejectedTitle": "La clave no funciona",
+  "aiKeyRejectedBody": "Google la ha rechazado, así que no se ha guardado. Comprueba que la has copiado entera.",
+  "aiKeyUnreachableTitle": "No se puede comprobar",
+  "aiKeyUnreachableBody": "Gemini no ha respondido. Comprueba la conexión e inténtalo de nuevo.",
+  "aiKeyFixAction": "Corregir la clave",
+  "aiKeyRetryAction": "Reintentar",
+  "aiKeySaveAnywayAction": "Guardar sin comprobar"
 }
