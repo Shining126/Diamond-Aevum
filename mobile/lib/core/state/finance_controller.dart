@@ -417,6 +417,23 @@ class FinanceController extends ChangeNotifier {
     await _saveTransactions();
   }
 
+  /// Adds many transactions at once, with the categories they need: sorting and
+  /// saving happen only once, however long the register is.
+  Future<void> importTransactions(
+    List<FinanceTransaction> added,
+    List<FinanceCategory> newCategories,
+  ) async {
+    if (newCategories.isNotEmpty) {
+      _categories = <FinanceCategory>[..._categories, ...newCategories];
+      await _saveCategories();
+    }
+    _transactions = <FinanceTransaction>[...added, ..._transactions]
+      ..sort((FinanceTransaction a, FinanceTransaction b) =>
+          b.date.compareTo(a.date));
+    notifyListeners();
+    await _saveTransactions();
+  }
+
   Future<void> updateTransaction(FinanceTransaction updated) async {
     _transactions = _transactions
         .map((FinanceTransaction t) => t.id == updated.id ? updated : t)

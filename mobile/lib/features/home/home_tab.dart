@@ -14,6 +14,7 @@ import '../../core/widgets/diamond_aevum_logo.dart';
 import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
+import 'widgets/payday_card.dart';
 
 /// Central **Home** tab:
 /// high-contrast editorial hub displaying active cycle availability, payday
@@ -109,6 +110,8 @@ class HomeTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
+
+        PaydayCard(settings: settings, finance: finance),
 
         // Cycle Availability Hero Card
         AppleGroupedCard(

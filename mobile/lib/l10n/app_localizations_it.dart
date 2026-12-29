@@ -13,7 +13,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.4.6';
+  String get appVersionTag => 'v0.5.0';
 
   @override
   String get navFinance => 'Finanza';
@@ -52,9 +52,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonBack => 'Indietro';
 
   @override
-  String get commonSkip => 'Salta';
-
-  @override
   String get commonDone => 'Fatto';
 
   @override
@@ -85,16 +82,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonCategories => 'Categorie';
 
   @override
-  String get commonAmount => 'Importo';
-
-  @override
   String get commonNote => 'Nota';
 
   @override
   String get commonDate => 'Data';
-
-  @override
-  String get commonToday => 'Oggi';
 
   @override
   String get commonNoData => 'Nessun movimento in questo ciclo';
@@ -129,13 +120,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get wizardLastNameHint => 'Es. Rossi';
 
   @override
-  String get wizardStepPersonalTitle => 'Dettagli personali';
-
-  @override
-  String get wizardStepPersonalSubtitle =>
-      'Servono per personalizzare il tuo profilo e le statistiche future.';
-
-  @override
   String get wizardStepGenderTitle => 'Come ti identifichi?';
 
   @override
@@ -148,13 +132,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get wizardStepBirthSubtitle =>
       'La tua data di nascita resta privata e salvata solo sul dispositivo.';
-
-  @override
-  String get wizardStepEmailTitle => 'Qual è la tua email?';
-
-  @override
-  String get wizardStepEmailSubtitle =>
-      'Inserisci un indirizzo email valido per completare il tuo profilo.';
 
   @override
   String get wizardStepPaydayTitle => 'Quando arriva lo stipendio?';
@@ -208,9 +185,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get wizardEstimatedIncome => 'Stipendio mensile stimato';
 
   @override
-  String get wizardPaydayLabel => 'Giorno dello stipendio';
-
-  @override
   String wizardPaydayHelper(int day) {
     return 'Il tuo ciclo mensile partirà ogni mese dal giorno $day.';
   }
@@ -224,9 +198,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get wizardStepSpendingSubtitle =>
       'Seleziona le tue categorie di spesa più frequenti: potrai sempre modificarle.';
-
-  @override
-  String get wizardTopSpendingLabel => 'In cosa spendi di più?';
 
   @override
   String get wizardFinish => 'Entra in Diamond-Aevum';
@@ -258,29 +229,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeVsLastMonth => 'Rispetto al mese scorso';
 
   @override
-  String homeDaysToPayday(int days) {
-    return '$days giorni al prossimo stipendio';
-  }
-
-  @override
-  String get homeDailyAllowance => 'Disponibile al giorno';
-
-  @override
-  String get homeCycleMovements => 'Movimenti del ciclo';
-
-  @override
   String get homeNextPaydayLabel => 'Prossimo stipendio';
 
   @override
   String commonDaysShort(int days) {
     return '$days gg';
   }
-
-  @override
-  String get homeQuickAddExpense => 'Spesa';
-
-  @override
-  String get homeQuickAddIncome => 'Entrata';
 
   @override
   String get homeQuickAddEvent => 'Evento';
@@ -331,9 +285,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get financeEditTransaction => 'Modifica movimento';
 
   @override
-  String get financeDeleteConfirm => 'Eliminare questo movimento?';
-
-  @override
   String get financeNoteHint => 'Es. Supermercato, bolletta, stipendio...';
 
   @override
@@ -341,10 +292,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get budgetTitle => 'Grafico';
-
-  @override
-  String get budgetSubtitle =>
-      'Distribuzione di entrate e uscite nel ciclo attivo';
 
   @override
   String get budgetTabBoth => 'Entrambi';
@@ -387,9 +334,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get budgetCategoryIcon => 'Icona';
-
-  @override
-  String get budgetDeleteCategoryConfirm => 'Eliminare questa categoria?';
 
   @override
   String get budgetNoExpensesCycle =>
@@ -486,9 +430,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsSectionLanguage => 'Lingua';
 
   @override
-  String get settingsSectionApp => 'Applicazione';
-
-  @override
   String get settingsSectionPermissions => 'Autorizzazioni';
 
   @override
@@ -502,10 +443,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsGalleryRow => 'Galleria';
-
-  @override
-  String get settingsPermissionPreviewNotice =>
-      'Autorizzazione disponibile in un prossimo aggiornamento.';
 
   @override
   String get settingsAuthorRow => 'Autore';
@@ -560,23 +497,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsThemeDark => 'Scuro';
 
   @override
-  String get settingsAccentPalette => 'Colore accento';
-
-  @override
-  String get settingsAccentDynamic => 'Dinamico';
-
-  @override
   String get settingsLanguageRow => 'Lingua dell\'app';
 
   @override
   String get settingsLanguageSystem => 'Sistema';
-
-  @override
-  String get settingsDebugMode => 'Modalità Debug';
-
-  @override
-  String get settingsDebugModeSub =>
-      'Abilita funzioni di test e simulazione dati';
 
   @override
   String get settingsDebugEnabledToast => 'Modalità Debug attivata';
@@ -609,7 +533,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDebugResetCategoriesSub =>
-      'Riporta le 7 entrate e 10 uscite di base';
+      'Ripristina le 12 categorie di entrata e le 12 di uscita';
 
   @override
   String get settingsDebugResetCategoriesDone =>
@@ -623,8 +547,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Riconfigura profilo, stipendio e preferenze';
 
   @override
-  String get settingsVersionInfo =>
-      'Mobile v0.4.6 (build 19) · Autogestione & Finanze';
+  String get settingsVersionInfo => 'v0.5.0 (build 20)';
 
   @override
   String get settingsSectionDataSync => 'Sincronizzazione dati';
@@ -636,9 +559,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String settingsSearchEmpty(String query) {
     return 'Nessuna impostazione trovata per \"$query\"';
   }
-
-  @override
-  String get settingsSectionPro => 'PRO';
 
   @override
   String get settingsProServerRow => 'Account & Server personale';
@@ -661,7 +581,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsProAiRow => 'Provider per scontrini';
 
   @override
-  String get settingsProAiRowSub => 'OCR, Gemini, Claude, ChatGPT';
+  String get settingsProAiRowSub => 'OCR, Gemini, Claude, modello locale';
 
   @override
   String get settingsProAiEyebrow => 'SCANSIONE SCONTRINI AI';
@@ -672,21 +592,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsProAiSubtitle =>
       'Scegli chi legge importo, data e negozio dai tuoi scontrini. Puoi attivarne più di uno.';
-
-  @override
-  String get settingsProAiFreeBadge => 'API Key';
-
-  @override
-  String get settingsProAiGeminiDesc => 'API Key';
-
-  @override
-  String get settingsProAiClaudeDesc => 'API Key';
-
-  @override
-  String get settingsProAiChatGptDesc => 'API Key';
-
-  @override
-  String get settingsProAiApiKeyLabel => 'Chiave API';
 
   @override
   String get settingsProUnavailableNotice =>
@@ -716,7 +621,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiKeyGuideClaude =>
-      'Apri la Console Anthropic, accedi alla sezione API Keys e genera una nuova chiave personale. Il supporto Claude arriverà in un prossimo aggiornamento.';
+      'Apri la Console di Claude, vai su API Keys e crea una chiave personale da incollare qui. Serve del credito sul tuo account: ogni scansione si paga a consumo.';
 
   @override
   String get aiKeyGuideChatGpt =>
@@ -724,11 +629,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String aiProviderSoonNotice(String provider) {
-    return 'Il supporto per $provider sarà disponibile in un prossimo aggiornamento. Al momento è attivo Google Gemini.';
+    return 'Il supporto per $provider sarà disponibile in un prossimo aggiornamento.';
   }
-
-  @override
-  String get aiDefaultProviderLabel => 'Provider AI predefinito';
 
   @override
   String get aiGeminiConsentTitle => 'Termini e Privacy';
@@ -741,24 +643,11 @@ class AppLocalizationsIt extends AppLocalizations {
       '• Quando scansioni uno scontrino, la foto esce dal tuo telefono e viene inviata direttamente tramite HTTPS alle API di Google Gemini usando la tua API Key personale.\n• L\'app non utilizza server intermedi: i dati estratti e la tua chiave restano salvati solo sul tuo dispositivo.\n• Prima di scattare, copri eventuali dati sensibili non necessari (es. cifre della carta).';
 
   @override
-  String get aiGeminiConsentTrainingHeading => 'Come Google usa le foto';
-
-  @override
   String get aiGeminiConsentTrainingBody =>
       '• Spazio Economico Europeo, Svizzera e Regno Unito: secondo i termini di Google, le foto e i dati inviati non vengono usati per migliorare i suoi prodotti.\n• Altri Paesi: con la quota gratuita Google può usare foto e dati per migliorare i propri prodotti e modelli AI, e dei revisori umani possono leggerli.\n• Limiti ed eventuali costi dipendono dal tuo account Google.';
 
   @override
-  String get aiGeminiTermsLinkLabel => 'Leggi i Termini di Google Gemini API';
-
-  @override
-  String get aiGeminiConsentCheckbox =>
-      'Ho almeno 18 anni, accetto i Termini di Google e comprendo che le foto degli scontrini vengono inviate dal mio dispositivo a Google Gemini.';
-
-  @override
   String get aiGeminiConsentAcceptButton => 'Accetta e continua';
-
-  @override
-  String get aiGeminiEnableRow => 'Abilita Gemini';
 
   @override
   String get aiRemoveKeyAction => 'Rimuovi API Key';
@@ -796,16 +685,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Totale non leggibile con certezza: inserisci l\'importo manualmente o riprova con una foto più nitida.';
 
   @override
-  String get receiptScanErrorInvalidKey =>
-      'API Key Gemini non valida o non autorizzata. Controllala in Impostazioni → Avanzate.';
+  String receiptScanErrorInvalidKey(String provider) {
+    return '$provider ha rifiutato la chiave API. Controllala in Impostazioni → Avanzate.';
+  }
 
   @override
-  String get receiptScanErrorQuota =>
-      'Quota gratuita Gemini momentaneamente esaurita. Riprova più tardi.';
+  String receiptScanErrorQuota(String provider) {
+    return 'Limite di richieste di $provider raggiunto. Riprova più tardi.';
+  }
 
   @override
-  String get receiptScanErrorNetwork =>
-      'Connessione assente o servizio Gemini sovraccarico. Riprova tra poco.';
+  String receiptScanErrorNetwork(String provider) {
+    return '$provider non risponde: controlla la connessione e riprova tra poco.';
+  }
 
   @override
   String get receiptScanErrorGeneric =>
@@ -820,9 +712,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get receiptScanNotifError =>
       'Impossibile leggere lo scontrino. Apri l\'app per riprovare.';
-
-  @override
-  String get settingsSectionReceipts => 'Scansione scontrini';
 
   @override
   String get settingsOcrRowTitle => 'OCR su dispositivo';
@@ -844,12 +733,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsReceiptEngineTitle => 'Motore predefinito';
-
-  @override
-  String get settingsReceiptEngineOcr => 'OCR locale';
-
-  @override
-  String get settingsReceiptEngineAi => 'Gemini AI';
 
   @override
   String get receiptScanButtonSubOcr =>
@@ -882,16 +765,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsCalendarSyncSubtitle =>
       'Collega i calendari già configurati sul tuo dispositivo (iCloud, Google Calendar, Outlook, CalDAV) con sincronizzazione bidirezionale e zero login aggiuntivi.';
-
-  @override
-  String get settingsCalendarSyncComingSoon => 'Disponibile prossimamente';
-
-  @override
-  String get settingsCalendarConnect => 'Collega';
-
-  @override
-  String get settingsCalendarSyncPreviewNotice =>
-      'Sincronizzazione account disponibile in un prossimo aggiornamento.';
 
   @override
   String get calendarSyncNativeExplain =>
@@ -962,9 +835,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notificationsActiveBadge => 'Notifiche attive';
 
   @override
-  String get notificationsDisabledToast => 'Notifiche disattivate';
-
-  @override
   String get notificationsLaterButton => 'Non ora';
 
   @override
@@ -977,14 +847,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get permissionOpenSystemSettings => 'Apri impostazioni dispositivo';
 
   @override
-  String get permissionCameraDisabledToast =>
-      'Accesso alla fotocamera disattivato';
-
-  @override
-  String get permissionGalleryDisabledToast =>
-      'Accesso alla galleria disattivato';
-
-  @override
   String get settingsUpdatesSection => 'Aggiornamenti';
 
   @override
@@ -994,7 +856,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsUpdatesRowSub => 'Controlla nuove versioni su Android';
 
   @override
-  String get settingsUpdatesChannel => 'Canale stabile · Build 11';
+  String get settingsUpdatesChannel => 'Canale stabile';
 
   @override
   String settingsUpdatesFound(String version, int build) {
@@ -1104,9 +966,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get securityPasscodeActive => 'Codice di accesso attivo';
 
   @override
-  String get securityPasscodeActiveShort => 'Attivo';
-
-  @override
   String get securityPasscodeNotSet => 'Nessun codice impostato';
 
   @override
@@ -1117,9 +976,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get securityRemovePasscode => 'Rimuovi codice';
-
-  @override
-  String get securityCreatePinTitle => 'Crea un codice a 4 cifre';
 
   @override
   String securityCreatePinDynamic(int digits) {
@@ -1211,7 +1067,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get importRowTitle => 'Importa dati';
 
   @override
-  String get importRowSub => 'Carica movimenti da un file CSV o Excel (.xlsx)';
+  String get importRowSub => 'Da altre app, banche, Excel o CSV';
 
   @override
   String get exportSheetTitle => 'Esporta movimenti';
@@ -1264,9 +1120,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String importSuccessMessage(int count) {
     return 'Importati $count movimenti';
   }
-
-  @override
-  String get importEmptyMessage => 'Nessun nuovo movimento trovato nel file.';
 
   @override
   String get avatarPickerTitle => 'Foto profilo';
@@ -1392,9 +1245,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Pizzica o trascina l\'immagine nel quadrato: verrà mostrata tonda nel profilo.';
 
   @override
-  String get settingsThemePaletteLabel => 'Tema colore';
-
-  @override
   String get settingsThemesLightGroup => 'Temi chiari';
 
   @override
@@ -1405,9 +1255,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsThemesShowLess => 'Mostra di meno';
-
-  @override
-  String get themeDefault => 'Predefinito';
 
   @override
   String get themeClassicWhite => 'Classic White';
@@ -1476,24 +1323,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsUpdatesUpToDate =>
       'Diamond-Aevum è aggiornata all\'ultima versione';
-
-  @override
-  String get presetDiamond => 'Zaffiro';
-
-  @override
-  String get presetIndigo => 'Indaco';
-
-  @override
-  String get presetAmethyst => 'Ametista';
-
-  @override
-  String get presetEmerald => 'Smeraldo';
-
-  @override
-  String get presetAmber => 'Ambra';
-
-  @override
-  String get presetCoral => 'Corallo';
 
   @override
   String get catIncSalary => 'Stipendio';
@@ -1574,21 +1403,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get legalRowSub => 'Come vengono trattati i tuoi dati e cosa sapere';
 
   @override
-  String get legalUpdated => 'Ultimo aggiornamento: 28 dicembre 2026';
+  String get legalUpdated => 'Ultimo aggiornamento: 29 dicembre 2026';
 
   @override
   String get legalStorageTitle => 'I tuoi dati restano sul dispositivo';
 
   @override
   String get legalStorageBody =>
-      'Profilo, movimenti, budget, categorie, impegni e preferenze sono salvati solo su questo dispositivo. Lo sviluppatore non ha server che li ricevono, non può vederli e non li raccoglie. Il codice di accesso (in forma di hash) e la tua chiave API sono custoditi nell\'archivio sicuro del sistema.';
+      'Profilo, movimenti, budget, categorie, impegni e preferenze sono salvati solo su questo dispositivo. Lo sviluppatore non ha server che li ricevono, non può vederli e non li raccoglie. Il codice di accesso (in forma di hash) e le tue chiavi API sono custoditi nell\'archivio sicuro del sistema.';
 
   @override
   String get legalNetworkTitle => 'Quando l\'app si collega a Internet';
 
   @override
   String get legalNetworkBody =>
-      '• Aggiornamenti: l\'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l\'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini, solo se la attivi: la foto dello scontrino viene inviata a Google con la tua chiave API.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.';
+      '• Aggiornamenti: l\'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l\'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini o Claude, solo se la attivi: la foto dello scontrino viene inviata a Google o ad Anthropic con la tua chiave API.\n• Modello locale, solo se lo attivi: la foto viene inviata all\'indirizzo che hai inserito.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.';
 
   @override
   String get legalPermissionsTitle => 'Autorizzazioni';
@@ -1602,7 +1431,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legalRightsBody =>
-      'Puoi modificare i tuoi dati nell\'app, esportare i movimenti in CSV o Excel ed eliminare tutto da Impostazioni → Zona pericolosa → Elimina tutti i dati. Per i dati trattati da Google o GitHub valgono le loro informative.';
+      'Puoi modificare i tuoi dati nell\'app, esportare i movimenti in CSV o Excel ed eliminare tutto da Impostazioni → Zona pericolosa → Elimina tutti i dati. Per i dati trattati da Google, Anthropic o GitHub valgono le loro informative.';
 
   @override
   String get legalFinanceTitle => 'Nessuna consulenza finanziaria';
@@ -1747,36 +1576,41 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aiKeyCheckingTitle => 'Provo la chiave…';
 
   @override
-  String get aiKeyCheckingBody =>
-      'Invio a Gemini una piccola richiesta di prova.';
+  String aiKeyCheckingBody(String provider) {
+    return 'Invio a $provider una piccola richiesta di prova.';
+  }
 
   @override
   String get aiKeyWorkingTitle => 'La chiave funziona';
 
   @override
-  String get aiKeyWorkingBody =>
-      'Gemini ha risposto. Ora puoi scansionare gli scontrini.';
+  String aiKeyWorkingBody(String provider) {
+    return '$provider ha risposto. Ora puoi scansionare gli scontrini.';
+  }
 
   @override
   String get aiKeyQuotaTitle => 'Chiave valida, limite raggiunto';
 
   @override
-  String get aiKeyQuotaBody =>
-      'Google riconosce la chiave, ma le richieste disponibili sono finite per ora. È stata salvata: riprova più tardi.';
+  String aiKeyQuotaBody(String company) {
+    return '$company riconosce la chiave, ma le richieste disponibili sono finite per ora. È stata salvata: riprova più tardi.';
+  }
 
   @override
   String get aiKeyRejectedTitle => 'La chiave non funziona';
 
   @override
-  String get aiKeyRejectedBody =>
-      'Google l\'ha rifiutata, quindi non è stata salvata. Controlla di averla copiata per intero.';
+  String aiKeyRejectedBody(String company) {
+    return '$company l\'ha rifiutata, quindi non è stata salvata. Controlla di averla copiata per intero.';
+  }
 
   @override
   String get aiKeyUnreachableTitle => 'Non riesco a verificarla';
 
   @override
-  String get aiKeyUnreachableBody =>
-      'Gemini non ha risposto. Controlla la connessione e riprova.';
+  String aiKeyUnreachableBody(String provider) {
+    return '$provider non ha risposto. Controlla la connessione e riprova.';
+  }
 
   @override
   String get aiKeyFixAction => 'Correggi la chiave';
@@ -1823,4 +1657,300 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get notificationsBenefitReceipt =>
       'Avviso quando la lettura di uno scontrino è finita';
+
+  @override
+  String get paydaySnoozeAction => 'Ricordamelo stasera';
+
+  @override
+  String get paydaySnoozedLabel => 'Te lo ricordo stasera verso le 20:00.';
+
+  @override
+  String get paydayCardAdd => 'Registra l\'entrata';
+
+  @override
+  String get paydayEveningTitle => 'È arrivato lo stipendio?';
+
+  @override
+  String get paydayEveningBody => 'Se è arrivato, registra l\'entrata.';
+
+  @override
+  String get aiClaudeConsentDataBody =>
+      '• Quando scansioni uno scontrino, la foto esce dal tuo telefono e viene inviata direttamente tramite HTTPS alle API di Anthropic usando la tua API Key personale.\n• L\'app non utilizza server intermedi: i dati estratti e la tua chiave restano salvati solo sul tuo dispositivo.\n• Prima di scattare, copri eventuali dati sensibili non necessari (es. cifre della carta).';
+
+  @override
+  String aiConsentUsageHeading(String company) {
+    return 'Come $company usa le foto';
+  }
+
+  @override
+  String get aiClaudeConsentUsageBody =>
+      '• Secondo i termini commerciali di Anthropic, i dati inviati tramite API non vengono usati per addestrare i modelli, salvo tuo consenso.\n• Anthropic li conserva di norma per 30 giorni, più a lungo solo in casi particolari come obblighi di legge o abusi.\n• Il servizio è a pagamento: i costi vengono addebitati al tuo account Anthropic.';
+
+  @override
+  String aiTermsLinkLabel(String company) {
+    return 'Leggi i termini di $company';
+  }
+
+  @override
+  String aiConsentCheckbox(String company) {
+    return 'Ho almeno 18 anni, accetto i termini di $company e comprendo che le foto degli scontrini vengono inviate dal mio dispositivo a $company.';
+  }
+
+  @override
+  String aiEnableProviderRow(String provider) {
+    return 'Abilita $provider';
+  }
+
+  @override
+  String get aiKeyNoCreditTitle => 'Chiave valida, manca il credito';
+
+  @override
+  String aiKeyNoCreditBody(String company) {
+    return '$company riconosce la chiave, ma sul tuo account non c\'è credito. È stata salvata: aggiungi credito per scansionare.';
+  }
+
+  @override
+  String receiptScanErrorNoCredit(String company) {
+    return 'Il credito del tuo account $company è finito. Aggiungine altro o scegli un altro provider.';
+  }
+
+  @override
+  String get receiptScanErrorLocalModel =>
+      'Il modello non è più disponibile sul server o non legge le immagini. Controllalo in Impostazioni → Avanzate.';
+
+  @override
+  String get localModelName => 'Modello locale';
+
+  @override
+  String get localModelShort => 'Locale';
+
+  @override
+  String get localModelRowSub => 'Sul tuo PC, server o dispositivo';
+
+  @override
+  String get localModelIntro =>
+      'Usa un modello che gira su un tuo computer, server o sul telefono. La foto va solo all\'indirizzo che inserisci qui.';
+
+  @override
+  String get localModelHelp =>
+      'Funziona con Ollama, LM Studio, llama.cpp e gli altri programmi compatibili con le API di OpenAI. Il modello deve saper leggere le immagini. Telefono e computer devono essere sulla stessa rete, e il programma deve accettare connessioni dalla rete (in Ollama: OLLAMA_HOST=0.0.0.0).';
+
+  @override
+  String get localModelAddressLabel => 'Indirizzo del server';
+
+  @override
+  String get localModelKeyLabel => 'Chiave API (facoltativa)';
+
+  @override
+  String get localModelModelLabel => 'Modello';
+
+  @override
+  String get localModelModelHint => 'Nome del modello';
+
+  @override
+  String get localModelFindAction => 'Cerca i modelli';
+
+  @override
+  String get localModelNoneFound =>
+      'Il server risponde, ma non ha modelli. Scaricane uno o scrivi il nome a mano.';
+
+  @override
+  String get localModelAddressInvalid =>
+      'Indirizzo non valido. Esempio: 192.168.1.10:11434';
+
+  @override
+  String get localModelAddressHttps =>
+      'Fuori dalla rete di casa serve un indirizzo https, altrimenti le foto viaggerebbero in chiaro.';
+
+  @override
+  String get localModelCheckingTitle => 'Provo il modello…';
+
+  @override
+  String get localModelCheckingBody =>
+      'Il primo avvio può richiedere qualche minuto.';
+
+  @override
+  String get localModelWorkingTitle => 'Il modello funziona';
+
+  @override
+  String get localModelFailedTitle => 'Il modello non risponde bene';
+
+  @override
+  String get localModelUnreachableTitle => 'Server non raggiungibile';
+
+  @override
+  String get localModelUnreachableBody =>
+      'Controlla che il programma sia acceso, che l\'indirizzo sia giusto e che il telefono sia sulla stessa rete.';
+
+  @override
+  String get localModelKeyRejected => 'Il server ha rifiutato la chiave API.';
+
+  @override
+  String get localModelMissing =>
+      'Il server non conosce questo modello. Controlla il nome o l\'indirizzo.';
+
+  @override
+  String get localModelNoVision =>
+      'Questo modello non legge le immagini. Scegline uno che le supporti.';
+
+  @override
+  String get localModelIncompatible =>
+      'Il server ha risposto in un modo che l\'app non capisce.';
+
+  @override
+  String get localModelFixAction => 'Modifica i dati';
+
+  @override
+  String get localModelRemoveAction => 'Rimuovi il modello';
+
+  @override
+  String get localModelSavedToast => 'Modello locale salvato';
+
+  @override
+  String get localModelRemovedToast => 'Modello locale rimosso';
+
+  @override
+  String get importTitle => 'Importa movimenti';
+
+  @override
+  String get importReading => 'Leggo il file…';
+
+  @override
+  String get importSaving => 'Salvo i movimenti…';
+
+  @override
+  String importFoundTitle(int count) {
+    return '$count movimenti da importare';
+  }
+
+  @override
+  String get importNothingTitle => 'Niente di nuovo da importare';
+
+  @override
+  String importPeriod(String start, String end) {
+    return 'Dal $start al $end';
+  }
+
+  @override
+  String importIncomeLine(int count) {
+    return 'Entrate ($count)';
+  }
+
+  @override
+  String importExpenseLine(int count) {
+    return 'Uscite ($count)';
+  }
+
+  @override
+  String get importSkippedTitle => 'Righe lasciate fuori';
+
+  @override
+  String get importSkippedDuplicates => 'Già presenti nell\'app';
+
+  @override
+  String get importSkippedTransfers => 'Spostamenti tra i tuoi conti';
+
+  @override
+  String get importSkippedUnfinished => 'In attesa, annullate o rifiutate';
+
+  @override
+  String get importSkippedUnreadable => 'Senza una data o un importo valido';
+
+  @override
+  String get importForeignTitle => 'Includi gli importi in altra valuta';
+
+  @override
+  String importForeignSub(int count, String currencies) {
+    return '$count movimenti in $currencies. Il numero resta uguale, senza conversione.';
+  }
+
+  @override
+  String importCreateCategories(int count) {
+    return 'Crea le categorie mancanti ($count)';
+  }
+
+  @override
+  String get importMonthFirst => 'Il mese viene prima del giorno';
+
+  @override
+  String get importMonthFirstSub =>
+      'Le date del file si possono leggere in due modi: controlla il periodo qui sopra.';
+
+  @override
+  String get importColumnsTitle => 'Colonne del file';
+
+  @override
+  String get importColumnsHint =>
+      'Se qualcosa non torna, tocca una voce e scegli la colonna giusta.';
+
+  @override
+  String get importColumnsNeeded =>
+      'Non riesco a riconoscere tutte le colonne. Indica almeno la data e l\'importo.';
+
+  @override
+  String get importColumnNone => 'Nessuna';
+
+  @override
+  String importColumnNumber(int number) {
+    return 'Colonna $number';
+  }
+
+  @override
+  String get importFieldDate => 'Data';
+
+  @override
+  String get importFieldAmount => 'Importo';
+
+  @override
+  String get importFieldIncome => 'Importo entrate';
+
+  @override
+  String get importFieldExpense => 'Importo uscite';
+
+  @override
+  String get importFieldType => 'Entrata o uscita';
+
+  @override
+  String get importFieldCategory => 'Categoria';
+
+  @override
+  String get importFieldNote => 'Nota';
+
+  @override
+  String get importFieldCurrency => 'Valuta';
+
+  @override
+  String get importAction => 'Importa';
+
+  @override
+  String get importDoneTitle => 'Importazione completata';
+
+  @override
+  String get importErrorTitle => 'Non riesco a leggere il file';
+
+  @override
+  String get importErrorOldExcel =>
+      'È un file Excel del vecchio tipo .xls o protetto da password. Aprilo con Excel, Fogli Google o LibreOffice, salvalo come .xlsx o CSV e riprova.';
+
+  @override
+  String get importErrorEmpty => 'Il file è vuoto oppure supera i 20 MB.';
+
+  @override
+  String get importErrorUnreadable =>
+      'Il contenuto non è una tabella che l\'app conosce. Servono un file CSV, Excel (.xlsx) o OpenDocument (.ods).';
+
+  @override
+  String get feedbackRowTitle => 'Invia feedback';
+
+  @override
+  String get feedbackRowSub => 'Segnala un problema o proponi una funzione';
+
+  @override
+  String get feedbackSoonToast => 'Presto potrai inviare segnalazioni da qui.';
+
+  @override
+  String get languageSearchHint => 'Cerca una lingua';
+
+  @override
+  String get languageSearchEmpty => 'Nessuna lingua trovata.';
 }

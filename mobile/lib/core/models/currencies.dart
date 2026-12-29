@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import '../utils/plain_text.dart';
 import 'currency_data.dart';
 
 @immutable
@@ -101,19 +102,19 @@ List<AppCurrency> searchCurrencies(String query, String languageCode) {
   final List<AppCurrency> sorted = List<AppCurrency>.of(kCurrencies)
     ..sort(
       (AppCurrency a, AppCurrency b) =>
-          _plain(a.name(languageCode)).compareTo(_plain(b.name(languageCode))),
+          plainText(a.name(languageCode)).compareTo(plainText(b.name(languageCode))),
     );
-  final String q = _plain(query.trim());
+  final String q = plainText(query.trim());
   if (q.isEmpty) return sorted;
 
   int rank(AppCurrency c) {
     if (c.code.toLowerCase() == q || c.symbol.toLowerCase() == q) return 0;
-    final String name = _plain(c.name(languageCode));
+    final String name = plainText(c.name(languageCode));
     if (name.startsWith(q) || c.code.toLowerCase().startsWith(q)) return 1;
-    final String rest = _plain(
+    final String rest = plainText(
       '$name|${c.countryNames(languageCode)}|${c.name('en')}|${c.countryNames('en')}',
     );
-    if (RegExp('(^|[^a-z])${RegExp.escape(q)}').hasMatch(rest)) return 2;
+    if (RegExp('(^|[^\\p{L}])${RegExp.escape(q)}', unicode: true).hasMatch(rest)) return 2;
     return rest.contains(q) ? 3 : -1;
   }
 
@@ -121,16 +122,4 @@ List<AppCurrency> searchCurrencies(String query, String languageCode) {
     for (int r = 0; r <= 3; r++)
       ...sorted.where((AppCurrency c) => rank(c) == r),
   ];
-}
-
-/// Lowercase and without accents, so "perù" and "peru" match.
-String _plain(String text) {
-  const String from = 'àáâãäåçèéêëìíîïñòóôõöùúûüýÿ’';
-  const String to = "aaaaaaceeeeiiiinooooouuuuyy'";
-  final StringBuffer out = StringBuffer();
-  for (final String ch in text.toLowerCase().split('')) {
-    final int i = from.indexOf(ch);
-    out.write(i < 0 ? ch : to[i]);
-  }
-  return out.toString();
 }

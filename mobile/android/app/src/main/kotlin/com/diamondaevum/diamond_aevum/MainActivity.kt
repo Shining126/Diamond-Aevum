@@ -1,5 +1,9 @@
 package com.diamondaevum.diamond_aevum
 
+import android.media.AudioAttributes
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.Manifest
 import android.app.Activity
 import android.content.ClipData
@@ -77,6 +81,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         private const val SECURE_PREFS_NAME = "diamond_aevum_secure_store"
         private const val MAX_IMPORT_FILE_BYTES = 20 * 1024 * 1024L
         private const val CHANNEL_NOTIFICATIONS = "diamond_aevum/notifications"
+        private const val CHANNEL_HAPTICS = "diamond_aevum/haptics"
         private const val CHANNEL_PERMISSIONS = "diamond_aevum/permissions"
         private const val CHANNEL_SECURITY = "diamond_aevum/security"
         private const val CHANNEL_FILES = "diamond_aevum/files"
@@ -138,11 +143,20 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             this,
                             call.argument<List<String>>("dates") ?: emptyList(),
                             call.argument<Int>("hour") ?: 9,
-                            call.argument<String>("title") ?: "",
-                            call.argument<String>("body") ?: ""
+                            call.argument<Int>("eveningHour") ?: 20,
+                            call.argument<Map<String, String>>("texts") ?: emptyMap()
                         )
                         result.success(true)
                     }
+                    "snoozePaydayReminder" -> {
+                        PaydayReminderReceiver.snooze(this)
+                        result.success(true)
+                    }
+                    "cancelPaydaySnooze" -> {
+                        PaydayReminderReceiver.cancelSnooze(this)
+                        result.success(true)
+                    }
+                    "isPaydaySnoozed" -> result.success(PaydayReminderReceiver.isSnoozed(this))
                     "requestPermission" -> {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             if (ContextCompat.checkSelfPermission(
@@ -169,6 +183,15 @@ class MainActivity : FlutterActivity(), SensorEventListener {
             }
 
         // 2. Camera & Gallery Permissions
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL_HAPTICS)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "pulse") {
+                    result.success(vibratePulse(call.argument<Double>("strength") ?: 0.5))
+                } else {
+                    result.notImplemented()
+                }
+            }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL_PERMISSIONS)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -452,8 +475,16 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                                 arrayOf(
                                     "text/csv",
                                     "text/comma-separated-values",
+                                    "text/tab-separated-values",
                                     "text/plain",
-                                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                                    "text/html",
+                                    "application/csv",
+                                    "application/vnd.ms-excel",
+                                    "application/vnd.oasis.opendocument.spreadsheet",
+                                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                    "application/zip",
+                                    // What many file managers say of a CSV they do not know.
+                                    "application/octet-stream"
                                 )
                             )
                         }
@@ -918,11 +949,8 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                     try {
                         val name = queryFileName(uri) ?: "import.csv"
                         val bytes = readBoundedBytes(uri, MAX_IMPORT_FILE_BYTES)
-                        if (bytes != null) {
-                            res?.success(mapOf("name" to name, "bytes" to bytes))
-                        } else {
-                            res?.success(null)
-                        }
+                        // Without bytes, the app explains that the file is too large.
+                        res?.success(mapOf("name" to name, "bytes" to (bytes ?: ByteArray(0))))
                     } catch (e: Exception) {
                         Log.e(TAG, "REQ_OPEN_DOCUMENT read failed: ${e.message}", e)
                         res?.success(null)
@@ -1421,6 +1449,34 @@ class MainActivity : FlutterActivity(), SensorEventListener {
      * Reads at most [maxBytes] from a content [Uri] to prevent excessive memory allocation
      * when importing user-selected files.
      */
+    /** A short pulse, following the phone's setting for touch vibration. */
+    private fun vibratePulse(strength: Double): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        return try {
+            val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            if (vibrator == null || !vibrator.hasVibrator()) return false
+            val effect = VibrationEffect.createOneShot(22, (130 + 90 * strength).toInt())
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                vibrator.vibrate(
+                    effect,
+                    VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH)
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(
+                    effect,
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                        .build()
+                )
+            }
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "Vibration failed: ${e.message}")
+            false
+        }
+    }
+
     private fun readBoundedBytes(uri: Uri, maxBytes: Long): ByteArray? {
         contentResolver.openInputStream(uri)?.use { input ->
             val out = ByteArrayOutputStream()

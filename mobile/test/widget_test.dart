@@ -11,6 +11,8 @@ import 'package:diamond_aevum/core/models/avatar_presets.dart';
 import 'package:diamond_aevum/core/models/finance_models.dart';
 import 'package:diamond_aevum/core/services/app_logger.dart';
 import 'package:diamond_aevum/core/services/data_transfer_service.dart';
+import 'package:diamond_aevum/core/services/import/import_reader.dart';
+import 'package:diamond_aevum/core/services/import/table_reader.dart';
 import 'package:diamond_aevum/core/services/gemini_receipt_service.dart';
 import 'package:diamond_aevum/core/services/native_file_service.dart';
 import 'package:diamond_aevum/core/services/ocr_receipt_service.dart';
@@ -370,47 +372,21 @@ void main() {
       currencySymbol: '€',
     );
 
-    // Import CSV into a fresh store
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final FinanceController csvTarget = FinanceController();
-    await csvTarget.load();
-    final ImportTransactionsResult csvRes = await DataTransferService.importBytes(
-      fileName: 'export.csv',
-      bytes: csvBytes,
-      finance: csvTarget,
-    );
-    expect(csvRes.importedCount, 2);
-    expect(csvTarget.transactions.length, 2);
-    expect(
-      csvTarget.transactions.any(
-        (FinanceTransaction t) => t.note == '=SUM(1+1) Spesa, mercato',
-      ),
-      isTrue,
-    );
-
-    // Re-importing the same XLSX into the same store produces zero duplicates.
-    final ImportTransactionsResult dupRes = await DataTransferService.importBytes(
-      fileName: 'export.xlsx',
-      bytes: xlsxBytes,
-      finance: csvTarget,
-    );
-    expect(dupRes.importedCount, 0);
-
-    // Import XLSX into an empty store
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final FinanceController xlsxTarget = FinanceController();
-    await xlsxTarget.load();
-    final ImportTransactionsResult xlsxRes = await DataTransferService.importBytes(
-      fileName: 'export.xlsx',
-      bytes: xlsxBytes,
-      finance: xlsxTarget,
-    );
-    expect(xlsxRes.importedCount, 2);
-    expect(xlsxTarget.transactions.length, 2);
+    // The import itself is covered by import_test.dart.
+    for (final Uint8List bytes in <Uint8List>[csvBytes, xlsxBytes]) {
+      final ImportSource file = ImportReader.analyze(TableReader.read(bytes));
+      expect(file.rows.length, 2);
+      expect(
+        file.rows.any(
+          (List<String> r) => r.contains("'=SUM(1+1) Spesa, mercato"),
+        ),
+        isTrue,
+      );
+    }
   });
 
   testWidgets(
-    'v0.4.6+19 10-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
+    'v0.5.0+20 9-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -454,7 +430,7 @@ void main() {
       // Welcome screen: no Skip action allowed
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.4.6'), findsOneWidget);
+      expect(find.textContaining('V0.5.0'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();
@@ -492,17 +468,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 04: Validated email required (with email autofillHints)
-      expect(find.text('Qual è la tua email?'), findsOneWidget);
-      final TextField emailField = tester.widget<TextField>(find.byType(TextField));
-      expect(emailField.autofillHints, contains(AutofillHints.email));
-      await tester.enterText(find.byType(TextField), 'stefano@example.com');
-      await tester.pump();
-      await tester.tap(find.text('Continua'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      // Step 05: Income & salary via slider > 0
+      // Step 04: Income & salary via slider > 0
       expect(find.text('Entrate e stipendio'), findsOneWidget);
       await tester.ensureVisible(find.byType(Slider));
       await tester.pumpAndSettle();
@@ -512,7 +478,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 06: Payday selection 1–31
+      // Step 05: Payday selection 1–31
       expect(find.text('Quando arriva lo stipendio?'), findsOneWidget);
       await tester.tap(find.text('15'));
       await tester.pump();
@@ -520,7 +486,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 07: Primary spending categories
+      // Step 06: Primary spending categories
       expect(find.text('In cosa spendi di più?'), findsOneWidget);
       await tester.tap(find.text('Svago'));
       await tester.pump();
@@ -528,7 +494,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 08: Optional AI Receipt Scanning Carousel (full-screen 'Configura' / 'Non ora')
+      // Step 07: Optional AI Receipt Scanning Carousel (full-screen 'Configura' / 'Non ora')
       expect(find.text('Scansiona gli scontrini'), findsOneWidget);
       // The carousel opens on OCR, moves on by itself, and does so again
       // after being swiped by hand.
@@ -592,7 +558,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 09: Appearance
+      // Step 08: Appearance
       expect(find.text('Scegli la luminosità'), findsOneWidget);
       await tester.tap(find.text('Continua'));
       await tester.pump();

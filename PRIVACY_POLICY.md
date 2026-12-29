@@ -1,8 +1,8 @@
 # Privacy Policy & Legal Notes
 
-_Last updated: 28 December 2026_
+_Last updated: 29 December 2026_
 
-This document covers the **Diamond-Aevum** mobile app for Android and iOS, an open-source project by Shining126 - Luis Stefano Pislaru. The same information is available in the app, in English, Italian and Spanish, under **Settings → Info → Privacy & legal notes**.
+This document covers the **Diamond-Aevum** mobile app for Android and iOS, an open-source project by Shining126 - Luis Stefano Pislaru. The same information is available in the app, in all its languages, under **Settings → Info → Privacy & legal notes**.
 
 ## Summary
 
@@ -18,10 +18,10 @@ This document covers the **Diamond-Aevum** mobile app for Android and iOS, an op
 | Income, payday, transactions, budgets, categories | Finance features |
 | App calendar events | Calendar features |
 | Preferences and consent choices | Remembering your settings |
-| Passcode digest and your own AI API key | App lock and optional AI scanning; kept in Android Keystore-encrypted storage or the iOS Keychain |
+| Passcode digest and your own API keys | App lock and optional receipt scanning; kept in Android Keystore-encrypted storage or the iOS Keychain |
 | Diagnostic log | Troubleshooting; stays on the device unless you export it |
 
-Android automatic backup is disabled for the app. On iOS, data other than the passcode digest and API key may be included in device backups, according to your settings.
+Android automatic backup is disabled for the app. On iOS, data other than the passcode digest and API keys may be included in device backups, according to your settings.
 
 ## Network connections
 
@@ -39,6 +39,20 @@ If you enable it, accept the notice and enter your own API key, the receipt phot
 
 Cover any sensitive details that are not needed before taking a photo.
 
+### Claude receipt scanning (Anthropic) — optional, off by default
+
+If you enable it, accept the notice and enter your own API key, the receipt photos you choose are sent directly from your device to Anthropic. Under Anthropic's [commercial terms](https://www.anthropic.com/legal/commercial-terms):
+
+- you must be at least 18 years old;
+- data sent through the API is not used to train its models unless you agree to it;
+- Anthropic normally keeps it for 30 days, and longer only in special cases such as legal duties or abuse.
+
+The service is paid: costs are charged to your Anthropic account.
+
+### Your own model — optional, off by default
+
+If you enable it, the receipt photos you choose are sent only to the address you entered, which can be a computer, a server or the device itself. Outside the local network or a private VPN the app requires an `https` address. What happens to the photos there depends on the program and on whoever runs that server.
+
 ### On-device OCR — optional, off by default
 
 - **Android:** Google ML Kit processes photos and recognized text on the device and does not send them to Google. ML Kit does send Google technical metrics about usage and performance, and may contact Google for fixes and updates. See the [ML Kit terms](https://developers.google.com/ml-kit/terms).
@@ -54,7 +68,7 @@ Camera, photos, calendar, notifications and biometrics are optional and used onl
 - **Export** transactions to CSV or Excel under **Settings → Advanced**.
 - **Delete** everything under **Settings → Danger zone → Delete all data**. Files you exported and events in your phone's calendars are not removed.
 
-For data handled by Google or GitHub, contact them directly.
+For data handled by Google, Anthropic or GitHub, contact them directly.
 
 ## Legal notes
 

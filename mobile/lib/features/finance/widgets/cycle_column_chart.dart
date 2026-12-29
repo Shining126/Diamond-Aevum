@@ -59,10 +59,16 @@ class _CycleColumnChartState extends State<CycleColumnChart> {
         // Legend + interactive tooltip for the selected bucket
         Row(
           children: <Widget>[
-            _LegendDot(color: incomeCol, label: widget.incomeLabel),
-            const SizedBox(width: 14),
-            _LegendDot(color: expenseCol, label: widget.expenseLabel),
-            const Spacer(),
+            Expanded(
+              child: Wrap(
+                spacing: 14,
+                runSpacing: 4,
+                children: <Widget>[
+                  _LegendDot(color: incomeCol, label: widget.incomeLabel),
+                  _LegendDot(color: expenseCol, label: widget.expenseLabel),
+                ],
+              ),
+            ),
             if (activeBucket != null)
               Container(
                 padding: const EdgeInsets.symmetric(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/pixii_icons.dart';
 import '../../../core/models/finance_models.dart';
+import '../../../core/models/receipt_engine.dart';
 import '../../../core/services/gemini_receipt_service.dart';
 import '../../../core/services/native_file_service.dart';
 import '../../../core/services/native_permissions_service.dart';
@@ -14,7 +15,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/payday_cycle.dart';
 import '../../../core/widgets/adaptive_date_picker.dart';
-import '../../../core/widgets/ai_provider_icons.dart';
+import '../../../core/widgets/receipt_engine_widgets.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../l10n/app_localizations.dart';
@@ -22,7 +23,7 @@ import '../../budget/widgets/category_manager_sheet.dart';
 
 /// Modal editor sheet for adding, updating, or deleting an income (`+`) or expense (`−`):
 /// - **New transaction (`existing == null`)**: a single step with type, receipt
-///   scan (expenses only, when offline OCR or Gemini AI is enabled), amount,
+///   scan (expenses only, when offline OCR or AI is enabled), amount,
 ///   category, note and date
 /// - **Edit transaction (`existing != null`)**: compact single-screen editor with
 ///   semantic **green (income)** or **red (expense)** amount styling.
@@ -190,10 +191,6 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     FocusScope.of(context).unfocus();
     HapticFeedback.selectionClick();
 
-    final bool ocrReady = settings.ocrReceiptEnabled;
-    final bool aiReady = settings.isAiReceiptScanningReady;
-    String selectedEngineId = settings.effectiveReceiptEngine;
-
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ({String source, ReceiptScanEngine engine})? choice =
         await showModalBottomSheet<({String source, ReceiptScanEngine engine})>(
@@ -201,11 +198,11 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
       builder: (BuildContext pickerCtx) {
         final ColorScheme scheme = Theme.of(pickerCtx).colorScheme;
         final TextTheme textTheme = Theme.of(pickerCtx).textTheme;
-        return StatefulBuilder(
-          builder: (BuildContext _, StateSetter setLocal) {
-            final ReceiptScanEngine resolvedEngine = selectedEngineId == 'ai'
-                ? ReceiptScanEngine.gemini
-                : ReceiptScanEngine.ocr;
+        return AnimatedBuilder(
+          animation: settings,
+          builder: (BuildContext _, Widget? _) {
+            final ReceiptScanEngine resolvedEngine =
+                settings.effectiveReceiptEngine;
             return SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
@@ -226,19 +223,9 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
                         letterSpacing: -0.4,
                       ),
                     ),
-                    if (ocrReady && aiReady) ...<Widget>[
+                    if (settings.readyReceiptEngines.length > 1) ...<Widget>[
                       const SizedBox(height: 14),
-                      AppleSegmentedControl<String>(
-                        values: const <String>['ocr', 'ai'],
-                        selected: selectedEngineId,
-                        labelBuilder: (String id) => id == 'ai'
-                            ? l10n.settingsReceiptEngineAi
-                            : l10n.settingsReceiptEngineOcr,
-                        onChanged: (String v) {
-                          setLocal(() => selectedEngineId = v);
-                          settings.setPreferredReceiptEngine(v);
-                        },
-                      ),
+                      ReceiptEngineSelector(settings: settings),
                     ],
                     const SizedBox(height: 16),
                     AppleGroupedCard(
@@ -296,7 +283,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
   }) async {
     final AppSettingsController? settings = widget.settings;
     if (settings == null) return;
-    if (engine == ReceiptScanEngine.gemini && !settings.hasGeminiApiKey) return;
+    if (!settings.readyReceiptEngines.contains(engine)) return;
 
     final int scanId = ++_scanId;
     bool isCancelled() => !mounted || scanId != _scanId;
@@ -373,7 +360,10 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     return ReceiptScanCoordinator.scan(
       engine: engine,
       imagePath: imagePath,
-      apiKey: settings.geminiApiKey,
+      apiKey: engine == ReceiptScanEngine.claude
+          ? settings.claudeApiKey
+          : settings.geminiApiKey,
+      localModel: settings.localModel,
       enhanceOcrImage: settings.ocrEnhanceImage,
       deleteSourceAfter: true,
       isCancelled: isCancelled,
@@ -395,11 +385,16 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
   }
 
   String _scanErrorLabel(AppLocalizations l10n, ReceiptScanResult res) {
+    final String provider = receiptEngineName(_scanningEngine, l10n);
     return switch (res.errorCode) {
       'ocr_empty' => l10n.receiptScanErrorOcrEmpty,
-      'invalid_key' => l10n.receiptScanErrorInvalidKey,
-      'quota' => l10n.receiptScanErrorQuota,
-      'network' || 'server_overload' => l10n.receiptScanErrorNetwork,
+      'invalid_key' => l10n.receiptScanErrorInvalidKey(provider),
+      'quota' => l10n.receiptScanErrorQuota(provider),
+      'no_credit' => l10n.receiptScanErrorNoCredit('Anthropic'),
+      'model_missing' => l10n.receiptScanErrorLocalModel,
+      'network' ||
+      'server_overload' =>
+        l10n.receiptScanErrorNetwork(provider),
       _ => l10n.receiptScanErrorGeneric,
     };
   }
@@ -574,8 +569,9 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     // Receipts are always expenses.
     final bool scanReady = _kind == TransactionKind.expense &&
         (widget.settings?.isAnyReceiptScanningReady ?? false);
-    final bool prefersAi =
-        (widget.settings?.effectiveReceiptEngine ?? 'ocr') == 'ai';
+    final ReceiptScanEngine engine =
+        widget.settings?.effectiveReceiptEngine ?? ReceiptScanEngine.ocr;
+    final bool prefersAi = engine != ReceiptScanEngine.ocr;
 
     final TextStyle amountTextStyle = tabularAmountStyle(
       TextStyle(
@@ -610,7 +606,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
           ],
         ),
 
-        // Scan receipt action card (on-device offline OCR or Gemini AI)
+        // Scan receipt action card (on-device offline OCR or AI)
         if (scanReady) ...<Widget>[
           const SizedBox(height: 14),
           AppleGroupedCard(
@@ -686,10 +682,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
                         child: Text(l10n.commonCancel),
                       )
                     else if (prefersAi)
-                      const AiProviderIcon(
-                        provider: AiProviderKind.gemini,
-                        size: 18,
-                      )
+                      ReceiptEngineIcon(engine: engine, size: 18)
                     else
                       Container(
                         padding: const EdgeInsets.symmetric(

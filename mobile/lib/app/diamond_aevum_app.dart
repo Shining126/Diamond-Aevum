@@ -76,6 +76,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     _settings = widget.settingsController ?? AppSettingsController();
     _finance = widget.financeController ?? FinanceController();
     _settings.addListener(_onSettingsChanged);
+    _finance.addListener(_onFinanceChanged);
     if (!_settings.isLoaded) {
       _settings.load();
     } else {
@@ -91,6 +92,17 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     }
     _syncPrivacyShield();
     PaydayReminderService.sync(_settings);
+  }
+
+  Future<void> _refreshPayday() async {
+    await PaydayReminderService.refreshSnooze(_settings, _finance);
+    await PaydayReminderService.sync(_settings);
+  }
+
+  void _onFinanceChanged() {
+    if (PaydayReminderService.snoozed.value) {
+      PaydayReminderService.refreshSnooze(_settings, _finance);
+    }
   }
 
   void _setLocked(bool locked) {
@@ -129,7 +141,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     _initialLockEvaluated = true;
     _syncPrivacyShield();
     _syncStartupNotificationStatus();
-    PaydayReminderService.sync(_settings);
+    _refreshPayday();
     if (_settings.onboardingCompleted && _settings.hasPasscode) {
       _setLocked(true);
     } else {
@@ -154,9 +166,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      PaydayReminderService.sync(_settings);
-    }
+    if (state == AppLifecycleState.resumed) _refreshPayday();
     if (!_settings.onboardingCompleted || !_settings.hasPasscode) return;
     if (NativeSecurityService.isAuthenticating ||
         NativeFileService.isExternalFlowActive ||
@@ -203,6 +213,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     WidgetsBinding.instance.removeObserver(this);
     NativeSecurityService.removeShakeListener(_handleShake);
     _settings.removeListener(_onSettingsChanged);
+    _finance.removeListener(_onFinanceChanged);
     _lockVisibility.dispose();
     if (_ownsSettings) _settings.dispose();
     if (_ownsFinance) _finance.dispose();

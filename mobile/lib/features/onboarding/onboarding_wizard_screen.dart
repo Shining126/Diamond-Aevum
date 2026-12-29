@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/models/app_languages.dart';
+import '../../core/models/receipt_engine.dart';
 import '../../core/config/app_distribution.dart';
 import '../../core/icons/pixii_icons.dart';
 import '../../core/models/currencies.dart';
@@ -13,6 +15,8 @@ import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
+import '../../core/widgets/language_picker.dart';
+import '../../core/widgets/receipt_engine_widgets.dart';
 import '../../core/widgets/adaptive_date_picker.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
@@ -29,18 +33,17 @@ import 'widgets/first_launch_intro.dart';
 import 'widgets/receipt_scan_carousel.dart';
 import 'widgets/step_progress_bar.dart';
 
-/// Linear 10-step onboarding wizard (one focused topic per screen):
+/// Linear 9-step onboarding wizard (one focused topic per screen):
 /// - Page 0: Welcome & quick language switcher
-/// - Step 01/10: First name, last name & optional avatar
-/// - Step 02/10: Gender
-/// - Step 03/10: Date of birth
-/// - Step 04/10: Email address
-/// - Step 05/10: Primary income source, currency & estimated monthly income
-/// - Step 06/10: Payday (`1–31` grid with live cycle preview)
-/// - Step 07/10: Top spending categories
-/// - Step 08/10: Receipt scanning (carousel + provider setup, OCR included)
-/// - Step 09/10: Appearance (`Auto / Light / Dark`)
-/// - Step 10/10: Passcode & Biometrics (optional final step)
+/// - Step 01/09: First name, last name & optional avatar
+/// - Step 02/09: Gender
+/// - Step 03/09: Date of birth
+/// - Step 04/09: Primary income source, currency & estimated monthly income
+/// - Step 05/09: Payday (`1–31` grid with live cycle preview)
+/// - Step 06/09: Top spending categories
+/// - Step 07/09: Receipt scanning (carousel + provider setup, OCR included)
+/// - Step 08/09: Appearance (`Auto / Light / Dark`)
+/// - Step 09/09: Passcode & Biometrics (optional final step)
 class OnboardingWizardScreen extends StatefulWidget {
   const OnboardingWizardScreen({
     super.key,
@@ -56,20 +59,17 @@ class OnboardingWizardScreen extends StatefulWidget {
 }
 
 class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
-  static const int _totalSteps = 10;
+  static const int _totalSteps = 9;
   static const List<String> _genderIds = <String>[
     'male',
     'female',
     'prefer_not',
   ];
 
-  int _pageIndex = 0; // 0 = Welcome, 1..10 = Focused setup steps
+  int _pageIndex = 0; // 0 = Welcome, 1..9 = Focused setup steps
   late bool _showIntro;
   late final TextEditingController _firstNameCtrl;
   late final TextEditingController _lastNameCtrl;
-  late final TextEditingController _emailCtrl;
-
-  static final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   DateTime? _birthDateDraft;
   String? _genderDraft;
@@ -88,7 +88,6 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     s.markIntroSeen();
     _firstNameCtrl = TextEditingController(text: s.firstName);
     _lastNameCtrl = TextEditingController(text: s.lastName);
-    _emailCtrl = TextEditingController(text: s.email);
     _birthDateDraft = s.birthDate;
     // Options removed since the first setup have to be chosen again.
     _genderDraft = _genderIds.contains(s.gender) ? s.gender : null;
@@ -157,7 +156,6 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   void dispose() {
     _firstNameCtrl.dispose();
     _lastNameCtrl.dispose();
-    _emailCtrl.dispose();
     super.dispose();
   }
 
@@ -174,10 +172,9 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
             _lastNameCtrl.text.trim().isNotEmpty,
       2 => _genderDraft != null && _genderDraft!.isNotEmpty,
       3 => _birthDateDraft != null,
-      4 => _emailRegex.hasMatch(_emailCtrl.text.trim()),
-      5 => _incomeSourceDraft.isNotEmpty && _incomeAmountDraft > 0,
-      6 => _paydayDraft != null && _paydayDraft! >= 1 && _paydayDraft! <= 31,
-      7 => widget.settings.topSpendingCategoryIds.isNotEmpty,
+      4 => _incomeSourceDraft.isNotEmpty && _incomeAmountDraft > 0,
+      5 => _paydayDraft != null && _paydayDraft! >= 1 && _paydayDraft! <= 31,
+      6 => widget.settings.topSpendingCategoryIds.isNotEmpty,
       _ => true,
     };
   }
@@ -202,23 +199,20 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         );
         _goTo(4);
       case 4:
-        await widget.settings.updateProfile(email: _emailCtrl.text);
-        _goTo(5);
-      case 5:
         await widget.settings.updateIncomeSetup(
           mainIncomeSource: _incomeSourceDraft,
           estimatedMonthlyIncome: _incomeAmountDraft,
         );
+        _goTo(5);
+      case 5:
+        await widget.settings.updateIncomeSetup(paydayDay: _paydayDraft);
         _goTo(6);
       case 6:
-        await widget.settings.updateIncomeSetup(paydayDay: _paydayDraft);
         _goTo(7);
       case 7:
         _goTo(8);
       case 8:
         _goTo(9);
-      case 9:
-        _goTo(10);
       default:
         await _finishWizard();
     }
@@ -233,7 +227,6 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
       gender: _genderDraft,
       birthDate: _birthDateDraft,
       clearBirthDate: _birthDateDraft == null,
-      email: _emailCtrl.text,
     );
     await widget.settings.updateIncomeSetup(
       mainIncomeSource: _incomeSourceDraft,
@@ -252,7 +245,6 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
       lastName: 'Test',
       gender: 'prefer_not',
       birthDate: DateTime(2000),
-      email: 'ospite@example.com',
     );
     await s.updateIncomeSetup(
       mainIncomeSource: 'salary',
@@ -327,10 +319,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    _LanguageQuickPill(
-                      currentCode: widget.settings.localeCode,
-                      onChanged: widget.settings.setLocaleCode,
-                    ),
+                    _LanguageQuickPill(settings: widget.settings),
                   ],
                 ),
                 Padding(
@@ -473,12 +462,11 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                 1 => _buildStepIdentity(context, l10n),
                 2 => _buildStepGender(context, l10n),
                 3 => _buildStepBirthDate(context, l10n),
-                4 => _buildStepEmail(context, l10n),
-                5 => _buildStepIncome(context, l10n),
-                6 => _buildStepPayday(context, l10n),
-                7 => _buildStepSpending(context, l10n),
-                8 => _buildStepAiReceipts(context, l10n),
-                9 => _buildStepAppearance(context, l10n),
+                4 => _buildStepIncome(context, l10n),
+                5 => _buildStepPayday(context, l10n),
+                6 => _buildStepSpending(context, l10n),
+                7 => _buildStepAiReceipts(context, l10n),
+                8 => _buildStepAppearance(context, l10n),
                 _ => _buildStepPasscode(context, l10n),
               },
             ),
@@ -487,7 +475,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
 
         Padding(
           padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
-          child: step == 8 && !widget.settings.isAnyReceiptScanningReady
+          child: step == 7 && !widget.settings.isAnyReceiptScanningReady
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -498,7 +486,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                     ),
                     const SizedBox(height: 6),
                     TextButton(
-                      onPressed: () => _goTo(9),
+                      onPressed: () => _goTo(8),
                       child: Text(l10n.notificationsLaterButton),
                     ),
                   ],
@@ -545,7 +533,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
     if (!mounted) return;
     if (!wasReady && widget.settings.isAnyReceiptScanningReady) {
-      _goTo(9); // Set up: nothing left to do here.
+      _goTo(8); // Set up: nothing left to do here.
     } else {
       setState(() {});
     }
@@ -808,68 +796,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 4: EMAIL ====================
-  Widget _buildStepEmail(BuildContext context, AppLocalizations l10n) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme textTheme = Theme.of(context).textTheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        EditorialEyebrow(l10n.wizardEmail),
-        const SizedBox(height: 6),
-        Text(
-          l10n.wizardStepEmailTitle,
-          style: textTheme.headlineSmall?.copyWith(
-            fontSize: 28,
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.8,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.wizardStepEmailSubtitle,
-          style: textTheme.bodyMedium?.copyWith(
-            color: scheme.onSurfaceVariant,
-            height: 1.45,
-          ),
-        ),
-        const SizedBox(height: 28),
-        AppleGroupedCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                l10n.wizardEmail,
-                style: textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 8),
-              AutofillGroup(
-                child: TextField(
-                  controller: _emailCtrl,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const <String>[AutofillHints.email],
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    hintText: l10n.wizardEmailHint,
-                    prefixIcon: Icon(PixiiIcons.mail, size: 18),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ==================== STEP 5: PRIMARY INCOME & ESTIMATED SALARY ====================
+  // ==================== STEP 4: PRIMARY INCOME & ESTIMATED SALARY ====================
   Future<void> _pickCurrency() async {
     final AppCurrency old = widget.settings.currency;
     final AppCurrency? picked =
@@ -1003,7 +930,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 6: PAYDAY (1–31 GRID) ====================
+  // ==================== STEP 5: PAYDAY (1–31 GRID) ====================
   Widget _buildStepPayday(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -1152,7 +1079,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 7: TOP SPENDING CATEGORIES ====================
+  // ==================== STEP 6: TOP SPENDING CATEGORIES ====================
   Widget _buildStepSpending(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -1221,7 +1148,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 10: PASSCODE & BIOMETRICS (OPTIONAL) ====================
+  // ==================== STEP 9: PASSCODE & BIOMETRICS (OPTIONAL) ====================
   Widget _buildStepPasscode(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -1395,13 +1322,13 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 8: AI RECEIPT SCANNING (CAROUSEL) ====================
+  // ==================== STEP 7: AI RECEIPT SCANNING (CAROUSEL) ====================
   Widget _buildStepAiReceipts(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
     final List<String> activeProviders = <String>[
-      if (widget.settings.ocrReceiptEnabled) 'OCR',
-      if (widget.settings.isAiReceiptScanningReady) 'Gemini',
+      for (final ReceiptScanEngine e in widget.settings.readyReceiptEngines)
+        receiptEngineName(e, l10n),
     ];
 
     return Column(
@@ -1449,7 +1376,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 9: APPEARANCE ====================
+  // ==================== STEP 8: APPEARANCE ====================
   Widget _buildStepAppearance(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -1609,31 +1536,18 @@ class _WelcomeHighlight extends StatelessWidget {
 }
 
 class _LanguageQuickPill extends StatelessWidget {
-  const _LanguageQuickPill({
-    required this.currentCode,
-    required this.onChanged,
-  });
+  const _LanguageQuickPill({required this.settings});
 
-  final String? currentCode;
-  final ValueChanged<String?> onChanged;
+  final AppSettingsController settings;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final String label = switch (currentCode) {
-      'it' => 'IT',
-      'en' => 'EN',
-      'es' => 'ES',
-      _ => Localizations.localeOf(context).languageCode.toUpperCase(),
-    };
+    final String code = Localizations.localeOf(context).languageCode;
 
-    return PopupMenuButton<String?>(
-      onSelected: onChanged,
-      itemBuilder: (BuildContext context) => <PopupMenuEntry<String?>>[
-        const PopupMenuItem<String?>(value: 'it', child: Text('Italiano')),
-        const PopupMenuItem<String?>(value: 'en', child: Text('English')),
-        const PopupMenuItem<String?>(value: 'es', child: Text('Español')),
-      ],
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: () => showLanguagePicker(context: context, settings: settings),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
@@ -1646,7 +1560,7 @@ class _LanguageQuickPill extends StatelessWidget {
             Icon(PixiiIcons.globe, size: 15, color: scheme.onSurface),
             const SizedBox(width: 6),
             Text(
-              label,
+              kAppLanguages[code] ?? code.toUpperCase(),
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,

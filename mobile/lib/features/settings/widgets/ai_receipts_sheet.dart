@@ -2,16 +2,17 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/pixii_icons.dart';
-import '../../../core/services/gemini_receipt_service.dart';
+import '../../../core/models/receipt_engine.dart';
 import '../../../core/services/native_file_service.dart';
 import '../../../core/state/app_settings_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/ai_provider_icons.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/apple_surface.dart';
-import '../../../core/widgets/ocr_mark.dart';
+import '../../../core/widgets/receipt_engine_widgets.dart';
 import '../../../l10n/app_localizations.dart';
-import 'key_check_view.dart';
+import 'api_key_setup_screen.dart';
+import 'local_model_setup_screen.dart';
 import 'ocr_intro_sheet.dart';
 
 /// Opens the **Receipt Providers** (on-device OCR and AI) modal bottom sheet (from *Settings → Advanced*);
@@ -264,13 +265,46 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
     }
   }
 
-  Future<void> _openGeminiWizard(BuildContext context) async {
+  Future<void> _open(BuildContext context, Widget screen) async {
     HapticFeedback.selectionClick();
     await Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => GeminiSetupWizardScreen(settings: settings),
+      MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => screen),
+    );
+  }
+
+  Widget _keyRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    ApiKeyProvider provider,
+  ) {
+    final bool configured = provider.savedKey(settings).isNotEmpty;
+    final bool enabled = provider.isEnabled(settings);
+    return _AiProviderRow(
+      engine: provider.engine,
+      name: provider.name,
+      statusText: configured
+          ? (enabled
+              ? l10n.settingsNotificationsOn
+              : l10n.settingsNotificationsOff)
+          : null,
+      isEnabled: settings.readyReceiptEngines.contains(provider.engine),
+      actionLabel: configured ? l10n.commonEdit : l10n.aiConfigureAction,
+      actionProminent: !configured,
+      onInfoTap: () => _showApiKeyGuideDialog(
+        context,
+        providerName: provider.name,
+        guideText: provider.guide(l10n),
+        portalLabel: provider.portalLabel,
+        portalUrl: provider.portalUrl,
       ),
+      onActionTap: () => _configure(
+        context,
+        () => _open(
+          context,
+          ApiKeySetupScreen(settings: settings, provider: provider),
+        ),
+      ),
+      showDivider: true,
     );
   }
 
@@ -283,8 +317,8 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
     return AnimatedBuilder(
       animation: settings,
       builder: (BuildContext context, Widget? _) {
-        final bool geminiConfigured = settings.hasGeminiApiKey;
-        final List<String> configured = settings.configuredAiProviders;
+        final List<ReceiptScanEngine> ready = settings.readyReceiptEngines;
+        final bool localConfigured = settings.localModel != null;
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -321,7 +355,7 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
                 children: <Widget>[
                   // 1. On-device OCR: explained before it is turned on
                   _AiProviderRow(
-                    provider: null,
+                    engine: ReceiptScanEngine.ocr,
                     name: 'OCR',
                     description: l10n.wizardOcrRowSub,
                     statusText: settings.ocrReceiptEnabled
@@ -342,57 +376,38 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
                     showDivider: true,
                   ),
 
-                  // 2. Google Gemini (active)
+                  // 2. Services used with the user's own key
+                  for (final ApiKeyProvider p in ApiKeyProvider.all)
+                    _keyRow(context, l10n, p),
+
+                  // 3. The user's own model
                   _AiProviderRow(
-                    provider: AiProviderKind.gemini,
-                    name: 'Gemini',
-                    statusText: geminiConfigured
-                        ? (settings.geminiEnabled
+                    engine: ReceiptScanEngine.local,
+                    name: l10n.localModelName,
+                    description: l10n.localModelRowSub,
+                    statusText: localConfigured
+                        ? (settings.localModelEnabled
                             ? l10n.settingsNotificationsOn
                             : l10n.settingsNotificationsOff)
                         : null,
-                    isEnabled: settings.isAiReceiptScanningReady,
-                    actionLabel: geminiConfigured
+                    isEnabled: ready.contains(ReceiptScanEngine.local),
+                    actionLabel: localConfigured
                         ? l10n.commonEdit
                         : l10n.aiConfigureAction,
-                    actionProminent: !geminiConfigured,
-                    onInfoTap: () => _showApiKeyGuideDialog(
-                      context,
-                      providerName: 'Gemini',
-                      guideText: l10n.aiKeyGuideGemini,
-                      portalLabel: 'Google AI Studio',
-                      portalUrl: 'https://aistudio.google.com/apikey',
-                    ),
+                    actionProminent: !localConfigured,
                     onActionTap: () => _configure(
                       context,
-                      () => _openGeminiWizard(context),
-                    ),
-                    showDivider: true,
-                  ),
-
-                  // 3. Claude (coming soon)
-                  _AiProviderRow(
-                    provider: AiProviderKind.claude,
-                    name: 'Claude',
-                    actionLabel: l10n.settingsCalendarSyncBadge,
-                    actionProminent: false,
-                    onInfoTap: () => _showApiKeyGuideDialog(
-                      context,
-                      providerName: 'Claude',
-                      guideText: l10n.aiKeyGuideClaude,
-                      portalLabel: 'Anthropic Console',
-                      portalUrl: 'https://console.anthropic.com/settings/keys',
-                    ),
-                    onActionTap: () => showAppToast(
-                      context,
-                      l10n.aiProviderSoonNotice('Claude'),
+                      () => _open(
+                        context,
+                        LocalModelSetupScreen(settings: settings),
+                      ),
                     ),
                     showDivider: true,
                   ),
 
                   // 4. ChatGPT (coming soon)
                   _AiProviderRow(
-                    provider: AiProviderKind.chatgpt,
+                    engine: null,
                     name: 'ChatGPT',
                     actionLabel: l10n.settingsCalendarSyncBadge,
                     actionProminent: false,
@@ -413,8 +428,8 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
               ),
             ),
 
-            // Default AI provider selector shown when multiple providers are configured
-            if (configured.length > 1) ...<Widget>[
+            // Which one is used first, once there is a choice
+            if (ready.length > 1) ...<Widget>[
               const SizedBox(height: 16),
               AppleGroupedCard(
                 tintSoft: true,
@@ -422,25 +437,13 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      l10n.aiDefaultProviderLabel,
+                      l10n.settingsReceiptEngineTitle,
                       style: textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 10),
-                    AppleSegmentedControl<String>(
-                      values: configured,
-                      selected: configured.contains(settings.defaultAiProvider)
-                          ? settings.defaultAiProvider
-                          : configured.first,
-                      labelBuilder: (String id) => switch (id) {
-                        'gemini' => 'Gemini',
-                        'claude' => 'Claude',
-                        'chatgpt' => 'ChatGPT',
-                        _ => id,
-                      },
-                      onChanged: settings.setDefaultAiProvider,
-                    ),
+                    ReceiptEngineSelector(settings: settings),
                   ],
                 ),
               ),
@@ -452,572 +455,9 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
   }
 }
 
-/// **Full-screen** setup wizard for configuring or updating the Google Gemini API Key:
-/// - **Step 1 / 2** (first time only): Google Terms disclosure, off-device data
-///   transmission notice, Google data-use summary, and 18+ consent
-/// - **Step 2 / 2** (or direct screen when editing): API key input, direct Google
-///   AI Studio portal link, Enable/Disable toggle, and Remove Key action
-class GeminiSetupWizardScreen extends StatefulWidget {
-  const GeminiSetupWizardScreen({super.key, required this.settings});
-
-  final AppSettingsController settings;
-
-  @override
-  State<GeminiSetupWizardScreen> createState() =>
-      _GeminiSetupWizardScreenState();
-}
-
-class _GeminiSetupWizardScreenState extends State<GeminiSetupWizardScreen> {
-  late int _step; // 0 = Terms & Privacy Consent, 1 = API Key & Status
-  late final bool _needsConsentStep;
-  bool _consentChecked = false;
-  late final TextEditingController _keyCtrl;
-  bool _obscureKey = true;
-  late bool _enabledDraft;
-
-  /// `null` while the key is being typed.
-  KeyCheckStatus? _check;
-  String? _checkDetail;
-  int _checkRun = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _needsConsentStep = !widget.settings.geminiPrivacyConsentAccepted;
-    _step = _needsConsentStep ? 0 : 1;
-    _keyCtrl = TextEditingController(text: widget.settings.geminiApiKey ?? '');
-    _enabledDraft =
-        widget.settings.hasGeminiApiKey ? widget.settings.geminiEnabled : true;
-  }
-
-  @override
-  void dispose() {
-    _keyCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _acceptConsentAndContinue() async {
-    if (!_consentChecked) return;
-    HapticFeedback.mediumImpact();
-    await widget.settings.acceptGeminiPrivacyConsent();
-    if (!mounted) return;
-    setState(() => _step = 1);
-  }
-
-  Future<void> _saveKey() async {
-    final String clean = _keyCtrl.text.trim();
-    if (clean.isEmpty || _check == KeyCheckStatus.checking) return;
-    FocusScope.of(context).unfocus();
-    HapticFeedback.mediumImpact();
-    // Turning Gemini off with the same key: nothing to check.
-    if (!_enabledDraft && clean == widget.settings.geminiApiKey) {
-      await _storeKey();
-      if (mounted) Navigator.of(context).pop();
-      return;
-    }
-
-    final int run = ++_checkRun;
-    setState(() => _check = KeyCheckStatus.checking);
-    // The animation stays readable even when Google answers at once.
-    final (({String? errorCode, String? detail}) result, _) = await (
-      GeminiReceiptService.verifyKey(clean),
-      Future<void>.delayed(const Duration(milliseconds: 900)),
-    ).wait;
-    if (!mounted || run != _checkRun) return;
-    final KeyCheckStatus status =
-        KeyCheckStatus.fromErrorCode(result.errorCode);
-    if (status.accepted) {
-      await _storeKey();
-      if (!mounted) return;
-      HapticFeedback.mediumImpact();
-    } else {
-      HapticFeedback.heavyImpact();
-    }
-    setState(() {
-      _check = status;
-      // Without a connection the detail is a system message, not Google's.
-      _checkDetail = result.errorCode == 'network' ? null : result.detail;
-    });
-  }
-
-  Future<void> _storeKey() async {
-    await widget.settings.setGeminiApiKey(_keyCtrl.text.trim());
-    await widget.settings.setGeminiEnabled(_enabledDraft);
-  }
-
-  Future<void> _storeUncheckedKey() async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    await _storeKey();
-    if (!mounted) return;
-    showAppToast(
-      context,
-      l10n.aiKeySavedToast('Gemini'),
-      icon: PixiiIcons.check,
-    );
-    Navigator.of(context).pop();
-  }
-
-  void _backToKey() {
-    _checkRun++;
-    setState(() => _check = null);
-  }
-
-  Future<void> _removeKey() async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    FocusScope.of(context).unfocus();
-    HapticFeedback.selectionClick();
-    await widget.settings.setGeminiApiKey(null);
-    if (!mounted) return;
-    showAppToast(context, l10n.aiKeyRemovedToast('Gemini'));
-    Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final double progress = _needsConsentStep ? (_step == 0 ? 0.5 : 1.0) : 1.0;
-
-    return Scaffold(
-      body: PremiumBackdrop(
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              // Wizard-style top progress header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 20, 8),
-                child: Row(
-                  children: <Widget>[
-                    IconButton(
-                      onPressed: () {
-                        HapticFeedback.selectionClick();
-                        FocusScope.of(context).unfocus();
-                        if (_check != null && !_check!.accepted) {
-                          _backToKey();
-                        } else if (_check == null &&
-                            _step == 1 &&
-                            _needsConsentStep) {
-                          setState(() => _step = 0);
-                        } else {
-                          Navigator.of(context).pop();
-                        }
-                      },
-                      icon: Icon(PixiiIcons.arrowLeft, size: 20),
-                      style: IconButton.styleFrom(
-                        backgroundColor: scheme.surfaceContainerHigh,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 5,
-                          backgroundColor: scheme.surfaceContainerHigh,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      _needsConsentStep
-                          ? '0${_step + 1} / 02'
-                          : 'GEMINI',
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  child: _check != null
-                      ? KeyCheckView(status: _check!, detail: _checkDetail)
-                      : _step == 0
-                      ? _buildConsentStep(context, l10n, scheme, textTheme)
-                      : _buildKeyStep(context, l10n, scheme, textTheme),
-                ),
-              ),
-
-              // Bottom primary action bar
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-                child: _check != null
-                    ? _buildCheckActions(l10n)
-                    : _step == 0
-                    ? FilledButton(
-                        onPressed:
-                            _consentChecked ? _acceptConsentAndContinue : null,
-                        child: Text(l10n.aiGeminiConsentAcceptButton),
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          FilledButton(
-                            onPressed: _keyCtrl.text.trim().isNotEmpty
-                                ? _saveKey
-                                : null,
-                            child: Text(l10n.commonSave),
-                          ),
-                          if (widget.settings.hasGeminiApiKey) ...<Widget>[
-                            const SizedBox(height: 8),
-                            TextButton(
-                              onPressed: _removeKey,
-                              child: Text(
-                                l10n.aiRemoveKeyAction,
-                                style: TextStyle(
-                                  color:
-                                      AppTheme.expenseColor(scheme.brightness),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCheckActions(AppLocalizations l10n) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: switch (_check!) {
-        KeyCheckStatus.checking => <Widget>[
-            TextButton(onPressed: _backToKey, child: Text(l10n.commonCancel)),
-          ],
-        KeyCheckStatus.working || KeyCheckStatus.quota => <Widget>[
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.commonDone),
-            ),
-          ],
-        KeyCheckStatus.rejected => <Widget>[
-            FilledButton(
-              onPressed: _backToKey,
-              child: Text(l10n.aiKeyFixAction),
-            ),
-          ],
-        KeyCheckStatus.unreachable => <Widget>[
-            FilledButton(
-              onPressed: _saveKey,
-              child: Text(l10n.aiKeyRetryAction),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: _storeUncheckedKey,
-              child: Text(l10n.aiKeySaveAnywayAction),
-            ),
-          ],
-      },
-    );
-  }
-
-  Widget _buildConsentStep(
-    BuildContext context,
-    AppLocalizations l10n,
-    ColorScheme scheme,
-    TextTheme textTheme,
-  ) {
-    return ListView(
-      key: const ValueKey<String>('gemini-step-consent'),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: AiProviderIcon(
-                provider: AiProviderKind.gemini,
-                size: 26,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const EditorialEyebrow('GOOGLE GEMINI · PRIVACY'),
-                  Text(
-                    l10n.aiGeminiConsentTitle,
-                    style: textTheme.headlineSmall?.copyWith(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.7,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 22),
-
-        AppleGroupedCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                l10n.aiGeminiConsentDataHeading,
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.aiGeminiConsentDataBody,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        AppleGroupedCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                l10n.aiGeminiConsentTrainingHeading,
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.aiGeminiConsentTrainingBody,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        AppleGroupedCard(
-          tintSoft: true,
-          padding: EdgeInsets.zero,
-          child: AppleListRow(
-            icon: PixiiIcons.link,
-            iconColor: scheme.onSurface,
-            useMonochromeIcon: true,
-            title: l10n.aiGeminiTermsLinkLabel,
-            onTap: () => NativeFileService.openExternalUrl(
-              'https://ai.google.dev/gemini-api/terms',
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-
-        AppleGroupedCard(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () {
-              HapticFeedback.selectionClick();
-              setState(() => _consentChecked = !_consentChecked);
-            },
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Checkbox(
-                  value: _consentChecked,
-                  onChanged: (bool? v) {
-                    HapticFeedback.selectionClick();
-                    setState(() => _consentChecked = v ?? false);
-                  },
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 10, right: 6),
-                    child: Text(
-                      l10n.aiGeminiConsentCheckbox,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurface,
-                        height: 1.45,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildKeyStep(
-    BuildContext context,
-    AppLocalizations l10n,
-    ColorScheme scheme,
-    TextTheme textTheme,
-  ) {
-    return ListView(
-      key: const ValueKey<String>('gemini-step-key'),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: AiProviderIcon(
-                provider: AiProviderKind.gemini,
-                size: 26,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const EditorialEyebrow('GOOGLE GEMINI · API KEY'),
-                  Text(
-                    widget.settings.hasGeminiApiKey
-                        ? l10n.aiEditProviderTitle('Gemini')
-                        : l10n.aiConfigureProviderTitle('Gemini'),
-                    style: textTheme.headlineSmall?.copyWith(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.7,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Text(
-          l10n.aiKeyGuideGemini,
-          style: textTheme.bodyMedium?.copyWith(
-            color: scheme.onSurfaceVariant,
-            height: 1.45,
-          ),
-        ),
-        const SizedBox(height: 20),
-
-        AppleGroupedCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                'API Key',
-                style: textTheme.labelMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _keyCtrl,
-                obscureText: _obscureKey,
-                autocorrect: false,
-                enableSuggestions: false,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: 'AIzaSy...',
-                  prefixIcon: Icon(PixiiIcons.lock, size: 18),
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _obscureKey = !_obscureKey);
-                    },
-                    icon: Icon(
-                      _obscureKey ? PixiiIcons.eye : PixiiIcons.eyeSlash,
-                      size: 18,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        AppleGroupedCard(
-          tintSoft: true,
-          padding: EdgeInsets.zero,
-          child: AppleListRow(
-            icon: PixiiIcons.link,
-            iconColor: scheme.onSurface,
-            useMonochromeIcon: true,
-            title: 'Google AI Studio',
-            subtitle: 'aistudio.google.com/apikey',
-            onTap: () => NativeFileService.openExternalUrl(
-              'https://aistudio.google.com/apikey',
-            ),
-          ),
-        ),
-
-        if (widget.settings.hasGeminiApiKey) ...<Widget>[
-          const SizedBox(height: 14),
-          AppleGroupedCard(
-            padding: EdgeInsets.zero,
-            child: AppleListRow(
-              icon: PixiiIcons.sparkles,
-              leadingIcon: const AiProviderIcon(
-                provider: AiProviderKind.gemini,
-                size: 19,
-              ),
-              iconColor: scheme.onSurface,
-              useMonochromeIcon: true,
-              title: l10n.aiGeminiEnableRow,
-              subtitle: _enabledDraft
-                  ? l10n.settingsNotificationsOn
-                  : l10n.settingsNotificationsOff,
-              trailing: Switch.adaptive(
-                value: _enabledDraft,
-                onChanged: (bool v) {
-                  HapticFeedback.selectionClick();
-                  setState(() => _enabledDraft = v);
-                },
-              ),
-              onTap: () => setState(() => _enabledDraft = !_enabledDraft),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
 class _AiProviderRow extends StatelessWidget {
   const _AiProviderRow({
-    required this.provider,
+    required this.engine,
     required this.name,
     required this.actionLabel,
     required this.actionProminent,
@@ -1029,8 +469,8 @@ class _AiProviderRow extends StatelessWidget {
     this.isEnabled = false,
   });
 
-  /// `null` for the on-device OCR.
-  final AiProviderKind? provider;
+  /// `null` for ChatGPT, not available yet.
+  final ReceiptScanEngine? engine;
   final String name;
   final String description;
   final String? statusText;
@@ -1065,9 +505,12 @@ class _AiProviderRow extends StatelessWidget {
                     color: scheme.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(11),
                   ),
-                  child: provider == null
-                      ? const OcrMark(size: 21)
-                      : AiProviderIcon(provider: provider!, size: 21),
+                  child: engine == null
+                      ? const AiProviderIcon(
+                          provider: AiProviderKind.chatgpt,
+                          size: 21,
+                        )
+                      : ReceiptEngineIcon(engine: engine!, size: 21),
                 ),
                 const SizedBox(width: 13),
                 Expanded(
@@ -1076,12 +519,14 @@ class _AiProviderRow extends StatelessWidget {
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          Text(
-                            name,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -0.2,
+                          Flexible(
+                            child: Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.2,
+                              ),
                             ),
                           ),
                           if (statusText != null) ...<Widget>[

@@ -32,6 +32,24 @@
 	<string>Select a photo from your library to use as your Diamond-Aevum profile picture.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo with your camera to scan receipts or set your Diamond-Aevum profile picture.</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>it</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>de</string>
+		<string>ro</string>
+		<string>ru</string>
+		<string>pt</string>
+		<string>nl</string>
+		<string>pl</string>
+		<string>uk</string>
+		<string>tr</string>
+		<string>el</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Reach the AI model you run on your own computer or server to read your receipts.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Sync your device calendars (iCloud, Google, Outlook) with Diamond-Aevum to view and manage your schedule.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>

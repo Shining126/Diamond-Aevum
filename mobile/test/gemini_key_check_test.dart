@@ -4,6 +4,7 @@ import 'package:diamond_aevum/core/services/gemini_receipt_service.dart';
 import 'package:diamond_aevum/core/state/app_settings_controller.dart';
 import 'package:diamond_aevum/core/widgets/stage_badge.dart';
 import 'package:diamond_aevum/features/settings/widgets/ai_receipts_sheet.dart';
+import 'package:diamond_aevum/features/settings/widgets/api_key_setup_screen.dart';
 import 'package:diamond_aevum/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,7 +66,10 @@ void main() {
           builder: (BuildContext context) => TextButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => GeminiSetupWizardScreen(settings: settings),
+                builder: (_) => ApiKeySetupScreen(
+                  settings: settings,
+                  provider: ApiKeyProvider.gemini,
+                ),
               ),
             ),
             child: const Text('apri'),

@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_distribution.dart';
 import '../models/currencies.dart';
+import '../models/receipt_engine.dart';
+import '../services/local_receipt_service.dart';
 import '../services/native_security_service.dart';
 import '../utils/amount_input_formatter.dart';
 
@@ -57,7 +59,14 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyGeminiEnabled = 'ai_gemini_enabled_v1';
   static const String _keyGeminiConsent = 'ai_gemini_privacy_consent_v2';
   static const String _keyGeminiConsentAt = 'ai_gemini_privacy_consent_at_v2';
-  static const String _keyDefaultAiProvider = 'ai_default_provider_v1';
+  static const String _keyClaudeApiKey = 'ai_claude_api_key_v1';
+  static const String _keyClaudeEnabled = 'ai_claude_enabled_v1';
+  static const String _keyClaudeConsent = 'ai_claude_privacy_consent_v1';
+  static const String _keyClaudeConsentAt = 'ai_claude_privacy_consent_at_v1';
+  static const String _keyLocalAddress = 'ai_local_address_v1';
+  static const String _keyLocalModel = 'ai_local_model_v1';
+  static const String _keyLocalApiKey = 'ai_local_api_key_v1';
+  static const String _keyLocalEnabled = 'ai_local_enabled_v1';
   static const String _keyOcrReceiptEnabled = 'receipt_ocr_enabled_v1';
   static const String _keyOcrActivatedOnce = 'receipt_ocr_activated_once_v1';
   static const String _keyOcrEnhanceImage = 'receipt_ocr_enhance_v1';
@@ -117,10 +126,14 @@ class AppSettingsController extends ChangeNotifier {
   bool _geminiEnabled = true;
   bool _geminiPrivacyConsentAccepted = false;
   String? _geminiPrivacyConsentAt;
-  String _defaultAiProvider = 'gemini';
+  String? _claudeApiKey;
+  bool _claudeEnabled = true;
+  bool _claudePrivacyConsentAccepted = false;
+  LocalModelConfig? _localModel;
+  bool _localModelEnabled = true;
   bool _ocrReceiptEnabled = false;
   bool _ocrEnhanceImage = true;
-  String _preferredReceiptEngine = 'ocr'; // 'ocr' | 'ai'
+  ReceiptScanEngine _preferredReceiptEngine = ReceiptScanEngine.ocr;
   bool _calendarSyncEnabled = false;
   bool _newEntryOnDevice = true;
   List<String> _selectedCalendarIds = <String>[];
@@ -194,32 +207,39 @@ class AppSettingsController extends ChangeNotifier {
   bool get geminiEnabled => _geminiEnabled;
   bool get geminiPrivacyConsentAccepted => _geminiPrivacyConsentAccepted;
   String? get geminiPrivacyConsentAt => _geminiPrivacyConsentAt;
-  String get defaultAiProvider => _defaultAiProvider;
 
-  /// List of currently configured AI providers (extensible for multi-provider setups).
-  List<String> get configuredAiProviders => <String>[
-        if (hasGeminiApiKey) 'gemini',
-      ];
+  String? get claudeApiKey => _claudeApiKey;
+  bool get hasClaudeApiKey =>
+      _claudeApiKey != null && _claudeApiKey!.trim().isNotEmpty;
+  bool get claudeEnabled => _claudeEnabled;
+  bool get claudePrivacyConsentAccepted => _claudePrivacyConsentAccepted;
 
-  /// `true` when AI receipt scanning is configured, consented, and enabled.
-  bool get isAiReceiptScanningReady =>
-      hasGeminiApiKey && _geminiEnabled && _geminiPrivacyConsentAccepted;
+  /// The user's own model, `null` until it is set up.
+  LocalModelConfig? get localModel => _localModel;
+  bool get localModelEnabled => _localModelEnabled;
 
   bool get ocrReceiptEnabled => _ocrReceiptEnabled;
   bool get ocrEnhanceImage => _ocrEnhanceImage;
-  String get preferredReceiptEngine => _preferredReceiptEngine;
 
-  /// `true` when at least one receipt scanning engine (offline OCR or AI) is active.
-  bool get isAnyReceiptScanningReady =>
-      _ocrReceiptEnabled || isAiReceiptScanningReady;
+  /// Engines set up and switched on, in the order they are listed.
+  List<ReceiptScanEngine> get readyReceiptEngines => <ReceiptScanEngine>[
+        if (_ocrReceiptEnabled) ReceiptScanEngine.ocr,
+        if (hasGeminiApiKey && _geminiEnabled && _geminiPrivacyConsentAccepted)
+          ReceiptScanEngine.gemini,
+        if (hasClaudeApiKey && _claudeEnabled && _claudePrivacyConsentAccepted)
+          ReceiptScanEngine.claude,
+        if (_localModel != null && _localModelEnabled) ReceiptScanEngine.local,
+      ];
 
-  /// Effective default receipt engine (`'ocr'` or `'ai'`).
-  String get effectiveReceiptEngine {
-    if (_ocrReceiptEnabled && isAiReceiptScanningReady) {
-      return _preferredReceiptEngine == 'ai' ? 'ai' : 'ocr';
+  bool get isAnyReceiptScanningReady => readyReceiptEngines.isNotEmpty;
+
+  /// The preferred engine, or the first one ready if that one is not.
+  ReceiptScanEngine get effectiveReceiptEngine {
+    final List<ReceiptScanEngine> ready = readyReceiptEngines;
+    if (ready.isEmpty || ready.contains(_preferredReceiptEngine)) {
+      return _preferredReceiptEngine;
     }
-    if (isAiReceiptScanningReady) return 'ai';
-    return 'ocr';
+    return ready.first;
   }
 
   bool get calendarSyncEnabled => _calendarSyncEnabled;
@@ -349,12 +369,26 @@ class AppSettingsController extends ChangeNotifier {
     _geminiPrivacyConsentAccepted =
         _prefs?.getBool(_keyGeminiConsent) ?? false;
     _geminiPrivacyConsentAt = _prefs?.getString(_keyGeminiConsentAt);
-    _defaultAiProvider =
-        _prefs?.getString(_keyDefaultAiProvider) ?? 'gemini';
+    _claudeApiKey = await _readSecret(_keyClaudeApiKey);
+    _claudeEnabled = _prefs?.getBool(_keyClaudeEnabled) ?? true;
+    _claudePrivacyConsentAccepted =
+        _prefs?.getBool(_keyClaudeConsent) ?? false;
+    final String? localAddress = _prefs?.getString(_keyLocalAddress);
+    _localModel = localAddress == null
+        ? null
+        : LocalModelConfig(
+            address: localAddress,
+            model: _prefs?.getString(_keyLocalModel) ?? '',
+            apiKey: await _readSecret(_keyLocalApiKey) ?? '',
+          );
+    _localModelEnabled = _prefs?.getBool(_keyLocalEnabled) ?? true;
     _ocrReceiptEnabled = _prefs?.getBool(_keyOcrReceiptEnabled) ?? false;
     _ocrEnhanceImage = _prefs?.getBool(_keyOcrEnhanceImage) ?? true;
-    _preferredReceiptEngine =
-        _prefs?.getString(_keyPreferredReceiptEngine) ?? 'ocr';
+    final String? engine = _prefs?.getString(_keyPreferredReceiptEngine);
+    _preferredReceiptEngine = engine == 'ai'
+        // Up to 0.4.6 Gemini was the only AI.
+        ? ReceiptScanEngine.gemini
+        : ReceiptScanEngine.values.asNameMap()[engine] ?? ReceiptScanEngine.ocr;
     _calendarSyncEnabled = _prefs?.getBool(_keyCalendarSyncEnabled) ?? false;
     _newEntryOnDevice = _prefs?.getBool(_keyNewEntryOnDevice) ??
         _prefs?.getBool(_keyCalendarTwoWaySync) ??
@@ -374,12 +408,36 @@ class AppSettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const List<String> _secretKeys = <String>[
+    _keyPasscodeHash,
+    _keyGeminiApiKey,
+    _keyClaudeApiKey,
+    _keyLocalApiKey,
+  ];
+
+  /// Secrets live in the system's secure storage; the preferences are used
+  /// only where that is not available.
+  Future<String?> _readSecret(String key) async =>
+      await NativeSecurityService.readSecureValue(key) ??
+      _prefs?.getString(key);
+
+  Future<void> _writeSecret(String key, String value) async {
+    if (value.isEmpty) {
+      await NativeSecurityService.deleteSecureValue(key);
+      await _prefs?.remove(key);
+    } else if (await NativeSecurityService.writeSecureValue(key, value)) {
+      await _prefs?.remove(key);
+    } else {
+      await _prefs?.setString(key, value);
+    }
+  }
+
   /// The iOS Keychain survives app uninstalls while preferences do not. On a fresh
   /// install (no stored preferences at all), removes any passcode or API key left
   /// by a previous installation. Updates keep their preferences, so are unaffected.
   Future<void> _clearSecretsLeftByPreviousInstall() async {
     if (_prefs == null || _prefs!.getKeys().isNotEmpty) return;
-    for (final String key in <String>[_keyPasscodeHash, _keyGeminiApiKey]) {
+    for (final String key in _secretKeys) {
       final String? leftover = await NativeSecurityService.readSecureValue(key);
       if (leftover != null) {
         await NativeSecurityService.deleteSecureValue(key);
@@ -545,11 +603,52 @@ class AppSettingsController extends ChangeNotifier {
     await _prefs?.setBool(_keyGeminiEnabled, enabled);
   }
 
-  Future<void> setDefaultAiProvider(String providerId) async {
-    if (_defaultAiProvider == providerId) return;
-    _defaultAiProvider = providerId;
+  Future<void> acceptClaudePrivacyConsent() async {
+    _claudePrivacyConsentAccepted = true;
     notifyListeners();
-    await _prefs?.setString(_keyDefaultAiProvider, providerId);
+    await _prefs?.setBool(_keyClaudeConsent, true);
+    await _prefs?.setString(
+      _keyClaudeConsentAt,
+      DateTime.now().toIso8601String(),
+    );
+  }
+
+  Future<void> setClaudeApiKey(String? key) async {
+    final String clean = key?.trim() ?? '';
+    _claudeApiKey = clean.isEmpty ? null : clean;
+    _claudeEnabled = clean.isNotEmpty;
+    notifyListeners();
+    await _writeSecret(_keyClaudeApiKey, clean);
+    await _prefs?.setBool(_keyClaudeEnabled, _claudeEnabled);
+  }
+
+  Future<void> setClaudeEnabled(bool enabled) async {
+    if (_claudeEnabled == enabled) return;
+    _claudeEnabled = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_keyClaudeEnabled, enabled);
+  }
+
+  Future<void> setLocalModel(LocalModelConfig? config) async {
+    _localModel = config;
+    _localModelEnabled = config != null;
+    notifyListeners();
+    await _writeSecret(_keyLocalApiKey, config?.apiKey.trim() ?? '');
+    await _prefs?.setBool(_keyLocalEnabled, _localModelEnabled);
+    if (config == null) {
+      await _prefs?.remove(_keyLocalAddress);
+      await _prefs?.remove(_keyLocalModel);
+    } else {
+      await _prefs?.setString(_keyLocalAddress, config.address.trim());
+      await _prefs?.setString(_keyLocalModel, config.model.trim());
+    }
+  }
+
+  Future<void> setLocalModelEnabled(bool enabled) async {
+    if (_localModelEnabled == enabled) return;
+    _localModelEnabled = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_keyLocalEnabled, enabled);
   }
 
   Future<void> setOcrReceiptEnabled(bool enabled) async {
@@ -571,12 +670,11 @@ class AppSettingsController extends ChangeNotifier {
     await _prefs?.setBool(_keyOcrEnhanceImage, enabled);
   }
 
-  Future<void> setPreferredReceiptEngine(String engine) async {
-    final String normalized = engine == 'ai' ? 'ai' : 'ocr';
-    if (_preferredReceiptEngine == normalized) return;
-    _preferredReceiptEngine = normalized;
+  Future<void> setPreferredReceiptEngine(ReceiptScanEngine engine) async {
+    if (_preferredReceiptEngine == engine) return;
+    _preferredReceiptEngine = engine;
     notifyListeners();
-    await _prefs?.setString(_keyPreferredReceiptEngine, normalized);
+    await _prefs?.setString(_keyPreferredReceiptEngine, engine.name);
   }
 
   Future<void> setCalendarSyncEnabled(bool enabled) async {
@@ -879,8 +977,9 @@ class AppSettingsController extends ChangeNotifier {
   /// Deletes all preferences and secrets, then reloads the first-launch defaults,
   /// which sends the app back to the setup wizard.
   Future<void> eraseAllData() async {
-    await NativeSecurityService.deleteSecureValue(_keyPasscodeHash);
-    await NativeSecurityService.deleteSecureValue(_keyGeminiApiKey);
+    for (final String key in _secretKeys) {
+      await NativeSecurityService.deleteSecureValue(key);
+    }
     await _prefs?.clear();
     _notificationPromptDeferredThisSession = false;
     await load();

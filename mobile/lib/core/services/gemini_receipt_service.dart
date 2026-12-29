@@ -108,6 +108,48 @@ class GeminiReceiptService {
       'REGOLA ANTI-ALLUCINAZIONE:\n'
       '- Non inventare e non stimare MAI un importo, una data, un\'ora o un posto non chiaramente leggibili nella foto. Se un dato manca o è incerto, imposta null.';
 
+  /// Shape of the answer, in standard JSON Schema.
+  static const Map<String, Object> receiptJsonSchema = <String, Object>{
+    'type': 'object',
+    'properties': <String, Object>{
+      'importo': <String, Object>{
+        'type': <String>['number', 'null'],
+      },
+      'valuta': <String, Object>{
+        'type': <String>['string', 'null'],
+      },
+      'data': <String, Object>{
+        'type': <String>['string', 'null'],
+      },
+      'ora': <String, Object>{
+        'type': <String>['string', 'null'],
+      },
+      'posto': <String, Object>{
+        'type': <String>['string', 'null'],
+      },
+    },
+    'required': <String>['importo', 'valuta', 'data', 'ora', 'posto'],
+    'additionalProperties': false,
+  };
+
+  /// The photo upright, at most 2048 px and as JPEG; `null` if unreadable.
+  static Future<({Uint8List bytes, String mimeType})?> prepareImage(
+    String imagePath,
+  ) async {
+    final Uint8List? jpeg = await NativeFileService.prepareReceiptImage(imagePath);
+    if (jpeg != null) return (bytes: jpeg, mimeType: 'image/jpeg');
+    final File f = File(imagePath);
+    if (!await f.exists()) return null;
+    final Uint8List raw = await f.readAsBytes();
+    if (raw.isEmpty || raw.length > 18 * 1024 * 1024) return null;
+    return (
+      bytes: raw,
+      mimeType: imagePath.toLowerCase().endsWith('.png')
+          ? 'image/png'
+          : 'image/jpeg',
+    );
+  }
+
   /// Analyzes a local receipt image at [imagePath] using the user's [apiKey].
   /// Never logs the API key or Base64 image payload.
   static Future<ReceiptScanResult> analyzeReceiptImage({
@@ -123,32 +165,20 @@ class GeminiReceiptService {
 
     try {
       // 1. Native preprocessing (EXIF orientation + max 2048px no-crop + JPEG 88%).
-      Uint8List? jpegBytes =
-          await NativeFileService.prepareReceiptImage(imagePath);
-      String mimeType = 'image/jpeg';
-
-      if (jpegBytes == null) {
-        final File f = File(imagePath);
-        if (!await f.exists()) {
-          return const ReceiptScanResult.failure('image_invalid');
-        }
-        final Uint8List raw = await f.readAsBytes();
-        if (raw.isEmpty || raw.length > 18 * 1024 * 1024) {
-          return const ReceiptScanResult.failure('image_invalid');
-        }
-        jpegBytes = raw;
-        if (imagePath.toLowerCase().endsWith('.png')) {
-          mimeType = 'image/png';
-        }
+      final ({Uint8List bytes, String mimeType})? image =
+          await prepareImage(imagePath);
+      if (image == null) {
+        return const ReceiptScanResult.failure('image_invalid');
       }
+      final (:Uint8List bytes, :String mimeType) = image;
 
-      final int kb = (jpegBytes.length / 1024).round();
+      final int kb = (bytes.length / 1024).round();
       AppLogger.instance.info(
         'GEMINI',
         'Prepared receipt image (${kb}KB, $mimeType)',
       );
 
-      final String base64Image = base64Encode(jpegBytes);
+      final String base64Image = base64Encode(bytes);
       final Map<String, Object> requestBody = <String, Object>{
         'contents': <Object>[
           <String, Object>{
@@ -457,22 +487,10 @@ class GeminiReceiptService {
           text += p['text'] as String;
         }
       }
-      text = _stripMarkdownFences(text).trim();
-      final Object? jsonPayload = jsonDecode(text);
-      if (jsonPayload is! Map<String, dynamic>) {
-        return const ReceiptScanResult.failure('parse_error');
-      }
-
-      return ReceiptScanResult.success(
-        ReceiptScanData(
-          amount: _normalizeAmount(jsonPayload['importo']),
-          currency: _normalizeCurrency(jsonPayload['valuta']),
-          date: _normalizeDate(jsonPayload['data']),
-          time: _normalizeTime(jsonPayload['ora']),
-          merchant: _normalizeMerchant(jsonPayload['posto']),
-          modelUsed: modelUsed,
-          latencyMs: latencyMs,
-        ),
+      return parseReceiptJson(
+        text,
+        modelUsed: modelUsed,
+        latencyMs: latencyMs,
       );
     } catch (e) {
       AppLogger.instance.warn('GEMINI', 'Defensive parse failed: $e');
@@ -480,15 +498,40 @@ class GeminiReceiptService {
     }
   }
 
-  static String _stripMarkdownFences(String raw) {
-    final String trimmed = raw.trim();
-    if (!trimmed.startsWith('```')) return trimmed;
-    final int firstNewline = trimmed.indexOf('\n');
-    final int lastFence = trimmed.lastIndexOf('```');
-    if (firstNewline >= 0 && lastFence > firstNewline) {
-      return trimmed.substring(firstNewline + 1, lastFence).trim();
+  /// Reads the receipt out of a model's answer, ignoring any reasoning,
+  /// comments or code fences around the JSON object.
+  static ReceiptScanResult parseReceiptJson(
+    String text, {
+    required String modelUsed,
+    required int latencyMs,
+  }) {
+    try {
+      final String clean = text.replaceAll(
+        RegExp(r'<think(ing)?>.*?</think(ing)?>', dotAll: true),
+        '',
+      );
+      final int start = clean.indexOf('{');
+      final int end = clean.lastIndexOf('}');
+      if (start < 0 || end < start) {
+        return const ReceiptScanResult.failure('parse_error');
+      }
+      final Map<String, dynamic> json =
+          jsonDecode(clean.substring(start, end + 1)) as Map<String, dynamic>;
+      return ReceiptScanResult.success(
+        ReceiptScanData(
+          amount: _normalizeAmount(json['importo']),
+          currency: _normalizeCurrency(json['valuta']),
+          date: _normalizeDate(json['data']),
+          time: _normalizeTime(json['ora']),
+          merchant: _normalizeMerchant(json['posto']),
+          modelUsed: modelUsed,
+          latencyMs: latencyMs,
+        ),
+      );
+    } catch (e) {
+      AppLogger.instance.warn('RECEIPT', 'Unreadable answer: ${e.runtimeType}');
+      return const ReceiptScanResult.failure('parse_error');
     }
-    return trimmed.replaceAll('```json', '').replaceAll('```', '').trim();
   }
 
   static double? _normalizeAmount(Object? raw) {

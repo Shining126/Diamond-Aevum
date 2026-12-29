@@ -5,9 +5,19 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_de.dart';
+import 'app_localizations_el.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
 import 'app_localizations_it.dart';
+import 'app_localizations_nl.dart';
+import 'app_localizations_pl.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_ro.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_uk.dart';
 
 // ignore_for_file: type=lint
 
@@ -93,8 +103,18 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('de'),
+    Locale('el'),
     Locale('es'),
+    Locale('fr'),
     Locale('it'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ro'),
+    Locale('ru'),
+    Locale('tr'),
+    Locale('uk'),
   ];
 
   /// No description provided for @appName.
@@ -106,7 +126,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.4.6'**
+  /// **'v0.5.0'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -181,12 +201,6 @@ abstract class AppLocalizations {
   /// **'Indietro'**
   String get commonBack;
 
-  /// No description provided for @commonSkip.
-  ///
-  /// In it, this message translates to:
-  /// **'Salta'**
-  String get commonSkip;
-
   /// No description provided for @commonDone.
   ///
   /// In it, this message translates to:
@@ -247,12 +261,6 @@ abstract class AppLocalizations {
   /// **'Categorie'**
   String get commonCategories;
 
-  /// No description provided for @commonAmount.
-  ///
-  /// In it, this message translates to:
-  /// **'Importo'**
-  String get commonAmount;
-
   /// No description provided for @commonNote.
   ///
   /// In it, this message translates to:
@@ -264,12 +272,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Data'**
   String get commonDate;
-
-  /// No description provided for @commonToday.
-  ///
-  /// In it, this message translates to:
-  /// **'Oggi'**
-  String get commonToday;
 
   /// No description provided for @commonNoData.
   ///
@@ -331,18 +333,6 @@ abstract class AppLocalizations {
   /// **'Es. Rossi'**
   String get wizardLastNameHint;
 
-  /// No description provided for @wizardStepPersonalTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Dettagli personali'**
-  String get wizardStepPersonalTitle;
-
-  /// No description provided for @wizardStepPersonalSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Servono per personalizzare il tuo profilo e le statistiche future.'**
-  String get wizardStepPersonalSubtitle;
-
   /// No description provided for @wizardStepGenderTitle.
   ///
   /// In it, this message translates to:
@@ -366,18 +356,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'La tua data di nascita resta privata e salvata solo sul dispositivo.'**
   String get wizardStepBirthSubtitle;
-
-  /// No description provided for @wizardStepEmailTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Qual è la tua email?'**
-  String get wizardStepEmailTitle;
-
-  /// No description provided for @wizardStepEmailSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Inserisci un indirizzo email valido per completare il tuo profilo.'**
-  String get wizardStepEmailSubtitle;
 
   /// No description provided for @wizardStepPaydayTitle.
   ///
@@ -475,12 +453,6 @@ abstract class AppLocalizations {
   /// **'Stipendio mensile stimato'**
   String get wizardEstimatedIncome;
 
-  /// No description provided for @wizardPaydayLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Giorno dello stipendio'**
-  String get wizardPaydayLabel;
-
   /// No description provided for @wizardPaydayHelper.
   ///
   /// In it, this message translates to:
@@ -504,12 +476,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Seleziona le tue categorie di spesa più frequenti: potrai sempre modificarle.'**
   String get wizardStepSpendingSubtitle;
-
-  /// No description provided for @wizardTopSpendingLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'In cosa spendi di più?'**
-  String get wizardTopSpendingLabel;
 
   /// No description provided for @wizardFinish.
   ///
@@ -565,24 +531,6 @@ abstract class AppLocalizations {
   /// **'Rispetto al mese scorso'**
   String get homeVsLastMonth;
 
-  /// No description provided for @homeDaysToPayday.
-  ///
-  /// In it, this message translates to:
-  /// **'{days} giorni al prossimo stipendio'**
-  String homeDaysToPayday(int days);
-
-  /// No description provided for @homeDailyAllowance.
-  ///
-  /// In it, this message translates to:
-  /// **'Disponibile al giorno'**
-  String get homeDailyAllowance;
-
-  /// No description provided for @homeCycleMovements.
-  ///
-  /// In it, this message translates to:
-  /// **'Movimenti del ciclo'**
-  String get homeCycleMovements;
-
   /// No description provided for @homeNextPaydayLabel.
   ///
   /// In it, this message translates to:
@@ -594,18 +542,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{days} gg'**
   String commonDaysShort(int days);
-
-  /// No description provided for @homeQuickAddExpense.
-  ///
-  /// In it, this message translates to:
-  /// **'Spesa'**
-  String get homeQuickAddExpense;
-
-  /// No description provided for @homeQuickAddIncome.
-  ///
-  /// In it, this message translates to:
-  /// **'Entrata'**
-  String get homeQuickAddIncome;
 
   /// No description provided for @homeQuickAddEvent.
   ///
@@ -685,12 +621,6 @@ abstract class AppLocalizations {
   /// **'Modifica movimento'**
   String get financeEditTransaction;
 
-  /// No description provided for @financeDeleteConfirm.
-  ///
-  /// In it, this message translates to:
-  /// **'Eliminare questo movimento?'**
-  String get financeDeleteConfirm;
-
   /// No description provided for @financeNoteHint.
   ///
   /// In it, this message translates to:
@@ -708,12 +638,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Grafico'**
   String get budgetTitle;
-
-  /// No description provided for @budgetSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Distribuzione di entrate e uscite nel ciclo attivo'**
-  String get budgetSubtitle;
 
   /// No description provided for @budgetTabBoth.
   ///
@@ -798,12 +722,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Icona'**
   String get budgetCategoryIcon;
-
-  /// No description provided for @budgetDeleteCategoryConfirm.
-  ///
-  /// In it, this message translates to:
-  /// **'Eliminare questa categoria?'**
-  String get budgetDeleteCategoryConfirm;
 
   /// No description provided for @budgetNoExpensesCycle.
   ///
@@ -979,12 +897,6 @@ abstract class AppLocalizations {
   /// **'Lingua'**
   String get settingsSectionLanguage;
 
-  /// No description provided for @settingsSectionApp.
-  ///
-  /// In it, this message translates to:
-  /// **'Applicazione'**
-  String get settingsSectionApp;
-
   /// No description provided for @settingsSectionPermissions.
   ///
   /// In it, this message translates to:
@@ -1014,12 +926,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Galleria'**
   String get settingsGalleryRow;
-
-  /// No description provided for @settingsPermissionPreviewNotice.
-  ///
-  /// In it, this message translates to:
-  /// **'Autorizzazione disponibile in un prossimo aggiornamento.'**
-  String get settingsPermissionPreviewNotice;
 
   /// No description provided for @settingsAuthorRow.
   ///
@@ -1117,18 +1023,6 @@ abstract class AppLocalizations {
   /// **'Scuro'**
   String get settingsThemeDark;
 
-  /// No description provided for @settingsAccentPalette.
-  ///
-  /// In it, this message translates to:
-  /// **'Colore accento'**
-  String get settingsAccentPalette;
-
-  /// No description provided for @settingsAccentDynamic.
-  ///
-  /// In it, this message translates to:
-  /// **'Dinamico'**
-  String get settingsAccentDynamic;
-
   /// No description provided for @settingsLanguageRow.
   ///
   /// In it, this message translates to:
@@ -1140,18 +1034,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Sistema'**
   String get settingsLanguageSystem;
-
-  /// No description provided for @settingsDebugMode.
-  ///
-  /// In it, this message translates to:
-  /// **'Modalità Debug'**
-  String get settingsDebugMode;
-
-  /// No description provided for @settingsDebugModeSub.
-  ///
-  /// In it, this message translates to:
-  /// **'Abilita funzioni di test e simulazione dati'**
-  String get settingsDebugModeSub;
 
   /// No description provided for @settingsDebugEnabledToast.
   ///
@@ -1210,7 +1092,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDebugResetCategoriesSub.
   ///
   /// In it, this message translates to:
-  /// **'Riporta le 7 entrate e 10 uscite di base'**
+  /// **'Ripristina le 12 categorie di entrata e le 12 di uscita'**
   String get settingsDebugResetCategoriesSub;
 
   /// No description provided for @settingsDebugResetCategoriesDone.
@@ -1234,7 +1116,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.4.6 (build 19) · Autogestione & Finanze'**
+  /// **'v0.5.0 (build 20)'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionDataSync.
@@ -1254,12 +1136,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessuna impostazione trovata per \"{query}\"'**
   String settingsSearchEmpty(String query);
-
-  /// No description provided for @settingsSectionPro.
-  ///
-  /// In it, this message translates to:
-  /// **'PRO'**
-  String get settingsSectionPro;
 
   /// No description provided for @settingsProServerRow.
   ///
@@ -1300,7 +1176,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsProAiRowSub.
   ///
   /// In it, this message translates to:
-  /// **'OCR, Gemini, Claude, ChatGPT'**
+  /// **'OCR, Gemini, Claude, modello locale'**
   String get settingsProAiRowSub;
 
   /// No description provided for @settingsProAiEyebrow.
@@ -1320,36 +1196,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Scegli chi legge importo, data e negozio dai tuoi scontrini. Puoi attivarne più di uno.'**
   String get settingsProAiSubtitle;
-
-  /// No description provided for @settingsProAiFreeBadge.
-  ///
-  /// In it, this message translates to:
-  /// **'API Key'**
-  String get settingsProAiFreeBadge;
-
-  /// No description provided for @settingsProAiGeminiDesc.
-  ///
-  /// In it, this message translates to:
-  /// **'API Key'**
-  String get settingsProAiGeminiDesc;
-
-  /// No description provided for @settingsProAiClaudeDesc.
-  ///
-  /// In it, this message translates to:
-  /// **'API Key'**
-  String get settingsProAiClaudeDesc;
-
-  /// No description provided for @settingsProAiChatGptDesc.
-  ///
-  /// In it, this message translates to:
-  /// **'API Key'**
-  String get settingsProAiChatGptDesc;
-
-  /// No description provided for @settingsProAiApiKeyLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Chiave API'**
-  String get settingsProAiApiKeyLabel;
 
   /// No description provided for @settingsProUnavailableNotice.
   ///
@@ -1390,7 +1236,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiKeyGuideClaude.
   ///
   /// In it, this message translates to:
-  /// **'Apri la Console Anthropic, accedi alla sezione API Keys e genera una nuova chiave personale. Il supporto Claude arriverà in un prossimo aggiornamento.'**
+  /// **'Apri la Console di Claude, vai su API Keys e crea una chiave personale da incollare qui. Serve del credito sul tuo account: ogni scansione si paga a consumo.'**
   String get aiKeyGuideClaude;
 
   /// No description provided for @aiKeyGuideChatGpt.
@@ -1402,14 +1248,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiProviderSoonNotice.
   ///
   /// In it, this message translates to:
-  /// **'Il supporto per {provider} sarà disponibile in un prossimo aggiornamento. Al momento è attivo Google Gemini.'**
+  /// **'Il supporto per {provider} sarà disponibile in un prossimo aggiornamento.'**
   String aiProviderSoonNotice(String provider);
-
-  /// No description provided for @aiDefaultProviderLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Provider AI predefinito'**
-  String get aiDefaultProviderLabel;
 
   /// No description provided for @aiGeminiConsentTitle.
   ///
@@ -1429,41 +1269,17 @@ abstract class AppLocalizations {
   /// **'• Quando scansioni uno scontrino, la foto esce dal tuo telefono e viene inviata direttamente tramite HTTPS alle API di Google Gemini usando la tua API Key personale.\n• L\'app non utilizza server intermedi: i dati estratti e la tua chiave restano salvati solo sul tuo dispositivo.\n• Prima di scattare, copri eventuali dati sensibili non necessari (es. cifre della carta).'**
   String get aiGeminiConsentDataBody;
 
-  /// No description provided for @aiGeminiConsentTrainingHeading.
-  ///
-  /// In it, this message translates to:
-  /// **'Come Google usa le foto'**
-  String get aiGeminiConsentTrainingHeading;
-
   /// No description provided for @aiGeminiConsentTrainingBody.
   ///
   /// In it, this message translates to:
   /// **'• Spazio Economico Europeo, Svizzera e Regno Unito: secondo i termini di Google, le foto e i dati inviati non vengono usati per migliorare i suoi prodotti.\n• Altri Paesi: con la quota gratuita Google può usare foto e dati per migliorare i propri prodotti e modelli AI, e dei revisori umani possono leggerli.\n• Limiti ed eventuali costi dipendono dal tuo account Google.'**
   String get aiGeminiConsentTrainingBody;
 
-  /// No description provided for @aiGeminiTermsLinkLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Leggi i Termini di Google Gemini API'**
-  String get aiGeminiTermsLinkLabel;
-
-  /// No description provided for @aiGeminiConsentCheckbox.
-  ///
-  /// In it, this message translates to:
-  /// **'Ho almeno 18 anni, accetto i Termini di Google e comprendo che le foto degli scontrini vengono inviate dal mio dispositivo a Google Gemini.'**
-  String get aiGeminiConsentCheckbox;
-
   /// No description provided for @aiGeminiConsentAcceptButton.
   ///
   /// In it, this message translates to:
   /// **'Accetta e continua'**
   String get aiGeminiConsentAcceptButton;
-
-  /// No description provided for @aiGeminiEnableRow.
-  ///
-  /// In it, this message translates to:
-  /// **'Abilita Gemini'**
-  String get aiGeminiEnableRow;
 
   /// No description provided for @aiRemoveKeyAction.
   ///
@@ -1522,20 +1338,20 @@ abstract class AppLocalizations {
   /// No description provided for @receiptScanErrorInvalidKey.
   ///
   /// In it, this message translates to:
-  /// **'API Key Gemini non valida o non autorizzata. Controllala in Impostazioni → Avanzate.'**
-  String get receiptScanErrorInvalidKey;
+  /// **'{provider} ha rifiutato la chiave API. Controllala in Impostazioni → Avanzate.'**
+  String receiptScanErrorInvalidKey(String provider);
 
   /// No description provided for @receiptScanErrorQuota.
   ///
   /// In it, this message translates to:
-  /// **'Quota gratuita Gemini momentaneamente esaurita. Riprova più tardi.'**
-  String get receiptScanErrorQuota;
+  /// **'Limite di richieste di {provider} raggiunto. Riprova più tardi.'**
+  String receiptScanErrorQuota(String provider);
 
   /// No description provided for @receiptScanErrorNetwork.
   ///
   /// In it, this message translates to:
-  /// **'Connessione assente o servizio Gemini sovraccarico. Riprova tra poco.'**
-  String get receiptScanErrorNetwork;
+  /// **'{provider} non risponde: controlla la connessione e riprova tra poco.'**
+  String receiptScanErrorNetwork(String provider);
 
   /// No description provided for @receiptScanErrorGeneric.
   ///
@@ -1560,12 +1376,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Impossibile leggere lo scontrino. Apri l\'app per riprovare.'**
   String get receiptScanNotifError;
-
-  /// No description provided for @settingsSectionReceipts.
-  ///
-  /// In it, this message translates to:
-  /// **'Scansione scontrini'**
-  String get settingsSectionReceipts;
 
   /// No description provided for @settingsOcrRowTitle.
   ///
@@ -1602,18 +1412,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Motore predefinito'**
   String get settingsReceiptEngineTitle;
-
-  /// No description provided for @settingsReceiptEngineOcr.
-  ///
-  /// In it, this message translates to:
-  /// **'OCR locale'**
-  String get settingsReceiptEngineOcr;
-
-  /// No description provided for @settingsReceiptEngineAi.
-  ///
-  /// In it, this message translates to:
-  /// **'Gemini AI'**
-  String get settingsReceiptEngineAi;
 
   /// No description provided for @receiptScanButtonSubOcr.
   ///
@@ -1668,24 +1466,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Collega i calendari già configurati sul tuo dispositivo (iCloud, Google Calendar, Outlook, CalDAV) con sincronizzazione bidirezionale e zero login aggiuntivi.'**
   String get settingsCalendarSyncSubtitle;
-
-  /// No description provided for @settingsCalendarSyncComingSoon.
-  ///
-  /// In it, this message translates to:
-  /// **'Disponibile prossimamente'**
-  String get settingsCalendarSyncComingSoon;
-
-  /// No description provided for @settingsCalendarConnect.
-  ///
-  /// In it, this message translates to:
-  /// **'Collega'**
-  String get settingsCalendarConnect;
-
-  /// No description provided for @settingsCalendarSyncPreviewNotice.
-  ///
-  /// In it, this message translates to:
-  /// **'Sincronizzazione account disponibile in un prossimo aggiornamento.'**
-  String get settingsCalendarSyncPreviewNotice;
 
   /// No description provided for @calendarSyncNativeExplain.
   ///
@@ -1807,12 +1587,6 @@ abstract class AppLocalizations {
   /// **'Notifiche attive'**
   String get notificationsActiveBadge;
 
-  /// No description provided for @notificationsDisabledToast.
-  ///
-  /// In it, this message translates to:
-  /// **'Notifiche disattivate'**
-  String get notificationsDisabledToast;
-
   /// No description provided for @notificationsLaterButton.
   ///
   /// In it, this message translates to:
@@ -1837,18 +1611,6 @@ abstract class AppLocalizations {
   /// **'Apri impostazioni dispositivo'**
   String get permissionOpenSystemSettings;
 
-  /// No description provided for @permissionCameraDisabledToast.
-  ///
-  /// In it, this message translates to:
-  /// **'Accesso alla fotocamera disattivato'**
-  String get permissionCameraDisabledToast;
-
-  /// No description provided for @permissionGalleryDisabledToast.
-  ///
-  /// In it, this message translates to:
-  /// **'Accesso alla galleria disattivato'**
-  String get permissionGalleryDisabledToast;
-
   /// No description provided for @settingsUpdatesSection.
   ///
   /// In it, this message translates to:
@@ -1870,7 +1632,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdatesChannel.
   ///
   /// In it, this message translates to:
-  /// **'Canale stabile · Build 11'**
+  /// **'Canale stabile'**
   String get settingsUpdatesChannel;
 
   /// No description provided for @settingsUpdatesFound.
@@ -2059,12 +1821,6 @@ abstract class AppLocalizations {
   /// **'Codice di accesso attivo'**
   String get securityPasscodeActive;
 
-  /// No description provided for @securityPasscodeActiveShort.
-  ///
-  /// In it, this message translates to:
-  /// **'Attivo'**
-  String get securityPasscodeActiveShort;
-
   /// No description provided for @securityPasscodeNotSet.
   ///
   /// In it, this message translates to:
@@ -2088,12 +1844,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Rimuovi codice'**
   String get securityRemovePasscode;
-
-  /// No description provided for @securityCreatePinTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Crea un codice a 4 cifre'**
-  String get securityCreatePinTitle;
 
   /// No description provided for @securityCreatePinDynamic.
   ///
@@ -2254,7 +2004,7 @@ abstract class AppLocalizations {
   /// No description provided for @importRowSub.
   ///
   /// In it, this message translates to:
-  /// **'Carica movimenti da un file CSV o Excel (.xlsx)'**
+  /// **'Da altre app, banche, Excel o CSV'**
   String get importRowSub;
 
   /// No description provided for @exportSheetTitle.
@@ -2346,12 +2096,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Importati {count} movimenti'**
   String importSuccessMessage(int count);
-
-  /// No description provided for @importEmptyMessage.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun nuovo movimento trovato nel file.'**
-  String get importEmptyMessage;
 
   /// No description provided for @avatarPickerTitle.
   ///
@@ -2575,12 +2319,6 @@ abstract class AppLocalizations {
   /// **'Pizzica o trascina l\'immagine nel quadrato: verrà mostrata tonda nel profilo.'**
   String get avatarCropSquareHint;
 
-  /// No description provided for @settingsThemePaletteLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Tema colore'**
-  String get settingsThemePaletteLabel;
-
   /// No description provided for @settingsThemesLightGroup.
   ///
   /// In it, this message translates to:
@@ -2604,12 +2342,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Mostra di meno'**
   String get settingsThemesShowLess;
-
-  /// No description provided for @themeDefault.
-  ///
-  /// In it, this message translates to:
-  /// **'Predefinito'**
-  String get themeDefault;
 
   /// No description provided for @themeClassicWhite.
   ///
@@ -2742,42 +2474,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Diamond-Aevum è aggiornata all\'ultima versione'**
   String get settingsUpdatesUpToDate;
-
-  /// No description provided for @presetDiamond.
-  ///
-  /// In it, this message translates to:
-  /// **'Zaffiro'**
-  String get presetDiamond;
-
-  /// No description provided for @presetIndigo.
-  ///
-  /// In it, this message translates to:
-  /// **'Indaco'**
-  String get presetIndigo;
-
-  /// No description provided for @presetAmethyst.
-  ///
-  /// In it, this message translates to:
-  /// **'Ametista'**
-  String get presetAmethyst;
-
-  /// No description provided for @presetEmerald.
-  ///
-  /// In it, this message translates to:
-  /// **'Smeraldo'**
-  String get presetEmerald;
-
-  /// No description provided for @presetAmber.
-  ///
-  /// In it, this message translates to:
-  /// **'Ambra'**
-  String get presetAmber;
-
-  /// No description provided for @presetCoral.
-  ///
-  /// In it, this message translates to:
-  /// **'Corallo'**
-  String get presetCoral;
 
   /// No description provided for @catIncSalary.
   ///
@@ -2938,7 +2634,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalUpdated.
   ///
   /// In it, this message translates to:
-  /// **'Ultimo aggiornamento: 28 dicembre 2026'**
+  /// **'Ultimo aggiornamento: 29 dicembre 2026'**
   String get legalUpdated;
 
   /// No description provided for @legalStorageTitle.
@@ -2950,7 +2646,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalStorageBody.
   ///
   /// In it, this message translates to:
-  /// **'Profilo, movimenti, budget, categorie, impegni e preferenze sono salvati solo su questo dispositivo. Lo sviluppatore non ha server che li ricevono, non può vederli e non li raccoglie. Il codice di accesso (in forma di hash) e la tua chiave API sono custoditi nell\'archivio sicuro del sistema.'**
+  /// **'Profilo, movimenti, budget, categorie, impegni e preferenze sono salvati solo su questo dispositivo. Lo sviluppatore non ha server che li ricevono, non può vederli e non li raccoglie. Il codice di accesso (in forma di hash) e le tue chiavi API sono custoditi nell\'archivio sicuro del sistema.'**
   String get legalStorageBody;
 
   /// No description provided for @legalNetworkTitle.
@@ -2962,7 +2658,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalNetworkBody.
   ///
   /// In it, this message translates to:
-  /// **'• Aggiornamenti: l\'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l\'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini, solo se la attivi: la foto dello scontrino viene inviata a Google con la tua chiave API.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.'**
+  /// **'• Aggiornamenti: l\'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l\'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini o Claude, solo se la attivi: la foto dello scontrino viene inviata a Google o ad Anthropic con la tua chiave API.\n• Modello locale, solo se lo attivi: la foto viene inviata all\'indirizzo che hai inserito.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.'**
   String get legalNetworkBody;
 
   /// No description provided for @legalPermissionsTitle.
@@ -2986,7 +2682,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalRightsBody.
   ///
   /// In it, this message translates to:
-  /// **'Puoi modificare i tuoi dati nell\'app, esportare i movimenti in CSV o Excel ed eliminare tutto da Impostazioni → Zona pericolosa → Elimina tutti i dati. Per i dati trattati da Google o GitHub valgono le loro informative.'**
+  /// **'Puoi modificare i tuoi dati nell\'app, esportare i movimenti in CSV o Excel ed eliminare tutto da Impostazioni → Zona pericolosa → Elimina tutti i dati. Per i dati trattati da Google, Anthropic o GitHub valgono le loro informative.'**
   String get legalRightsBody;
 
   /// No description provided for @legalFinanceTitle.
@@ -3244,8 +2940,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiKeyCheckingBody.
   ///
   /// In it, this message translates to:
-  /// **'Invio a Gemini una piccola richiesta di prova.'**
-  String get aiKeyCheckingBody;
+  /// **'Invio a {provider} una piccola richiesta di prova.'**
+  String aiKeyCheckingBody(String provider);
 
   /// No description provided for @aiKeyWorkingTitle.
   ///
@@ -3256,8 +2952,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiKeyWorkingBody.
   ///
   /// In it, this message translates to:
-  /// **'Gemini ha risposto. Ora puoi scansionare gli scontrini.'**
-  String get aiKeyWorkingBody;
+  /// **'{provider} ha risposto. Ora puoi scansionare gli scontrini.'**
+  String aiKeyWorkingBody(String provider);
 
   /// No description provided for @aiKeyQuotaTitle.
   ///
@@ -3268,8 +2964,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiKeyQuotaBody.
   ///
   /// In it, this message translates to:
-  /// **'Google riconosce la chiave, ma le richieste disponibili sono finite per ora. È stata salvata: riprova più tardi.'**
-  String get aiKeyQuotaBody;
+  /// **'{company} riconosce la chiave, ma le richieste disponibili sono finite per ora. È stata salvata: riprova più tardi.'**
+  String aiKeyQuotaBody(String company);
 
   /// No description provided for @aiKeyRejectedTitle.
   ///
@@ -3280,8 +2976,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiKeyRejectedBody.
   ///
   /// In it, this message translates to:
-  /// **'Google l\'ha rifiutata, quindi non è stata salvata. Controlla di averla copiata per intero.'**
-  String get aiKeyRejectedBody;
+  /// **'{company} l\'ha rifiutata, quindi non è stata salvata. Controlla di averla copiata per intero.'**
+  String aiKeyRejectedBody(String company);
 
   /// No description provided for @aiKeyUnreachableTitle.
   ///
@@ -3292,8 +2988,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiKeyUnreachableBody.
   ///
   /// In it, this message translates to:
-  /// **'Gemini non ha risposto. Controlla la connessione e riprova.'**
-  String get aiKeyUnreachableBody;
+  /// **'{provider} non ha risposto. Controlla la connessione e riprova.'**
+  String aiKeyUnreachableBody(String provider);
 
   /// No description provided for @aiKeyFixAction.
   ///
@@ -3378,6 +3074,510 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Avviso quando la lettura di uno scontrino è finita'**
   String get notificationsBenefitReceipt;
+
+  /// No description provided for @paydaySnoozeAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricordamelo stasera'**
+  String get paydaySnoozeAction;
+
+  /// No description provided for @paydaySnoozedLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Te lo ricordo stasera verso le 20:00.'**
+  String get paydaySnoozedLabel;
+
+  /// No description provided for @paydayCardAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Registra l\'entrata'**
+  String get paydayCardAdd;
+
+  /// No description provided for @paydayEveningTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'È arrivato lo stipendio?'**
+  String get paydayEveningTitle;
+
+  /// No description provided for @paydayEveningBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Se è arrivato, registra l\'entrata.'**
+  String get paydayEveningBody;
+
+  /// No description provided for @aiClaudeConsentDataBody.
+  ///
+  /// In it, this message translates to:
+  /// **'• Quando scansioni uno scontrino, la foto esce dal tuo telefono e viene inviata direttamente tramite HTTPS alle API di Anthropic usando la tua API Key personale.\n• L\'app non utilizza server intermedi: i dati estratti e la tua chiave restano salvati solo sul tuo dispositivo.\n• Prima di scattare, copri eventuali dati sensibili non necessari (es. cifre della carta).'**
+  String get aiClaudeConsentDataBody;
+
+  /// No description provided for @aiConsentUsageHeading.
+  ///
+  /// In it, this message translates to:
+  /// **'Come {company} usa le foto'**
+  String aiConsentUsageHeading(String company);
+
+  /// No description provided for @aiClaudeConsentUsageBody.
+  ///
+  /// In it, this message translates to:
+  /// **'• Secondo i termini commerciali di Anthropic, i dati inviati tramite API non vengono usati per addestrare i modelli, salvo tuo consenso.\n• Anthropic li conserva di norma per 30 giorni, più a lungo solo in casi particolari come obblighi di legge o abusi.\n• Il servizio è a pagamento: i costi vengono addebitati al tuo account Anthropic.'**
+  String get aiClaudeConsentUsageBody;
+
+  /// No description provided for @aiTermsLinkLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi i termini di {company}'**
+  String aiTermsLinkLabel(String company);
+
+  /// No description provided for @aiConsentCheckbox.
+  ///
+  /// In it, this message translates to:
+  /// **'Ho almeno 18 anni, accetto i termini di {company} e comprendo che le foto degli scontrini vengono inviate dal mio dispositivo a {company}.'**
+  String aiConsentCheckbox(String company);
+
+  /// No description provided for @aiEnableProviderRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Abilita {provider}'**
+  String aiEnableProviderRow(String provider);
+
+  /// No description provided for @aiKeyNoCreditTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave valida, manca il credito'**
+  String get aiKeyNoCreditTitle;
+
+  /// No description provided for @aiKeyNoCreditBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{company} riconosce la chiave, ma sul tuo account non c\'è credito. È stata salvata: aggiungi credito per scansionare.'**
+  String aiKeyNoCreditBody(String company);
+
+  /// No description provided for @receiptScanErrorNoCredit.
+  ///
+  /// In it, this message translates to:
+  /// **'Il credito del tuo account {company} è finito. Aggiungine altro o scegli un altro provider.'**
+  String receiptScanErrorNoCredit(String company);
+
+  /// No description provided for @receiptScanErrorLocalModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Il modello non è più disponibile sul server o non legge le immagini. Controllalo in Impostazioni → Avanzate.'**
+  String get receiptScanErrorLocalModel;
+
+  /// No description provided for @localModelName.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello locale'**
+  String get localModelName;
+
+  /// No description provided for @localModelShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Locale'**
+  String get localModelShort;
+
+  /// No description provided for @localModelRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul tuo PC, server o dispositivo'**
+  String get localModelRowSub;
+
+  /// No description provided for @localModelIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa un modello che gira su un tuo computer, server o sul telefono. La foto va solo all\'indirizzo che inserisci qui.'**
+  String get localModelIntro;
+
+  /// No description provided for @localModelHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Funziona con Ollama, LM Studio, llama.cpp e gli altri programmi compatibili con le API di OpenAI. Il modello deve saper leggere le immagini. Telefono e computer devono essere sulla stessa rete, e il programma deve accettare connessioni dalla rete (in Ollama: OLLAMA_HOST=0.0.0.0).'**
+  String get localModelHelp;
+
+  /// No description provided for @localModelAddressLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo del server'**
+  String get localModelAddressLabel;
+
+  /// No description provided for @localModelKeyLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave API (facoltativa)'**
+  String get localModelKeyLabel;
+
+  /// No description provided for @localModelModelLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello'**
+  String get localModelModelLabel;
+
+  /// No description provided for @localModelModelHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome del modello'**
+  String get localModelModelHint;
+
+  /// No description provided for @localModelFindAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca i modelli'**
+  String get localModelFindAction;
+
+  /// No description provided for @localModelNoneFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Il server risponde, ma non ha modelli. Scaricane uno o scrivi il nome a mano.'**
+  String get localModelNoneFound;
+
+  /// No description provided for @localModelAddressInvalid.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo non valido. Esempio: 192.168.1.10:11434'**
+  String get localModelAddressInvalid;
+
+  /// No description provided for @localModelAddressHttps.
+  ///
+  /// In it, this message translates to:
+  /// **'Fuori dalla rete di casa serve un indirizzo https, altrimenti le foto viaggerebbero in chiaro.'**
+  String get localModelAddressHttps;
+
+  /// No description provided for @localModelCheckingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Provo il modello…'**
+  String get localModelCheckingTitle;
+
+  /// No description provided for @localModelCheckingBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il primo avvio può richiedere qualche minuto.'**
+  String get localModelCheckingBody;
+
+  /// No description provided for @localModelWorkingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il modello funziona'**
+  String get localModelWorkingTitle;
+
+  /// No description provided for @localModelFailedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il modello non risponde bene'**
+  String get localModelFailedTitle;
+
+  /// No description provided for @localModelUnreachableTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Server non raggiungibile'**
+  String get localModelUnreachableTitle;
+
+  /// No description provided for @localModelUnreachableBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla che il programma sia acceso, che l\'indirizzo sia giusto e che il telefono sia sulla stessa rete.'**
+  String get localModelUnreachableBody;
+
+  /// No description provided for @localModelKeyRejected.
+  ///
+  /// In it, this message translates to:
+  /// **'Il server ha rifiutato la chiave API.'**
+  String get localModelKeyRejected;
+
+  /// No description provided for @localModelMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Il server non conosce questo modello. Controlla il nome o l\'indirizzo.'**
+  String get localModelMissing;
+
+  /// No description provided for @localModelNoVision.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo modello non legge le immagini. Scegline uno che le supporti.'**
+  String get localModelNoVision;
+
+  /// No description provided for @localModelIncompatible.
+  ///
+  /// In it, this message translates to:
+  /// **'Il server ha risposto in un modo che l\'app non capisce.'**
+  String get localModelIncompatible;
+
+  /// No description provided for @localModelFixAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica i dati'**
+  String get localModelFixAction;
+
+  /// No description provided for @localModelRemoveAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi il modello'**
+  String get localModelRemoveAction;
+
+  /// No description provided for @localModelSavedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello locale salvato'**
+  String get localModelSavedToast;
+
+  /// No description provided for @localModelRemovedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello locale rimosso'**
+  String get localModelRemovedToast;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Importa movimenti'**
+  String get importTitle;
+
+  /// No description provided for @importReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo il file…'**
+  String get importReading;
+
+  /// No description provided for @importSaving.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvo i movimenti…'**
+  String get importSaving;
+
+  /// No description provided for @importFoundTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} movimenti da importare'**
+  String importFoundTitle(int count);
+
+  /// No description provided for @importNothingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente di nuovo da importare'**
+  String get importNothingTitle;
+
+  /// No description provided for @importPeriod.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal {start} al {end}'**
+  String importPeriod(String start, String end);
+
+  /// No description provided for @importIncomeLine.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrate ({count})'**
+  String importIncomeLine(int count);
+
+  /// No description provided for @importExpenseLine.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscite ({count})'**
+  String importExpenseLine(int count);
+
+  /// No description provided for @importSkippedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Righe lasciate fuori'**
+  String get importSkippedTitle;
+
+  /// No description provided for @importSkippedDuplicates.
+  ///
+  /// In it, this message translates to:
+  /// **'Già presenti nell\'app'**
+  String get importSkippedDuplicates;
+
+  /// No description provided for @importSkippedTransfers.
+  ///
+  /// In it, this message translates to:
+  /// **'Spostamenti tra i tuoi conti'**
+  String get importSkippedTransfers;
+
+  /// No description provided for @importSkippedUnfinished.
+  ///
+  /// In it, this message translates to:
+  /// **'In attesa, annullate o rifiutate'**
+  String get importSkippedUnfinished;
+
+  /// No description provided for @importSkippedUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza una data o un importo valido'**
+  String get importSkippedUnreadable;
+
+  /// No description provided for @importForeignTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Includi gli importi in altra valuta'**
+  String get importForeignTitle;
+
+  /// No description provided for @importForeignSub.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} movimenti in {currencies}. Il numero resta uguale, senza conversione.'**
+  String importForeignSub(int count, String currencies);
+
+  /// No description provided for @importCreateCategories.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea le categorie mancanti ({count})'**
+  String importCreateCategories(int count);
+
+  /// No description provided for @importMonthFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Il mese viene prima del giorno'**
+  String get importMonthFirst;
+
+  /// No description provided for @importMonthFirstSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Le date del file si possono leggere in due modi: controlla il periodo qui sopra.'**
+  String get importMonthFirstSub;
+
+  /// No description provided for @importColumnsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Colonne del file'**
+  String get importColumnsTitle;
+
+  /// No description provided for @importColumnsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Se qualcosa non torna, tocca una voce e scegli la colonna giusta.'**
+  String get importColumnsHint;
+
+  /// No description provided for @importColumnsNeeded.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a riconoscere tutte le colonne. Indica almeno la data e l\'importo.'**
+  String get importColumnsNeeded;
+
+  /// No description provided for @importColumnNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna'**
+  String get importColumnNone;
+
+  /// No description provided for @importColumnNumber.
+  ///
+  /// In it, this message translates to:
+  /// **'Colonna {number}'**
+  String importColumnNumber(int number);
+
+  /// No description provided for @importFieldDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Data'**
+  String get importFieldDate;
+
+  /// No description provided for @importFieldAmount.
+  ///
+  /// In it, this message translates to:
+  /// **'Importo'**
+  String get importFieldAmount;
+
+  /// No description provided for @importFieldIncome.
+  ///
+  /// In it, this message translates to:
+  /// **'Importo entrate'**
+  String get importFieldIncome;
+
+  /// No description provided for @importFieldExpense.
+  ///
+  /// In it, this message translates to:
+  /// **'Importo uscite'**
+  String get importFieldExpense;
+
+  /// No description provided for @importFieldType.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrata o uscita'**
+  String get importFieldType;
+
+  /// No description provided for @importFieldCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria'**
+  String get importFieldCategory;
+
+  /// No description provided for @importFieldNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Nota'**
+  String get importFieldNote;
+
+  /// No description provided for @importFieldCurrency.
+  ///
+  /// In it, this message translates to:
+  /// **'Valuta'**
+  String get importFieldCurrency;
+
+  /// No description provided for @importAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Importa'**
+  String get importAction;
+
+  /// No description provided for @importDoneTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Importazione completata'**
+  String get importDoneTitle;
+
+  /// No description provided for @importErrorTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere il file'**
+  String get importErrorTitle;
+
+  /// No description provided for @importErrorOldExcel.
+  ///
+  /// In it, this message translates to:
+  /// **'È un file Excel del vecchio tipo .xls o protetto da password. Aprilo con Excel, Fogli Google o LibreOffice, salvalo come .xlsx o CSV e riprova.'**
+  String get importErrorOldExcel;
+
+  /// No description provided for @importErrorEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file è vuoto oppure supera i 20 MB.'**
+  String get importErrorEmpty;
+
+  /// No description provided for @importErrorUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'Il contenuto non è una tabella che l\'app conosce. Servono un file CSV, Excel (.xlsx) o OpenDocument (.ods).'**
+  String get importErrorUnreadable;
+
+  /// No description provided for @feedbackRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia feedback'**
+  String get feedbackRowTitle;
+
+  /// No description provided for @feedbackRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Segnala un problema o proponi una funzione'**
+  String get feedbackRowSub;
+
+  /// No description provided for @feedbackSoonToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Presto potrai inviare segnalazioni da qui.'**
+  String get feedbackSoonToast;
+
+  /// No description provided for @languageSearchHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca una lingua'**
+  String get languageSearchHint;
+
+  /// No description provided for @languageSearchEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna lingua trovata.'**
+  String get languageSearchEmpty;
 }
 
 class _AppLocalizationsDelegate
@@ -3390,8 +3590,21 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'es', 'it'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'el',
+    'en',
+    'es',
+    'fr',
+    'it',
+    'nl',
+    'pl',
+    'pt',
+    'ro',
+    'ru',
+    'tr',
+    'uk',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -3400,12 +3613,32 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
+    case 'el':
+      return AppLocalizationsEl();
     case 'en':
       return AppLocalizationsEn();
     case 'es':
       return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
     case 'it':
       return AppLocalizationsIt();
+    case 'nl':
+      return AppLocalizationsNl();
+    case 'pl':
+      return AppLocalizationsPl();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'ro':
+      return AppLocalizationsRo();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'tr':
+      return AppLocalizationsTr();
+    case 'uk':
+      return AppLocalizationsUk();
   }
 
   throw FlutterError(

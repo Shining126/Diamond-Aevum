@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.6",
+  "appVersionTag": "v0.5.0",
   "navFinance": "Finance",
   "navBudget": "Chart",
   "navHome": "Home",
@@ -15,7 +15,6 @@
   "commonDelete": "Delete",
   "commonContinue": "Continue",
   "commonBack": "Back",
-  "commonSkip": "Skip",
   "commonDone": "Done",
   "commonOk": "OK",
   "commonOptional": "Optional",
@@ -26,10 +25,8 @@
   "commonBalance": "Balance",
   "commonCategory": "Category",
   "commonCategories": "Categories",
-  "commonAmount": "Amount",
   "commonNote": "Note",
   "commonDate": "Date",
-  "commonToday": "Today",
   "commonNoData": "No transactions in this cycle",
 
   "wizardWelcomeTitle": "Welcome",
@@ -42,14 +39,10 @@
   "wizardFirstNameHint": "e.g. Alex",
   "wizardLastNameHint": "e.g. Rivera",
 
-  "wizardStepPersonalTitle": "Personal details",
-  "wizardStepPersonalSubtitle": "Used to personalize your profile and upcoming insights.",
   "wizardStepGenderTitle": "How do you identify?",
   "wizardStepGenderSubtitle": "A quick, optional detail to personalize your profile.",
   "wizardStepBirthTitle": "When is your birthday?",
   "wizardStepBirthSubtitle": "Your date of birth stays private and stored locally on this device.",
-  "wizardStepEmailTitle": "What's your email?",
-  "wizardStepEmailSubtitle": "Enter a valid email address to complete your profile.",
   "wizardStepPaydayTitle": "When does payday arrive?",
   "wizardStepPaydaySubtitle": "Each financial cycle starts on this day so your balance always reflects reality.",
   "wizardStepAppearanceTitle": "Choose appearance",
@@ -67,7 +60,6 @@
   "wizardStepIncomeSubtitle": "Set the day your salary arrives so monthly cycles match your real cash flow.",
   "wizardMainIncomeSource": "Primary income source",
   "wizardEstimatedIncome": "Estimated monthly income",
-  "wizardPaydayLabel": "Payday",
   "wizardPaydayHelper": "Your financial cycle starts on day {day} of each month.",
   "@wizardPaydayHelper": {
     "placeholders": {
@@ -78,7 +70,6 @@
 
   "wizardStepSpendingTitle": "What do you spend the most on?",
   "wizardStepSpendingSubtitle": "Pick your most frequent spending categories — you can edit them anytime.",
-  "wizardTopSpendingLabel": "What do you spend the most on?",
   "wizardFinish": "Enter Diamond-Aevum",
 
   "incomeSourceSalary": "Salary",
@@ -95,14 +86,6 @@
   },
   "homeCycleNet": "Available",
   "homeVsLastMonth": "vs. last month",
-  "homeDaysToPayday": "{days} days until next payday",
-  "@homeDaysToPayday": {
-    "placeholders": {
-      "days": { "type": "int" }
-    }
-  },
-  "homeDailyAllowance": "Daily allowance",
-  "homeCycleMovements": "Cycle activity",
   "homeNextPaydayLabel": "Next payday",
   "commonDaysShort": "{days} d",
   "@commonDaysShort": {
@@ -110,8 +93,6 @@
       "days": { "type": "int" }
     }
   },
-  "homeQuickAddExpense": "Expense",
-  "homeQuickAddIncome": "Income",
   "homeQuickAddEvent": "Event",
   "homeTodayAgenda": "Today's schedule",
   "homeNoEventsToday": "No events scheduled for today.",
@@ -132,12 +113,10 @@
   "financeTransactionsTitle": "Cycle transactions",
   "financeAddTransaction": "New transaction",
   "financeEditTransaction": "Edit transaction",
-  "financeDeleteConfirm": "Delete this transaction?",
   "financeNoteHint": "e.g. Groceries, rent, salary...",
   "financeAllFilter": "All",
 
   "budgetTitle": "Chart",
-  "budgetSubtitle": "Income & expense breakdown for the active cycle",
   "budgetTabBoth": "Both",
   "budgetTabExpenses": "Expenses",
   "budgetTabIncome": "Income",
@@ -152,7 +131,6 @@
   "budgetCategoryName": "Category name",
   "budgetCategoryColor": "Color",
   "budgetCategoryIcon": "Icon",
-  "budgetDeleteCategoryConfirm": "Delete this category?",
   "budgetNoExpensesCycle": "No expenses recorded in this cycle.",
   "budgetNoIncomeCycle": "No income recorded in this cycle.",
 
@@ -195,13 +173,11 @@
   "settingsSectionFinance": "Cycle & Finance",
   "settingsSectionAppearance": "Appearance",
   "settingsSectionLanguage": "Language",
-  "settingsSectionApp": "Application",
   "settingsSectionPermissions": "Permissions",
   "settingsSectionAdvanced": "Advanced",
   "settingsSectionInfo": "Info",
   "settingsCameraRow": "Camera",
   "settingsGalleryRow": "Gallery",
-  "settingsPermissionPreviewNotice": "Permission will be available in an upcoming update.",
   "settingsAuthorRow": "Author",
   "settingsLicenseRow": "License",
   "settingsSectionDebug": "Test tools (Debug)",
@@ -228,12 +204,8 @@
   "settingsThemeAuto": "Auto",
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",
-  "settingsAccentPalette": "Accent color",
-  "settingsAccentDynamic": "Dynamic",
   "settingsLanguageRow": "App language",
   "settingsLanguageSystem": "System",
-  "settingsDebugMode": "Debug Mode",
-  "settingsDebugModeSub": "Enable test tools and sample data actions",
   "settingsDebugEnabledToast": "Debug Mode enabled",
   "settingsDebugDisabledToast": "Debug Mode disabled",
   "settingsDebugSeedData": "Load test data",
@@ -243,11 +215,11 @@
   "settingsDebugClearDataSub": "Remove all stored transactions and events",
   "settingsDebugClearDone": "Transactions and events cleared",
   "settingsDebugResetCategories": "Reset default categories",
-  "settingsDebugResetCategoriesSub": "Restore the 7 default income and 10 expense categories",
+  "settingsDebugResetCategoriesSub": "Restore the 12 default income and 12 expense categories",
   "settingsDebugResetCategoriesDone": "Default categories restored",
   "settingsRestartWizard": "Replay initial wizard",
   "settingsRestartWizardSub": "Reconfigure profile, payday and preferences",
-  "settingsVersionInfo": "Mobile v0.4.6 (build 19) · Self-Management & Finance",
+  "settingsVersionInfo": "v0.5.0 (build 20)",
 
   "settingsSectionDataSync": "Data sync",
   "settingsSearchHint": "Search settings...",
@@ -257,22 +229,16 @@
       "query": { "type": "String" }
     }
   },
-  "settingsSectionPro": "PRO",
   "settingsProServerRow": "Personal Server & Account",
   "settingsProServerRowSub": "Connect your own server for sync and backups",
   "settingsProServerSubtitle": "Connect your app account to a personal self-hosted server to sync data and backups across your devices.",
   "settingsProServerUrlLabel": "Server URL",
   "settingsProServerTokenLabel": "Account / Token",
   "settingsProAiRow": "Receipt providers",
-  "settingsProAiRowSub": "OCR, Gemini, Claude, ChatGPT",
+  "settingsProAiRowSub": "OCR, Gemini, Claude, local model",
   "settingsProAiEyebrow": "AI RECEIPT SCANNING",
   "settingsProAiSheetTitle": "Receipt providers",
   "settingsProAiSubtitle": "Choose who reads the amount, date and shop from your receipts. You can turn on more than one.",
-  "settingsProAiFreeBadge": "API Key",
-  "settingsProAiGeminiDesc": "API Key",
-  "settingsProAiClaudeDesc": "API Key",
-  "settingsProAiChatGptDesc": "API Key",
-  "settingsProAiApiKeyLabel": "API Key",
   "settingsProUnavailableNotice": "This PRO feature is not yet active and will arrive in an upcoming update.",
 
   "aiConfigureAction": "Set up",
@@ -295,24 +261,19 @@
     }
   },
   "aiKeyGuideGemini": "Open Google AI Studio, sign in with your Google account, and click \"Create API key\" to generate your personal key to paste here.",
-  "aiKeyGuideClaude": "Open Anthropic Console, go to API Keys, and generate a personal key. Claude support will arrive in an upcoming update.",
+  "aiKeyGuideClaude": "Open the Claude Console, go to API Keys and create a personal key to paste here. Your account needs credit: each scan is billed per use.",
   "aiKeyGuideChatGpt": "Open OpenAI Platform under API Keys and create a new secret key. ChatGPT support will arrive in an upcoming update.",
-  "aiProviderSoonNotice": "{provider} support will arrive in an upcoming update. Google Gemini is currently supported.",
+  "aiProviderSoonNotice": "{provider} support will arrive in an upcoming update.",
   "@aiProviderSoonNotice": {
     "placeholders": {
       "provider": { "type": "String" }
     }
   },
-  "aiDefaultProviderLabel": "Default AI provider",
   "aiGeminiConsentTitle": "Terms & Privacy",
   "aiGeminiConsentDataHeading": "Data leaves your device",
   "aiGeminiConsentDataBody": "• When you scan a receipt, the photo leaves your phone and is sent directly over HTTPS to Google Gemini APIs using your personal API key.\n• This app uses no intermediary servers: extracted data and your key remain stored only on your device.\n• Cover any unnecessary sensitive details (such as card numbers) before taking a photo.",
-  "aiGeminiConsentTrainingHeading": "How Google uses your photos",
   "aiGeminiConsentTrainingBody": "• European Economic Area, Switzerland and United Kingdom: under Google's terms, submitted photos and data are not used to improve its products.\n• Other countries: with the free quota, Google may use photos and data to improve its products and AI models, and human reviewers may read them.\n• Limits and any costs depend on your Google account.",
-  "aiGeminiTermsLinkLabel": "Read Google Gemini API Terms",
-  "aiGeminiConsentCheckbox": "I am at least 18 years old, I accept Google's Terms and I understand that receipt photos are sent from my device to Google Gemini.",
   "aiGeminiConsentAcceptButton": "Accept & continue",
-  "aiGeminiEnableRow": "Enable Gemini",
   "aiRemoveKeyAction": "Remove API Key",
   "aiKeySavedToast": "{provider} API key saved",
   "@aiKeySavedToast": {
@@ -333,22 +294,34 @@
   "receiptScanAnalyzingSub": "If you leave the app, we'll send you a notification",
   "receiptScanConfirmHint": "Receipt data extracted: review the fields and tap Save.",
   "receiptScanMissingAmountHint": "Total could not be read reliably: enter the amount manually or retake a sharper photo.",
-  "receiptScanErrorInvalidKey": "Invalid or unauthorized Gemini API key. Check it under Settings → Advanced.",
-  "receiptScanErrorQuota": "Gemini free quota temporarily reached. Please try again later.",
-  "receiptScanErrorNetwork": "No connection or Gemini service overloaded. Please try again shortly.",
+  "receiptScanErrorInvalidKey": "{provider} refused the API key. Check it in Settings → Advanced.",
+  "@receiptScanErrorInvalidKey": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "receiptScanErrorQuota": "{provider}'s request limit has been reached. Try again later.",
+  "@receiptScanErrorQuota": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "receiptScanErrorNetwork": "{provider} is not responding: check your connection and try again shortly.",
+  "@receiptScanErrorNetwork": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
   "receiptScanErrorGeneric": "Unable to read the receipt. Try again with a clearer photo.",
   "receiptScanNotifTitle": "Receipt scan completed",
   "receiptScanNotifReadyFallback": "Open the app to confirm",
   "receiptScanNotifError": "Could not read receipt. Open the app to retry.",
-  "settingsSectionReceipts": "Receipt scanning",
   "settingsOcrRowTitle": "On-device OCR",
   "settingsOcrRowSubAndroid": "Photos processed on your phone · no API key",
   "settingsOcrRowSubIos": "Native Apple Vision · 100% offline, no API key",
   "settingsOcrEnhanceTitle": "Enhance image readability",
   "settingsOcrEnhanceSub": "Optimize orientation, contrast and sharpness before OCR",
   "settingsReceiptEngineTitle": "Default engine",
-  "settingsReceiptEngineOcr": "Local OCR",
-  "settingsReceiptEngineAi": "Gemini AI",
   "receiptScanButtonSubOcr": "Offline on-device OCR · amount, date & store",
   "receiptScanAnalyzingOcr": "Reading receipt with OCR...",
   "receiptScanAnalyzingOcrSub": "Processing locally on your device",
@@ -359,9 +332,6 @@
   "settingsCalendarSyncRowSub": "Sync iCloud, Google, Outlook & other accounts",
   "settingsCalendarSyncBadge": "Soon",
   "settingsCalendarSyncSubtitle": "Connect calendars already configured on your device (iCloud, Google Calendar, Outlook, CalDAV) with real two-way sync and zero extra sign-ins.",
-  "settingsCalendarSyncComingSoon": "Coming soon",
-  "settingsCalendarConnect": "Connect",
-  "settingsCalendarSyncPreviewNotice": "Account sync will be available in an upcoming update.",
   "calendarSyncNativeExplain": "With a single system permission, Diamond-Aevum reads and updates calendars already set up on your phone (iCloud, Google, Outlook, CalDAV), even offline.",
   "calendarSyncGrantButton": "Connect device calendars",
   "calendarSyncConnectedToast": "Device calendars connected",
@@ -388,18 +358,15 @@
   "notificationsAllowButton": "Enable notifications",
   "notificationsDisableButton": "Disable notifications",
   "notificationsActiveBadge": "Notifications enabled",
-  "notificationsDisabledToast": "Notifications disabled",
   "notificationsLaterButton": "Not now",
   "notificationsDontAskAgainButton": "Don't ask again",
   "permissionDisableInApp": "Disable permission",
   "permissionOpenSystemSettings": "Open device settings",
-  "permissionCameraDisabledToast": "Camera access disabled",
-  "permissionGalleryDisabledToast": "Photo library access disabled",
 
   "settingsUpdatesSection": "Updates",
   "settingsUpdatesRow": "App updates",
   "settingsUpdatesRowSub": "Check for new releases on Android",
-  "settingsUpdatesChannel": "Stable channel · Build 11",
+  "settingsUpdatesChannel": "Stable channel",
   "settingsUpdatesFound": "New version available: v{version} (build {build})",
   "@settingsUpdatesFound": {
     "placeholders": {
@@ -439,12 +406,10 @@
   "securitySectionTitle": "Security",
   "securityPasscodeRow": "Passcode lock",
   "securityPasscodeActive": "Passcode enabled",
-  "securityPasscodeActiveShort": "On",
   "securityPasscodeNotSet": "No passcode set",
   "securitySetPasscode": "Set passcode",
   "securityChangePasscode": "Change passcode",
   "securityRemovePasscode": "Remove passcode",
-  "securityCreatePinTitle": "Create a 4-digit passcode",
   "securityCreatePinDynamic": "Create a {digits}-digit passcode",
   "@securityCreatePinDynamic": {
     "placeholders": {
@@ -487,7 +452,7 @@
   "exportRowTitle": "Export data",
   "exportRowSub": "Save transactions as CSV or Excel (.xlsx)",
   "importRowTitle": "Import data",
-  "importRowSub": "Load transactions from a CSV or Excel (.xlsx) file",
+  "importRowSub": "From other apps, banks, Excel or CSV",
   "exportSheetTitle": "Export transactions",
   "exportFormatLabel": "File format",
   "exportPeriodLabel": "Date range",
@@ -518,7 +483,6 @@
       "count": { "type": "int" }
     }
   },
-  "importEmptyMessage": "No new transactions found in the file.",
 
   "avatarPickerTitle": "Profile photo",
   "avatarChangePhoto": "Change profile photo",
@@ -557,12 +521,10 @@
   "avatarTabPalettes": "Color Palettes",
   "avatarCropSquareTitle": "Square crop 1:1",
   "avatarCropSquareHint": "Pinch or drag inside the square: it will appear circular on your profile.",
-  "settingsThemePaletteLabel": "Color theme",
   "settingsThemesLightGroup": "Light themes",
   "settingsThemesDarkGroup": "Dark themes",
   "settingsThemesShowMore": "Show more",
   "settingsThemesShowLess": "Show less",
-  "themeDefault": "Default",
   "themeClassicWhite": "Classic White",
   "themeClassicDark": "Classic Dark",
   "themeLightPorcelain": "Porcelain",
@@ -586,12 +548,6 @@
   "settingsUpdatesCheckNow": "Check for updates",
   "settingsUpdatesUpToDate": "Diamond-Aevum is up to date",
 
-  "presetDiamond": "Sapphire",
-  "presetIndigo": "Indigo",
-  "presetAmethyst": "Amethyst",
-  "presetEmerald": "Emerald",
-  "presetAmber": "Amber",
-  "presetCoral": "Coral",
 
   "catIncSalary": "Salary",
   "catIncGifts": "Gifts",
@@ -620,15 +576,15 @@
   "catExpFuel": "Fuel",
   "legalRowTitle": "Privacy & legal notes",
   "legalRowSub": "How your data is handled and what to know",
-  "legalUpdated": "Last updated: 28 December 2026",
+  "legalUpdated": "Last updated: December 29, 2026",
   "legalStorageTitle": "Your data stays on your device",
-  "legalStorageBody": "Profile, transactions, budgets, categories, events and preferences are stored only on this device. The developer has no servers for them, cannot see them and does not collect them. The passcode (as a digest) and your API key are kept in the system's secure storage.",
+  "legalStorageBody": "Your profile, transactions, budgets, categories, events and preferences are stored only on this device. The developer has no servers that receive them, cannot see them and does not collect them. Your passcode (as a hash) and your API keys are kept in the system's secure storage.",
   "legalNetworkTitle": "When the app connects to the Internet",
-  "legalNetworkBody": "• Updates: the app reads a version file from GitHub and, if you choose, downloads the update from there. GitHub receives technical data such as your IP address.\n• Gemini scanning, only if you enable it: the receipt photo is sent to Google with your API key.\n• On-device OCR on Android: photos and text are processed on the phone, but Google's ML Kit component sends Google technical usage and performance metrics. On iPhone, recognition uses Apple Vision on the device.",
+  "legalNetworkBody": "• Updates: the app reads a version file from GitHub and, if you choose to, downloads the update from there. GitHub receives technical data such as your IP address.\n• Gemini or Claude scanning, only if you turn it on: the receipt photo is sent to Google or Anthropic with your API key.\n• Local model, only if you turn it on: the photo is sent to the address you entered.\n• On-device OCR on Android: photo and text are processed on the phone, but Google's ML Kit component sends Google technical usage and performance data. On iPhone, recognition uses Apple Vision on the device.",
   "legalPermissionsTitle": "Permissions",
   "legalPermissionsBody": "Camera, photos, calendar, notifications and biometrics are optional and used only for the related features. The app never receives your fingerprint or face data. You can revoke permissions at any time in the system settings.",
   "legalRightsTitle": "Your control over data",
-  "legalRightsBody": "You can edit your data in the app, export transactions to CSV or Excel, and delete everything under Settings → Danger zone → Delete all data. For data handled by Google or GitHub, refer to their privacy policies.",
+  "legalRightsBody": "You can edit your data in the app, export your transactions as CSV or Excel, and delete everything from Settings → Danger zone → Delete all data. Data handled by Google, Anthropic or GitHub is covered by their own policies.",
   "legalFinanceTitle": "Not financial advice",
   "legalFinanceBody": "Diamond-Aevum is a personal record-keeping tool. It does not provide financial, tax, accounting or investment advice, does not connect to bank accounts and does not move money.",
   "legalReceiptsTitle": "Receipts and automatic reading",
@@ -681,15 +637,40 @@
   "betaDialogTitle": "Beta version",
   "betaDialogBody": "Diamond-Aevum is still in development: some things may change or not work perfectly. To be safe, export your data from Settings now and then.",
   "aiKeyCheckingTitle": "Testing your key…",
-  "aiKeyCheckingBody": "Sending Gemini a tiny test request.",
+  "aiKeyCheckingBody": "Sending {provider} a tiny test request.",
+  "@aiKeyCheckingBody": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
   "aiKeyWorkingTitle": "Your key works",
-  "aiKeyWorkingBody": "Gemini replied. You can now scan receipts.",
+  "aiKeyWorkingBody": "{provider} replied. You can now scan receipts.",
+  "@aiKeyWorkingBody": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
   "aiKeyQuotaTitle": "Valid key, limit reached",
-  "aiKeyQuotaBody": "Google recognises the key, but its available requests have run out for now. It has been saved: try again later.",
+  "aiKeyQuotaBody": "{company} recognises the key, but its available requests have run out for now. It has been saved: try again later.",
+  "@aiKeyQuotaBody": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
   "aiKeyRejectedTitle": "This key doesn't work",
-  "aiKeyRejectedBody": "Google refused it, so it was not saved. Check that you copied all of it.",
+  "aiKeyRejectedBody": "{company} refused it, so it was not saved. Check that you copied all of it.",
+  "@aiKeyRejectedBody": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
   "aiKeyUnreachableTitle": "Couldn't check the key",
-  "aiKeyUnreachableBody": "Gemini did not reply. Check your connection and try again.",
+  "aiKeyUnreachableBody": "{provider} did not reply. Check your connection and try again.",
+  "@aiKeyUnreachableBody": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
   "aiKeyFixAction": "Fix the key",
   "aiKeyRetryAction": "Try again",
   "aiKeySaveAnywayAction": "Save without checking",
@@ -708,5 +689,156 @@
     "placeholders": {
       "number": { "type": "int" }
     }
-  }
+  },
+  "paydaySnoozeAction": "Remind me tonight",
+  "paydaySnoozedLabel": "I'll remind you tonight around 8 PM.",
+  "paydayCardAdd": "Record income",
+  "paydayEveningTitle": "Has your pay arrived?",
+  "paydayEveningBody": "If it has, record the income.",
+  "aiClaudeConsentDataBody": "• When you scan a receipt, the photo leaves your phone and is sent directly over HTTPS to Anthropic's API using your personal API key.\n• This app uses no intermediary servers: extracted data and your key remain stored only on your device.\n• Cover any unnecessary sensitive details (such as card numbers) before taking a photo.",
+  "aiConsentUsageHeading": "How {company} uses your photos",
+  "@aiConsentUsageHeading": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
+  "aiClaudeConsentUsageBody": "• Under Anthropic's commercial terms, data sent through the API is not used to train its models unless you agree.\n• Anthropic normally keeps it for 30 days, and longer only in special cases such as legal obligations or abuse.\n• The service is paid: costs are charged to your Anthropic account.",
+  "aiTermsLinkLabel": "Read {company}'s terms",
+  "@aiTermsLinkLabel": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
+  "aiConsentCheckbox": "I am at least 18 years old, I accept {company}'s terms and I understand that receipt photos are sent from my device to {company}.",
+  "@aiConsentCheckbox": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
+  "aiEnableProviderRow": "Enable {provider}",
+  "@aiEnableProviderRow": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "aiKeyNoCreditTitle": "Valid key, no credit",
+  "aiKeyNoCreditBody": "{company} recognises the key, but your account has no credit. It has been saved: add credit to start scanning.",
+  "@aiKeyNoCreditBody": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
+  "receiptScanErrorNoCredit": "Your {company} account has run out of credit. Add some or choose another provider.",
+  "@receiptScanErrorNoCredit": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
+  "receiptScanErrorLocalModel": "The model is no longer available on the server or can't read images. Check it in Settings → Advanced.",
+  "localModelName": "Local model",
+  "localModelShort": "Local",
+  "localModelRowSub": "On your PC, server or device",
+  "localModelIntro": "Use a model running on your own computer, server or phone. The photo goes only to the address you enter here.",
+  "localModelHelp": "Works with Ollama, LM Studio, llama.cpp and other programs compatible with the OpenAI API. The model must be able to read images. Phone and computer must be on the same network, and the program must accept network connections (in Ollama: OLLAMA_HOST=0.0.0.0).",
+  "localModelAddressLabel": "Server address",
+  "localModelKeyLabel": "API key (optional)",
+  "localModelModelLabel": "Model",
+  "localModelModelHint": "Model name",
+  "localModelFindAction": "Find models",
+  "localModelNoneFound": "The server replies but has no models. Download one or type the name.",
+  "localModelAddressInvalid": "Invalid address. Example: 192.168.1.10:11434",
+  "localModelAddressHttps": "Outside your home network an https address is needed, or photos would travel unprotected.",
+  "localModelCheckingTitle": "Testing the model…",
+  "localModelCheckingBody": "The first start can take a few minutes.",
+  "localModelWorkingTitle": "The model works",
+  "localModelFailedTitle": "The model isn't answering properly",
+  "localModelUnreachableTitle": "Can't reach the server",
+  "localModelUnreachableBody": "Check that the program is running, the address is right and the phone is on the same network.",
+  "localModelKeyRejected": "The server refused the API key.",
+  "localModelMissing": "The server doesn't know this model. Check the name or the address.",
+  "localModelNoVision": "This model can't read images. Choose one that can.",
+  "localModelIncompatible": "The server replied in a way the app doesn't understand.",
+  "localModelFixAction": "Edit details",
+  "localModelRemoveAction": "Remove model",
+  "localModelSavedToast": "Local model saved",
+  "localModelRemovedToast": "Local model removed",
+  "importTitle": "Import transactions",
+  "importReading": "Reading the file…",
+  "importSaving": "Saving the transactions…",
+  "importFoundTitle": "{count} transactions to import",
+  "@importFoundTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importNothingTitle": "Nothing new to import",
+  "importPeriod": "From {start} to {end}",
+  "@importPeriod": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
+  "importIncomeLine": "Income ({count})",
+  "@importIncomeLine": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importExpenseLine": "Expenses ({count})",
+  "@importExpenseLine": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importSkippedTitle": "Rows left out",
+  "importSkippedDuplicates": "Already in the app",
+  "importSkippedTransfers": "Transfers between your accounts",
+  "importSkippedUnfinished": "Pending, cancelled or refused",
+  "importSkippedUnreadable": "Without a valid date or amount",
+  "importForeignTitle": "Include amounts in other currencies",
+  "importForeignSub": "{count} transactions in {currencies}. The number stays the same, with no conversion.",
+  "@importForeignSub": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "currencies": { "type": "String" }
+    }
+  },
+  "importCreateCategories": "Create missing categories ({count})",
+  "@importCreateCategories": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importMonthFirst": "The month comes before the day",
+  "importMonthFirstSub": "The dates in this file can be read in two ways: check the period above.",
+  "importColumnsTitle": "File columns",
+  "importColumnsHint": "If something looks wrong, tap an entry and choose the right column.",
+  "importColumnsNeeded": "I can't recognise all the columns. Choose at least the date and the amount.",
+  "importColumnNone": "None",
+  "importColumnNumber": "Column {number}",
+  "@importColumnNumber": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "importFieldDate": "Date",
+  "importFieldAmount": "Amount",
+  "importFieldIncome": "Income amount",
+  "importFieldExpense": "Expense amount",
+  "importFieldType": "Income or expense",
+  "importFieldCategory": "Category",
+  "importFieldNote": "Note",
+  "importFieldCurrency": "Currency",
+  "importAction": "Import",
+  "importDoneTitle": "Import complete",
+  "importErrorTitle": "Can't read this file",
+  "importErrorOldExcel": "This is an old .xls Excel file, or it is password protected. Open it with Excel, Google Sheets or LibreOffice, save it as .xlsx or CSV and try again.",
+  "importErrorEmpty": "The file is empty or larger than 20 MB.",
+  "importErrorUnreadable": "The content isn't a table this app knows. It needs a CSV, Excel (.xlsx) or OpenDocument (.ods) file.",
+  "feedbackRowTitle": "Send feedback",
+  "feedbackRowSub": "Report a problem or suggest a feature",
+  "feedbackSoonToast": "Soon you'll be able to send feedback from here.",
+  "languageSearchHint": "Search for a language",
+  "languageSearchEmpty": "No language found."
 }

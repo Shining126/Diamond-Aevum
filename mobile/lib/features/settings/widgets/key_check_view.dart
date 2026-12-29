@@ -2,18 +2,21 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/models/receipt_engine.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/ai_provider_icons.dart';
+import '../../../core/widgets/receipt_engine_widgets.dart';
 import '../../../core/widgets/success_check.dart';
-import '../../../l10n/app_localizations.dart';
 
 /// Outcome of the small request that tells whether an API key works.
 enum KeyCheckStatus {
   checking,
   working,
 
-  /// Accepted by Google, but the free quota is used up for now.
+  /// Accepted, but the available requests are used up for now.
   quota,
+
+  /// Accepted, but the account has no credit left.
+  noCredit,
   rejected,
 
   /// No answer: the key may well be fine.
@@ -22,51 +25,43 @@ enum KeyCheckStatus {
   static KeyCheckStatus fromErrorCode(String? code) => switch (code) {
         null => KeyCheckStatus.working,
         'quota' => KeyCheckStatus.quota,
+        'no_credit' => KeyCheckStatus.noCredit,
         'invalid_key' => KeyCheckStatus.rejected,
         _ => KeyCheckStatus.unreachable,
       };
 
   bool get accepted =>
-      this == KeyCheckStatus.working || this == KeyCheckStatus.quota;
+      this == KeyCheckStatus.working ||
+      this == KeyCheckStatus.quota ||
+      this == KeyCheckStatus.noCredit;
 }
 
-/// Animated check of a Gemini key: a ring spins around the logo, then becomes
+/// Animated check of a key or of a model: a ring spins around the logo, then becomes
 /// a tick that draws itself or a cross that shakes.
 class KeyCheckView extends StatelessWidget {
-  const KeyCheckView({super.key, required this.status, this.detail});
+  const KeyCheckView({
+    super.key,
+    required this.status,
+    required this.engine,
+    required this.title,
+    required this.body,
+    this.detail,
+  });
 
   final KeyCheckStatus status;
+  final ReceiptScanEngine engine;
+  final String title;
+  final String body;
 
-  /// Google's own explanation of a refusal.
+  /// The service's own explanation of a refusal.
   final String? detail;
 
   static const double _size = 112;
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
-
-    final (String title, String body) = switch (status) {
-      KeyCheckStatus.checking => (
-          l10n.aiKeyCheckingTitle,
-          l10n.aiKeyCheckingBody,
-        ),
-      KeyCheckStatus.working => (
-          l10n.aiKeyWorkingTitle,
-          l10n.aiKeyWorkingBody,
-        ),
-      KeyCheckStatus.quota => (l10n.aiKeyQuotaTitle, l10n.aiKeyQuotaBody),
-      KeyCheckStatus.rejected => (
-          l10n.aiKeyRejectedTitle,
-          l10n.aiKeyRejectedBody,
-        ),
-      KeyCheckStatus.unreachable => (
-          l10n.aiKeyUnreachableTitle,
-          l10n.aiKeyUnreachableBody,
-        ),
-    };
 
     return Center(
       child: SingleChildScrollView(
@@ -81,9 +76,10 @@ class KeyCheckView extends StatelessWidget {
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 260),
                   child: switch (status) {
-                    KeyCheckStatus.checking => const _SpinningLogo(size: _size),
+                    KeyCheckStatus.checking => _SpinningLogo(size: _size, engine: engine),
                     KeyCheckStatus.working ||
-                    KeyCheckStatus.quota =>
+                    KeyCheckStatus.quota ||
+                    KeyCheckStatus.noCredit =>
                       const SuccessCheck(size: _size),
                     KeyCheckStatus.rejected ||
                     KeyCheckStatus.unreachable =>
@@ -118,7 +114,7 @@ class KeyCheckView extends StatelessWidget {
               if (!status.accepted && detail != null) ...<Widget>[
                 const SizedBox(height: 14),
                 Text(
-                  'Google: $detail',
+                  detail!,
                   textAlign: TextAlign.center,
                   maxLines: 4,
                   overflow: TextOverflow.ellipsis,
@@ -136,9 +132,10 @@ class KeyCheckView extends StatelessWidget {
 }
 
 class _SpinningLogo extends StatefulWidget {
-  const _SpinningLogo({required this.size});
+  const _SpinningLogo({required this.size, required this.engine});
 
   final double size;
+  final ReceiptScanEngine engine;
 
   @override
   State<_SpinningLogo> createState() => _SpinningLogoState();
@@ -177,8 +174,8 @@ class _SpinningLogoState extends State<_SpinningLogo>
           scale: Tween<double>(begin: 0.9, end: 1.06).animate(
             CurvedAnimation(parent: _spin, curve: const _Breath()),
           ),
-          child: AiProviderIcon(
-            provider: AiProviderKind.gemini,
+          child: ReceiptEngineIcon(
+            engine: widget.engine,
             size: widget.size * 0.4,
           ),
         ),

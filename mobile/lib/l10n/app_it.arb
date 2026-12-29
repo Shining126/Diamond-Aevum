@@ -1,7 +1,7 @@
 {
   "@@locale": "it",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.6",
+  "appVersionTag": "v0.5.0",
   "navFinance": "Finanza",
   "navBudget": "Grafico",
   "navHome": "Home",
@@ -15,7 +15,6 @@
   "commonDelete": "Elimina",
   "commonContinue": "Continua",
   "commonBack": "Indietro",
-  "commonSkip": "Salta",
   "commonDone": "Fatto",
   "commonOk": "OK",
   "commonOptional": "Opzionale",
@@ -26,10 +25,8 @@
   "commonBalance": "Saldo",
   "commonCategory": "Categoria",
   "commonCategories": "Categorie",
-  "commonAmount": "Importo",
   "commonNote": "Nota",
   "commonDate": "Data",
-  "commonToday": "Oggi",
   "commonNoData": "Nessun movimento in questo ciclo",
 
   "wizardWelcomeTitle": "Benvenuto",
@@ -42,14 +39,10 @@
   "wizardFirstNameHint": "Es. Stefano",
   "wizardLastNameHint": "Es. Rossi",
 
-  "wizardStepPersonalTitle": "Dettagli personali",
-  "wizardStepPersonalSubtitle": "Servono per personalizzare il tuo profilo e le statistiche future.",
   "wizardStepGenderTitle": "Come ti identifichi?",
   "wizardStepGenderSubtitle": "Un passaggio rapido e facoltativo per personalizzare il tuo profilo.",
   "wizardStepBirthTitle": "Quando sei nato?",
   "wizardStepBirthSubtitle": "La tua data di nascita resta privata e salvata solo sul dispositivo.",
-  "wizardStepEmailTitle": "Qual è la tua email?",
-  "wizardStepEmailSubtitle": "Inserisci un indirizzo email valido per completare il tuo profilo.",
   "wizardStepPaydayTitle": "Quando arriva lo stipendio?",
   "wizardStepPaydaySubtitle": "Calcoliamo ogni mese finanziario a partire da questo giorno, così il saldo è sempre reale.",
   "wizardStepAppearanceTitle": "Scegli la luminosità",
@@ -67,7 +60,6 @@
   "wizardStepIncomeSubtitle": "Imposta il giorno in cui ricevi lo stipendio per calcolare cicli mensili reali, senza falsare il saldo.",
   "wizardMainIncomeSource": "Entrata principale",
   "wizardEstimatedIncome": "Stipendio mensile stimato",
-  "wizardPaydayLabel": "Giorno dello stipendio",
   "wizardPaydayHelper": "Il tuo ciclo mensile partirà ogni mese dal giorno {day}.",
   "@wizardPaydayHelper": {
     "placeholders": {
@@ -78,7 +70,6 @@
 
   "wizardStepSpendingTitle": "In cosa spendi di più?",
   "wizardStepSpendingSubtitle": "Seleziona le tue categorie di spesa più frequenti: potrai sempre modificarle.",
-  "wizardTopSpendingLabel": "In cosa spendi di più?",
   "wizardFinish": "Entra in Diamond-Aevum",
 
   "incomeSourceSalary": "Stipendio",
@@ -95,14 +86,6 @@
   },
   "homeCycleNet": "Disponibilità",
   "homeVsLastMonth": "Rispetto al mese scorso",
-  "homeDaysToPayday": "{days} giorni al prossimo stipendio",
-  "@homeDaysToPayday": {
-    "placeholders": {
-      "days": { "type": "int" }
-    }
-  },
-  "homeDailyAllowance": "Disponibile al giorno",
-  "homeCycleMovements": "Movimenti del ciclo",
   "homeNextPaydayLabel": "Prossimo stipendio",
   "commonDaysShort": "{days} gg",
   "@commonDaysShort": {
@@ -110,8 +93,6 @@
       "days": { "type": "int" }
     }
   },
-  "homeQuickAddExpense": "Spesa",
-  "homeQuickAddIncome": "Entrata",
   "homeQuickAddEvent": "Evento",
   "homeTodayAgenda": "Oggi in calendario",
   "homeNoEventsToday": "Nessun impegno programmato oggi.",
@@ -132,12 +113,10 @@
   "financeTransactionsTitle": "Movimenti del ciclo",
   "financeAddTransaction": "Nuovo movimento",
   "financeEditTransaction": "Modifica movimento",
-  "financeDeleteConfirm": "Eliminare questo movimento?",
   "financeNoteHint": "Es. Supermercato, bolletta, stipendio...",
   "financeAllFilter": "Tutti",
 
   "budgetTitle": "Grafico",
-  "budgetSubtitle": "Distribuzione di entrate e uscite nel ciclo attivo",
   "budgetTabBoth": "Entrambi",
   "budgetTabExpenses": "Uscite",
   "budgetTabIncome": "Entrate",
@@ -152,7 +131,6 @@
   "budgetCategoryName": "Nome categoria",
   "budgetCategoryColor": "Colore",
   "budgetCategoryIcon": "Icona",
-  "budgetDeleteCategoryConfirm": "Eliminare questa categoria?",
   "budgetNoExpensesCycle": "Nessuna uscita registrata in questo ciclo.",
   "budgetNoIncomeCycle": "Nessuna entrata registrata in questo ciclo.",
 
@@ -195,13 +173,11 @@
   "settingsSectionFinance": "Finanze",
   "settingsSectionAppearance": "Aspetto",
   "settingsSectionLanguage": "Lingua",
-  "settingsSectionApp": "Applicazione",
   "settingsSectionPermissions": "Autorizzazioni",
   "settingsSectionAdvanced": "Avanzate",
   "settingsSectionInfo": "Info",
   "settingsCameraRow": "Fotocamera",
   "settingsGalleryRow": "Galleria",
-  "settingsPermissionPreviewNotice": "Autorizzazione disponibile in un prossimo aggiornamento.",
   "settingsAuthorRow": "Autore",
   "settingsLicenseRow": "Licenza",
   "settingsSectionDebug": "Strumenti di test (Debug)",
@@ -228,12 +204,8 @@
   "settingsThemeAuto": "Auto",
   "settingsThemeLight": "Chiaro",
   "settingsThemeDark": "Scuro",
-  "settingsAccentPalette": "Colore accento",
-  "settingsAccentDynamic": "Dinamico",
   "settingsLanguageRow": "Lingua dell'app",
   "settingsLanguageSystem": "Sistema",
-  "settingsDebugMode": "Modalità Debug",
-  "settingsDebugModeSub": "Abilita funzioni di test e simulazione dati",
   "settingsDebugEnabledToast": "Modalità Debug attivata",
   "settingsDebugDisabledToast": "Modalità Debug disattivata",
   "settingsDebugSeedData": "Carica dati di test",
@@ -243,11 +215,11 @@
   "settingsDebugClearDataSub": "Rimuove tutti i movimenti e gli eventi salvati",
   "settingsDebugClearDone": "Movimenti ed eventi rimossi",
   "settingsDebugResetCategories": "Ripristina categorie predefinite",
-  "settingsDebugResetCategoriesSub": "Riporta le 7 entrate e 10 uscite di base",
+  "settingsDebugResetCategoriesSub": "Ripristina le 12 categorie di entrata e le 12 di uscita",
   "settingsDebugResetCategoriesDone": "Categorie predefinite ripristinate",
   "settingsRestartWizard": "Riapri wizard iniziale",
   "settingsRestartWizardSub": "Riconfigura profilo, stipendio e preferenze",
-  "settingsVersionInfo": "Mobile v0.4.6 (build 19) · Autogestione & Finanze",
+  "settingsVersionInfo": "v0.5.0 (build 20)",
 
   "settingsSectionDataSync": "Sincronizzazione dati",
   "settingsSearchHint": "Cerca nelle impostazioni...",
@@ -257,22 +229,16 @@
       "query": { "type": "String" }
     }
   },
-  "settingsSectionPro": "PRO",
   "settingsProServerRow": "Account & Server personale",
   "settingsProServerRowSub": "Collega un server personale per sincronizzazione e backup",
   "settingsProServerSubtitle": "Collega il tuo account a un server self-hosted personale per sincronizzare dati e backup tra i tuoi dispositivi.",
   "settingsProServerUrlLabel": "Indirizzo server",
   "settingsProServerTokenLabel": "Account / Token",
   "settingsProAiRow": "Provider per scontrini",
-  "settingsProAiRowSub": "OCR, Gemini, Claude, ChatGPT",
+  "settingsProAiRowSub": "OCR, Gemini, Claude, modello locale",
   "settingsProAiEyebrow": "SCANSIONE SCONTRINI AI",
   "settingsProAiSheetTitle": "Provider per scontrini",
   "settingsProAiSubtitle": "Scegli chi legge importo, data e negozio dai tuoi scontrini. Puoi attivarne più di uno.",
-  "settingsProAiFreeBadge": "API Key",
-  "settingsProAiGeminiDesc": "API Key",
-  "settingsProAiClaudeDesc": "API Key",
-  "settingsProAiChatGptDesc": "API Key",
-  "settingsProAiApiKeyLabel": "Chiave API",
   "settingsProUnavailableNotice": "Funzionalità PRO non ancora attiva: sarà disponibile in un prossimo aggiornamento.",
 
   "aiConfigureAction": "Configura",
@@ -295,24 +261,19 @@
     }
   },
   "aiKeyGuideGemini": "Apri Google AI Studio, accedi con il tuo account Google e clicca su \"Create API key\" per generare una chiave personale da incollare qui.",
-  "aiKeyGuideClaude": "Apri la Console Anthropic, accedi alla sezione API Keys e genera una nuova chiave personale. Il supporto Claude arriverà in un prossimo aggiornamento.",
+  "aiKeyGuideClaude": "Apri la Console di Claude, vai su API Keys e crea una chiave personale da incollare qui. Serve del credito sul tuo account: ogni scansione si paga a consumo.",
   "aiKeyGuideChatGpt": "Apri OpenAI Platform nella sezione API Keys e crea una nuova chiave segreta. Il supporto ChatGPT arriverà in un prossimo aggiornamento.",
-  "aiProviderSoonNotice": "Il supporto per {provider} sarà disponibile in un prossimo aggiornamento. Al momento è attivo Google Gemini.",
+  "aiProviderSoonNotice": "Il supporto per {provider} sarà disponibile in un prossimo aggiornamento.",
   "@aiProviderSoonNotice": {
     "placeholders": {
       "provider": { "type": "String" }
     }
   },
-  "aiDefaultProviderLabel": "Provider AI predefinito",
   "aiGeminiConsentTitle": "Termini e Privacy",
   "aiGeminiConsentDataHeading": "I dati escono dal dispositivo",
   "aiGeminiConsentDataBody": "• Quando scansioni uno scontrino, la foto esce dal tuo telefono e viene inviata direttamente tramite HTTPS alle API di Google Gemini usando la tua API Key personale.\n• L'app non utilizza server intermedi: i dati estratti e la tua chiave restano salvati solo sul tuo dispositivo.\n• Prima di scattare, copri eventuali dati sensibili non necessari (es. cifre della carta).",
-  "aiGeminiConsentTrainingHeading": "Come Google usa le foto",
   "aiGeminiConsentTrainingBody": "• Spazio Economico Europeo, Svizzera e Regno Unito: secondo i termini di Google, le foto e i dati inviati non vengono usati per migliorare i suoi prodotti.\n• Altri Paesi: con la quota gratuita Google può usare foto e dati per migliorare i propri prodotti e modelli AI, e dei revisori umani possono leggerli.\n• Limiti ed eventuali costi dipendono dal tuo account Google.",
-  "aiGeminiTermsLinkLabel": "Leggi i Termini di Google Gemini API",
-  "aiGeminiConsentCheckbox": "Ho almeno 18 anni, accetto i Termini di Google e comprendo che le foto degli scontrini vengono inviate dal mio dispositivo a Google Gemini.",
   "aiGeminiConsentAcceptButton": "Accetta e continua",
-  "aiGeminiEnableRow": "Abilita Gemini",
   "aiRemoveKeyAction": "Rimuovi API Key",
   "aiKeySavedToast": "API Key {provider} salvata",
   "@aiKeySavedToast": {
@@ -333,22 +294,34 @@
   "receiptScanAnalyzingSub": "Se esci dall'app ti avviseremo con una notifica",
   "receiptScanConfirmHint": "Dati estratti dallo scontrino: verifica i campi e premi Salva.",
   "receiptScanMissingAmountHint": "Totale non leggibile con certezza: inserisci l'importo manualmente o riprova con una foto più nitida.",
-  "receiptScanErrorInvalidKey": "API Key Gemini non valida o non autorizzata. Controllala in Impostazioni → Avanzate.",
-  "receiptScanErrorQuota": "Quota gratuita Gemini momentaneamente esaurita. Riprova più tardi.",
-  "receiptScanErrorNetwork": "Connessione assente o servizio Gemini sovraccarico. Riprova tra poco.",
+  "receiptScanErrorInvalidKey": "{provider} ha rifiutato la chiave API. Controllala in Impostazioni → Avanzate.",
+  "@receiptScanErrorInvalidKey": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "receiptScanErrorQuota": "Limite di richieste di {provider} raggiunto. Riprova più tardi.",
+  "@receiptScanErrorQuota": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "receiptScanErrorNetwork": "{provider} non risponde: controlla la connessione e riprova tra poco.",
+  "@receiptScanErrorNetwork": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
   "receiptScanErrorGeneric": "Impossibile leggere lo scontrino. Riprova con una foto più nitida.",
   "receiptScanNotifTitle": "Scansione scontrino completata",
   "receiptScanNotifReadyFallback": "Apri l'app per confermare",
   "receiptScanNotifError": "Impossibile leggere lo scontrino. Apri l'app per riprovare.",
-  "settingsSectionReceipts": "Scansione scontrini",
   "settingsOcrRowTitle": "OCR su dispositivo",
   "settingsOcrRowSubAndroid": "Foto elaborate sul telefono · nessuna API Key",
   "settingsOcrRowSubIos": "Apple Vision nativo · 100% offline, nessuna API Key",
   "settingsOcrEnhanceTitle": "Migliora leggibilità immagine",
   "settingsOcrEnhanceSub": "Ottimizza orientamento, contrasto e nitidezza prima della lettura OCR",
   "settingsReceiptEngineTitle": "Motore predefinito",
-  "settingsReceiptEngineOcr": "OCR locale",
-  "settingsReceiptEngineAi": "Gemini AI",
   "receiptScanButtonSubOcr": "OCR locale offline · importo, data e negozio",
   "receiptScanAnalyzingOcr": "Lettura OCR in corso...",
   "receiptScanAnalyzingOcrSub": "Elaborazione locale sul dispositivo",
@@ -359,9 +332,6 @@
   "settingsCalendarSyncRowSub": "Sincronizza iCloud, Google, Outlook e altri account",
   "settingsCalendarSyncBadge": "Presto",
   "settingsCalendarSyncSubtitle": "Collega i calendari già configurati sul tuo dispositivo (iCloud, Google Calendar, Outlook, CalDAV) con sincronizzazione bidirezionale e zero login aggiuntivi.",
-  "settingsCalendarSyncComingSoon": "Disponibile prossimamente",
-  "settingsCalendarConnect": "Collega",
-  "settingsCalendarSyncPreviewNotice": "Sincronizzazione account disponibile in un prossimo aggiornamento.",
   "calendarSyncNativeExplain": "Con un solo permesso di sistema, Diamond-Aevum legge e aggiorna i calendari già presenti sul tuo telefono (iCloud, Google, Outlook, CalDAV), anche offline.",
   "calendarSyncGrantButton": "Collega calendari del dispositivo",
   "calendarSyncConnectedToast": "Calendari del dispositivo collegati",
@@ -388,18 +358,15 @@
   "notificationsAllowButton": "Attiva notifiche",
   "notificationsDisableButton": "Disattiva notifiche",
   "notificationsActiveBadge": "Notifiche attive",
-  "notificationsDisabledToast": "Notifiche disattivate",
   "notificationsLaterButton": "Non ora",
   "notificationsDontAskAgainButton": "Non chiederlo più",
   "permissionDisableInApp": "Disattiva autorizzazione",
   "permissionOpenSystemSettings": "Apri impostazioni dispositivo",
-  "permissionCameraDisabledToast": "Accesso alla fotocamera disattivato",
-  "permissionGalleryDisabledToast": "Accesso alla galleria disattivato",
 
   "settingsUpdatesSection": "Aggiornamenti",
   "settingsUpdatesRow": "Aggiornamenti app",
   "settingsUpdatesRowSub": "Controlla nuove versioni su Android",
-  "settingsUpdatesChannel": "Canale stabile · Build 11",
+  "settingsUpdatesChannel": "Canale stabile",
   "settingsUpdatesFound": "Nuova versione disponibile: v{version} (build {build})",
   "@settingsUpdatesFound": {
     "placeholders": {
@@ -439,12 +406,10 @@
   "securitySectionTitle": "Sicurezza",
   "securityPasscodeRow": "Codice di accesso",
   "securityPasscodeActive": "Codice di accesso attivo",
-  "securityPasscodeActiveShort": "Attivo",
   "securityPasscodeNotSet": "Nessun codice impostato",
   "securitySetPasscode": "Imposta codice",
   "securityChangePasscode": "Modifica codice",
   "securityRemovePasscode": "Rimuovi codice",
-  "securityCreatePinTitle": "Crea un codice a 4 cifre",
   "securityCreatePinDynamic": "Crea un codice a {digits} cifre",
   "@securityCreatePinDynamic": {
     "placeholders": {
@@ -487,7 +452,7 @@
   "exportRowTitle": "Esporta dati",
   "exportRowSub": "Salva i movimenti in formato CSV o Excel (.xlsx)",
   "importRowTitle": "Importa dati",
-  "importRowSub": "Carica movimenti da un file CSV o Excel (.xlsx)",
+  "importRowSub": "Da altre app, banche, Excel o CSV",
   "exportSheetTitle": "Esporta movimenti",
   "exportFormatLabel": "Formato file",
   "exportPeriodLabel": "Periodo da esportare",
@@ -518,7 +483,6 @@
       "count": { "type": "int" }
     }
   },
-  "importEmptyMessage": "Nessun nuovo movimento trovato nel file.",
 
   "avatarPickerTitle": "Foto profilo",
   "avatarChangePhoto": "Cambia foto profilo",
@@ -557,12 +521,10 @@
   "avatarTabPalettes": "Palette Colore",
   "avatarCropSquareTitle": "Ritaglia quadrato 1:1",
   "avatarCropSquareHint": "Pizzica o trascina l'immagine nel quadrato: verrà mostrata tonda nel profilo.",
-  "settingsThemePaletteLabel": "Tema colore",
   "settingsThemesLightGroup": "Temi chiari",
   "settingsThemesDarkGroup": "Temi scuri",
   "settingsThemesShowMore": "Mostra altro",
   "settingsThemesShowLess": "Mostra di meno",
-  "themeDefault": "Predefinito",
   "themeClassicWhite": "Classic White",
   "themeClassicDark": "Classic Dark",
   "themeLightPorcelain": "Porcellana",
@@ -586,12 +548,6 @@
   "settingsUpdatesCheckNow": "Verifica aggiornamenti",
   "settingsUpdatesUpToDate": "Diamond-Aevum è aggiornata all'ultima versione",
 
-  "presetDiamond": "Zaffiro",
-  "presetIndigo": "Indaco",
-  "presetAmethyst": "Ametista",
-  "presetEmerald": "Smeraldo",
-  "presetAmber": "Ambra",
-  "presetCoral": "Corallo",
 
   "catIncSalary": "Stipendio",
   "catIncGifts": "Regali",
@@ -620,15 +576,15 @@
   "catExpFuel": "Carburante",
   "legalRowTitle": "Privacy e note legali",
   "legalRowSub": "Come vengono trattati i tuoi dati e cosa sapere",
-  "legalUpdated": "Ultimo aggiornamento: 28 dicembre 2026",
+  "legalUpdated": "Ultimo aggiornamento: 29 dicembre 2026",
   "legalStorageTitle": "I tuoi dati restano sul dispositivo",
-  "legalStorageBody": "Profilo, movimenti, budget, categorie, impegni e preferenze sono salvati solo su questo dispositivo. Lo sviluppatore non ha server che li ricevono, non può vederli e non li raccoglie. Il codice di accesso (in forma di hash) e la tua chiave API sono custoditi nell'archivio sicuro del sistema.",
+  "legalStorageBody": "Profilo, movimenti, budget, categorie, impegni e preferenze sono salvati solo su questo dispositivo. Lo sviluppatore non ha server che li ricevono, non può vederli e non li raccoglie. Il codice di accesso (in forma di hash) e le tue chiavi API sono custoditi nell'archivio sicuro del sistema.",
   "legalNetworkTitle": "Quando l'app si collega a Internet",
-  "legalNetworkBody": "• Aggiornamenti: l'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini, solo se la attivi: la foto dello scontrino viene inviata a Google con la tua chiave API.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.",
+  "legalNetworkBody": "• Aggiornamenti: l'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini o Claude, solo se la attivi: la foto dello scontrino viene inviata a Google o ad Anthropic con la tua chiave API.\n• Modello locale, solo se lo attivi: la foto viene inviata all'indirizzo che hai inserito.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.",
   "legalPermissionsTitle": "Autorizzazioni",
   "legalPermissionsBody": "Fotocamera, foto, calendario, notifiche e biometria sono facoltativi e usati solo per le relative funzioni. L'app non riceve mai i dati della tua impronta o del tuo volto. Puoi revocare i permessi in qualsiasi momento dalle impostazioni di sistema.",
   "legalRightsTitle": "Il controllo sui tuoi dati",
-  "legalRightsBody": "Puoi modificare i tuoi dati nell'app, esportare i movimenti in CSV o Excel ed eliminare tutto da Impostazioni → Zona pericolosa → Elimina tutti i dati. Per i dati trattati da Google o GitHub valgono le loro informative.",
+  "legalRightsBody": "Puoi modificare i tuoi dati nell'app, esportare i movimenti in CSV o Excel ed eliminare tutto da Impostazioni → Zona pericolosa → Elimina tutti i dati. Per i dati trattati da Google, Anthropic o GitHub valgono le loro informative.",
   "legalFinanceTitle": "Nessuna consulenza finanziaria",
   "legalFinanceBody": "Diamond-Aevum è uno strumento di annotazione personale. Non fornisce consulenza finanziaria, fiscale, contabile o di investimento, non si collega a conti bancari e non muove denaro.",
   "legalReceiptsTitle": "Scontrini e lettura automatica",
@@ -681,15 +637,40 @@
   "betaDialogTitle": "Versione beta",
   "betaDialogBody": "Diamond-Aevum è ancora in sviluppo: qualcosa può cambiare o non funzionare alla perfezione. Per sicurezza esporta ogni tanto i tuoi dati dalle Impostazioni.",
   "aiKeyCheckingTitle": "Provo la chiave…",
-  "aiKeyCheckingBody": "Invio a Gemini una piccola richiesta di prova.",
+  "aiKeyCheckingBody": "Invio a {provider} una piccola richiesta di prova.",
+  "@aiKeyCheckingBody": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
   "aiKeyWorkingTitle": "La chiave funziona",
-  "aiKeyWorkingBody": "Gemini ha risposto. Ora puoi scansionare gli scontrini.",
+  "aiKeyWorkingBody": "{provider} ha risposto. Ora puoi scansionare gli scontrini.",
+  "@aiKeyWorkingBody": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
   "aiKeyQuotaTitle": "Chiave valida, limite raggiunto",
-  "aiKeyQuotaBody": "Google riconosce la chiave, ma le richieste disponibili sono finite per ora. È stata salvata: riprova più tardi.",
+  "aiKeyQuotaBody": "{company} riconosce la chiave, ma le richieste disponibili sono finite per ora. È stata salvata: riprova più tardi.",
+  "@aiKeyQuotaBody": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
   "aiKeyRejectedTitle": "La chiave non funziona",
-  "aiKeyRejectedBody": "Google l'ha rifiutata, quindi non è stata salvata. Controlla di averla copiata per intero.",
+  "aiKeyRejectedBody": "{company} l'ha rifiutata, quindi non è stata salvata. Controlla di averla copiata per intero.",
+  "@aiKeyRejectedBody": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
   "aiKeyUnreachableTitle": "Non riesco a verificarla",
-  "aiKeyUnreachableBody": "Gemini non ha risposto. Controlla la connessione e riprova.",
+  "aiKeyUnreachableBody": "{provider} non ha risposto. Controlla la connessione e riprova.",
+  "@aiKeyUnreachableBody": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
   "aiKeyFixAction": "Correggi la chiave",
   "aiKeyRetryAction": "Riprova",
   "aiKeySaveAnywayAction": "Salva senza verificare",
@@ -708,5 +689,156 @@
     "placeholders": {
       "number": { "type": "int" }
     }
-  }
+  },
+  "paydaySnoozeAction": "Ricordamelo stasera",
+  "paydaySnoozedLabel": "Te lo ricordo stasera verso le 20:00.",
+  "paydayCardAdd": "Registra l'entrata",
+  "paydayEveningTitle": "È arrivato lo stipendio?",
+  "paydayEveningBody": "Se è arrivato, registra l'entrata.",
+  "aiClaudeConsentDataBody": "• Quando scansioni uno scontrino, la foto esce dal tuo telefono e viene inviata direttamente tramite HTTPS alle API di Anthropic usando la tua API Key personale.\n• L'app non utilizza server intermedi: i dati estratti e la tua chiave restano salvati solo sul tuo dispositivo.\n• Prima di scattare, copri eventuali dati sensibili non necessari (es. cifre della carta).",
+  "aiConsentUsageHeading": "Come {company} usa le foto",
+  "@aiConsentUsageHeading": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
+  "aiClaudeConsentUsageBody": "• Secondo i termini commerciali di Anthropic, i dati inviati tramite API non vengono usati per addestrare i modelli, salvo tuo consenso.\n• Anthropic li conserva di norma per 30 giorni, più a lungo solo in casi particolari come obblighi di legge o abusi.\n• Il servizio è a pagamento: i costi vengono addebitati al tuo account Anthropic.",
+  "aiTermsLinkLabel": "Leggi i termini di {company}",
+  "@aiTermsLinkLabel": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
+  "aiConsentCheckbox": "Ho almeno 18 anni, accetto i termini di {company} e comprendo che le foto degli scontrini vengono inviate dal mio dispositivo a {company}.",
+  "@aiConsentCheckbox": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
+  "aiEnableProviderRow": "Abilita {provider}",
+  "@aiEnableProviderRow": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "aiKeyNoCreditTitle": "Chiave valida, manca il credito",
+  "aiKeyNoCreditBody": "{company} riconosce la chiave, ma sul tuo account non c'è credito. È stata salvata: aggiungi credito per scansionare.",
+  "@aiKeyNoCreditBody": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
+  "receiptScanErrorNoCredit": "Il credito del tuo account {company} è finito. Aggiungine altro o scegli un altro provider.",
+  "@receiptScanErrorNoCredit": {
+    "placeholders": {
+      "company": { "type": "String" }
+    }
+  },
+  "receiptScanErrorLocalModel": "Il modello non è più disponibile sul server o non legge le immagini. Controllalo in Impostazioni → Avanzate.",
+  "localModelName": "Modello locale",
+  "localModelShort": "Locale",
+  "localModelRowSub": "Sul tuo PC, server o dispositivo",
+  "localModelIntro": "Usa un modello che gira su un tuo computer, server o sul telefono. La foto va solo all'indirizzo che inserisci qui.",
+  "localModelHelp": "Funziona con Ollama, LM Studio, llama.cpp e gli altri programmi compatibili con le API di OpenAI. Il modello deve saper leggere le immagini. Telefono e computer devono essere sulla stessa rete, e il programma deve accettare connessioni dalla rete (in Ollama: OLLAMA_HOST=0.0.0.0).",
+  "localModelAddressLabel": "Indirizzo del server",
+  "localModelKeyLabel": "Chiave API (facoltativa)",
+  "localModelModelLabel": "Modello",
+  "localModelModelHint": "Nome del modello",
+  "localModelFindAction": "Cerca i modelli",
+  "localModelNoneFound": "Il server risponde, ma non ha modelli. Scaricane uno o scrivi il nome a mano.",
+  "localModelAddressInvalid": "Indirizzo non valido. Esempio: 192.168.1.10:11434",
+  "localModelAddressHttps": "Fuori dalla rete di casa serve un indirizzo https, altrimenti le foto viaggerebbero in chiaro.",
+  "localModelCheckingTitle": "Provo il modello…",
+  "localModelCheckingBody": "Il primo avvio può richiedere qualche minuto.",
+  "localModelWorkingTitle": "Il modello funziona",
+  "localModelFailedTitle": "Il modello non risponde bene",
+  "localModelUnreachableTitle": "Server non raggiungibile",
+  "localModelUnreachableBody": "Controlla che il programma sia acceso, che l'indirizzo sia giusto e che il telefono sia sulla stessa rete.",
+  "localModelKeyRejected": "Il server ha rifiutato la chiave API.",
+  "localModelMissing": "Il server non conosce questo modello. Controlla il nome o l'indirizzo.",
+  "localModelNoVision": "Questo modello non legge le immagini. Scegline uno che le supporti.",
+  "localModelIncompatible": "Il server ha risposto in un modo che l'app non capisce.",
+  "localModelFixAction": "Modifica i dati",
+  "localModelRemoveAction": "Rimuovi il modello",
+  "localModelSavedToast": "Modello locale salvato",
+  "localModelRemovedToast": "Modello locale rimosso",
+  "importTitle": "Importa movimenti",
+  "importReading": "Leggo il file…",
+  "importSaving": "Salvo i movimenti…",
+  "importFoundTitle": "{count} movimenti da importare",
+  "@importFoundTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importNothingTitle": "Niente di nuovo da importare",
+  "importPeriod": "Dal {start} al {end}",
+  "@importPeriod": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
+  "importIncomeLine": "Entrate ({count})",
+  "@importIncomeLine": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importExpenseLine": "Uscite ({count})",
+  "@importExpenseLine": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importSkippedTitle": "Righe lasciate fuori",
+  "importSkippedDuplicates": "Già presenti nell'app",
+  "importSkippedTransfers": "Spostamenti tra i tuoi conti",
+  "importSkippedUnfinished": "In attesa, annullate o rifiutate",
+  "importSkippedUnreadable": "Senza una data o un importo valido",
+  "importForeignTitle": "Includi gli importi in altra valuta",
+  "importForeignSub": "{count} movimenti in {currencies}. Il numero resta uguale, senza conversione.",
+  "@importForeignSub": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "currencies": { "type": "String" }
+    }
+  },
+  "importCreateCategories": "Crea le categorie mancanti ({count})",
+  "@importCreateCategories": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "importMonthFirst": "Il mese viene prima del giorno",
+  "importMonthFirstSub": "Le date del file si possono leggere in due modi: controlla il periodo qui sopra.",
+  "importColumnsTitle": "Colonne del file",
+  "importColumnsHint": "Se qualcosa non torna, tocca una voce e scegli la colonna giusta.",
+  "importColumnsNeeded": "Non riesco a riconoscere tutte le colonne. Indica almeno la data e l'importo.",
+  "importColumnNone": "Nessuna",
+  "importColumnNumber": "Colonna {number}",
+  "@importColumnNumber": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "importFieldDate": "Data",
+  "importFieldAmount": "Importo",
+  "importFieldIncome": "Importo entrate",
+  "importFieldExpense": "Importo uscite",
+  "importFieldType": "Entrata o uscita",
+  "importFieldCategory": "Categoria",
+  "importFieldNote": "Nota",
+  "importFieldCurrency": "Valuta",
+  "importAction": "Importa",
+  "importDoneTitle": "Importazione completata",
+  "importErrorTitle": "Non riesco a leggere il file",
+  "importErrorOldExcel": "È un file Excel del vecchio tipo .xls o protetto da password. Aprilo con Excel, Fogli Google o LibreOffice, salvalo come .xlsx o CSV e riprova.",
+  "importErrorEmpty": "Il file è vuoto oppure supera i 20 MB.",
+  "importErrorUnreadable": "Il contenuto non è una tabella che l'app conosce. Servono un file CSV, Excel (.xlsx) o OpenDocument (.ods).",
+  "feedbackRowTitle": "Invia feedback",
+  "feedbackRowSub": "Segnala un problema o proponi una funzione",
+  "feedbackSoonToast": "Presto potrai inviare segnalazioni da qui.",
+  "languageSearchHint": "Cerca una lingua",
+  "languageSearchEmpty": "Nessuna lingua trovata."
 }

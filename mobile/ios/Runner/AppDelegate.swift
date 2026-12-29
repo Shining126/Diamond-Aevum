@@ -83,6 +83,18 @@ extension UIWindow {
     }
   }
 
+  override func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+  ) {
+    if response.actionIdentifier == Self.paydaySnoozeAction {
+      Self.snoozePayday(completion: completionHandler)
+    } else {
+      completionHandler()
+    }
+  }
+
   deinit {
     if let observer = shakeObserver {
       NotificationCenter.default.removeObserver(observer)
@@ -176,10 +188,20 @@ extension UIWindow {
           Self.schedulePaydayReminders(
             dates: args?["dates"] as? [String] ?? [],
             hour: args?["hour"] as? Int ?? 9,
-            title: args?["title"] as? String ?? "",
-            body: args?["body"] as? String ?? ""
+            eveningHour: args?["eveningHour"] as? Int ?? 20,
+            texts: args?["texts"] as? [String: String] ?? [:]
           )
           result(true)
+        case "snoozePaydayReminder":
+          Self.snoozePayday { result(true) }
+        case "cancelPaydaySnooze":
+          Self.clearPaydayNotifications(includingPending: true)
+          result(true)
+        case "isPaydaySnoozed":
+          UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
+            let snoozed = requests.contains { $0.identifier == Self.paydayEveningId }
+            DispatchQueue.main.async { result(snoozed) }
+          }
         case "showLocalNotification":
           let args = call.arguments as? [String: Any]
           let title = args?["title"] as? String ?? "Diamond-Aevum"
@@ -497,18 +519,40 @@ extension UIWindow {
   /// Replaces the scheduled payday notifications. Dates are local days as `yyyy-MM-dd`, and iOS
   /// keeps the requests across restarts and time zone changes.
   private static func schedulePaydayReminders(
-    dates: [String], hour: Int, title: String, body: String
+    dates: [String], hour: Int, eveningHour: Int, texts: [String: String]
   ) {
     let prefix = "diamond_aevum_payday_"
     let center = UNUserNotificationCenter.current()
+    // Read again when the notification itself is put off, with the app closed.
+    let defaults = UserDefaults.standard
+    defaults.set(texts, forKey: paydayTextsKey)
+    defaults.set(eveningHour, forKey: paydayEveningHourKey)
+    center.setNotificationCategories([
+      UNNotificationCategory(
+        identifier: paydayCategory,
+        actions: [
+          UNNotificationAction(
+            identifier: paydaySnoozeAction,
+            title: texts["snoozeLabel"] ?? "",
+            options: []
+          )
+        ],
+        intentIdentifiers: [],
+        options: []
+      )
+    ])
+    if dates.isEmpty {
+      center.removePendingNotificationRequests(withIdentifiers: [paydayEveningId])
+    }
     center.removePendingNotificationRequests(withIdentifiers: (0..<12).map { "\(prefix)\($0)" })
     for (index, date) in dates.prefix(12).enumerated() {
       let parts = date.split(separator: "-").compactMap { Int($0) }
       guard parts.count == 3 else { continue }
       let content = UNMutableNotificationContent()
-      content.title = title
-      content.body = body
+      content.title = texts["title"] ?? ""
+      content.body = texts["body"] ?? ""
       content.sound = .default
+      content.categoryIdentifier = paydayCategory
       let when = DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: hour)
       center.add(
         UNNotificationRequest(
@@ -518,6 +562,47 @@ extension UIWindow {
         )
       )
     }
+  }
+
+  private static let paydayCategory = "diamond_aevum_payday"
+  private static let paydaySnoozeAction = "diamond_aevum_payday_snooze"
+  private static let paydayEveningId = "diamond_aevum_payday_evening"
+  private static let paydayTextsKey = "diamond_aevum_payday_texts"
+  private static let paydayEveningHourKey = "diamond_aevum_payday_evening_hour"
+
+  /// Puts today's reminder off until the evening, or by one hour if it is evening already.
+  private static func snoozePayday(completion: @escaping () -> Void) {
+    clearPaydayNotifications(includingPending: false)
+    let defaults = UserDefaults.standard
+    let texts = defaults.dictionary(forKey: paydayTextsKey) as? [String: String] ?? [:]
+    let hour = defaults.object(forKey: paydayEveningHourKey) as? Int ?? 20
+    let content = UNMutableNotificationContent()
+    content.title = texts["eveningTitle"] ?? ""
+    content.body = texts["eveningBody"] ?? ""
+    content.sound = .default
+    let now = Date()
+    let evening = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: now) ?? now
+    let wait = evening.timeIntervalSince(now)
+    let trigger = UNTimeIntervalNotificationTrigger(
+      timeInterval: wait > 0 ? max(wait, 1) : 3600,
+      repeats: false
+    )
+    UNUserNotificationCenter.current().add(
+      UNNotificationRequest(identifier: paydayEveningId, content: content, trigger: trigger)
+    ) { _ in
+      DispatchQueue.main.async { completion() }
+    }
+  }
+
+  /// Removes the payday notifications on screen and, if asked, the evening one still to come.
+  private static func clearPaydayNotifications(includingPending: Bool) {
+    let center = UNUserNotificationCenter.current()
+    if includingPending {
+      center.removePendingNotificationRequests(withIdentifiers: [paydayEveningId])
+    }
+    center.removeDeliveredNotifications(
+      withIdentifiers: (0..<12).map { "diamond_aevum_payday_\($0)" } + [paydayEveningId]
+    )
   }
 
   /// Stores a UTF-8 secret inside the iOS Keychain bound to this device only.
@@ -743,10 +828,9 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
         return
       }
       pendingImportResult = result
-      var contentTypes: [UTType] = [.commaSeparatedText, .plainText]
-      if let xlsxType = UTType(filenameExtension: "xlsx") {
-        contentTypes.append(xlsxType)
-      }
+      let contentTypes: [UTType] =
+        [.commaSeparatedText, .tabSeparatedText, .plainText, .html, .zip]
+        + ["xlsx", "xls", "ods"].compactMap { UTType(filenameExtension: $0) }
       let picker = UIDocumentPickerViewController(
         forOpeningContentTypes: contentTypes,
         asCopy: true
@@ -823,9 +907,8 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
     guard let url = urls.first,
       let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
       let fileSize = (attrs[.size] as? NSNumber)?.intValue,
-      fileSize > 0,
-      fileSize <= maxImportBytes,
-      let data = try? Data(contentsOf: url)
+      // Without bytes, the app explains that the file is too large or empty.
+      let data = fileSize <= maxImportBytes ? (try? Data(contentsOf: url)) : Data()
     else {
       res?(nil)
       return

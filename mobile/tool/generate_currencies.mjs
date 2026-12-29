@@ -42,7 +42,7 @@ const T = {
 };
 // Symbols most fonts miss, or that flip the text direction.
 const PLAIN = ['AFN', 'KGS'];
-const LANGS = ['it', 'en', 'es'];
+const LANGS = ['it', 'en', 'es', 'fr', 'de', 'ro', 'ru', 'pt', 'nl', 'pl', 'uk', 'tr', 'el'];
 const q = (s) => `'${s.replace(/[\u00a0\u202f]/g, ' ').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\$/g, '\\$')}'`;
 const nf = (c, o) => new Intl.NumberFormat('en', { style: 'currency', currency: c, ...o });
 
@@ -70,6 +70,8 @@ const table = (type, codes) => LANGS.map((l) => {
 out += table('currency', Object.keys(T));
 out += '};\n\nconst Map<String, Map<String, String>> kCountryNames =\n    <String, Map<String, String>>{\n';
 out += table('region', [...new Set(Object.values(T).flatMap(([, c]) => c.split(' ')))].sort());
+out += '};\n\n/// Names of the languages of the app, in each of them.\nconst Map<String, Map<String, String>> kLanguageNames =\n    <String, Map<String, String>>{\n';
+out += table('language', LANGS);
 out += '};\n';
 writeFileSync(new URL('../lib/core/models/currency_data.dart', import.meta.url), out);
 console.log(Object.keys(T).length, 'currencies');

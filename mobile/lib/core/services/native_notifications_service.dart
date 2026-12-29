@@ -39,8 +39,8 @@ class NativeNotificationsService {
   static Future<bool> schedulePaydayReminders({
     required List<String> dates,
     required int hour,
-    required String title,
-    required String body,
+    required int eveningHour,
+    required Map<String, String> texts,
   }) async {
     try {
       return await _channel.invokeMethod<bool>(
@@ -48,11 +48,28 @@ class NativeNotificationsService {
             <String, Object>{
               'dates': dates,
               'hour': hour,
-              'title': title,
-              'body': body,
+              'eveningHour': eveningHour,
+              'texts': texts,
             },
           ) ??
           false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  /// Puts the payday reminder off until the evening.
+  static Future<bool> snoozePaydayReminder() => _ask('snoozePaydayReminder');
+
+  static Future<bool> cancelPaydaySnooze() => _ask('cancelPaydaySnooze');
+
+  static Future<bool> isPaydaySnoozed() => _ask('isPaydaySnoozed');
+
+  static Future<bool> _ask(String method) async {
+    try {
+      return await _channel.invokeMethod<bool>(method) ?? false;
     } on MissingPluginException {
       return false;
     } on PlatformException {

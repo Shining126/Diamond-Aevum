@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_distribution.dart';
 import '../../core/icons/pixii_icons.dart';
+import '../../core/models/app_languages.dart';
 import '../../core/models/currencies.dart';
 import '../../core/services/app_logger.dart';
-import '../../core/services/data_transfer_service.dart';
 import '../../core/services/local_data_eraser.dart';
 import '../../core/services/native_calendar_service.dart';
 import '../../core/services/native_file_service.dart';
@@ -19,6 +19,8 @@ import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
+import '../../core/widgets/language_picker.dart';
+import '../../core/widgets/receipt_engine_widgets.dart';
 import '../../core/widgets/adaptive_date_picker.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
@@ -40,6 +42,7 @@ import 'widgets/ai_receipts_sheet.dart';
 import 'widgets/calendar_sync_sheet.dart';
 import 'widgets/data_erase_overlay.dart';
 import 'widgets/data_export_sheet.dart';
+import 'widgets/data_import_screen.dart';
 
 /// Grouped **Settings** tab with live highlighter search:
 /// Profile (avatar presets & gallery/camera crop), Finance, Data Sync,
@@ -168,12 +171,7 @@ class _SettingsTabState extends State<SettingsTab>
   }
 
   String _languageLabel(AppLocalizations l10n, String? code) {
-    return switch (code) {
-      'it' => 'Italiano',
-      'en' => 'English',
-      'es' => 'Español',
-      _ => l10n.settingsLanguageSystem,
-    };
+    return kAppLanguages[code] ?? l10n.settingsLanguageSystem;
   }
 
   Future<void> _openProfileDialog(BuildContext context) async {
@@ -279,7 +277,7 @@ class _SettingsTabState extends State<SettingsTab>
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      l10n.wizardEmail,
+                      '${l10n.wizardEmail} · ${l10n.commonOptional}',
                       style: textTheme.labelMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -1277,75 +1275,17 @@ class _SettingsTabState extends State<SettingsTab>
   }
 
   Future<void> _handleImportData(BuildContext context) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final PickedFilePayload? picked = await NativeFileService.pickImportFile();
     if (picked == null || !context.mounted) return;
-    final ImportTransactionsResult res = await DataTransferService.importBytes(
-      fileName: picked.name,
-      bytes: picked.bytes,
-      finance: finance,
-      l10n: l10n,
-    );
-    if (!context.mounted) return;
-    if (res.importedCount > 0) {
-      showAppToast(
-        context,
-        l10n.importSuccessMessage(res.importedCount),
-        icon: PixiiIcons.check,
-      );
-    } else {
-      showAppToast(context, l10n.importEmptyMessage);
-    }
-  }
-
-  Future<void> _openLanguageSheet(BuildContext context) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<({String? code, String label})> options =
-        <({String? code, String label})>[
-      (code: null, label: l10n.settingsLanguageSystem),
-      (code: 'it', label: 'Italiano'),
-      (code: 'en', label: 'English'),
-      (code: 'es', label: 'Español'),
-    ];
-
-    await showModalBottomSheet<void>(
-      context: context,
-      builder: (BuildContext sheetCtx) {
-        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  l10n.settingsLanguageRow,
-                  style: Theme.of(sheetCtx).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                for (final ({String? code, String label}) opt in options)
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-                    title: Text(
-                      opt.label,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    trailing: settings.localeCode == opt.code
-                        ? Icon(PixiiIcons.check, color: scheme.primary)
-                        : null,
-                    onTap: () async {
-                      await settings.setLocaleCode(opt.code);
-                      if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
-                    },
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
+    await Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => DataImportScreen(
+          file: picked,
+          finance: finance,
+          settings: settings,
+        ),
+      ),
     );
   }
 
@@ -1751,6 +1691,9 @@ class _SettingsTabState extends State<SettingsTab>
               'Gemini',
               'Claude',
               'ChatGPT',
+              'Ollama',
+              'LM Studio',
+              l10n.localModelName,
               'API Key',
             ],
             builder: (bool div) => AppleListRow(
@@ -1820,12 +1763,10 @@ class _SettingsTabState extends State<SettingsTab>
                 showDivider: div,
               ),
             ),
-          if (settings.ocrReceiptEnabled && settings.isAiReceiptScanningReady)
+          if (settings.readyReceiptEngines.length > 1)
             (
               keywords: <String?>[
                 l10n.settingsReceiptEngineTitle,
-                l10n.settingsReceiptEngineOcr,
-                l10n.settingsReceiptEngineAi,
               ],
               builder: (bool div) => Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1842,14 +1783,7 @@ class _SettingsTabState extends State<SettingsTab>
                           ),
                         ),
                         const SizedBox(height: 10),
-                        AppleSegmentedControl<String>(
-                          values: const <String>['ocr', 'ai'],
-                          selected: settings.effectiveReceiptEngine,
-                          labelBuilder: (String id) => id == 'ai'
-                              ? l10n.settingsReceiptEngineAi
-                              : l10n.settingsReceiptEngineOcr,
-                          onChanged: settings.setPreferredReceiptEngine,
-                        ),
+                        ReceiptEngineSelector(settings: settings),
                       ],
                     ),
                   ),
@@ -1881,9 +1815,7 @@ class _SettingsTabState extends State<SettingsTab>
             keywords: <String?>[
               l10n.settingsLanguageRow,
               _languageLabel(l10n, settings.localeCode),
-              'Italiano',
-              'English',
-              'Español',
+              ...kAppLanguages.values,
             ],
             builder: (bool div) => AppleListRow(
               icon: PixiiIcons.globe,
@@ -1891,7 +1823,10 @@ class _SettingsTabState extends State<SettingsTab>
               useMonochromeIcon: true,
               title: l10n.settingsLanguageRow,
               trailingText: _languageLabel(l10n, settings.localeCode),
-              onTap: () => _openLanguageSheet(context),
+              onTap: () => showLanguagePicker(
+                context: context,
+                settings: settings,
+              ),
               showDivider: div,
             ),
           ),
@@ -2530,6 +2465,10 @@ class _SettingsTabState extends State<SettingsTab>
       l10n.settingsSectionInfo,
       l10n.appName,
       l10n.settingsVersionInfo,
+      l10n.feedbackRowTitle,
+      l10n.feedbackRowSub,
+      'Feedback',
+      'Bug',
       l10n.settingsAuthorRow,
       'Shining126 - Luis Stefano Pislaru',
       l10n.settingsLicenseRow,
@@ -2599,6 +2538,16 @@ class _SettingsTabState extends State<SettingsTab>
                   thickness: 0.8,
                   color: scheme.outlineVariant,
                 ),
+              ),
+              AppleListRow(
+                icon: PixiiIcons.mail,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.feedbackRowTitle,
+                subtitle: l10n.feedbackRowSub,
+                trailingText: l10n.settingsCalendarSyncBadge,
+                onTap: () => showAppToast(context, l10n.feedbackSoonToast),
+                showDivider: true,
               ),
               AppleListRow(
                 icon: PixiiIcons.author,

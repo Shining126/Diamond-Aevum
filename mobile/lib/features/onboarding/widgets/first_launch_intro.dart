@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/services/tremble_haptics.dart';
 import '../../../core/widgets/diamond_aevum_art.dart';
 
 /// Opening sequence shown once, above the welcome page:
@@ -18,7 +19,7 @@ import '../../../core/widgets/diamond_aevum_art.dart';
 class FirstLaunchIntro extends StatefulWidget {
   const FirstLaunchIntro({super.key, required this.onFinished});
 
-  static const Duration duration = Duration(milliseconds: 10200);
+  static const Duration duration = Duration(milliseconds: 7650);
 
   final VoidCallback onFinished;
 
@@ -52,13 +53,18 @@ class _FirstLaunchIntroState extends State<FirstLaunchIntro>
   bool _finished = false;
   int _nextCue = 0;
 
-  /// Vibration cues, in seconds from the start.
+  /// Vibration cues, on the painter's timeline.
   static final List<(double, Future<void> Function())> _haptics =
       <(double, Future<void> Function())>[
     (_IntroPainter.lightStart, HapticFeedback.mediumImpact),
-    // The tremble before the blast: faster and faster.
-    for (final double t in _IntroPainter.trembleCues)
-      (t, HapticFeedback.lightImpact),
+    // The tremble before the blast: faster and faster, stronger and stronger.
+    for (final (int i, double t) in _IntroPainter.trembleCues.indexed)
+      (
+        t,
+        () => TrembleHaptics.pulse(
+              i / (_IntroPainter.trembleCues.length - 1),
+            ),
+      ),
     (_IntroPainter.blastStart, HapticFeedback.heavyImpact),
     (_IntroPainter.diveStart, HapticFeedback.mediumImpact),
     (_IntroPainter.revealStart, HapticFeedback.lightImpact),
@@ -135,8 +141,8 @@ class _IntroPainter extends CustomPainter {
   final Color background;
   final bool isDark;
 
-  // Timeline, in seconds.
-  static final double total = FirstLaunchIntro.duration.inMilliseconds / 1000;
+  // Timeline, in units of its own: [FirstLaunchIntro.duration] sets the pace.
+  static const double total = 10.2;
   static const double _nightStart = 2.3;
   static const double _nightEnd = 3.1;
   static const double lightStart = 3.3;
@@ -264,8 +270,8 @@ class _IntroPainter extends CustomPainter {
         (1 - _phase(blastStart, blastStart + 0.12));
     if (tremble > 0) {
       canvas.translate(
-        9 * tremble * math.sin(_now * 88),
-        6 * tremble * math.sin(_now * 71 + 1.3),
+        9 * tremble * math.sin(_now * 66),
+        6 * tremble * math.sin(_now * 53 + 1.3),
       );
     }
 

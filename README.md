@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.4.6%2B19-F59E0B?style=flat-square" alt="Version 0.4.6+19" />
+    <img src="https://img.shields.io/badge/version-0.5.0%2B20-F59E0B?style=flat-square" alt="Version 0.5.0+20" />
     <img src="https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50+" />
     <img src="https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart 3.14+" />
     <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-141414?style=flat-square" alt="Android & iOS" />
@@ -67,22 +67,26 @@ Configured under **Settings → Advanced** (and available directly inside the **
   - Powered by **Google ML Kit Text Recognition** on Android and **Apple Vision (`VNRecognizeTextRequest`)** on iOS — photos and recognized text are processed on the device, with no API key. On Android, ML Kit sends Google technical usage and performance metrics, never photos or text.
   - Includes an **Enhance image readability** pipeline (enabled automatically on first activation) performing physical EXIF rotation, proportional anti-OOM scaling without cropping, grayscale conversion, calibrated contrast boost, and luminance sharpening for faded thermal receipts.
   - Uses normalized spatial bounding-box coordinates to reconstruct horizontal visual lines and pair left-hand total labels with right-hand monetary amounts.
-- **AI Receipt Scanning *(BYOK — Google Gemini)***:
-  - Full-screen two-step setup wizard with an explicit privacy, data-use & 18+ notice, direct link to Google AI Studio, and per-provider enable/disable controls.
-  - Sends preprocessed JPEG bytes directly over HTTPS with `temperature: 0.0` and a strict JSON `responseSchema`, backed by multi-model fallback and background completion notifications via `ReceiptScanCoordinator`.
+- **AI Receipt Scanning *(BYOK — Google Gemini or Anthropic Claude)***:
+  - Full-screen two-step setup wizard with an explicit privacy, data-use & 18+ notice, direct link to the provider's console, a live check of the key, and per-provider enable/disable controls.
+  - Sends preprocessed JPEG bytes directly to the provider over HTTPS and asks for JSON that follows a strict schema, with background completion notifications via `ReceiptScanCoordinator`.
+- **Your Own Model *(optional)***:
+  - Reads receipts with a vision model running on your computer, server, or device through the OpenAI-compatible API of **Ollama**, **LM Studio**, **llama.cpp**, and similar programs. It needs an address and a model; the API key is optional.
+  - Plain `http` is accepted only on the local network or a private VPN; anywhere else the app requires `https`.
 
 ### 3. Native Two-Way Device Calendar Sync
 - Integrates directly with **Apple EventKit** (iOS) and **Android CalendarContract** (Android) — supporting **iCloud, Google Calendar, Outlook, Exchange, Samsung, and CalDAV** accounts already configured on the phone without extra OAuth tokens.
 - Pick which calendars appear in **Calendar** and **Home** (preserving native calendar colors), toggle **Two-way sync**, choose a default writable target calendar, and create, edit, or delete writable events straight from Diamond-Aevum.
 
 ### 4. Editorial Design System, Search & Onboarding
-- **10-Step Linear Setup Wizard**: Guides first-time setup one topic per screen (Identity & Avatar, Gender, Birth Date, Email, Income & Haptic Slider, Payday `1–31` Grid, Top Spending, Auto-Scrolling AI Carousel, Appearance, and Optional Passcode & Biometrics), followed by a choreographed **Notifications** primer with *Enable*, *Not now*, and *Don't ask again*.
+- **9-Step Linear Setup Wizard**: Guides first-time setup one topic per screen (Identity & Avatar, Gender, Birth Date, Income & Haptic Slider, Payday `1–31` Grid, Top Spending, Auto-Scrolling AI Carousel, Appearance, and Optional Passcode & Biometrics), followed by a choreographed **Notifications** primer with *Enable*, *Not now*, and *Don't ask again*.
 - **18 Static-Cached Palettes**: 9 Light themes (*Classic White* + 8 curated palettes) and 9 Dark themes (*Classic Dark* + 8 curated palettes) pre-built in memory for zero-lag switching, presented inside a collapsible `Auto | Light | Dark` Appearance card (*Show more / Show less*), paired with bundled **Inter** typography.
 - **Live Highlighter Settings Search**: Floating capsule search bar in Settings that filters sections in real time and highlights matching terms across headers, titles, descriptions, and theme names.
 - **46 GPU-Rendered Avatar Presets & 1:1 Cropper**: Choose from 11 radial mesh styles and 35 theme palettes overlaid with user initials, or capture/pick a real photo with an interactive 1:1 square cropper.
 
 ### 5. Zero-Dependency CSV & Excel (`.xlsx`) Portability
-- Pure-Dart exporter and duplicate-safe importer supporting **CSV (UTF-8 with BOM)** and **Office Open XML Excel (`.xlsx`)** across *Last 30 days*, *Last 60 days*, *Last 365 days*, *All time*, or *Custom date ranges*.
+- **Export** to **CSV (UTF-8 with BOM)** or **Excel (`.xlsx`)** across *Last 30 days*, *Last 60 days*, *Last 365 days*, *All time*, or *Custom date ranges*.
+- **Import** registers from other finance apps, banks, and hand-made sheets: CSV / TSV, `.xlsx`, `.ods`, HTML tables, and ZIP archives. Columns, dates, amounts, and currencies are recognized automatically and can be corrected before anything is saved; duplicates and transfers between your own accounts are left out. Files are read in the background with a progress bar.
 
 ---
 
@@ -97,7 +101,7 @@ Diamond-Aevum applies defense-in-depth protections across both the Dart layer an
 - **Safe File Parsing & Redacted Diagnostics**: Spreadsheet exports neutralize leading formula characters (`=`, `+`, `-`, `@`) while preserving round-trip imports; `.xlsx` archive decompression enforces entry-count, path, and byte caps; and the local circular diagnostic logger (`diamond_aevum.log`, accessible only in hidden Debug Mode) automatically redacts API token patterns.
 - **Data Deletion**: **Settings → Danger zone → Delete all data** erases every local record, secret, photo, and log after two confirmations and passcode verification (when set).
 
-The app connects to the Internet only for GitHub update checks, optional Gemini scanning, and ML Kit technical metrics on Android. See the [Privacy Policy & Legal Notes](./PRIVACY_POLICY.md).
+The app connects to the Internet only for GitHub update checks, optional receipt scanning with Gemini, Claude, or your own model, and ML Kit technical metrics on Android. See the [Privacy Policy & Legal Notes](./PRIVACY_POLICY.md).
 
 ---
 
@@ -135,7 +139,7 @@ Diamond-Aevum/
 │   │   │   ├── config/              # Compile-time Android distribution channel (standalone vs playstore)
 │   │   │   ├── icons/               # Centralized PixiiUI & category icon registry
 │   │   │   ├── models/              # Immutable finance models & 46 compiled SVG avatar presets
-│   │   │   ├── services/            # Native bridges, OCR parser, Gemini BYOK client, CSV/XLSX & updater
+│   │   │   ├── services/            # Native bridges, OCR parser, Gemini, Claude & local model clients, import/export & updater
 │   │   │   ├── state/               # AppSettingsController & FinanceController
 │   │   │   ├── theme/               # 18 static-cached editorial themes & semantic colors
 │   │   │   ├── utils/               # PaydayCycle engine & live European amount formatter
@@ -151,9 +155,9 @@ Diamond-Aevum/
 │   │   │   ├── budget/              # 3-mode donut chart, category manager & Budget Limits screen
 │   │   │   ├── calendar/            # Monthly calendar grid, payday markers & two-way native event CRUD
 │   │   │   └── settings/            # Live-searchable Settings sections & hidden Debug Mode tools
-│   │   └── l10n/                    # Localization bundles (.arb) for English, Italian, and Spanish
+│   │   └── l10n/                    # Localization bundles (.arb) for 13 languages
 │   ├── test/                        # Unit & end-to-end widget test suite
-│   └── pubspec.yaml                 # Package manifest (v0.4.6+19)
+│   └── pubspec.yaml                 # Package manifest (v0.5.0+20)
 ├── desktop/                         # Reserved workspace for the upcoming desktop client
 ├── version.json                     # Release metadata, build number & multilingual changelog
 ├── LICENSE                          # Apache License 2.0
@@ -225,9 +229,7 @@ flutter build ios --release --no-codesign
 
 All user-facing strings — including the 24 default income and expense categories — are managed via standard Flutter `.arb` resource bundles under `mobile/lib/l10n/`:
 
-- `app_en.arb` — **English**
-- `app_it.arb` — **Italian**
-- `app_es.arb` — **Spanish**
+**English, Italian, Spanish, French, German, Portuguese, Dutch, Romanian, Polish, Russian, Ukrainian, Turkish, and Greek** (`app_en.arb`, `app_it.arb`, …). `app_it.arb` is the template. The language is chosen from a searchable list in the setup wizard and in Settings.
 
 After editing any `.arb` file, regenerate type-safe Dart bindings with `flutter gen-l10n`.
 
