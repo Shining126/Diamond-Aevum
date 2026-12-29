@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/diamond_aevum_app.dart';
+import '../../app/app_route_observer.dart';
 import '../../core/icons/pixii_icons.dart';
 import '../../core/services/native_calendar_service.dart';
 import '../../core/services/native_notifications_service.dart';
@@ -29,10 +29,14 @@ class MainShell extends StatefulWidget {
     super.key,
     required this.settings,
     required this.finance,
+    this.covered = false,
   });
 
   final AppSettingsController settings;
   final FinanceController finance;
+
+  /// `true` while the lock screen, which is not a route, hides the shell.
+  final bool covered;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -54,6 +58,7 @@ class _MainShellState extends State<MainShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    appRouteObserver.closingRoutes.addListener(_onClosingRoutesChanged);
     _syncAllOsPermissions();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -105,8 +110,13 @@ class _MainShellState extends State<MainShell>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    appRouteObserver.closingRoutes.removeListener(_onClosingRoutesChanged);
     appRouteObserver.unsubscribe(this);
     super.dispose();
+  }
+
+  void _onClosingRoutesChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -165,7 +175,10 @@ class _MainShellState extends State<MainShell>
     final bool useNativeIosTabBar =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
     final bool keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final bool hideIosBar = _routeCovered || keyboardOpen;
+    final bool hideIosBar = widget.covered ||
+        _routeCovered ||
+        appRouteObserver.closingRoutes.value > 0 ||
+        keyboardOpen;
 
     final List<NativeIosTabItem> iosNavItems = <NativeIosTabItem>[
       NativeIosTabItem(

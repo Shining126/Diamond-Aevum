@@ -13,13 +13,10 @@ import '../core/theme/app_theme.dart';
 import '../features/notifications/notification_permission_screen.dart';
 import '../features/onboarding/onboarding_wizard_screen.dart';
 import '../features/security/app_lock_screen.dart';
+import '../features/settings/widgets/data_erase_overlay.dart';
 import '../features/shell/main_shell.dart';
 import '../l10n/app_localizations.dart';
-
-/// Global route observer allowing [MainShell] to hide the native iOS Liquid Glass
-/// `UITabBar` whenever a modal bottom sheet, picker, dialog, or child route is pushed.
-final RouteObserver<ModalRoute<void>> appRouteObserver =
-    RouteObserver<ModalRoute<void>>();
+import 'app_route_observer.dart';
 
 /// Root application widget for **Diamond-Aevum**:
 /// - Pre-built static cache of 9 Light + 9 Dark editorial themes (zero-lag switching)
@@ -40,13 +37,31 @@ class DiamondAevumApp extends StatefulWidget {
 }
 
 class _DiamondAevumAppState extends State<DiamondAevumApp>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   late final AppSettingsController _settings;
   late final FinanceController _finance;
   late final bool _ownsSettings;
   late final bool _ownsFinance;
 
   bool _locked = false;
+
+  /// `1` = lock screen fully shown. It appears at once, so nothing can be read
+  /// on resume, and only fades away when unlocking.
+  late final AnimationController _lockVisibility = AnimationController(
+    vsync: this,
+    duration: Duration.zero,
+    reverseDuration: const Duration(milliseconds: 420),
+  )..addStatusListener((AnimationStatus status) {
+      // The iOS tab bar comes back only once the lock screen is gone.
+      if (status.isDismissed && mounted) setState(() {});
+    });
+
+  /// Changes at every lock, so each one starts from an empty keypad.
+  int _lockGeneration = 0;
+
+  /// Until the first unlock no user data is built behind the lock screen.
+  bool _contentAllowed = false;
+  bool _eraseRunning = false;
   bool _initialLockEvaluated = false;
   bool? _lastPrivacyShieldState;
   DateTime? _backgroundedAt;
@@ -76,6 +91,27 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     _syncPrivacyShield();
   }
 
+  void _setLocked(bool locked) {
+    if (_locked == locked) return;
+    void apply() {
+      _locked = locked;
+      if (locked) {
+        _lockGeneration++;
+        _lockVisibility.value = 1;
+      } else {
+        _contentAllowed = true;
+        _lockVisibility.reverse();
+      }
+    }
+
+    mounted ? setState(apply) : apply();
+  }
+
+  /// While locked, Android's back button must not reach the pages underneath.
+  /// This observer is registered before the Navigator's, so it is asked first.
+  @override
+  Future<bool> didPopRoute() async => _locked || _eraseRunning;
+
   void _syncPrivacyShield() {
     if (!_settings.isLoaded) return;
     final bool shouldShield = _settings.onboardingCompleted &&
@@ -91,12 +127,10 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     _initialLockEvaluated = true;
     _syncPrivacyShield();
     _syncStartupNotificationStatus();
-    if (_settings.onboardingCompleted && _settings.hasPasscode && !_locked) {
-      if (mounted) {
-        setState(() => _locked = true);
-      } else {
-        _locked = true;
-      }
+    if (_settings.onboardingCompleted && _settings.hasPasscode) {
+      _setLocked(true);
+    } else {
+      _contentAllowed = true;
     }
   }
 
@@ -133,13 +167,13 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
           'SECURITY',
           'App locked immediately on ${state.name}',
         );
-        setState(() => _locked = true);
+        _setLocked(true);
       }
     } else if (state == AppLifecycleState.paused) {
       _backgroundedAt = DateTime.now();
       if (_settings.passcodeTimeoutSeconds == 0 && !_locked) {
         AppLogger.instance.info('SECURITY', 'App locked immediately on pause');
-        setState(() => _locked = true);
+        _setLocked(true);
       }
     } else if (state == AppLifecycleState.resumed) {
       final DateTime? pausedAt = _backgroundedAt;
@@ -152,7 +186,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
             'SECURITY',
             'App locked on resume (elapsed=${elapsedSec}s, timeout=${_settings.passcodeTimeoutSeconds}s)',
           );
-          if (!_locked) setState(() => _locked = true);
+          _setLocked(true);
         }
       }
     }
@@ -163,6 +197,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     WidgetsBinding.instance.removeObserver(this);
     NativeSecurityService.removeShakeListener(_handleShake);
     _settings.removeListener(_onSettingsChanged);
+    _lockVisibility.dispose();
     if (_ownsSettings) _settings.dispose();
     if (_ownsFinance) _finance.dispose();
     super.dispose();
@@ -204,7 +239,14 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
             );
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: overlayStyle,
-              child: child ?? const SizedBox.shrink(),
+              child: DataEraseOverlay(
+                onRunningChanged: (bool running) =>
+                    setState(() => _eraseRunning = running),
+                child: _buildWithLock(
+                  locked: showLock,
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
             );
           },
           home: AnimatedSwitcher(
@@ -236,12 +278,8 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
                     key: ValueKey<String>('boot-loader'),
                     body: Center(child: CircularProgressIndicator()),
                   )
-                : showLock
-                    ? AppLockScreen(
-                        key: const ValueKey<String>('app-lock'),
-                        settings: _settings,
-                        onUnlocked: () => setState(() => _locked = false),
-                      )
+                : _eraseRunning || !_contentAllowed
+                    ? const Scaffold(key: ValueKey<String>('blank'))
                     : !_settings.onboardingCompleted
                         ? OnboardingWizardScreen(
                             key: const ValueKey<String>('onboarding-wizard'),
@@ -259,10 +297,41 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
                                 key: const ValueKey<String>('main-shell'),
                                 settings: _settings,
                                 finance: _finance,
+                                covered: showLock ||
+                                    !_lockVisibility.isDismissed,
                               ),
           ),
         );
       },
+    );
+  }
+
+  /// The lock sits above the Navigator: sheets, dialogs and pages left open
+  /// stay underneath it, untouched and unreachable until the app is unlocked.
+  Widget _buildWithLock({required bool locked, required Widget child}) {
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        ExcludeFocus(
+          excluding: locked,
+          child: ExcludeSemantics(
+            excluding: locked,
+            child: IgnorePointer(ignoring: locked, child: child),
+          ),
+        ),
+        if (locked || !_lockVisibility.isDismissed)
+          IgnorePointer(
+            ignoring: !locked,
+            child: FadeTransition(
+              opacity: _lockVisibility,
+              child: AppLockScreen(
+                key: ValueKey<int>(_lockGeneration),
+                settings: _settings,
+                onUnlocked: () => _setLocked(false),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

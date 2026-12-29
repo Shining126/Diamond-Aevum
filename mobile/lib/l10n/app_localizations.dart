@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.4.1'**
+  /// **'v0.4.2'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -412,20 +412,14 @@ abstract class AppLocalizations {
   /// No description provided for @wizardGenderMale.
   ///
   /// In it, this message translates to:
-  /// **'Uomo'**
+  /// **'Maschio'**
   String get wizardGenderMale;
 
   /// No description provided for @wizardGenderFemale.
   ///
   /// In it, this message translates to:
-  /// **'Donna'**
+  /// **'Femmina'**
   String get wizardGenderFemale;
-
-  /// No description provided for @wizardGenderOther.
-  ///
-  /// In it, this message translates to:
-  /// **'Altro'**
-  String get wizardGenderOther;
 
   /// No description provided for @wizardGenderPreferNot.
   ///
@@ -1216,7 +1210,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.4.1 (build 14) · Autogestione & Finanze'**
+  /// **'Mobile v0.4.2 (build 15) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionDataSync.
@@ -1276,13 +1270,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsProAiRow.
   ///
   /// In it, this message translates to:
-  /// **'Scansione scontrini AI'**
+  /// **'Provider per scontrini'**
   String get settingsProAiRow;
 
   /// No description provided for @settingsProAiRowSub.
   ///
   /// In it, this message translates to:
-  /// **'Collega la tua API Key AI (Gemini, Claude, ChatGPT)'**
+  /// **'OCR, Gemini, Claude, ChatGPT'**
   String get settingsProAiRowSub;
 
   /// No description provided for @settingsProAiEyebrow.
@@ -1294,13 +1288,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsProAiSheetTitle.
   ///
   /// In it, this message translates to:
-  /// **'Provider AI per scontrini'**
+  /// **'Provider per scontrini'**
   String get settingsProAiSheetTitle;
 
   /// No description provided for @settingsProAiSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Collega la tua API Key personale per leggere automaticamente importo, data, ora e negozio da qualsiasi scontrino.'**
+  /// **'Scegli chi legge importo, data e negozio dai tuoi scontrini. Puoi attivarne più di uno.'**
   String get settingsProAiSubtitle;
 
   /// No description provided for @settingsProAiFreeBadge.
@@ -1906,13 +1900,13 @@ abstract class AppLocalizations {
   /// No description provided for @wizardStepAiTitle.
   ///
   /// In it, this message translates to:
-  /// **'Scansiona gli scontrini con l\'AI'**
+  /// **'Scansiona gli scontrini'**
   String get wizardStepAiTitle;
 
   /// No description provided for @wizardStepAiSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Collega la tua API Key per compilare le spese in automatico da una semplice foto.'**
+  /// **'Fotografa lo scontrino e la spesa si compila da sola.'**
   String get wizardStepAiSubtitle;
 
   /// No description provided for @wizardAiSlide1Title.
@@ -1924,7 +1918,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizardAiSlide1Body.
   ///
   /// In it, this message translates to:
-  /// **'Fotografa o scegli uno scontrino dalla galleria: l\'AI estrae in automatico totale pagato, data, ora e nome del negozio evitando di digitare tutto a mano.'**
+  /// **'Fotografa uno scontrino o sceglilo dalla galleria: totale, data, ora e negozio si compilano da soli.'**
   String get wizardAiSlide1Body;
 
   /// No description provided for @wizardAiSlide2Title.
@@ -1948,14 +1942,104 @@ abstract class AppLocalizations {
   /// No description provided for @wizardAiSlide3Body.
   ///
   /// In it, this message translates to:
-  /// **'Puoi disattivare l\'AI o cambiare provider in qualsiasi momento in Impostazioni → Avanzate e verifichi sempre ogni dato estratto prima di salvare la spesa.'**
+  /// **'Puoi cambiare provider o disattivarlo quando vuoi in Impostazioni → Avanzate, e controlli sempre i dati prima di salvare la spesa.'**
   String get wizardAiSlide3Body;
 
-  /// No description provided for @wizardAiConfiguredLabel.
+  /// No description provided for @wizardReceiptsEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'Gemini configurato e pronto'**
-  String get wizardAiConfiguredLabel;
+  /// **'SCONTRINI'**
+  String get wizardReceiptsEyebrow;
+
+  /// No description provided for @wizardOcrSlideTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto sul telefono, senza chiavi'**
+  String get wizardOcrSlideTitle;
+
+  /// No description provided for @wizardOcrSlideBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il telefono riconosce il testo stampato sullo scontrino e ne ricava totale, data e negozio. La foto non viene inviata a nessuno.'**
+  String get wizardOcrSlideBody;
+
+  /// No description provided for @ocrIntroTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Come funziona l\'OCR'**
+  String get ocrIntroTitle;
+
+  /// No description provided for @ocrIntroBody.
+  ///
+  /// In it, this message translates to:
+  /// **'OCR significa riconoscimento ottico dei caratteri: il telefono trasforma il testo di una foto in parole e numeri che l\'app può usare.'**
+  String get ocrIntroBody;
+
+  /// No description provided for @ocrIntroStep1.
+  ///
+  /// In it, this message translates to:
+  /// **'Fotografi lo scontrino o lo scegli dalla galleria.'**
+  String get ocrIntroStep1;
+
+  /// No description provided for @ocrIntroStep2.
+  ///
+  /// In it, this message translates to:
+  /// **'Il telefono legge il testo e l\'app cerca totale, data e negozio.'**
+  String get ocrIntroStep2;
+
+  /// No description provided for @ocrIntroStep3.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlli i dati e salvi la spesa.'**
+  String get ocrIntroStep3;
+
+  /// No description provided for @ocrIntroNote.
+  ///
+  /// In it, this message translates to:
+  /// **'È gratis e la foto viene letta sul telefono. Con scontrini sbiaditi o stropicciati può sbagliare: in quei casi l\'AI è di solito più precisa.'**
+  String get ocrIntroNote;
+
+  /// No description provided for @ocrIntroActivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Attiva OCR'**
+  String get ocrIntroActivate;
+
+  /// No description provided for @ocrIntroEnabled.
+  ///
+  /// In it, this message translates to:
+  /// **'OCR attivato'**
+  String get ocrIntroEnabled;
+
+  /// No description provided for @ocrIntroDeactivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Disattiva OCR'**
+  String get ocrIntroDeactivate;
+
+  /// No description provided for @wizardProvidersActive.
+  ///
+  /// In it, this message translates to:
+  /// **'Provider attivi'**
+  String get wizardProvidersActive;
+
+  /// No description provided for @wizardOcrRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul telefono, senza API Key'**
+  String get wizardOcrRowSub;
+
+  /// No description provided for @securityNotifDetailsRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra contenuto notifiche'**
+  String get securityNotifDetailsRow;
+
+  /// No description provided for @securityNotifDetailsSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Se disattivato, importo e negozio non compaiono nelle notifiche'**
+  String get securityNotifDetailsSub;
 
   /// No description provided for @securitySectionTitle.
   ///

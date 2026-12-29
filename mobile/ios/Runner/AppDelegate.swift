@@ -1326,15 +1326,37 @@ private final class NativeIosTabBarPlatformView: NSObject, FlutterPlatformView, 
     ]
   }
 
+  /// Hides at once, before a sheet can cover the bar, and slides back in when it
+  /// is gone. Only the transform is animated: fading breaks the glass effect.
+  private func setHidden(_ hidden: Bool) {
+    let wasHidden = container.isHidden
+    container.isHidden = hidden
+    tabBar.isHidden = hidden
+    container.isUserInteractionEnabled = !hidden
+    if hidden {
+      tabBar.layer.removeAllAnimations()
+      tabBar.transform = .identity
+    } else if wasHidden && container.window != nil && !UIAccessibility.isReduceMotionEnabled {
+      tabBar.transform = CGAffineTransform(translationX: 0, y: container.bounds.height)
+      UIView.animate(
+        withDuration: 0.32,
+        delay: 0,
+        usingSpringWithDamping: 0.86,
+        initialSpringVelocity: 0,
+        options: [.allowUserInteraction, .beginFromCurrentState]
+      ) {
+        self.tabBar.transform = .identity
+      }
+    }
+  }
+
   private func applyParams(_ params: [String: Any]) {
     if let isDark = params["isDark"] as? Bool {
       container.overrideUserInterfaceStyle = isDark ? .dark : .light
     }
 
     if let hidden = params["hidden"] as? Bool {
-      container.isHidden = hidden
-      tabBar.isHidden = hidden
-      container.isUserInteractionEnabled = !hidden
+      setHidden(hidden)
     }
 
     let labels = params["labels"] as? [String] ?? []

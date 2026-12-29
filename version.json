@@ -1,30 +1,33 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.4.1",
-  "buildNumber": 14,
+  "version": "0.4.2",
+  "buildNumber": 15,
   "components": {
     "mobile": {
-      "version": "0.4.1",
+      "version": "0.4.2",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.1/Diamond-Aevum-v0.4.1-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.2/Diamond-Aevum-v0.4.2-android.apk",
       "changelog": {
         "it": [
-          "Scansione scontrino: la scheda resta aperta e mostra lì avanzamento e risultato, senza doverla riaprire",
-          "iPhone: corretta la chiusura della scheda dopo \"Usa foto\"",
-          "iPhone: caricamento più rapido delle foto grandi o RAW dalla galleria, senza bloccare l'app",
-          "Nuovo pulsante Annulla durante la scansione; la notifica arriva solo se esci dall'app"
+          "Sicurezza: il blocco con codice ora copre anche schede e finestre lasciate aperte, che ritrovi dopo lo sblocco",
+          "Con il codice attivo scegli se mostrare importo e negozio nelle notifiche (disattivato all'inizio)",
+          "iPhone: la barra in basso non compare più attraverso le schede mentre si chiudono",
+          "Nuova animazione quando elimini tutti i dati",
+          "L'OCR è ora tra i provider per scontrini, con una spiegazione, e si attiva anche dalla configurazione iniziale"
         ],
         "en": [
-          "Receipt scanning: the sheet stays open and shows progress and result in place, with no need to reopen it",
-          "iPhone: fixed the sheet closing after \"Use Photo\"",
-          "iPhone: faster loading of large or RAW photos from the gallery, without freezing the app",
-          "New Cancel button while scanning; the notification only arrives if you leave the app"
+          "Security: the passcode lock now also covers sheets and dialogs left open, which are still there after unlocking",
+          "With a passcode set, choose whether notifications show amount and shop (off by default)",
+          "iPhone: the bottom bar no longer shows through sheets while they close",
+          "New animation when you delete all data",
+          "OCR is now one of the receipt providers, with an explanation, and can be turned on during the initial setup"
         ],
         "es": [
-          "Escaneo de recibos: la ficha permanece abierta y muestra ahí el progreso y el resultado, sin tener que reabrirla",
-          "iPhone: corregido el cierre de la ficha tras \"Usar foto\"",
-          "iPhone: carga más rápida de fotos grandes o RAW desde la galería, sin bloquear la app",
-          "Nuevo botón Cancelar durante el escaneo; la notificación solo llega si sales de la app"
+          "Seguridad: el bloqueo con código ahora cubre también las fichas y ventanas abiertas, que siguen ahí al desbloquear",
+          "Con el código activo, elige si las notificaciones muestran importe y tienda (desactivado al principio)",
+          "iPhone: la barra inferior ya no se ve a través de las fichas mientras se cierran",
+          "Nueva animación al eliminar todos los datos",
+          "El OCR ya es uno de los proveedores para recibos, con una explicación, y se activa también en la configuración inicial"
         ]
       }
     },

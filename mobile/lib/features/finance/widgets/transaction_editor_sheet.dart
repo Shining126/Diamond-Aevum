@@ -359,6 +359,9 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
       notificationTitle: l10n.receiptScanNotifTitle,
       notificationBodyBuilder: (ReceiptScanResult r) {
         if (!r.isSuccess || r.data == null) return l10n.receiptScanNotifError;
+        if (!settings.showNotificationDetails) {
+          return l10n.receiptScanNotifReadyFallback;
+        }
         final String summary = ReceiptScanCoordinator.formatNotificationSummary(
           r.data!,
           widget.currencySymbol,

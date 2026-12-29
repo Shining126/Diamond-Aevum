@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.4.1%2B14-F59E0B?style=flat-square" alt="Version 0.4.1+14" />
+    <img src="https://img.shields.io/badge/version-0.4.2%2B15-F59E0B?style=flat-square" alt="Version 0.4.2+15" />
     <img src="https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50+" />
     <img src="https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart 3.14+" />
     <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-141414?style=flat-square" alt="Android & iOS" />
@@ -152,7 +152,7 @@ Diamond-Aevum/
 │   │   │   └── settings/            # Live-searchable Settings sections & hidden Debug Mode tools
 │   │   └── l10n/                    # Localization bundles (.arb) for English, Italian, and Spanish
 │   ├── test/                        # Unit & end-to-end widget test suite
-│   └── pubspec.yaml                 # Package manifest (v0.4.1+14)
+│   └── pubspec.yaml                 # Package manifest (v0.4.2+15)
 ├── desktop/                         # Reserved workspace for the upcoming desktop client
 ├── version.json                     # Release metadata, build number & multilingual changelog
 ├── LICENSE                          # Apache License 2.0
@@ -191,6 +191,8 @@ flutter run
 ```
 
 > **Tip:** To access diagnostic logs, sample data seeding, or distribution channel simulation on a running build, open **Settings → Info** and **long-press the Diamond-Aevum app icon** to toggle hidden **Debug Mode**.
+>
+> To skip the setup while developing, run with `--dart-define=GUEST_USER=true` and long-press the icon on the welcome page: it enters with a guest user. Release builds ignore the flag.
 
 ---
 

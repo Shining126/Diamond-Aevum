@@ -39,6 +39,8 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyPasscodeTimeout = 'security_passcode_timeout_v1';
   static const String _keyBiometricsEnabled = 'security_biometrics_v1';
   static const String _keyShakeToHide = 'security_shake_to_hide_v1';
+  static const String _keyNotificationDetails =
+      'security_notification_details_v1';
   static const String _keyAmountsHidden = 'privacy_amounts_hidden_v1';
   static const String _keyAvatarPresetId = 'profile_avatar_preset_v1';
   static const String _keyAvatarImagePath = 'profile_avatar_image_path_v1';
@@ -95,6 +97,7 @@ class AppSettingsController extends ChangeNotifier {
   int _passcodeTimeoutSeconds = 0; // 0 = Immediately on exit
   bool _biometricsEnabled = false;
   bool _shakeToHideEnabled = false;
+  bool _notificationDetailsWithPasscode = false;
   bool _amountsHidden = false;
   String? _avatarPresetId;
   String? _avatarImagePath;
@@ -161,6 +164,11 @@ class AppSettingsController extends ChangeNotifier {
   int get passcodeTimeoutSeconds => _passcodeTimeoutSeconds;
   bool get biometricsEnabled => _biometricsEnabled;
   bool get shakeToHideEnabled => _shakeToHideEnabled;
+
+  /// Whether notifications may show amounts and shops. With a passcode this is
+  /// off until the user allows it; without one there is nothing to protect.
+  bool get showNotificationDetails =>
+      !hasPasscode || _notificationDetailsWithPasscode;
   bool get amountsHidden => _amountsHidden;
   String? get avatarPresetId => _avatarPresetId;
   String? get avatarImagePath => _avatarImagePath;
@@ -295,6 +303,8 @@ class AppSettingsController extends ChangeNotifier {
     _passcodeTimeoutSeconds = _prefs?.getInt(_keyPasscodeTimeout) ?? 0;
     _biometricsEnabled = _prefs?.getBool(_keyBiometricsEnabled) ?? false;
     _shakeToHideEnabled = _prefs?.getBool(_keyShakeToHide) ?? false;
+    _notificationDetailsWithPasscode =
+        _prefs?.getBool(_keyNotificationDetails) ?? false;
     _amountsHidden = _prefs?.getBool(_keyAmountsHidden) ?? false;
     _avatarPresetId = _prefs?.getString(_keyAvatarPresetId);
     _avatarImagePath = _prefs?.getString(_keyAvatarImagePath);
@@ -781,6 +791,12 @@ class AppSettingsController extends ChangeNotifier {
     _shakeToHideEnabled = enabled;
     notifyListeners();
     await _prefs?.setBool(_keyShakeToHide, enabled);
+  }
+
+  Future<void> setShowNotificationDetails(bool enabled) async {
+    _notificationDetailsWithPasscode = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_keyNotificationDetails, enabled);
   }
 
   Future<void> toggleAmountsHidden() async {

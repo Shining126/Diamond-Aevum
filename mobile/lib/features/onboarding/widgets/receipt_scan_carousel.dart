@@ -6,21 +6,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/ai_provider_icons.dart';
 import '../../../core/widgets/apple_surface.dart';
+import '../../../core/widgets/ocr_mark.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Auto-scrolling onboarding carousel (advances every 3 seconds):
 /// - Continuous horizontal strip rendering large centered official brand marks for
-///   **Google Gemini**, **ChatGPT**, and **Claude** with smooth lateral scale/opacity falloff.
+///   **on-device OCR**, **Google Gemini**, **ChatGPT** and **Claude**, with
+///   smooth lateral scale/opacity falloff.
 /// - Synchronized auto-sizing explanatory card underneath.
-class AiReceiptCarousel extends StatefulWidget {
-  const AiReceiptCarousel({super.key});
+///
+/// It pauses while a finger is on it and starts again after the release.
+class ReceiptScanCarousel extends StatefulWidget {
+  const ReceiptScanCarousel({super.key});
 
   @override
-  State<AiReceiptCarousel> createState() => _AiReceiptCarouselState();
+  State<ReceiptScanCarousel> createState() => _ReceiptScanCarouselState();
 }
 
-class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
-  static const int _initialPage = 300; // Multiple of 3 -> always starts on Gemini
+class _ReceiptScanCarouselState extends State<ReceiptScanCarousel> {
+  static const int _slideCount = 4;
+  // Multiple of the slide count: always starts on OCR.
+  static const int _initialPage = 100 * _slideCount;
 
   late final PageController _pageCtrl;
   Timer? _autoTimer;
@@ -63,8 +69,8 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
   void _jumpToRelative(int targetMod) {
     if (!_pageCtrl.hasClients) return;
     final int cur = _currentPage.round();
-    int diff = (targetMod - (cur % 3)) % 3;
-    if (diff == 2) diff = -1;
+    int diff = (targetMod - cur) % _slideCount;
+    if (diff == _slideCount - 1) diff = -1;
     if (diff == 0) return;
     HapticFeedback.selectionClick();
     _pageCtrl.animateToPage(
@@ -72,7 +78,6 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
       duration: const Duration(milliseconds: 420),
       curve: Curves.easeOutCubic,
     );
-    _startAutoScroll();
   }
 
   @override
@@ -91,16 +96,22 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
     final TextTheme textTheme = Theme.of(context).textTheme;
 
     final List<({
-      AiProviderKind provider,
+      AiProviderKind? provider,
       String badge,
       String title,
       String body,
     })> slides = <({
-      AiProviderKind provider,
+      AiProviderKind? provider,
       String badge,
       String title,
       String body,
     })>[
+      (
+        provider: null, // On-device OCR
+        badge: 'OCR',
+        title: l10n.wizardOcrSlideTitle,
+        body: l10n.wizardOcrSlideBody,
+      ),
       (
         provider: AiProviderKind.gemini,
         badge: 'Google Gemini',
@@ -122,13 +133,13 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
     ];
 
     final ({
-      AiProviderKind provider,
+      AiProviderKind? provider,
       String badge,
       String title,
       String body,
     }) activeSlide = slides[_activeIndex];
 
-    return Column(
+    final Widget content = Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         // Large centered official brand marks auto-scrolling every 3 seconds
@@ -138,11 +149,10 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
             controller: _pageCtrl,
             onPageChanged: (int page) {
               setState(() => _activeIndex = page % slides.length);
-              _startAutoScroll();
             },
             itemBuilder: (BuildContext _, int pageIndex) {
               final int mod = pageIndex % slides.length;
-              final AiProviderKind provider = slides[mod].provider;
+              final AiProviderKind? provider = slides[mod].provider;
               final double dist = (_currentPage - pageIndex).abs().clamp(0.0, 1.0);
               final double scale = lerpDouble(1.0, 0.72, dist) ?? 1.0;
               final double opacity = lerpDouble(1.0, 0.34, dist) ?? 1.0;
@@ -157,7 +167,6 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
                         duration: const Duration(milliseconds: 420),
                         curve: Curves.easeOutCubic,
                       );
-                      _startAutoScroll();
                     }
                   },
                   child: Opacity(
@@ -187,10 +196,9 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
                               ),
                           ],
                         ),
-                        child: AiProviderIcon(
-                          provider: provider,
-                          size: 64,
-                        ),
+                        child: provider == null
+                            ? const OcrMark(size: 58)
+                            : AiProviderIcon(provider: provider, size: 64),
                       ),
                     ),
                   ),
@@ -211,14 +219,12 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
                 duration: const Duration(milliseconds: 420),
                 curve: Curves.easeOutCubic,
               );
-              _startAutoScroll();
             } else if (v > 250) {
               HapticFeedback.selectionClick();
               _pageCtrl.previousPage(
                 duration: const Duration(milliseconds: 420),
                 curve: Curves.easeOutCubic,
               );
-              _startAutoScroll();
             }
           },
           child: AppleGroupedCard(
@@ -298,6 +304,12 @@ class _AiReceiptCarouselState extends State<AiReceiptCarousel> {
           }),
         ),
       ],
+    );
+    return Listener(
+      onPointerDown: (_) => _autoTimer?.cancel(),
+      onPointerUp: (_) => _startAutoScroll(),
+      onPointerCancel: (_) => _startAutoScroll(),
+      child: content,
     );
   }
 }

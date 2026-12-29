@@ -13,7 +13,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.4.1';
+  String get appVersionTag => 'v0.4.2';
 
   @override
   String get navFinance => 'Finanzas';
@@ -178,9 +178,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get wizardGenderFemale => 'Mujer';
-
-  @override
-  String get wizardGenderOther => 'Otro';
 
   @override
   String get wizardGenderPreferNot => 'Prefiero no decirlo';
@@ -605,7 +602,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.4.1 (build 14) · Autogestión y Finanzas';
+      'Mobile v0.4.2 (build 15) · Autogestión y Finanzas';
 
   @override
   String get settingsSectionDataSync => 'Sincronización de datos';
@@ -639,21 +636,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsProServerTokenLabel => 'Cuenta / Token';
 
   @override
-  String get settingsProAiRow => 'Escaneo de recibos IA';
+  String get settingsProAiRow => 'Proveedores para recibos';
 
   @override
-  String get settingsProAiRowSub =>
-      'Conecta tu API Key de IA (Gemini, Claude, ChatGPT)';
+  String get settingsProAiRowSub => 'OCR, Gemini, Claude, ChatGPT';
 
   @override
   String get settingsProAiEyebrow => 'ESCANEO DE RECIBOS IA';
 
   @override
-  String get settingsProAiSheetTitle => 'Proveedores IA para recibos';
+  String get settingsProAiSheetTitle => 'Proveedores para recibos';
 
   @override
   String get settingsProAiSubtitle =>
-      'Conecta tu clave API personal para leer automáticamente importe, fecha, hora y comercio en tus recibos.';
+      'Elige quién lee el importe, la fecha y la tienda de tus recibos. Puedes activar más de uno.';
 
   @override
   String get settingsProAiFreeBadge => 'API Key';
@@ -1008,18 +1004,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Puedes configurar un código de 4 o 6 dígitos ahora o más adelante en Seguridad.';
 
   @override
-  String get wizardStepAiTitle => 'Escanea recibos con IA';
+  String get wizardStepAiTitle => 'Escanea tus recibos';
 
   @override
   String get wizardStepAiSubtitle =>
-      'Conecta tu propia clave API para rellenar tus gastos automáticamente con una foto.';
+      'Haz una foto del recibo y el gasto se rellena solo.';
 
   @override
   String get wizardAiSlide1Title => 'Haz una foto y registra al instante';
 
   @override
   String get wizardAiSlide1Body =>
-      'Fotografía o elige un recibo de tu galería: la IA extrae automáticamente el total pagado, fecha, hora y comercio sin escribirlo todo a mano.';
+      'Haz una foto de un recibo o elígelo de la galería: total, fecha, hora y tienda se rellenan solos.';
 
   @override
   String get wizardAiSlide2Title => 'Tu propia clave, sin intermediarios';
@@ -1033,10 +1029,61 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get wizardAiSlide3Body =>
-      'Desactiva la IA o cambia de proveedor cuando quieras en Ajustes → Avanzado y revisa siempre cada dato extraído antes de guardar el movimiento.';
+      'Puedes cambiar de proveedor o desactivarlo cuando quieras en Ajustes → Avanzado, y siempre revisas los datos antes de guardar el gasto.';
 
   @override
-  String get wizardAiConfiguredLabel => 'Gemini configurado y listo';
+  String get wizardReceiptsEyebrow => 'RECIBOS';
+
+  @override
+  String get wizardOcrSlideTitle => 'Todo en el teléfono, sin claves';
+
+  @override
+  String get wizardOcrSlideBody =>
+      'El teléfono reconoce el texto impreso en el recibo y obtiene el total, la fecha y la tienda. La foto no se envía a nadie.';
+
+  @override
+  String get ocrIntroTitle => 'Cómo funciona el OCR';
+
+  @override
+  String get ocrIntroBody =>
+      'OCR significa reconocimiento óptico de caracteres: el teléfono convierte el texto de una foto en palabras y números que la app puede usar.';
+
+  @override
+  String get ocrIntroStep1 =>
+      'Haces una foto del recibo o lo eliges de la galería.';
+
+  @override
+  String get ocrIntroStep2 =>
+      'El teléfono lee el texto y la app busca el total, la fecha y la tienda.';
+
+  @override
+  String get ocrIntroStep3 => 'Revisas los datos y guardas el gasto.';
+
+  @override
+  String get ocrIntroNote =>
+      'Es gratis y la foto se lee en el teléfono. Con recibos descoloridos o arrugados puede fallar: en esos casos la IA suele ser más precisa.';
+
+  @override
+  String get ocrIntroActivate => 'Activar OCR';
+
+  @override
+  String get ocrIntroEnabled => 'OCR activado';
+
+  @override
+  String get ocrIntroDeactivate => 'Desactivar OCR';
+
+  @override
+  String get wizardProvidersActive => 'Proveedores activos';
+
+  @override
+  String get wizardOcrRowSub => 'En el teléfono, sin API Key';
+
+  @override
+  String get securityNotifDetailsRow => 'Mostrar contenido de notificaciones';
+
+  @override
+  String get securityNotifDetailsSub =>
+      'Si está desactivado, el importe y la tienda no aparecen en las notificaciones';
 
   @override
   String get securitySectionTitle => 'Seguridad';

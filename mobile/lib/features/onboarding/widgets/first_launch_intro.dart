@@ -7,9 +7,10 @@ import '../../../core/widgets/diamond_aevum_art.dart';
 
 /// Opening sequence shown once, above the welcome page:
 /// 1. the flower grows at the center of the screen;
-/// 2. still on the flower, the amber quadrant lights up and holds the scene alone;
-///    then the green ones follow together, returning to crystal;
-/// 3. the lit diamond releases a circular shockwave that shatters stem and leaves;
+/// 2. the background darkens, turning the green quadrants to crystal, then all
+///    four light up at the same moment, the amber one brightest;
+/// 3. they charge up with a tremble that can also be felt, until the diamond
+///    releases a circular shockwave that shatters stem and leaves;
 /// 4. the camera dives into the amber quadrant;
 /// 5. a diamond-shaped opening reveals the welcome page underneath.
 ///
@@ -17,7 +18,7 @@ import '../../../core/widgets/diamond_aevum_art.dart';
 class FirstLaunchIntro extends StatefulWidget {
   const FirstLaunchIntro({super.key, required this.onFinished});
 
-  static const Duration duration = Duration(milliseconds: 11000);
+  static const Duration duration = Duration(milliseconds: 10200);
 
   final VoidCallback onFinished;
 
@@ -54,8 +55,10 @@ class _FirstLaunchIntroState extends State<FirstLaunchIntro>
   /// Vibration cues, in seconds from the start.
   static final List<(double, Future<void> Function())> _haptics =
       <(double, Future<void> Function())>[
-    (_IntroPainter.amberStart, HapticFeedback.selectionClick),
-    (_IntroPainter.crystalStart, HapticFeedback.mediumImpact),
+    (_IntroPainter.lightStart, HapticFeedback.mediumImpact),
+    // The tremble before the blast: faster and faster.
+    for (final double t in _IntroPainter.trembleCues)
+      (t, HapticFeedback.lightImpact),
     (_IntroPainter.blastStart, HapticFeedback.heavyImpact),
     (_IntroPainter.diveStart, HapticFeedback.mediumImpact),
     (_IntroPainter.revealStart, HapticFeedback.lightImpact),
@@ -136,14 +139,18 @@ class _IntroPainter extends CustomPainter {
   static final double total = FirstLaunchIntro.duration.inMilliseconds / 1000;
   static const double _nightStart = 2.3;
   static const double _nightEnd = 3.1;
-  static const double amberStart = 3.2;
-  static const double crystalStart = 5.2;
-  static const double _allLit = 6.4;
-  static const double blastStart = 7.5;
-  static const double _blastEnd = 8.7;
-  static const double diveStart = 8.6;
-  static const double _diveEnd = 9.9;
-  static const double revealStart = 10.1;
+  static const double lightStart = 3.3;
+  static const double _allLit = 4.2;
+  static const double _trembleStart = 4.7;
+  static const List<double> trembleCues = <double>[
+    4.8, 5.08, 5.33, 5.55, 5.74, 5.9, 6.04, 6.17, 6.29, 6.4, 6.5, 6.6, //
+  ];
+  static const double blastStart = 6.7;
+  static const double _blastEnd = 7.9;
+  static const double _calmAgain = 7.6;
+  static const double diveStart = 7.8;
+  static const double _diveEnd = 9.1;
+  static const double revealStart = 9.3;
 
   static const double _maxReach = 900;
   static const Color _night = Color(0xFF0B1220);
@@ -154,6 +161,13 @@ class _IntroPainter extends CustomPainter {
       curve.transform(((_now - begin) / (end - begin)).clamp(0.0, 1.0));
 
   double get _now => animation.value * total;
+
+  /// Glow of the lit quadrants: it comes with the light, swells to its peak,
+  /// holds until the blast, then fades.
+  double get _charge =>
+      (0.45 * _phase(lightStart, lightStart + 0.6, Curves.easeOut) +
+          0.55 * _phase(_allLit, _allLit + 1.3, Curves.easeInOut)) *
+      (1 - _phase(blastStart, _calmAgain, Curves.easeOut));
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -234,7 +248,7 @@ class _IntroPainter extends CustomPainter {
     // The camera draws back as the diamond charges, then recoils on the blast.
     final double pulse = 1 -
         0.07 * math.sin(math.pi * _phase(_allLit, blastStart + 0.1)) +
-        0.10 * math.sin(math.pi * _phase(blastStart, 8.4, Curves.easeOut));
+        0.10 * math.sin(math.pi * _phase(blastStart, _calmAgain, Curves.easeOut));
     final double zoom = pulse *
         math.exp(math.log(maxZoom) * Curves.easeInCubic.transform(dive));
 
@@ -244,12 +258,21 @@ class _IntroPainter extends CustomPainter {
     canvas.scale(unit * zoom);
     canvas.translate(-focus.dx, -focus.dy);
 
+    // Slight tremble, growing until the blast sets it free.
+    final double tremble = (0.25 + 0.75 * _phase(_trembleStart, blastStart)) *
+        _phase(_trembleStart, _trembleStart + 0.4) *
+        (1 - _phase(blastStart, blastStart + 0.12));
+    if (tremble > 0) {
+      canvas.translate(
+        9 * tremble * math.sin(_now * 88),
+        6 * tremble * math.sin(_now * 71 + 1.3),
+      );
+    }
+
     _paintStemAndLeaves(canvas);
 
     // Halo of the lit diamond, dropped before it gets too large to blur cheaply.
-    // It starts faint with the amber quadrant and swells as the others join.
-    final double halo = (0.4 * _phase(amberStart, amberStart + 0.8, Curves.easeOut) +
-            0.6 * _phase(crystalStart, _allLit, Curves.easeInOut)) *
+    final double halo = _phase(lightStart, _allLit, Curves.easeOut) *
         (1 - (dive * 2.5).clamp(0, 1));
     if (halo > 0) {
       canvas.drawCircle(
@@ -258,8 +281,9 @@ class _IntroPainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             colors: <Color>[
-              const Color(0xFFFDE68A).withValues(alpha: 0.5 * halo),
-              _amber.withValues(alpha: 0.16 * halo),
+              const Color(0xFFFDE68A)
+                  .withValues(alpha: (0.5 + 0.4 * _charge) * halo),
+              _amber.withValues(alpha: (0.16 + 0.24 * _charge) * halo),
               _amber.withValues(alpha: 0),
             ],
             stops: const <double>[0, 0.45, 1],
@@ -269,29 +293,38 @@ class _IntroPainter extends CustomPainter {
 
     final double night =
         _phase(_nightStart, _nightEnd, Curves.easeInOut);
-    final double charge = math.sin(math.pi * _phase(_allLit, 8.4));
+    final double charge = _charge;
     canvas.save();
     DiamondAevumArt.enterDiamond(canvas, diamond, DiamondAevumArt.diamondScale);
-    for (int i = 0; i < 4; i++) {
-      // The amber quadrant shines alone before the other three join together.
-      final double start =
-          i == DiamondAevumArt.top ? amberStart : crystalStart;
-      final double lit = _phase(start, start + 0.5, Curves.easeOut);
+    // Amber last, so that its glow spreads over the other three.
+    for (final int i in const <int>[1, 2, 3, DiamondAevumArt.top]) {
+      final bool isAmber = i == DiamondAevumArt.top;
+      final double lit =
+          _phase(lightStart, lightStart + 0.5, Curves.easeOut);
       final double flash = math.sin(
-        math.pi * _phase(start, start + 0.9),
+        math.pi * _phase(lightStart, lightStart + 0.9),
       );
       final List<Color> base = DiamondAevumArt.mix(
         DiamondAevumArt.bloom[i],
         DiamondAevumArt.crystal[i],
-        lit,
+        // The green turns to crystal together with the background, so that
+        // lighting up later is only a matter of brightness.
+        night,
       );
       final double dim = 0.6 * night * (1 - lit);
       final List<Color> colors = <Color>[
         for (final Color color in base)
           Color.lerp(
-            Color.lerp(color, _night, dim),
+            // Amber charges towards a vivid gold: white would wash it out.
+            Color.lerp(
+              Color.lerp(color, _night, dim),
+              const Color(0xFFFFC52E),
+              isAmber ? 0.8 * charge : 0,
+            ),
             Colors.white,
-            (0.65 * flash + 0.12 * lit * (1 - dive) + 0.6 * charge)
+            ((isAmber ? 0.3 : 0.65) * flash +
+                    0.12 * lit * (1 - dive) +
+                    (isAmber ? 0.12 : 0.8) * charge)
                 .clamp(0, 1),
           )!,
       ];
@@ -301,6 +334,18 @@ class _IntroPainter extends CustomPainter {
           Paint()
             ..color = base.first.withValues(alpha: 0.9 * flash)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+        );
+      }
+      // While charging they all glow, the amber one much wider and stronger.
+      if (charge > 0.01 && dive < 0.4) {
+        final RRect shape = DiamondAevumArt.quadrant(i);
+        canvas.drawRRect(
+          isAmber ? shape.inflate(9 * charge) : shape,
+          Paint()
+            ..color = (isAmber ? const Color(0xFFFFB020) : Colors.white)
+                .withValues(alpha: (isAmber ? 1 : 0.8) * charge)
+            ..maskFilter =
+                MaskFilter.blur(BlurStyle.normal, isAmber ? 15 : 7),
         );
       }
       DiamondAevumArt.paintQuadrant(
@@ -485,7 +530,7 @@ class _IntroPainter extends CustomPainter {
     );
 
     // Nested diamonds flying toward the viewer.
-    final double flight = _phase(9.5, total);
+    final double flight = _phase(8.7, total);
     for (int i = 0; i < 6; i++) {
       final double depth = (i / 6 + flight * 1.4) % 1;
       canvas.drawPath(

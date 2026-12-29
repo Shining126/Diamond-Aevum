@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.4.1';
+  String get appVersionTag => 'v0.4.2';
 
   @override
   String get navFinance => 'Finance';
@@ -178,9 +178,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizardGenderFemale => 'Female';
-
-  @override
-  String get wizardGenderOther => 'Other';
 
   @override
   String get wizardGenderPreferNot => 'Prefer not to say';
@@ -603,7 +600,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.4.1 (build 14) · Self-Management & Finance';
+      'Mobile v0.4.2 (build 15) · Self-Management & Finance';
 
   @override
   String get settingsSectionDataSync => 'Data sync';
@@ -637,21 +634,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProServerTokenLabel => 'Account / Token';
 
   @override
-  String get settingsProAiRow => 'AI Receipt Scanning';
+  String get settingsProAiRow => 'Receipt providers';
 
   @override
-  String get settingsProAiRowSub =>
-      'Connect your AI API Key (Gemini, Claude, ChatGPT)';
+  String get settingsProAiRowSub => 'OCR, Gemini, Claude, ChatGPT';
 
   @override
   String get settingsProAiEyebrow => 'AI RECEIPT SCANNING';
 
   @override
-  String get settingsProAiSheetTitle => 'AI Receipt Providers';
+  String get settingsProAiSheetTitle => 'Receipt providers';
 
   @override
   String get settingsProAiSubtitle =>
-      'Connect your personal API key to automatically read total amount, date, time, and merchant from receipts.';
+      'Choose who reads the amount, date and shop from your receipts. You can turn on more than one.';
 
   @override
   String get settingsProAiFreeBadge => 'API Key';
@@ -673,7 +669,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This PRO feature is not yet active and will arrive in an upcoming update.';
 
   @override
-  String get aiConfigureAction => 'Configure';
+  String get aiConfigureAction => 'Set up';
 
   @override
   String aiConfigureProviderTitle(String provider) {
@@ -1004,35 +1000,86 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set a 4 or 6-digit passcode now or skip and configure it later under Security.';
 
   @override
-  String get wizardStepAiTitle => 'Scan receipts with AI';
+  String get wizardStepAiTitle => 'Scan your receipts';
 
   @override
   String get wizardStepAiSubtitle =>
-      'Connect your own API key to automatically fill expenses from a single photo.';
+      'Take a photo of the receipt and the expense fills itself in.';
 
   @override
   String get wizardAiSlide1Title => 'Snap and log in seconds';
 
   @override
   String get wizardAiSlide1Body =>
-      'Take a photo or pick a receipt from your library: AI automatically extracts the total paid, date, time, and store name so you skip manual typing.';
+      'Take a photo of a receipt or pick one from the gallery: total, date, time and shop fill themselves in.';
 
   @override
   String get wizardAiSlide2Title => 'Your own key, zero middlemen';
 
   @override
   String get wizardAiSlide2Body =>
-      'The app connects directly from your device to your chosen AI provider using your personal API key (BYOK), with no extra subscriptions or third-party servers.';
+      'The app connects directly from your phone to the provider you choose, using your personal API key (BYOK), with no extra subscriptions or third-party servers.';
 
   @override
   String get wizardAiSlide3Title => 'Full control & quick confirmation';
 
   @override
   String get wizardAiSlide3Body =>
-      'Disable AI or switch providers anytime in Settings → Advanced, and always review every extracted field before saving your transaction.';
+      'Switch provider or turn it off anytime in Settings → Advanced, and always check the details before saving the expense.';
 
   @override
-  String get wizardAiConfiguredLabel => 'Gemini configured and ready';
+  String get wizardReceiptsEyebrow => 'RECEIPTS';
+
+  @override
+  String get wizardOcrSlideTitle => 'All on your phone, no keys';
+
+  @override
+  String get wizardOcrSlideBody =>
+      'Your phone recognizes the text printed on the receipt and finds the total, date and shop. The photo isn\'t sent to anyone.';
+
+  @override
+  String get ocrIntroTitle => 'How OCR works';
+
+  @override
+  String get ocrIntroBody =>
+      'OCR stands for optical character recognition: your phone turns the text in a photo into words and numbers the app can use.';
+
+  @override
+  String get ocrIntroStep1 =>
+      'You take a photo of the receipt or pick one from the gallery.';
+
+  @override
+  String get ocrIntroStep2 =>
+      'Your phone reads the text and the app looks for the total, date and shop.';
+
+  @override
+  String get ocrIntroStep3 => 'You check the details and save the expense.';
+
+  @override
+  String get ocrIntroNote =>
+      'It\'s free and the photo is read on your phone. It can make mistakes with faded or creased receipts: AI is usually more accurate with those.';
+
+  @override
+  String get ocrIntroActivate => 'Turn on OCR';
+
+  @override
+  String get ocrIntroEnabled => 'OCR is on';
+
+  @override
+  String get ocrIntroDeactivate => 'Turn off OCR';
+
+  @override
+  String get wizardProvidersActive => 'Active providers';
+
+  @override
+  String get wizardOcrRowSub => 'On your phone, no API key';
+
+  @override
+  String get securityNotifDetailsRow => 'Show notification content';
+
+  @override
+  String get securityNotifDetailsSub =>
+      'When off, amount and shop are left out of notifications';
 
   @override
   String get securitySectionTitle => 'Security';

@@ -17,6 +17,7 @@ import 'package:diamond_aevum/core/services/ocr_receipt_service.dart';
 import 'package:diamond_aevum/core/services/update_check_service.dart';
 import 'package:diamond_aevum/core/state/app_settings_controller.dart';
 import 'package:diamond_aevum/core/state/finance_controller.dart';
+import 'package:diamond_aevum/core/widgets/success_check.dart';
 import 'package:diamond_aevum/core/utils/amount_input_formatter.dart';
 import 'package:diamond_aevum/core/utils/payday_cycle.dart';
 import 'package:diamond_aevum/core/widgets/diamond_aevum_logo.dart';
@@ -194,13 +195,13 @@ void main() {
 
     expect(
       UpdateCheckService.isTrustedDownloadUrl(
-        'https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.1/Diamond-Aevum-v0.4.1-android.apk',
+        'https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.2/Diamond-Aevum-v0.4.2-android.apk',
       ),
       isTrue,
     );
     expect(
       UpdateCheckService.isTrustedDownloadUrl(
-        'http://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.1/app.apk',
+        'http://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.2/app.apk',
       ),
       isFalse,
     );
@@ -409,7 +410,7 @@ void main() {
   });
 
   testWidgets(
-    'v0.4.1+14 10-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
+    'v0.4.2+15 10-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -453,7 +454,7 @@ void main() {
       // Welcome screen: no Skip action allowed
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.4.1'), findsOneWidget);
+      expect(find.textContaining('V0.4.2'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();
@@ -475,7 +476,7 @@ void main() {
 
       // Step 02: Gender selection required
       expect(find.text('Come ti identifichi?'), findsOneWidget);
-      await tester.tap(find.text('Uomo'));
+      await tester.tap(find.text('Maschio'));
       await tester.pump();
       await tester.tap(find.text('Continua'));
       await tester.pump();
@@ -528,15 +529,64 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       // Step 08: Optional AI Receipt Scanning Carousel (full-screen 'Configura' / 'Non ora')
-      expect(find.text("Scansiona gli scontrini con l'AI"), findsOneWidget);
-      expect(find.text('Configura'), findsOneWidget);
+      expect(find.text('Scansiona gli scontrini'), findsOneWidget);
+      // The carousel opens on OCR, moves on by itself, and does so again
+      // after being swiped by hand.
+      expect(find.text('Tutto sul telefono, senza chiavi'), findsOneWidget);
+      await tester.drag(find.byType(PageView), const Offset(-170, 0));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 900));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Scatta e registra in un secondo'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Scatta e registra in un secondo'), findsNothing);
+
+      // One setup button; OCR is a provider like the others, explained first
       await tester.tap(find.text('Configura'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Provider AI per scontrini'), findsOneWidget);
+      expect(find.text('Provider per scontrini'), findsOneWidget);
+      Future<void> openOcr() async {
+        await tester.tap(find.text('OCR').last);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text("Come funziona l'OCR"), findsOneWidget);
+      }
+
+      await openOcr();
+      expect(settings.ocrReceiptEnabled, isFalse);
+      await tester.tap(find.text('Attiva OCR'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(settings.ocrReceiptEnabled, isTrue);
+      // A green check confirms it, then the setup moves on by itself
+      expect(find.byType(SuccessCheck), findsOneWidget);
+      expect(find.text('OCR attivato'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1000));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Provider per scontrini'), findsNothing);
+      expect(find.text('Scegli la luminosità'), findsOneWidget);
+      await tester.tap(find.byTooltip('Indietro'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Provider attivi'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Provider attivi'));
+      await tester.pump();
+      await tester.tap(find.text('Provider attivi'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await openOcr();
+      await tester.tap(find.text('Disattiva OCR'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(settings.ocrReceiptEnabled, isFalse);
       await tester.tap(find.byTooltip('Indietro').last);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump(const Duration(milliseconds: 500));
 
       await tester.tap(find.text('Non ora'));
       await tester.pump();
@@ -584,7 +634,7 @@ void main() {
       // Search bar filters in real time and highlights matching entries
       await tester.enterText(find.byType(TextField).first, 'scontrini');
       await tester.pumpAndSettle();
-      expect(find.textContaining('Scansione scontrini AI'), findsOneWidget);
+      expect(find.textContaining('Provider per scontrini'), findsOneWidget);
       expect(find.textContaining('OCR su dispositivo'), findsOneWidget);
       expect(find.text('Valuta'), findsNothing);
       await tester.enterText(find.byType(TextField).first, '');

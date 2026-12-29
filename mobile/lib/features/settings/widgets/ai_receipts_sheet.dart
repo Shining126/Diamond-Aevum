@@ -8,9 +8,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/ai_provider_icons.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/apple_surface.dart';
+import '../../../core/widgets/ocr_mark.dart';
 import '../../../l10n/app_localizations.dart';
+import 'ocr_intro_sheet.dart';
 
-/// Opens the **AI Receipt Providers** modal bottom sheet (from *Settings → Advanced*);
+/// Opens the **Receipt Providers** (on-device OCR and AI) modal bottom sheet (from *Settings → Advanced*);
 /// tapping **Configure** or **Edit** launches the full-screen provider setup wizard.
 Future<void> showAiReceiptsConfigSheet({
   required BuildContext context,
@@ -25,8 +27,8 @@ Future<void> showAiReceiptsConfigSheet({
   );
 }
 
-/// Opens **AI Receipt Providers** as a **full-screen route** (invoked when tapping
-/// **Configure** during the onboarding wizard AI step) with a smooth upward transition.
+/// Opens **Receipt Providers** as a **full-screen route** (invoked when tapping
+/// **Configure** during the onboarding wizard receipts step) with a smooth upward transition.
 Future<void> showAiReceiptsConfigScreen({
   required BuildContext context,
   required AppSettingsController settings,
@@ -81,7 +83,7 @@ class _AiReceiptsProvidersScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: settings,
       builder: (BuildContext context, Widget? _) {
-        final bool configured = settings.isAiReceiptScanningReady;
+        final bool configured = settings.isAnyReceiptScanningReady;
         return Scaffold(
           body: PremiumBackdrop(
             child: SafeArea(
@@ -244,6 +246,22 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
     );
   }
 
+  /// During the setup one provider is enough: turning on the first one closes
+  /// the list, and the setup moves on.
+  Future<void> _configure(
+    BuildContext context,
+    Future<void> Function() openSetup,
+  ) async {
+    final bool wasReady = settings.isAnyReceiptScanningReady;
+    await openSetup();
+    if (isFullscreen &&
+        !wasReady &&
+        settings.isAnyReceiptScanningReady &&
+        context.mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
   Future<void> _openGeminiWizard(BuildContext context) async {
     HapticFeedback.selectionClick();
     await Navigator.of(context, rootNavigator: true).push<void>(
@@ -270,7 +288,7 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            EditorialEyebrow(l10n.settingsProAiEyebrow),
+            EditorialEyebrow(l10n.wizardReceiptsEyebrow),
             const SizedBox(height: 6),
             Text(
               l10n.settingsProAiSheetTitle,
@@ -299,7 +317,30 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
               padding: EdgeInsets.zero,
               child: Column(
                 children: <Widget>[
-                  // 1. Google Gemini (active)
+                  // 1. On-device OCR: explained before it is turned on
+                  _AiProviderRow(
+                    provider: null,
+                    name: 'OCR',
+                    description: l10n.wizardOcrRowSub,
+                    statusText: settings.ocrReceiptEnabled
+                        ? l10n.settingsNotificationsOn
+                        : null,
+                    isEnabled: settings.ocrReceiptEnabled,
+                    actionLabel: settings.ocrReceiptEnabled
+                        ? l10n.commonEdit
+                        : l10n.aiConfigureAction,
+                    actionProminent: !settings.ocrReceiptEnabled,
+                    onActionTap: () => _configure(
+                      context,
+                      () => showOcrIntroSheet(
+                        context: context,
+                        settings: settings,
+                      ),
+                    ),
+                    showDivider: true,
+                  ),
+
+                  // 2. Google Gemini (active)
                   _AiProviderRow(
                     provider: AiProviderKind.gemini,
                     name: 'Gemini',
@@ -320,11 +361,14 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
                       portalLabel: 'Google AI Studio',
                       portalUrl: 'https://aistudio.google.com/apikey',
                     ),
-                    onActionTap: () => _openGeminiWizard(context),
+                    onActionTap: () => _configure(
+                      context,
+                      () => _openGeminiWizard(context),
+                    ),
                     showDivider: true,
                   ),
 
-                  // 2. Claude (coming soon)
+                  // 3. Claude (coming soon)
                   _AiProviderRow(
                     provider: AiProviderKind.claude,
                     name: 'Claude',
@@ -344,7 +388,7 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
                     showDivider: true,
                   ),
 
-                  // 3. ChatGPT (coming soon)
+                  // 4. ChatGPT (coming soon)
                   _AiProviderRow(
                     provider: AiProviderKind.chatgpt,
                     name: 'ChatGPT',
@@ -886,20 +930,23 @@ class _AiProviderRow extends StatelessWidget {
     required this.name,
     required this.actionLabel,
     required this.actionProminent,
-    required this.onInfoTap,
     required this.onActionTap,
     required this.showDivider,
+    this.onInfoTap,
+    this.description = 'API Key',
     this.statusText,
     this.isEnabled = false,
   });
 
-  final AiProviderKind provider;
+  /// `null` for the on-device OCR.
+  final AiProviderKind? provider;
   final String name;
+  final String description;
   final String? statusText;
   final bool isEnabled;
   final String actionLabel;
   final bool actionProminent;
-  final VoidCallback onInfoTap;
+  final VoidCallback? onInfoTap;
   final VoidCallback onActionTap;
   final bool showDivider;
 
@@ -927,10 +974,9 @@ class _AiProviderRow extends StatelessWidget {
                     color: scheme.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(11),
                   ),
-                  child: AiProviderIcon(
-                    provider: provider,
-                    size: 21,
-                  ),
+                  child: provider == null
+                      ? const OcrMark(size: 21)
+                      : AiProviderIcon(provider: provider!, size: 21),
                 ),
                 const SizedBox(width: 13),
                 Expanded(
@@ -966,15 +1012,17 @@ class _AiProviderRow extends StatelessWidget {
                       const SizedBox(height: 2),
                       Row(
                         children: <Widget>[
-                          Text(
-                            'API Key',
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: scheme.onSurfaceVariant,
+                          Flexible(
+                            child: Text(
+                              description,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: scheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 5),
-                          GestureDetector(
+                          if (onInfoTap != null) const SizedBox(width: 5),
+                          if (onInfoTap != null) GestureDetector(
                             onTap: onInfoTap,
                             behavior: HitTestBehavior.opaque,
                             child: Container(

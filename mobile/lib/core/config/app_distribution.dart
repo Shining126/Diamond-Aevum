@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Target distribution channel for Android builds:
 /// - [AndroidDistributionChannel.standalone]: Direct APK distribution (e.g. GitHub Releases)
 ///   with built-in version checks, HTTPS download, and native package installation.
@@ -6,6 +8,19 @@
 enum AndroidDistributionChannel {
   standalone,
   playstore,
+}
+
+/// Shortcuts for trying the app during development.
+class DevFlags {
+  DevFlags._();
+
+  /// Long-pressing the welcome icon skips the setup with a guest user.
+  ///
+  /// `flutter run --dart-define=GUEST_USER=true`
+  ///
+  /// Always `false` in release builds, whatever the flag says.
+  static const bool guestUser =
+      !kReleaseMode && bool.fromEnvironment('GUEST_USER');
 }
 
 class AppDistribution {

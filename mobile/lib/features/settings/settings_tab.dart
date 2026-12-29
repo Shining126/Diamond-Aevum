@@ -36,6 +36,7 @@ import 'debug_logs_screen.dart';
 import 'legal_screen.dart';
 import 'widgets/ai_receipts_sheet.dart';
 import 'widgets/calendar_sync_sheet.dart';
+import 'widgets/data_erase_overlay.dart';
 import 'widgets/data_export_sheet.dart';
 
 /// Grouped **Settings** tab with live highlighter search:
@@ -1398,10 +1399,13 @@ class _SettingsTabState extends State<SettingsTab>
       action: l10n.eraseFinalAction,
     );
     if (!confirmed) return;
-    await LocalDataEraser.eraseAll(
-      settings: widget.settings,
-      finance: widget.finance,
-    );
+    Future<void> erase() => LocalDataEraser.eraseAll(
+          settings: widget.settings,
+          finance: widget.finance,
+        );
+    final DataEraseOverlayState? animation =
+        mounted ? DataEraseOverlay.maybeOf(context) : null;
+    await (animation == null ? erase() : animation.play(erase));
   }
 
   Future<void> _openCurrencySheet(BuildContext context) async {
@@ -1744,6 +1748,7 @@ class _SettingsTabState extends State<SettingsTab>
             keywords: <String?>[
               l10n.settingsProAiRow,
               l10n.settingsProAiRowSub,
+              'AI',
               'Gemini',
               'Claude',
               'ChatGPT',
@@ -1755,7 +1760,7 @@ class _SettingsTabState extends State<SettingsTab>
               useMonochromeIcon: true,
               title: l10n.settingsProAiRow,
               subtitle: l10n.settingsProAiRowSub,
-              trailingText: settings.isAiReceiptScanningReady
+              trailingText: settings.isAnyReceiptScanningReady
                   ? l10n.settingsNotificationsOn
                   : l10n.aiConfigureAction,
               onTap: () => showAiReceiptsConfigSheet(
@@ -2166,6 +2171,31 @@ class _SettingsTabState extends State<SettingsTab>
                     await settings.setPasscodeTimeoutSeconds(picked);
                   }
                 },
+                showDivider: div,
+              ),
+            ),
+          if (settings.hasPasscode)
+            (
+              keywords: <String?>[
+                l10n.securityNotifDetailsRow,
+                l10n.securityNotifDetailsSub,
+              ],
+              builder: (bool div) => AppleListRow(
+                icon: PixiiIcons.bell,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.securityNotifDetailsRow,
+                subtitle: l10n.securityNotifDetailsSub,
+                trailing: Switch.adaptive(
+                  value: settings.showNotificationDetails,
+                  onChanged: (bool v) {
+                    HapticFeedback.selectionClick();
+                    settings.setShowNotificationDetails(v);
+                  },
+                ),
+                onTap: () => settings.setShowNotificationDetails(
+                  !settings.showNotificationDetails,
+                ),
                 showDivider: div,
               ),
             ),

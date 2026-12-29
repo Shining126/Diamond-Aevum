@@ -13,7 +13,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.4.1';
+  String get appVersionTag => 'v0.4.2';
 
   @override
   String get navFinance => 'Finanza';
@@ -174,13 +174,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get wizardGender => 'Sesso';
 
   @override
-  String get wizardGenderMale => 'Uomo';
+  String get wizardGenderMale => 'Maschio';
 
   @override
-  String get wizardGenderFemale => 'Donna';
-
-  @override
-  String get wizardGenderOther => 'Altro';
+  String get wizardGenderFemale => 'Femmina';
 
   @override
   String get wizardGenderPreferNot => 'Preferisco non dirlo';
@@ -605,7 +602,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.4.1 (build 14) · Autogestione & Finanze';
+      'Mobile v0.4.2 (build 15) · Autogestione & Finanze';
 
   @override
   String get settingsSectionDataSync => 'Sincronizzazione dati';
@@ -639,21 +636,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsProServerTokenLabel => 'Account / Token';
 
   @override
-  String get settingsProAiRow => 'Scansione scontrini AI';
+  String get settingsProAiRow => 'Provider per scontrini';
 
   @override
-  String get settingsProAiRowSub =>
-      'Collega la tua API Key AI (Gemini, Claude, ChatGPT)';
+  String get settingsProAiRowSub => 'OCR, Gemini, Claude, ChatGPT';
 
   @override
   String get settingsProAiEyebrow => 'SCANSIONE SCONTRINI AI';
 
   @override
-  String get settingsProAiSheetTitle => 'Provider AI per scontrini';
+  String get settingsProAiSheetTitle => 'Provider per scontrini';
 
   @override
   String get settingsProAiSubtitle =>
-      'Collega la tua API Key personale per leggere automaticamente importo, data, ora e negozio da qualsiasi scontrino.';
+      'Scegli chi legge importo, data e negozio dai tuoi scontrini. Puoi attivarne più di uno.';
 
   @override
   String get settingsProAiFreeBadge => 'API Key';
@@ -1010,18 +1006,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Puoi impostare subito un codice di accesso a 4 o 6 cifre oppure configurarlo più tardi in Sicurezza.';
 
   @override
-  String get wizardStepAiTitle => 'Scansiona gli scontrini con l\'AI';
+  String get wizardStepAiTitle => 'Scansiona gli scontrini';
 
   @override
   String get wizardStepAiSubtitle =>
-      'Collega la tua API Key per compilare le spese in automatico da una semplice foto.';
+      'Fotografa lo scontrino e la spesa si compila da sola.';
 
   @override
   String get wizardAiSlide1Title => 'Scatta e registra in un secondo';
 
   @override
   String get wizardAiSlide1Body =>
-      'Fotografa o scegli uno scontrino dalla galleria: l\'AI estrae in automatico totale pagato, data, ora e nome del negozio evitando di digitare tutto a mano.';
+      'Fotografa uno scontrino o sceglilo dalla galleria: totale, data, ora e negozio si compilano da soli.';
 
   @override
   String get wizardAiSlide2Title => 'La tua API Key, nessun server di mezzo';
@@ -1035,10 +1031,61 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wizardAiSlide3Body =>
-      'Puoi disattivare l\'AI o cambiare provider in qualsiasi momento in Impostazioni → Avanzate e verifichi sempre ogni dato estratto prima di salvare la spesa.';
+      'Puoi cambiare provider o disattivarlo quando vuoi in Impostazioni → Avanzate, e controlli sempre i dati prima di salvare la spesa.';
 
   @override
-  String get wizardAiConfiguredLabel => 'Gemini configurato e pronto';
+  String get wizardReceiptsEyebrow => 'SCONTRINI';
+
+  @override
+  String get wizardOcrSlideTitle => 'Tutto sul telefono, senza chiavi';
+
+  @override
+  String get wizardOcrSlideBody =>
+      'Il telefono riconosce il testo stampato sullo scontrino e ne ricava totale, data e negozio. La foto non viene inviata a nessuno.';
+
+  @override
+  String get ocrIntroTitle => 'Come funziona l\'OCR';
+
+  @override
+  String get ocrIntroBody =>
+      'OCR significa riconoscimento ottico dei caratteri: il telefono trasforma il testo di una foto in parole e numeri che l\'app può usare.';
+
+  @override
+  String get ocrIntroStep1 =>
+      'Fotografi lo scontrino o lo scegli dalla galleria.';
+
+  @override
+  String get ocrIntroStep2 =>
+      'Il telefono legge il testo e l\'app cerca totale, data e negozio.';
+
+  @override
+  String get ocrIntroStep3 => 'Controlli i dati e salvi la spesa.';
+
+  @override
+  String get ocrIntroNote =>
+      'È gratis e la foto viene letta sul telefono. Con scontrini sbiaditi o stropicciati può sbagliare: in quei casi l\'AI è di solito più precisa.';
+
+  @override
+  String get ocrIntroActivate => 'Attiva OCR';
+
+  @override
+  String get ocrIntroEnabled => 'OCR attivato';
+
+  @override
+  String get ocrIntroDeactivate => 'Disattiva OCR';
+
+  @override
+  String get wizardProvidersActive => 'Provider attivi';
+
+  @override
+  String get wizardOcrRowSub => 'Sul telefono, senza API Key';
+
+  @override
+  String get securityNotifDetailsRow => 'Mostra contenuto notifiche';
+
+  @override
+  String get securityNotifDetailsSub =>
+      'Se disattivato, importo e negozio non compaiono nelle notifiche';
 
   @override
   String get securitySectionTitle => 'Sicurezza';

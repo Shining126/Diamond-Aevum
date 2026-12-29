@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-54 -24 108 112" width="216" height="224" fill="none" stroke="#111318" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Delete all data">
+  <path id="can" fill="#FFFFFF" d="M-34 0L-29.5 67Q-28.6 80 -16 80L16 80Q28.6 80 29.5 67L34 0" />
+  <path id="ribs" stroke-width="5" d="M-11 22L-9.5 58M11 22L9.5 58" />
+  <path id="lid" d="M-44 0L44 0M-15 0L-13 -9Q-11.6 -15 -5.5 -15L5.5 -15Q11.6 -15 13 -9L15 0" />
+</svg>

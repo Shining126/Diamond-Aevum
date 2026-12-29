@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_distribution.dart';
 import '../../core/icons/pixii_icons.dart';
 import '../../core/models/finance_models.dart';
 import '../../core/services/native_security_service.dart';
@@ -20,8 +23,8 @@ import '../../l10n/app_localizations.dart';
 import '../profile/avatar_picker_sheet.dart';
 import '../security/app_lock_screen.dart';
 import '../settings/widgets/ai_receipts_sheet.dart';
-import 'widgets/ai_receipt_carousel.dart';
 import 'widgets/first_launch_intro.dart';
+import 'widgets/receipt_scan_carousel.dart';
 import 'widgets/step_progress_bar.dart';
 
 /// Linear 10-step onboarding wizard (one focused topic per screen):
@@ -33,7 +36,7 @@ import 'widgets/step_progress_bar.dart';
 /// - Step 05/10: Primary income source, currency & estimated monthly income
 /// - Step 06/10: Payday (`1–31` grid with live cycle preview)
 /// - Step 07/10: Top spending categories
-/// - Step 08/10: AI Receipt Scanning (auto-scrolling carousel + full-screen setup)
+/// - Step 08/10: Receipt scanning (carousel + provider setup, OCR included)
 /// - Step 09/10: Appearance (`Auto / Light / Dark`)
 /// - Step 10/10: Passcode & Biometrics (optional final step)
 class OnboardingWizardScreen extends StatefulWidget {
@@ -53,6 +56,11 @@ class OnboardingWizardScreen extends StatefulWidget {
 class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   static const int _totalSteps = 10;
   static const double _maxSliderIncome = 10000;
+  static const List<String> _genderIds = <String>[
+    'male',
+    'female',
+    'prefer_not',
+  ];
 
   int _pageIndex = 0; // 0 = Welcome, 1..10 = Focused setup steps
   late bool _showIntro;
@@ -89,7 +97,8 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     _lastNameCtrl = TextEditingController(text: s.lastName);
     _emailCtrl = TextEditingController(text: s.email);
     _birthDateDraft = s.birthDate;
-    _genderDraft = s.gender.isEmpty ? null : s.gender;
+    // Options removed since the first setup have to be chosen again.
+    _genderDraft = _genderIds.contains(s.gender) ? s.gender : null;
     _incomeSourceDraft = s.mainIncomeSource;
     _incomeAmountDraft = s.estimatedMonthlyIncome.clamp(0, _maxSliderIncome);
     _paydayDraft = s.onboardingCompleted ? s.paydayDay : null;
@@ -241,6 +250,30 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     await widget.settings.completeOnboarding();
   }
 
+  /// Development shortcut, see [DevFlags.guestUser].
+  Future<void> _enterAsGuest() async {
+    HapticFeedback.heavyImpact();
+    final AppSettingsController s = widget.settings;
+    await s.updateProfile(
+      firstName: 'Ospite',
+      lastName: 'Test',
+      gender: 'prefer_not',
+      birthDate: DateTime(2000),
+      email: 'ospite@example.com',
+    );
+    await s.updateIncomeSetup(
+      mainIncomeSource: 'salary',
+      estimatedMonthlyIncome: 1500,
+      paydayDay: 15,
+    );
+    if (s.topSpendingCategoryIds.isEmpty) {
+      await s.toggleTopSpendingCategory(
+        widget.finance.categoriesByKind(TransactionKind.expense).first.id,
+      );
+    }
+    await s.completeOnboarding();
+  }
+
   Future<void> _pickBirthDate() async {
     final DateTime now = DateTime.now();
     final DateTime initial =
@@ -311,7 +344,13 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 36),
                   child: Column(
                     children: <Widget>[
-                      const DiamondAevumLogo3D(size: 132),
+                      if (DevFlags.guestUser)
+                        GuestLongPress(
+                          onLongPress: _enterAsGuest,
+                          child: const DiamondAevumLogo3D(size: 132),
+                        )
+                      else
+                        const DiamondAevumLogo3D(size: 132),
                       const SizedBox(height: 16),
                       EditorialEyebrow('${l10n.appName} · ${l10n.appVersionTag}'),
                       const SizedBox(height: 8),
@@ -455,20 +494,13 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
 
         Padding(
           padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
-          child: step == 8 && !widget.settings.isAiReceiptScanningReady
+          child: step == 8 && !widget.settings.isAnyReceiptScanningReady
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     FilledButton(
-                      onPressed: () async {
-                        HapticFeedback.selectionClick();
-                        await showAiReceiptsConfigScreen(
-                          context: context,
-                          settings: widget.settings,
-                        );
-                        if (mounted) setState(() {});
-                      },
+                      onPressed: _configureProviders,
                       child: Text(l10n.aiConfigureAction),
                     ),
                     const SizedBox(height: 6),
@@ -509,6 +541,21 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         ),
       ],
     );
+  }
+
+  Future<void> _configureProviders() async {
+    HapticFeedback.selectionClick();
+    final bool wasReady = widget.settings.isAnyReceiptScanningReady;
+    await showAiReceiptsConfigScreen(
+      context: context,
+      settings: widget.settings,
+    );
+    if (!mounted) return;
+    if (!wasReady && widget.settings.isAnyReceiptScanningReady) {
+      _goTo(9); // Set up: nothing left to do here.
+    } else {
+      setState(() {});
+    }
   }
 
   // ==================== STEP 1: FIRST & LAST NAME ====================
@@ -629,10 +676,15 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
 
     final List<({String id, String label})> genders =
         <({String id, String label})>[
-      (id: 'male', label: l10n.wizardGenderMale),
-      (id: 'female', label: l10n.wizardGenderFemale),
-      (id: 'other', label: l10n.wizardGenderOther),
-      (id: 'prefer_not', label: l10n.wizardGenderPreferNot),
+      for (final String id in _genderIds)
+        (
+          id: id,
+          label: switch (id) {
+            'male' => l10n.wizardGenderMale,
+            'female' => l10n.wizardGenderFemale,
+            _ => l10n.wizardGenderPreferNot,
+          },
+        ),
     ];
 
     return Column(
@@ -1322,13 +1374,16 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   Widget _buildStepAiReceipts(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool configured = widget.settings.isAiReceiptScanningReady;
+    final List<String> activeProviders = <String>[
+      if (widget.settings.ocrReceiptEnabled) 'OCR',
+      if (widget.settings.isAiReceiptScanningReady) 'Gemini',
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         EditorialEyebrow(
-          '${l10n.settingsProAiEyebrow} · ${l10n.commonOptional}',
+          '${l10n.wizardReceiptsEyebrow} · ${l10n.commonOptional}',
         ),
         const SizedBox(height: 6),
         Text(
@@ -1349,41 +1404,19 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         ),
         const SizedBox(height: 22),
 
-        const AiReceiptCarousel(),
+        const ReceiptScanCarousel(),
 
-        if (configured) ...<Widget>[
+        if (activeProviders.isNotEmpty) ...<Widget>[
           const SizedBox(height: 16),
           AppleGroupedCard(
-            tintSoft: true,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: <Widget>[
-                Icon(
-                  PixiiIcons.checkCircle,
-                  size: 20,
-                  color: AppTheme.incomeColor(scheme.brightness),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    l10n.wizardAiConfiguredLabel,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () async {
-                    HapticFeedback.selectionClick();
-                    await showAiReceiptsConfigScreen(
-                      context: context,
-                      settings: widget.settings,
-                    );
-                    if (mounted) setState(() {});
-                  },
-                  child: Text(l10n.commonEdit),
-                ),
-              ],
+            padding: EdgeInsets.zero,
+            child: AppleListRow(
+              icon: PixiiIcons.checkCircle,
+              iconColor: AppTheme.incomeColor(scheme.brightness),
+              title: activeProviders.join(', '),
+              subtitle: l10n.wizardProvidersActive,
+              trailingText: l10n.commonEdit,
+              onTap: _configureProviders,
             ),
           ),
         ],
@@ -1458,6 +1491,53 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
       return f.length >= 2 ? f.substring(0, 2).toUpperCase() : f.toUpperCase();
     }
     return '?';
+  }
+}
+
+/// Long press for the 3D logo, which claims every gesture to be rotated: raw
+/// pointer events are the only ones left to a parent.
+@visibleForTesting
+class GuestLongPress extends StatefulWidget {
+  const GuestLongPress({
+    super.key,
+    required this.onLongPress,
+    required this.child,
+  });
+
+  final VoidCallback onLongPress;
+  final Widget child;
+
+  @override
+  State<GuestLongPress> createState() => _GuestLongPressState();
+}
+
+class _GuestLongPressState extends State<GuestLongPress> {
+  Timer? _timer;
+  Offset _start = Offset.zero;
+
+  void _cancel() => _timer?.cancel();
+
+  @override
+  void dispose() {
+    _cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (PointerDownEvent e) {
+        _cancel();
+        _start = e.position;
+        _timer = Timer(const Duration(milliseconds: 700), widget.onLongPress);
+      },
+      onPointerMove: (PointerMoveEvent e) {
+        if ((e.position - _start).distance > 18) _cancel();
+      },
+      onPointerUp: (_) => _cancel(),
+      onPointerCancel: (_) => _cancel(),
+      child: widget.child,
+    );
   }
 }
 
