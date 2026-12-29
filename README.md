@@ -112,6 +112,7 @@ Diamond-Aevum avoids heavy third-party native wrapper bloat by communicating dir
 | `diamond_aevum/calendar` | `CalendarContract` (`Calendars`, `Instances`, `Events` CRUD) | `EventKit` (`EKEventStore`, `EKEvent` full-access CRUD) |
 | `diamond_aevum/notifications` | `POST_NOTIFICATIONS` (API 33+), `NotificationCompat` & payday alerts via `AlarmManager` | `UNUserNotificationCenter` authorization, banners & scheduled payday alerts |
 | `diamond_aevum/permissions` | Runtime `CAMERA` / `READ_MEDIA_IMAGES` & system settings intents | `AVCaptureDevice`, `PHPhotoLibrary` & `openNotificationSettingsURLString` |
+| `diamond_aevum/alerts` | *(Uses Flutter dialogs and sheets)* | `UIAlertController`, in Liquid Glass on iOS 26 |
 | `diamond_aevum/ios_tab_bar` | *(Uses Flutter 120fps `FloatingPillNavBar`)* | Native UIKit `UITabBar` via `UiKitView` with symmetrical label balancing |
 
 ---

@@ -35,6 +35,7 @@ extension UIWindow {
 /// - `diamond_aevum/files`: Share sheet export, bounded document import, `PHPicker`, camera capture,
 ///   and offline Apple Vision (`VNRecognizeTextRequest`) receipt OCR.
 /// - `diamond_aevum/calendar`: Two-way device calendar integration via Apple `EventKit`.
+/// - `diamond_aevum/alerts`: System `UIAlertController`, drawn in Liquid Glass by iOS 26.
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private static let keychainService = "com.diamondaevum.diamond_aevum.secure"
@@ -45,6 +46,7 @@ extension UIWindow {
   private var filesBridge: NativeIosFilesBridge?
   private var calendarChannel: FlutterMethodChannel?
   private var calendarBridge: NativeIosCalendarBridge?
+  private var alertsChannel: FlutterMethodChannel?
   private var shakeObserver: NSObjectProtocol?
   private var resignActiveObserver: NSObjectProtocol?
   private var becomeActiveObserver: NSObjectProtocol?
@@ -449,6 +451,47 @@ extension UIWindow {
       self.calendarBridge = bridge
       self.calendarChannel = channel
     }
+
+    // 6. System alerts
+    if let alertsRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumAlerts") {
+      let channel = FlutterMethodChannel(
+        name: "diamond_aevum/alerts",
+        binaryMessenger: alertsRegistrar.messenger()
+      )
+      channel.setMethodCallHandler { [weak self] call, result in
+        guard let self = self, call.method == "show" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        self.showAlert(call.arguments as? [String: Any] ?? [:], result: result)
+      }
+      self.alertsChannel = channel
+    }
+  }
+
+  /// Answers `true` when the alert is closed, `false` at once if it cannot be shown.
+  private func showAlert(_ args: [String: Any], result: @escaping FlutterResult) {
+    var top = keyWindow()?.rootViewController
+    while let presented = top?.presentedViewController {
+      top = presented
+    }
+    guard let presenter = top, !presenter.isBeingDismissed else {
+      result(false)
+      return
+    }
+    let alert = UIAlertController(
+      title: args["title"] as? String,
+      message: args["message"] as? String,
+      preferredStyle: .alert
+    )
+    // The app has its own theme, which may differ from the phone's.
+    alert.overrideUserInterfaceStyle = args["dark"] as? Bool == true ? .dark : .light
+    let action = UIAlertAction(title: args["button"] as? String ?? "OK", style: .default) { _ in
+      result(true)
+    }
+    alert.addAction(action)
+    alert.preferredAction = action
+    presenter.present(alert, animated: true)
   }
 
   /// Replaces the scheduled payday notifications. Dates are local days as `yyyy-MM-dd`, and iOS

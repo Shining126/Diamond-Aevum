@@ -15,6 +15,7 @@ import '../widgets/app_toast.dart';
 import '../widgets/apple_surface.dart';
 import '../widgets/diamond_aevum_logo.dart';
 import 'app_logger.dart';
+import 'native_alert_service.dart';
 import 'native_file_service.dart';
 
 class RemoteVersionInfo {
@@ -83,7 +84,7 @@ class RemoteVersionInfo {
 }
 
 /// Coordinates remote release checks against `version.json` on GitHub:
-/// - **iOS**: Native `CupertinoAlertDialog` displaying the changelog and an `OK` action.
+/// - **iOS**: The system alert (Liquid Glass on iOS 26) with the changelog and an `OK` action.
 /// - **Android `playstore`**: Native `AlertDialog` displaying the changelog and an `OK` action.
 /// - **Android `standalone`**: Downloads the signed release APK over HTTPS from an
 ///   allowlisted GitHub release host and invokes the system package installer.
@@ -348,19 +349,26 @@ class UpdateCheckService {
         'UPDATES',
         'Showing iOS system update prompt (OK only)',
       );
+      final String title = resolved != null
+          ? '${l10n.updatePromptTitle} (v${resolved.version})'
+          : l10n.updatePromptTitle;
+      final String message = '${l10n.updatePromptIosBody}$changelogPreview';
+      final bool shown = await NativeAlertService.show(
+        title: title,
+        message: message,
+        button: l10n.commonOk,
+        dark: Theme.of(context).brightness == Brightness.dark,
+      );
+      if (shown || !context.mounted) return;
       await showCupertinoDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (BuildContext dialogCtx) {
           return CupertinoAlertDialog(
-            title: Text(
-              resolved != null
-                  ? '${l10n.updatePromptTitle} (v${resolved.version})'
-                  : l10n.updatePromptTitle,
-            ),
+            title: Text(title),
             content: Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text('${l10n.updatePromptIosBody}$changelogPreview'),
+              child: Text(message),
             ),
             actions: <Widget>[
               CupertinoDialogAction(

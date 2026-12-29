@@ -12,19 +12,22 @@
           "Checklist con più voci: le spunti una a una e vedi quante ne mancano",
           "Le checklist non chiedono più l'orario: se serve, crea un evento",
           "Avviso verso le 9:00 del giorno dello stipendio, da attivare o spegnere nelle Impostazioni",
-          "La schermata delle notifiche elenca solo gli avvisi che l'app invia davvero"
+          "La schermata delle notifiche elenca solo gli avvisi che l'app invia davvero",
+          "iPhone: l'avviso di nuovo aggiornamento è quello di sistema, in Liquid Glass su iOS 26"
         ],
         "en": [
           "Checklists with several items: tick them one by one and see how many are left",
           "Checklists no longer ask for a time: if you need one, create an event",
           "Alert around 9:00 on your payday, to turn on or off in Settings",
-          "The notifications screen lists only the alerts the app really sends"
+          "The notifications screen lists only the alerts the app really sends",
+          "iPhone: the new update alert is the system one, in Liquid Glass on iOS 26"
         ],
         "es": [
           "Checklists con varios elementos: márcalos uno a uno y ve cuántos faltan",
           "Las checklists ya no piden la hora: si la necesitas, crea un evento",
           "Aviso hacia las 9:00 del día de la nómina, que puedes activar o desactivar en Ajustes",
-          "La pantalla de notificaciones muestra solo los avisos que la app envía de verdad"
+          "La pantalla de notificaciones muestra solo los avisos que la app envía de verdad",
+          "iPhone: el aviso de nueva actualización es el del sistema, en Liquid Glass en iOS 26"
         ]
       }
     },
