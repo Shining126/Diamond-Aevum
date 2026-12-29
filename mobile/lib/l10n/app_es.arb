@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.2",
+  "appVersionTag": "v0.4.3",
   "navFinance": "Finanzas",
   "navBudget": "Gráfico",
   "navHome": "Inicio",
@@ -200,6 +200,12 @@
   "settingsSectionDebug": "Herramientas de prueba (Debug)",
   "settingsEditProfile": "Editar perfil",
   "settingsPaydayRow": "Día de cobro",
+  "financeSavedInPeriod": "Guardado en el periodo {range}",
+  "@financeSavedInPeriod": {
+    "placeholders": {
+      "range": { "type": "String" }
+    }
+  },
   "settingsPaydayValue": "Día {day} de cada mes",
   "@settingsPaydayValue": {
     "placeholders": {
@@ -232,7 +238,7 @@
   "settingsDebugResetCategoriesDone": "Categorías base restauradas",
   "settingsRestartWizard": "Repetir asistente inicial",
   "settingsRestartWizardSub": "Reconfigura perfil, día de cobro y preferencias",
-  "settingsVersionInfo": "Mobile v0.4.2 (build 15) · Autogestión y Finanzas",
+  "settingsVersionInfo": "Mobile v0.4.3 (build 16) · Autogestión y Finanzas",
 
   "settingsSectionDataSync": "Sincronización de datos",
   "settingsSearchHint": "Buscar en ajustes...",

@@ -92,7 +92,7 @@ jobs:
           fi
 
       - name: Build Android Release APK
-        run: flutter build apk --release --dart-define=ANDROID_DISTRIBUTION=standalone
+        run: flutter build apk --release --target-platform android-arm64 --dart-define=ANDROID_DISTRIBUTION=standalone
 
       - name: Cleanup Android signing files
         if: always()

@@ -51,6 +51,15 @@ android {
         versionName = flutter.versionName
     }
 
+    // `flutter build --target-platform android-arm64` (the published APK) filters
+    // only Flutter's own libraries. Those bundled in dependencies such as ML Kit
+    // must go too, or 32-bit phones could install an app that cannot start.
+    if (project.findProperty("target-platform") == "android-arm64") {
+        packaging {
+            jniLibs.excludes += setOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
+        }
+    }
+
     signingConfigs {
         if (hasReleaseSigning) {
             create("release") {

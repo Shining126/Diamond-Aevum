@@ -26,6 +26,23 @@ class PaydayCycle {
 
   static DateTime dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
 
+  /// Calendar-day arithmetic. Adding a 24-hour `Duration` to a local date lands
+  /// on the wrong day when daylight saving time starts or ends in between.
+  static DateTime addDays(DateTime date, int days) =>
+      DateTime(date.year, date.month, date.day + days);
+
+  static int _daysBetween(DateTime from, DateTime to) =>
+      DateTime.utc(to.year, to.month, to.day)
+          .difference(DateTime.utc(from.year, from.month, from.day))
+          .inDays;
+
+  /// Offset, relative to the cycle containing [now], of the one with [date].
+  static int offsetFor(DateTime date, int paydayDay, {required DateTime now}) {
+    final DateTime target = PaydayCycle.forDate(date, paydayDay).start;
+    final DateTime current = PaydayCycle.forDate(now, paydayDay).start;
+    return (target.year - current.year) * 12 + target.month - current.month;
+  }
+
   /// Computes the payday cycle containing [reference], shifted by [monthOffset] cycles.
   factory PaydayCycle.forDate(
     DateTime reference,
@@ -48,7 +65,7 @@ class PaydayCycle {
 
     final DateTime start = _clampedDate(baseYear, baseMonth, safePayday);
     final DateTime nextStart = _clampedDate(baseYear, baseMonth + 1, safePayday);
-    final DateTime end = nextStart.subtract(const Duration(days: 1));
+    final DateTime end = addDays(nextStart, -1);
     return PaydayCycle(start: start, end: end, paydayDay: safePayday);
   }
 
@@ -57,14 +74,14 @@ class PaydayCycle {
     return !d.isBefore(start) && !d.isAfter(end);
   }
 
-  int get totalDays => end.difference(start).inDays + 1;
+  int get totalDays => _daysBetween(start, end) + 1;
 
   /// Days remaining until the next payday (inclusive of [now] when inside the cycle).
   int daysRemainingFrom(DateTime now) {
     final DateTime today = dateOnly(now);
     if (today.isAfter(end)) return 0;
     if (today.isBefore(start)) return totalDays;
-    return end.difference(today).inDays + 1;
+    return _daysBetween(today, end) + 1;
   }
 
   bool isPaydayDate(DateTime date) {

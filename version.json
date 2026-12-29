@@ -1,33 +1,30 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.4.2",
-  "buildNumber": 15,
+  "version": "0.4.3",
+  "buildNumber": 16,
   "components": {
     "mobile": {
-      "version": "0.4.2",
+      "version": "0.4.3",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.2/Diamond-Aevum-v0.4.2-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.3/Diamond-Aevum-v0.4.3-android.apk",
       "changelog": {
         "it": [
-          "Sicurezza: il blocco con codice ora copre anche schede e finestre lasciate aperte, che ritrovi dopo lo sblocco",
-          "Con il codice attivo scegli se mostrare importo e negozio nelle notifiche (disattivato all'inizio)",
-          "iPhone: la barra in basso non compare più attraverso le schede mentre si chiudono",
-          "Nuova animazione quando elimini tutti i dati",
-          "L'OCR è ora tra i provider per scontrini, con una spiegazione, e si attiva anche dalla configurazione iniziale"
+          "Gli scontrini con una data precedente all'ultimo stipendio non sembrano più spariti: dopo il salvataggio l'app apre il periodo giusto e te lo segnala",
+          "OCR più preciso: il totale non viene più confuso con l'IVA o con i contanti dati, e le date vengono lette meglio",
+          "Corretto un giorno che poteva non comparire in nessun periodo con il cambio dell'ora",
+          "Android: app molto più leggera; ora richiede un telefono a 64 bit"
         ],
         "en": [
-          "Security: the passcode lock now also covers sheets and dialogs left open, which are still there after unlocking",
-          "With a passcode set, choose whether notifications show amount and shop (off by default)",
-          "iPhone: the bottom bar no longer shows through sheets while they close",
-          "New animation when you delete all data",
-          "OCR is now one of the receipt providers, with an explanation, and can be turned on during the initial setup"
+          "Receipts dated before your last payday no longer seem to disappear: after saving, the app opens the right period and tells you",
+          "More accurate OCR: the total is no longer confused with the VAT or the cash given, and dates are read better",
+          "Fixed a day that could be missing from every period when clocks change",
+          "Android: much smaller app; it now requires a 64-bit phone"
         ],
         "es": [
-          "Seguridad: el bloqueo con código ahora cubre también las fichas y ventanas abiertas, que siguen ahí al desbloquear",
-          "Con el código activo, elige si las notificaciones muestran importe y tienda (desactivado al principio)",
-          "iPhone: la barra inferior ya no se ve a través de las fichas mientras se cierran",
-          "Nueva animación al eliminar todos los datos",
-          "El OCR ya es uno de los proveedores para recibos, con una explicación, y se activa también en la configuración inicial"
+          "Los recibos con fecha anterior a tu última nómina ya no parecen desaparecer: al guardar, la app abre el periodo correcto y te avisa",
+          "OCR más preciso: el total ya no se confunde con el IVA o el efectivo entregado, y las fechas se leen mejor",
+          "Corregido un día que podía no aparecer en ningún periodo con el cambio de hora",
+          "Android: app mucho más ligera; ahora requiere un teléfono de 64 bits"
         ]
       }
     },

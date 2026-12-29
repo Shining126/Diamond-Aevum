@@ -122,7 +122,7 @@ class FinanceController extends ChangeNotifier {
     final int seed = DateTime.now().microsecondsSinceEpoch;
 
     DateTime dayOffset(int days) {
-      final DateTime candidate = cycle.start.add(Duration(days: days));
+      final DateTime candidate = PaydayCycle.addDays(cycle.start, days);
       return candidate.isAfter(cycle.end) ? cycle.end : candidate;
     }
 
@@ -438,9 +438,9 @@ class FinanceController extends ChangeNotifier {
     int cursor = 0;
     for (int i = 0; i < bucketCount; i++) {
       final int span = baseSpan + (i < remainder ? 1 : 0);
-      final DateTime bucketStart = cycle.start.add(Duration(days: cursor));
+      final DateTime bucketStart = PaydayCycle.addDays(cycle.start, cursor);
       final DateTime bucketEnd =
-          cycle.start.add(Duration(days: cursor + span - 1));
+          PaydayCycle.addDays(cycle.start, cursor + span - 1);
       cursor += span;
 
       double inc = 0;

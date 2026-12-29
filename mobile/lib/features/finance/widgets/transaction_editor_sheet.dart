@@ -26,7 +26,9 @@ import '../../budget/widgets/category_manager_sheet.dart';
 ///      **Note**, and **Date** (defaults to today; uses native wheel picker on iOS)
 /// - **Edit transaction (`existing != null`)**: compact single-screen editor with
 ///   semantic **green (income)** or **red (expense)** amount styling.
-Future<void> showTransactionEditorSheet({
+///
+/// Returns the date of the saved transaction, or `null` if nothing was saved.
+Future<DateTime?> showTransactionEditorSheet({
   required BuildContext context,
   required FinanceController finance,
   required String currencySymbol,
@@ -36,7 +38,7 @@ Future<void> showTransactionEditorSheet({
   DateTime? initialDate,
   String? initialCategoryId,
 }) {
-  return showModalBottomSheet<void>(
+  return showModalBottomSheet<DateTime>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -407,7 +409,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         ),
       );
     }
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) Navigator.of(context).pop(_date);
   }
 
   Future<void> _delete() async {

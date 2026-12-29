@@ -254,9 +254,31 @@ class OcrReceiptService {
     return double.parse(val.toStringAsFixed(2));
   }
 
+  /// VAT share printed right under the total: never the amount paid.
+  static final RegExp _vatShareRegex = RegExp(
+    r'\bDI\s*CUI\b',
+    caseSensitive: false,
+  );
+
+  /// Cash handed over, which can be more than the total.
+  static final RegExp _cashRegex = RegExp(
+    r'\b(CONTANT[EI]|CASH|EFECTIVO)\b',
+    caseSensitive: false,
+  );
+
+  /// Repairs amounts the way OCR engines usually break them: a letter O for a
+  /// zero (`11O,20`) and a space next to the decimal separator (`19, 39`).
+  static String _repairAmounts(String line) => line
+      .replaceAll(RegExp(r'(?<=\d)[Oo](?=[\dOo.,\s]|$)'), '0')
+      .replaceAll(RegExp(r'(?<=\d[.,]\s?)[Oo](?=[\dOo])'), '0')
+      .replaceAllMapped(
+        RegExp(r'(\d)(?:\s+([.,])\s*|([.,])\s+)(\d{2})(?![\d.,%/:\-])'),
+        (Match m) => '${m[1]}${m[2] ?? m[3]}${m[4]}',
+      );
+
   static List<double> _extractMoneyAmountsFromLine(String line) {
     // Strip dates, timestamps, and percentages first to prevent false positives.
-    final String scrubbed = line
+    final String scrubbed = _repairAmounts(line)
         .replaceAll(RegExp(r'\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b'), ' ')
         .replaceAll(RegExp(r'\b\d{1,2}:\d{2}(?::\d{2})?\b'), ' ')
         .replaceAll(RegExp(r'\d+[.,]?\d*\s*%'), ' ');
@@ -278,6 +300,7 @@ class OcrReceiptService {
     for (int i = 0; i < rows.length; i++) {
       final String line = rows[i];
       if (_excludeTotalLineRegex.hasMatch(line)) continue;
+      if (_vatShareRegex.hasMatch(line)) continue;
 
       final bool isStrong = _strongTotalRegex.hasMatch(line);
       final bool isMedium = !isStrong && _mediumTotalRegex.hasMatch(line);
@@ -300,7 +323,9 @@ class OcrReceiptService {
             lineIdx: i,
           ));
         } else if (i + 1 < rows.length &&
-            !_excludeTotalLineRegex.hasMatch(rows[i + 1])) {
+            !_excludeTotalLineRegex.hasMatch(rows[i + 1]) &&
+            !_vatShareRegex.hasMatch(rows[i + 1]) &&
+            !_cashRegex.hasMatch(rows[i + 1])) {
           // TOTAL label on one line with the amount printed immediately on the next line.
           final List<double> nextAmounts =
               _extractMoneyAmountsFromLine(rows[i + 1]);
@@ -330,6 +355,8 @@ class OcrReceiptService {
     final int startIdx = (rows.length * 0.25).floor();
     for (int i = startIdx; i < rows.length; i++) {
       if (_excludeTotalLineRegex.hasMatch(rows[i])) continue;
+      if (_vatShareRegex.hasMatch(rows[i])) continue;
+      if (_cashRegex.hasMatch(rows[i])) continue;
       final List<double> amounts = _extractMoneyAmountsFromLine(rows[i]);
       for (final double a in amounts) {
         if (bestFallback == null || a > bestFallback) {
@@ -370,8 +397,25 @@ class OcrReceiptService {
     caseSensitive: false,
   );
 
+  /// Fixes a year with a single misread digit (`2826` for `2026`), only when it
+  /// can be this year or the previous one.
+  static int _repairYear(int year) {
+    final int current = DateTime.now().year;
+    if (year < 1000 || (year >= 2000 && year <= current + 1)) return year;
+    for (final int candidate in <int>[current, current - 1]) {
+      final String a = '$year';
+      final String b = '$candidate';
+      int different = 0;
+      for (int i = 0; i < 4; i++) {
+        if (a[i] != b[i]) different++;
+      }
+      if (different == 1) return candidate;
+    }
+    return year;
+  }
+
   static DateTime? _buildValidDate(int year, int month, int day) {
-    final int y = year < 100 ? (2000 + year) : year;
+    final int y = year < 100 ? (2000 + year) : _repairYear(year);
     final int maxYear = DateTime.now().year + 1;
     if (y < 2000 || y > maxYear || month < 1 || month > 12 || day < 1 || day > 31) {
       return null;
@@ -386,7 +430,10 @@ class OcrReceiptService {
         <({DateTime date, int score, int lineIdx})>[];
 
     for (int i = 0; i < rows.length; i++) {
-      final String line = rows[i];
+      // Digits often read as letters: `2e26`, `2O26`, `i5-12-2026`.
+      final String line = rows[i]
+          .replaceAll(RegExp(r'(?<=\d)[eEoO](?=\d)'), '0')
+          .replaceAll(RegExp(r'(?<![A-Za-z0-9])[iIl|](?=\d[/.\-]\d)'), '1');
       final bool hasDateCue = RegExp(
         r'\b(DATA|DATE|FECHA|EMESSO|ORA|ORE)\b',
         caseSensitive: false,

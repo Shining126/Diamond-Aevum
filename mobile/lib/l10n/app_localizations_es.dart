@@ -13,7 +13,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.4.2';
+  String get appVersionTag => 'v0.4.3';
 
   @override
   String get navFinance => 'Finanzas';
@@ -512,6 +512,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsPaydayRow => 'Día de cobro';
 
   @override
+  String financeSavedInPeriod(String range) {
+    return 'Guardado en el periodo $range';
+  }
+
+  @override
   String settingsPaydayValue(int day) {
     return 'Día $day de cada mes';
   }
@@ -602,7 +607,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.4.2 (build 15) · Autogestión y Finanzas';
+      'Mobile v0.4.3 (build 16) · Autogestión y Finanzas';
 
   @override
   String get settingsSectionDataSync => 'Sincronización de datos';

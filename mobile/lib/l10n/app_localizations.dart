@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.4.2'**
+  /// **'v0.4.3'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -1045,6 +1045,12 @@ abstract class AppLocalizations {
   /// **'Giorno dello stipendio'**
   String get settingsPaydayRow;
 
+  /// No description provided for @financeSavedInPeriod.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvato nel periodo {range}'**
+  String financeSavedInPeriod(String range);
+
   /// No description provided for @settingsPaydayValue.
   ///
   /// In it, this message translates to:
@@ -1210,7 +1216,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.4.2 (build 15) · Autogestione & Finanze'**
+  /// **'Mobile v0.4.3 (build 16) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionDataSync.

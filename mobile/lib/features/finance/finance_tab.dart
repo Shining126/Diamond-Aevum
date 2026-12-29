@@ -7,6 +7,7 @@ import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
 import 'widgets/cycle_column_chart.dart';
@@ -38,6 +39,34 @@ class FinanceTab extends StatefulWidget {
 
 class _FinanceTabState extends State<FinanceTab> {
   _TxFilter _filter = _TxFilter.all;
+
+  /// Opens the editor and then shows the period the transaction was saved in:
+  /// a receipt from before the last payday belongs to an earlier one, and would
+  /// otherwise look lost.
+  Future<void> _openEditor({FinanceTransaction? existing}) async {
+    final DateTime? saved = await showTransactionEditorSheet(
+      context: context,
+      finance: widget.finance,
+      settings: existing == null ? widget.settings : null,
+      currencySymbol: widget.settings.currencySymbol,
+      existing: existing,
+    );
+    if (saved == null || !mounted) return;
+    final int paydayDay = widget.settings.paydayDay;
+    final int offset =
+        PaydayCycle.offsetFor(saved, paydayDay, now: DateTime.now());
+    if (offset == widget.cycleOffset) return;
+    widget.onCycleOffsetChanged(offset);
+    showAppToast(
+      context,
+      AppLocalizations.of(context).financeSavedInPeriod(
+        PaydayCycle.forDate(saved, paydayDay)
+            .formatRange(Localizations.localeOf(context).toLanguageTag()),
+      ),
+      icon: PixiiIcons.checkCircle,
+      duration: const Duration(milliseconds: 3600),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,12 +121,7 @@ class _FinanceTabState extends State<FinanceTab> {
               label: l10n.commonAdd,
               icon: PixiiIcons.add,
               filledDark: true,
-              onTap: () => showTransactionEditorSheet(
-                context: context,
-                finance: widget.finance,
-                settings: widget.settings,
-                currencySymbol: currency,
-              ),
+              onTap: () => _openEditor(),
             ),
           ],
         ),
@@ -264,12 +288,7 @@ class _FinanceTabState extends State<FinanceTab> {
                   label: l10n.financeAddTransaction,
                   icon: PixiiIcons.add,
                   filledDark: true,
-                  onTap: () => showTransactionEditorSheet(
-                    context: context,
-                    finance: widget.finance,
-                    settings: widget.settings,
-                    currencySymbol: currency,
-                  ),
+                  onTap: () => _openEditor(),
                 ),
               ],
             ),
@@ -293,12 +312,7 @@ class _FinanceTabState extends State<FinanceTab> {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     InkWell(
-                      onTap: () => showTransactionEditorSheet(
-                        context: context,
-                        finance: widget.finance,
-                        currencySymbol: currency,
-                        existing: tx,
-                      ),
+                      onTap: () => _openEditor(existing: tx),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 15,
