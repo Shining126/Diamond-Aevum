@@ -12,7 +12,6 @@ import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
-import '../finance/widgets/transaction_editor_sheet.dart';
 
 /// Central **Home** tab:
 /// high-contrast editorial hub displaying active cycle availability, payday
@@ -60,8 +59,14 @@ class HomeTab extends StatelessWidget {
     final double diffVsPrev = balance - prevBalance;
 
     final List<CalendarEvent> todayEvents = finance.eventsOnDate(now);
-    final List<FinanceTransaction> recentTx =
-        cycleTransactions.take(4).toList();
+    // The three categories used last, each with its movements in this cycle.
+    final Map<String, List<FinanceTransaction>> byCategory =
+        <String, List<FinanceTransaction>>{};
+    for (final FinanceTransaction t in cycleTransactions) {
+      byCategory.putIfAbsent(t.categoryId, () => <FinanceTransaction>[]).add(t);
+    }
+    final List<List<FinanceTransaction>> recentCategories =
+        byCategory.values.take(3).toList();
 
     final Color incomeCol = AppTheme.incomeColor(scheme.brightness);
     final Color expenseCol = AppTheme.expenseColor(scheme.brightness);
@@ -402,9 +407,9 @@ class HomeTab extends StatelessWidget {
           },
         ),
 
-        // Recent transactions
+        // Categories used last
         AppleSectionHeader(
-          title: l10n.homeRecentMovements,
+          title: l10n.homeRecentCategories,
           trailing: GestureDetector(
             onTap: () => onNavigateToTab(0),
             child: Text(
@@ -418,9 +423,9 @@ class HomeTab extends StatelessWidget {
           ),
         ),
         AppleGroupedCard(
-          tintSoft: recentTx.isEmpty,
+          tintSoft: recentCategories.isEmpty,
           padding: EdgeInsets.zero,
-          child: recentTx.isEmpty
+          child: recentCategories.isEmpty
               ? Padding(
                   padding: const EdgeInsets.all(18),
                   child: Text(
@@ -433,22 +438,29 @@ class HomeTab extends StatelessWidget {
                   ),
                 )
               : Column(
-                  children: List<Widget>.generate(recentTx.length, (int i) {
-                    final FinanceTransaction tx = recentTx[i];
+                  children:
+                      List<Widget>.generate(recentCategories.length, (int i) {
+                    final List<FinanceTransaction> used = recentCategories[i];
                     final FinanceCategory? cat =
-                        finance.categoryById(tx.categoryId);
-                    final String catLabel =
-                        cat?.localizedName(l10n) ?? l10n.commonCategory;
-                    final bool isIncome = tx.kind == TransactionKind.income;
+                        finance.categoryById(used.first.categoryId);
+                    final bool isIncome =
+                        used.first.kind == TransactionKind.income;
+                    final double total = used.fold<double>(
+                      0,
+                      (double acc, FinanceTransaction t) => acc + t.amount,
+                    );
                     return AppleListRow(
                       icon: PixiiIcons.resolveCategory(cat?.iconKey ?? 'other'),
                       iconColor: cat?.color ?? scheme.onSurface,
                       useMonochromeIcon: true,
-                      title: tx.note.isNotEmpty ? tx.note : catLabel,
-                      subtitle: DateFormat('d MMM', localeName).format(tx.date),
+                      title: cat?.localizedName(l10n) ?? l10n.commonCategory,
+                      subtitle: l10n.homeCategoryUsage(
+                        used.length,
+                        DateFormat.MMMMd(localeName).format(used.first.date),
+                      ),
                       trailing: Text(
                         formatPrivateAmount(
-                          '${isIncome ? '+' : '−'}${tx.amount.toStringAsFixed(2)} $currency',
+                          '${isIncome ? '+' : '−'}${total.toStringAsFixed(2)} $currency',
                           hidden: settings.amountsHidden,
                           currency: currency,
                         ),
@@ -460,13 +472,8 @@ class HomeTab extends StatelessWidget {
                           ),
                         ),
                       ),
-                      showDivider: i < recentTx.length - 1,
-                      onTap: () => showTransactionEditorSheet(
-                        context: context,
-                        finance: finance,
-                        currencySymbol: currency,
-                        existing: tx,
-                      ),
+                      showDivider: i < recentCategories.length - 1,
+                      onTap: () => onNavigateToTab(0),
                     );
                   }),
                 ),

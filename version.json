@@ -1,30 +1,39 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.4.3",
-  "buildNumber": 16,
+  "version": "0.4.4",
+  "buildNumber": 17,
   "components": {
     "mobile": {
-      "version": "0.4.3",
+      "version": "0.4.4",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.3/Diamond-Aevum-v0.4.3-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.4/Diamond-Aevum-v0.4.4-android.apk",
       "changelog": {
         "it": [
-          "Gli scontrini con una data precedente all'ultimo stipendio non sembrano più spariti: dopo il salvataggio l'app apre il periodo giusto e te lo segnala",
-          "OCR più preciso: il totale non viene più confuso con l'IVA o con i contanti dati, e le date vengono lette meglio",
-          "Corretto un giorno che poteva non comparire in nessun periodo con il cambio dell'ora",
-          "Android: app molto più leggera; ora richiede un telefono a 64 bit"
+          "Nuovo movimento in una sola schermata: importo, categoria, nota e data insieme, e passi da uscita a entrata con un tocco",
+          "Entrate e uscite hanno 12 categorie ciascuna: nuove Spesa, Casa, Rimborsi, Vendite, Investimenti, Bonus e Affitti",
+          "Quando scegli la categoria, trovi prima quelle che hai appena creato e poi le più usate",
+          "Un movimento non può più avere una data futura",
+          "Finanza: i movimenti sono divisi per giorno, con entrate e uscite sempre insieme",
+          "Finanza: i periodi con molti movimenti ne mostrano 50 alla volta, con il pulsante Mostra altro",
+          "Home: le ultime 3 categorie usate, con il totale del periodo"
         ],
         "en": [
-          "Receipts dated before your last payday no longer seem to disappear: after saving, the app opens the right period and tells you",
-          "More accurate OCR: the total is no longer confused with the VAT or the cash given, and dates are read better",
-          "Fixed a day that could be missing from every period when clocks change",
-          "Android: much smaller app; it now requires a 64-bit phone"
+          "New transaction on a single screen: amount, category, note and date together, switching between expense and income with a tap",
+          "Income and expenses have 12 categories each: new Groceries, Home, Refunds, Sales, Investments, Bonus and Rent",
+          "When choosing a category, the ones you just created come first, then the most used",
+          "A transaction can no longer have a future date",
+          "Finance: transactions are split by day, with income and expenses always together",
+          "Finance: periods with many transactions show 50 at a time, with a Show more button",
+          "Home: the last 3 categories used, with their total for the period"
         ],
         "es": [
-          "Los recibos con fecha anterior a tu última nómina ya no parecen desaparecer: al guardar, la app abre el periodo correcto y te avisa",
-          "OCR más preciso: el total ya no se confunde con el IVA o el efectivo entregado, y las fechas se leen mejor",
-          "Corregido un día que podía no aparecer en ningún periodo con el cambio de hora",
-          "Android: app mucho más ligera; ahora requiere un teléfono de 64 bits"
+          "Nuevo movimiento en una sola pantalla: importe, categoría, nota y fecha juntos, y cambias de gasto a ingreso con un toque",
+          "Ingresos y gastos tienen 12 categorías cada uno: nuevas Supermercado, Casa, Reembolsos, Ventas, Inversiones, Bonus y Alquileres",
+          "Al elegir la categoría, primero aparecen las que acabas de crear y luego las más usadas",
+          "Un movimiento ya no puede tener una fecha futura",
+          "Finanzas: los movimientos se separan por día, con ingresos y gastos siempre juntos",
+          "Finanzas: los periodos con muchos movimientos muestran 50 a la vez, con el botón Mostrar más",
+          "Inicio: las últimas 3 categorías usadas, con su total del periodo"
         ]
       }
     },

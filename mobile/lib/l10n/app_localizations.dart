@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.4.3'**
+  /// **'v0.4.4'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -625,11 +625,17 @@ abstract class AppLocalizations {
   /// **'Nessun impegno programmato oggi.'**
   String get homeNoEventsToday;
 
-  /// No description provided for @homeRecentMovements.
+  /// No description provided for @homeRecentCategories.
   ///
   /// In it, this message translates to:
-  /// **'Ultimi movimenti'**
-  String get homeRecentMovements;
+  /// **'Ultime categorie usate'**
+  String get homeRecentCategories;
+
+  /// No description provided for @homeCategoryUsage.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 movimento} other{{count} movimenti}} · {date}'**
+  String homeCategoryUsage(int count, String date);
 
   /// No description provided for @homeSeeAll.
   ///
@@ -1045,6 +1051,18 @@ abstract class AppLocalizations {
   /// **'Giorno dello stipendio'**
   String get settingsPaydayRow;
 
+  /// No description provided for @financeChooseCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli una categoria'**
+  String get financeChooseCategory;
+
+  /// No description provided for @financeShowMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra altro'**
+  String get financeShowMore;
+
   /// No description provided for @financeSavedInPeriod.
   ///
   /// In it, this message translates to:
@@ -1216,7 +1234,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.4.3 (build 16) · Autogestione & Finanze'**
+  /// **'Mobile v0.4.4 (build 17) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionDataSync.
@@ -2821,11 +2839,53 @@ abstract class AppLocalizations {
   /// **'Premio Assicurativo'**
   String get catIncInsurance;
 
+  /// No description provided for @catIncRefunds.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimborsi'**
+  String get catIncRefunds;
+
+  /// No description provided for @catIncSales.
+  ///
+  /// In it, this message translates to:
+  /// **'Vendite'**
+  String get catIncSales;
+
+  /// No description provided for @catIncInvestments.
+  ///
+  /// In it, this message translates to:
+  /// **'Investimenti'**
+  String get catIncInvestments;
+
+  /// No description provided for @catIncBonus.
+  ///
+  /// In it, this message translates to:
+  /// **'Bonus'**
+  String get catIncBonus;
+
+  /// No description provided for @catIncRent.
+  ///
+  /// In it, this message translates to:
+  /// **'Affitti'**
+  String get catIncRent;
+
   /// No description provided for @catIncOther.
   ///
   /// In it, this message translates to:
   /// **'Altro'**
   String get catIncOther;
+
+  /// No description provided for @catExpGroceries.
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa'**
+  String get catExpGroceries;
+
+  /// No description provided for @catExpHome.
+  ///
+  /// In it, this message translates to:
+  /// **'Casa'**
+  String get catExpHome;
 
   /// No description provided for @catExpLeisure.
   ///

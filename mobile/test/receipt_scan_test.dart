@@ -7,6 +7,7 @@ import 'package:diamond_aevum/features/finance/widgets/transaction_editor_sheet.
 import 'package:diamond_aevum/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -180,6 +181,25 @@ void main() {
     ocr.complete(ocrPayload);
     await settle(tester);
     expect(find.text('16,60'), findsNothing);
+  });
+
+  testWidgets('a receipt date in the future is ignored', (
+    WidgetTester tester,
+  ) async {
+    final DateTime now = DateTime.now();
+    final DateTime future = DateTime(now.year, now.month, now.day + 3);
+    await startGalleryScan(tester);
+    photo.complete(receipt.path);
+    await settle(tester);
+    ocr.complete(<String, Object>{
+      'engine': 'test',
+      'rawText': 'TOTALE COMPLESSIVO 16,60\n'
+          '${future.day}/${future.month}/${future.year} 12:00',
+      'lines': <Object>[],
+    });
+    await settle(tester);
+    expect(find.text('16,60'), findsOneWidget);
+    expect(find.text(DateFormat.yMMMd('it').format(now)), findsOneWidget);
   });
 
   testWidgets('an unreadable photo shows an error instead of nothing', (

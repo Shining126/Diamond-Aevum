@@ -26,6 +26,10 @@ class CycleColumnBucket {
 /// (income & expenses), category budget limits, and local calendar events.
 class FinanceController extends ChangeNotifier {
   static const String _keyCategories = 'finance_categories_v3';
+
+  /// Set once the categories added in 0.4.4 have reached a saved list,
+  /// so that deleting them later is respected.
+  static const String _keyCategoriesUpdated = 'finance_categories_12_v1';
   static const String _keyTransactions = 'finance_transactions_v3';
   static const String _keyEvents = 'calendar_events_v3';
   static const String _keyCategoryBudgets = 'finance_category_budgets_v1';
@@ -55,6 +59,42 @@ class FinanceController extends ChangeNotifier {
   List<FinanceCategory> categoriesByKind(TransactionKind kind) =>
       _categories.where((FinanceCategory c) => c.kind == kind).toList();
 
+  /// Categories in the order they are most likely needed: those created by the
+  /// user in the last 30 days (newest first), then the most used in the last
+  /// 90 days. Ties keep the saved order.
+  List<FinanceCategory> categoriesForPicking(
+    TransactionKind kind, {
+    DateTime? now,
+  }) {
+    final DateTime today = now ?? DateTime.now();
+    final int newSince = PaydayCycle.addDays(today, -30).microsecondsSinceEpoch;
+    final DateTime usedSince = PaydayCycle.addDays(today, -90);
+
+    final Map<String, int> uses = <String, int>{};
+    for (final FinanceTransaction t in _transactions) {
+      if (t.date.isBefore(usedSince)) continue;
+      uses[t.categoryId] = (uses[t.categoryId] ?? 0) + 1;
+    }
+    // The identifier of a category created by the user holds its creation time.
+    int createdAt(FinanceCategory c) {
+      final int stamp = c.id.startsWith('cat_')
+          ? int.tryParse(c.id.substring(4)) ?? 0
+          : 0;
+      return stamp >= newSince ? stamp : 0;
+    }
+
+    final List<FinanceCategory> saved = categoriesByKind(kind);
+    final List<int> order = List<int>.generate(saved.length, (int i) => i)
+      ..sort((int a, int b) {
+        final int byAge = createdAt(saved[b]).compareTo(createdAt(saved[a]));
+        if (byAge != 0) return byAge;
+        final int byUse =
+            (uses[saved[b].id] ?? 0).compareTo(uses[saved[a].id] ?? 0);
+        return byUse != 0 ? byUse : a.compareTo(b);
+      });
+    return <FinanceCategory>[for (final int i in order) saved[i]];
+  }
+
   FinanceCategory? categoryById(String id) {
     for (final FinanceCategory c in _categories) {
       if (c.id == id) return c;
@@ -71,6 +111,10 @@ class FinanceController extends ChangeNotifier {
       _categories = decoded
           .map((dynamic e) => FinanceCategory.fromJson(e as Map<String, dynamic>))
           .toList();
+      if (_prefs?.getBool(_keyCategoriesUpdated) != true) {
+        _addNewDefaultCategories();
+        await _saveCategories();
+      }
     } else {
       _categories = FinanceCategory.defaults();
     }
@@ -225,6 +269,7 @@ class FinanceController extends ChangeNotifier {
     _categoryBudgets = <String, double>{};
     for (final String key in <String>[
       _keyCategories,
+      _keyCategoriesUpdated,
       _keyTransactions,
       _keyEvents,
       _keyCategoryBudgets,
@@ -299,11 +344,44 @@ class FinanceController extends ChangeNotifier {
     await _prefs?.setString(_keyCategoryBudgets, jsonEncode(_categoryBudgets));
   }
 
+  void _addNewDefaultCategories() {
+    const Set<String> added = <String>{
+      'inc_refunds',
+      'inc_sales',
+      'inc_investments',
+      'inc_bonus',
+      'inc_rent',
+      'exp_groceries',
+      'exp_home',
+    };
+    List<FinanceCategory> missing(TransactionKind kind) =>
+        FinanceCategory.defaults()
+            .where((FinanceCategory c) =>
+                c.kind == kind &&
+                added.contains(c.id) &&
+                categoryById(c.id) == null)
+            .toList();
+    final List<FinanceCategory> income =
+        categoriesByKind(TransactionKind.income);
+    final int other =
+        income.indexWhere((FinanceCategory c) => c.id == 'inc_other');
+    income.insertAll(
+      other < 0 ? income.length : other,
+      missing(TransactionKind.income),
+    );
+    _categories = <FinanceCategory>[
+      ...income,
+      ...missing(TransactionKind.expense),
+      ...categoriesByKind(TransactionKind.expense),
+    ];
+  }
+
   Future<void> _saveCategories() async {
     final String encoded = jsonEncode(
       _categories.map((FinanceCategory c) => c.toJson()).toList(),
     );
     await _prefs?.setString(_keyCategories, encoded);
+    await _prefs?.setBool(_keyCategoriesUpdated, true);
   }
 
   // ==================== TRANSACTIONS ====================
@@ -315,7 +393,12 @@ class FinanceController extends ChangeNotifier {
     required DateTime date,
     String note = '',
   }) async {
-    final String id = 'tx_${DateTime.now().microsecondsSinceEpoch}';
+    // Imports can add several transactions within the same clock tick.
+    int stamp = DateTime.now().microsecondsSinceEpoch;
+    while (_transactions.any((FinanceTransaction t) => t.id == 'tx_$stamp')) {
+      stamp++;
+    }
+    final String id = 'tx_$stamp';
     _transactions = <FinanceTransaction>[
       FinanceTransaction(
         id: id,

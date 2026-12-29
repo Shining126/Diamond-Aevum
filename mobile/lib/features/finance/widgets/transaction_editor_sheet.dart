@@ -12,6 +12,7 @@ import '../../../core/state/app_settings_controller.dart';
 import '../../../core/state/finance_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/amount_input_formatter.dart';
+import '../../../core/utils/payday_cycle.dart';
 import '../../../core/widgets/adaptive_date_picker.dart';
 import '../../../core/widgets/ai_provider_icons.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -20,10 +21,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../budget/widgets/category_manager_sheet.dart';
 
 /// Modal editor sheet for adding, updating, or deleting an income (`+`) or expense (`−`):
-/// - **New transaction (`existing == null`)**: focused **2-step** workflow:
-///   1) Transaction type (Expense / Income) and **Category** selection
-///   2) **Scan receipt** (when offline OCR or Gemini AI is enabled), **Amount**,
-///      **Note**, and **Date** (defaults to today; uses native wheel picker on iOS)
+/// - **New transaction (`existing == null`)**: a single step with type, receipt
+///   scan (expenses only, when offline OCR or Gemini AI is enabled), amount,
+///   category, note and date
 /// - **Edit transaction (`existing != null`)**: compact single-screen editor with
 ///   semantic **green (income)** or **red (expense)** amount styling.
 ///
@@ -89,8 +89,12 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
   late final TextEditingController _amountCtrl;
   late final TextEditingController _noteCtrl;
 
-  /// Used only during creation (`existing == null`): `0` = choose category, `1` = amount, note, date.
-  int _createStep = 0;
+  /// Category chosen for each type, restored when switching back and forth.
+  final Map<TransactionKind, String> _chosenCategory =
+      <TransactionKind, String>{};
+
+  /// Set when saving a new transaction without having chosen a category.
+  bool _categoryMissing = false;
 
   /// `true` from the moment the camera or gallery opens until the result is in:
   /// the sheet cannot be dismissed meanwhile, only the scan can be cancelled.
@@ -116,8 +120,21 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     _noteCtrl = TextEditingController(text: widget.existing?.note ?? '');
     _categoryId = widget.existing?.categoryId ??
         widget.initialCategoryId ??
-        _defaultCategoryFor(_kind);
+        (_isEditing ? _defaultCategoryFor(_kind) : '');
   }
+
+  void _setKind(TransactionKind next) {
+    if (next == _kind || _scanningReceipt) return;
+    setState(() {
+      _chosenCategory[_kind] = _categoryId;
+      _kind = next;
+      _categoryId = _chosenCategory[next] ??
+          (_isEditing ? _defaultCategoryFor(next) : '');
+      _categoryMissing = false;
+    });
+  }
+
+  static DateTime get _today => PaydayCycle.dateOnly(DateTime.now());
 
   void _applyScanResult(ReceiptScanResult result) {
     _lastScanResult = result;
@@ -126,7 +143,8 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
       if (data.amount != null && data.amount! > 0) {
         _amountCtrl.text = formatEuroAmountInput(data.amount!);
       }
-      if (data.date != null) {
+      // A receipt cannot come from the future: that date was misread.
+      if (data.date != null && !data.date!.isAfter(_today)) {
         _date = data.date!;
       }
       final String suggestedNote = data.buildSuggestedNote();
@@ -157,7 +175,8 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
       context: context,
       initialDate: _date,
       firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      // Transactions already happened; plans belong in the calendar.
+      lastDate: _date.isAfter(_today) ? _date : _today,
     );
     if (picked != null) {
       setState(() => _date = picked);
@@ -387,7 +406,12 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
 
   Future<void> _save() async {
     final double? amount = parseEuroAmount(_amountCtrl.text);
-    if (amount == null || amount <= 0 || _categoryId.isEmpty) return;
+    if (_categoryId.isEmpty) {
+      HapticFeedback.heavyImpact();
+      setState(() => _categoryMissing = true);
+      return;
+    }
+    if (amount == null || amount <= 0) return;
 
     HapticFeedback.mediumImpact();
     if (!_isEditing) {
@@ -419,34 +443,88 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     if (mounted) Navigator.of(context).pop();
   }
 
-  Widget _buildCreateStepCategory(
-    BuildContext context,
+  /// Compact `− Expense | + Income` switch, with the active one lit.
+  Widget _buildKindPills(AppLocalizations l10n) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    Widget pill(TransactionKind kind, String label, Color color) {
+      final bool active = kind == _kind;
+      return Semantics(
+        button: true,
+        selected: active,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            if (!active) HapticFeedback.selectionClick();
+            _setKind(kind);
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: active ? 0.16 : 0),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: active
+                    ? color
+                    : scheme.onSurfaceVariant.withValues(alpha: 0.7),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          pill(
+            TransactionKind.expense,
+            '− ${l10n.commonExpenseSingle}',
+            AppTheme.expenseColor(scheme.brightness),
+          ),
+          pill(
+            TransactionKind.income,
+            '+ ${l10n.commonIncomeSingle}',
+            AppTheme.incomeColor(scheme.brightness),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryPicker(
     AppLocalizations l10n,
     List<FinanceCategory> cats,
   ) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme textTheme = Theme.of(context).textTheme;
-
     return Column(
-      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Row(
           children: <Widget>[
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  EditorialEyebrow('01 / 02 · ${l10n.commonCategory}'),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.financeAddTransaction,
-                    style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
+              child: Text(
+                _categoryMissing
+                    ? l10n.financeChooseCategory
+                    : l10n.commonCategory,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: _categoryMissing
+                          ? AppTheme.expenseColor(scheme.brightness)
+                          : scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ),
-                ],
               ),
             ),
             TextButton.icon(
@@ -458,105 +536,34 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
                   initialKind: _kind,
                 );
               },
-              icon: Icon(PixiiIcons.edit, size: 15),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 34),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                textStyle: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              icon: Icon(PixiiIcons.edit, size: 13),
               label: Text(l10n.commonEdit),
             ),
           ],
         ),
-        const SizedBox(height: 14),
-
-        AppleSegmentedControl<TransactionKind>(
-          values: const <TransactionKind>[
-            TransactionKind.expense,
-            TransactionKind.income,
-          ],
-          selected: _kind,
-          labelBuilder: (TransactionKind k) => k == TransactionKind.expense
-              ? '−  ${l10n.commonExpenseSingle}'
-              : '+  ${l10n.commonIncomeSingle}',
-          onChanged: (TransactionKind next) {
-            setState(() {
-              _kind = next;
-              _categoryId = _defaultCategoryFor(next);
-            });
-          },
-        ),
-        const SizedBox(height: 18),
-
-        GridView.builder(
-          padding: EdgeInsets.zero,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.18,
-          ),
-          itemCount: cats.length,
-          itemBuilder: (BuildContext _, int index) {
-            final FinanceCategory cat = cats[index];
-            final bool selected = cat.id == _categoryId;
-            return GestureDetector(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                setState(() {
-                  _categoryId = cat.id;
-                  _createStep = 1;
-                });
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? scheme.surfaceContainerHighest
-                      : scheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: selected ? scheme.primary : scheme.outlineVariant,
-                    width: selected ? 1.5 : 0.8,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Container(
-                      width: 36,
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: cat.color.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: Icon(
-                        PixiiIcons.resolveCategory(cat.iconKey),
-                        size: 18,
-                        color: cat.color,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      cat.localizedName(l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
+        _CategoryStrip(
+          key: ValueKey<TransactionKind>(_kind),
+          categories: cats,
+          selectedId: _categoryId,
+          onSelected: (String id) => setState(() {
+            _categoryId = id;
+            _categoryMissing = false;
+          }),
         ),
       ],
     );
   }
 
-  Widget _buildCreateStepDetails(
+  Widget _buildCreateView(
     BuildContext context,
     AppLocalizations l10n,
     List<FinanceCategory> cats,
@@ -564,11 +571,9 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
     final String localeName = Localizations.localeOf(context).toLanguageTag();
-    final FinanceCategory? selectedCat = cats.cast<FinanceCategory?>().firstWhere(
-          (FinanceCategory? c) => c?.id == _categoryId,
-          orElse: () => null,
-        );
-    final bool scanReady = widget.settings?.isAnyReceiptScanningReady ?? false;
+    // Receipts are always expenses.
+    final bool scanReady = _kind == TransactionKind.expense &&
+        (widget.settings?.isAnyReceiptScanningReady ?? false);
     final bool prefersAi =
         (widget.settings?.effectiveReceiptEngine ?? 'ocr') == 'ai';
 
@@ -587,76 +592,21 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            IconButton(
-              onPressed: _scanningReceipt
-                  ? null
-                  : () {
-                      HapticFeedback.selectionClick();
-                      FocusScope.of(context).unfocus();
-                      setState(() => _createStep = 0);
-                    },
-              icon: Icon(PixiiIcons.arrowLeft, size: 19),
-              style: IconButton.styleFrom(
-                backgroundColor: scheme.surfaceContainerHigh,
-              ),
-            ),
-            const SizedBox(width: 10),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  EditorialEyebrow('02 / 02 · ${l10n.commonAmount}'),
-                  if (selectedCat != null)
-                    GestureDetector(
-                      onTap: _scanningReceipt
-                          ? null
-                          : () {
-                              HapticFeedback.selectionClick();
-                              FocusScope.of(context).unfocus();
-                              setState(() => _createStep = 0);
-                            },
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(
-                            PixiiIcons.resolveCategory(selectedCat.iconKey),
-                            size: 16,
-                            color: selectedCat.color,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              selectedCat.localizedName(l10n),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                _kind == TransactionKind.income
-                    ? '+ ${l10n.commonIncomeSingle}'
-                    : '− ${l10n.commonExpenseSingle}',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurfaceVariant,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.financeAddTransaction,
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                  ),
                 ),
               ),
             ),
+            const SizedBox(width: 10),
+            _buildKindPills(l10n),
           ],
         ),
 
@@ -768,7 +718,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         ],
 
         // Receipt scan outcome banner (confirmation or warning)
-        if (_lastScanResult != null) ...<Widget>[
+        if (scanReady && _lastScanResult != null) ...<Widget>[
           const SizedBox(height: 10),
           Builder(
             builder: (BuildContext _) {
@@ -821,12 +771,11 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
             },
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
 
         // Amount input
         TextField(
           controller: _amountCtrl,
-          autofocus: !scanReady,
           keyboardType: const TextInputType.numberWithOptions(
             decimal: true,
             signed: false,
@@ -838,6 +787,8 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
           style: amountTextStyle,
           decoration: InputDecoration(
             hintText: '0,00',
+            // Keeps sign and currency in sight while the field is empty.
+            floatingLabelBehavior: FloatingLabelBehavior.always,
             hintStyle: amountTextStyle.copyWith(
               color: scheme.onSurfaceVariant.withValues(alpha: 0.48),
             ),
@@ -853,7 +804,10 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
+
+        _buildCategoryPicker(l10n, cats),
+        const SizedBox(height: 8),
 
         // Description / Note
         Text(
@@ -872,7 +826,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
             prefixIcon: Icon(PixiiIcons.tag, size: 18),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
 
         // Date (defaults to today; native iOS wheel / Android picker)
         AppleGroupedCard(
@@ -887,7 +841,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
             onTap: _pickDate,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
 
         FilledButton(
           onPressed: _scanningReceipt ? null : _save,
@@ -955,12 +909,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
           labelBuilder: (TransactionKind k) => k == TransactionKind.expense
               ? '−  ${l10n.commonExpenseSingle}'
               : '+  ${l10n.commonIncomeSingle}',
-          onChanged: (TransactionKind next) {
-            setState(() {
-              _kind = next;
-              _categoryId = _defaultCategoryFor(next);
-            });
-          },
+          onChanged: _setKind,
         ),
         const SizedBox(height: 16),
 
@@ -977,6 +926,8 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
           style: amountTextStyle,
           decoration: InputDecoration(
             hintText: '0,00',
+            // Keeps sign and currency in sight while the field is empty.
+            floatingLabelBehavior: FloatingLabelBehavior.always,
             hintStyle: amountTextStyle.copyWith(
               color: kindColor.withValues(alpha: 0.42),
             ),
@@ -994,52 +945,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
         ),
         const SizedBox(height: 18),
 
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                l10n.commonCategory,
-                style: textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            TextButton.icon(
-              onPressed: () {
-                HapticFeedback.selectionClick();
-                showCategoryManagerSheet(
-                  context: context,
-                  finance: widget.finance,
-                  initialKind: _kind,
-                );
-              },
-              icon: Icon(PixiiIcons.edit, size: 15),
-              label: Text(l10n.commonEdit),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: <Widget>[
-            for (final FinanceCategory cat in cats)
-              ChoiceChip(
-                label: Text(cat.localizedName(l10n)),
-                avatar: Icon(
-                  PixiiIcons.resolveCategory(cat.iconKey),
-                  size: 16,
-                  color: cat.color,
-                ),
-                selected: _categoryId == cat.id,
-                onSelected: (_) {
-                  HapticFeedback.selectionClick();
-                  setState(() => _categoryId = cat.id);
-                },
-              ),
-          ],
-        ),
+        _buildCategoryPicker(l10n, cats),
         const SizedBox(height: 16),
 
         AppleGroupedCard(
@@ -1081,10 +987,10 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
       animation: widget.finance,
       builder: (BuildContext context, Widget? _) {
         final List<FinanceCategory> cats =
-            widget.finance.categoriesByKind(_kind);
+            widget.finance.categoriesForPicking(_kind);
         if (cats.isNotEmpty &&
             !cats.any((FinanceCategory c) => c.id == _categoryId)) {
-          _categoryId = cats.first.id;
+          _categoryId = _isEditing ? cats.first.id : '';
         }
 
         final ThemeData theme = Theme.of(context);
@@ -1124,9 +1030,7 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
                     child: SingleChildScrollView(
                       child: _isEditing
                           ? _buildEditView(context, l10n, cats)
-                          : (_createStep == 0
-                              ? _buildCreateStepCategory(context, l10n, cats)
-                              : _buildCreateStepDetails(context, l10n, cats)),
+                          : _buildCreateView(context, l10n, cats),
                     ),
                   ),
                 ),
@@ -1135,6 +1039,136 @@ class _TransactionEditorSheetState extends State<_TransactionEditorSheet> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Single row of categories that scrolls sideways, so that the fields below
+/// stay visible with the keyboard open.
+class _CategoryStrip extends StatefulWidget {
+  const _CategoryStrip({
+    super.key,
+    required this.categories,
+    required this.selectedId,
+    required this.onSelected,
+  });
+
+  final List<FinanceCategory> categories;
+  final String selectedId;
+  final ValueChanged<String> onSelected;
+
+  @override
+  State<_CategoryStrip> createState() => _CategoryStripState();
+}
+
+class _CategoryStripState extends State<_CategoryStrip> {
+  static const double _tileWidth = 70;
+
+  late final ScrollController _scroll;
+
+  @override
+  void initState() {
+    super.initState();
+    // Opens on the selected category, with the previous one in sight.
+    final int index = widget.categories
+        .indexWhere((FinanceCategory c) => c.id == widget.selectedId);
+    _scroll = ScrollController(
+      initialScrollOffset: index <= 1 ? 0 : (index - 1) * _tileWidth,
+    );
+  }
+
+  @override
+  void didUpdateWidget(_CategoryStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A category just created comes first: bring it into view.
+    if (widget.categories.length > oldWidget.categories.length &&
+        _scroll.hasClients) {
+      _scroll.jumpTo(0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      height: 66,
+      child: ListView.builder(
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.zero,
+        itemExtent: _tileWidth,
+        itemCount: widget.categories.length,
+        itemBuilder: (BuildContext _, int index) {
+          final FinanceCategory cat = widget.categories[index];
+          final bool selected = cat.id == widget.selectedId;
+          return Semantics(
+            button: true,
+            selected: selected,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                widget.onSelected(cat.id);
+              },
+              child: Container(
+                margin: const EdgeInsets.only(right: 4),
+                padding: const EdgeInsets.fromLTRB(3, 5, 3, 2),
+                decoration: BoxDecoration(
+                  color: selected ? scheme.surfaceContainerHighest : null,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: selected ? scheme.primary : Colors.transparent,
+                    width: 1.4,
+                  ),
+                ),
+                child: Column(
+                  children: <Widget>[
+                    Container(
+                      width: 28,
+                      height: 28,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: cat.color.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Icon(
+                        PixiiIcons.resolveCategory(cat.iconKey),
+                        size: 16,
+                        color: cat.color,
+                      ),
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          cat.localizedName(l10n),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          textScaler: TextScaler.noScaling,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            height: 1.1,
+                            letterSpacing: -0.2,
+                            fontWeight: FontWeight.w600,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

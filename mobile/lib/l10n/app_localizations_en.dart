@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.4.3';
+  String get appVersionTag => 'v0.4.4';
 
   @override
   String get navFinance => 'Finance';
@@ -292,7 +292,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNoEventsToday => 'No events scheduled for today.';
 
   @override
-  String get homeRecentMovements => 'Recent activity';
+  String get homeRecentCategories => 'Last categories used';
+
+  @override
+  String homeCategoryUsage(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions',
+      one: '1 transaction',
+    );
+    return '$_temp0 · $date';
+  }
 
   @override
   String get homeSeeAll => 'See all';
@@ -510,6 +521,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPaydayRow => 'Payday';
 
   @override
+  String get financeChooseCategory => 'Choose a category';
+
+  @override
+  String get financeShowMore => 'Show more';
+
+  @override
   String financeSavedInPeriod(String range) {
     return 'Saved in the period $range';
   }
@@ -605,7 +622,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.4.3 (build 16) · Self-Management & Finance';
+      'Mobile v0.4.4 (build 17) · Self-Management & Finance';
 
   @override
   String get settingsSectionDataSync => 'Data sync';
@@ -1501,7 +1518,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catIncInsurance => 'Insurance Bonus';
 
   @override
+  String get catIncRefunds => 'Refunds';
+
+  @override
+  String get catIncSales => 'Sales';
+
+  @override
+  String get catIncInvestments => 'Investments';
+
+  @override
+  String get catIncBonus => 'Bonus';
+
+  @override
+  String get catIncRent => 'Rent';
+
+  @override
   String get catIncOther => 'Other';
+
+  @override
+  String get catExpGroceries => 'Groceries';
+
+  @override
+  String get catExpHome => 'Home';
 
   @override
   String get catExpLeisure => 'Leisure';

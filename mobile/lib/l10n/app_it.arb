@@ -1,7 +1,7 @@
 {
   "@@locale": "it",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.3",
+  "appVersionTag": "v0.4.4",
   "navFinance": "Finanza",
   "navBudget": "Grafico",
   "navHome": "Home",
@@ -115,7 +115,14 @@
   "homeQuickAddEvent": "Evento",
   "homeTodayAgenda": "Oggi in calendario",
   "homeNoEventsToday": "Nessun impegno programmato oggi.",
-  "homeRecentMovements": "Ultimi movimenti",
+  "homeRecentCategories": "Ultime categorie usate",
+  "homeCategoryUsage": "{count, plural, one{1 movimento} other{{count} movimenti}} · {date}",
+  "@homeCategoryUsage": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "date": { "type": "String" }
+    }
+  },
   "homeSeeAll": "Vedi tutto",
   "homeNoMovements": "Aggiungi manualmente la tua prima entrata o spesa per iniziare.",
 
@@ -200,6 +207,8 @@
   "settingsSectionDebug": "Strumenti di test (Debug)",
   "settingsEditProfile": "Modifica profilo",
   "settingsPaydayRow": "Giorno dello stipendio",
+  "financeChooseCategory": "Scegli una categoria",
+  "financeShowMore": "Mostra altro",
   "financeSavedInPeriod": "Salvato nel periodo {range}",
   "@financeSavedInPeriod": {
     "placeholders": {
@@ -238,7 +247,7 @@
   "settingsDebugResetCategoriesDone": "Categorie predefinite ripristinate",
   "settingsRestartWizard": "Riapri wizard iniziale",
   "settingsRestartWizardSub": "Riconfigura profilo, stipendio e preferenze",
-  "settingsVersionInfo": "Mobile v0.4.3 (build 16) · Autogestione & Finanze",
+  "settingsVersionInfo": "Mobile v0.4.4 (build 17) · Autogestione & Finanze",
 
   "settingsSectionDataSync": "Sincronizzazione dati",
   "settingsSearchHint": "Cerca nelle impostazioni...",
@@ -594,8 +603,15 @@
   "catIncLoan": "Prestito",
   "catIncParentalLeave": "Congedo Parentale",
   "catIncInsurance": "Premio Assicurativo",
+  "catIncRefunds": "Rimborsi",
+  "catIncSales": "Vendite",
+  "catIncInvestments": "Investimenti",
+  "catIncBonus": "Bonus",
+  "catIncRent": "Affitti",
   "catIncOther": "Altro",
 
+  "catExpGroceries": "Spesa",
+  "catExpHome": "Casa",
   "catExpLeisure": "Svago",
   "catExpHealth": "Salute",
   "catExpShopping": "Acquisti",

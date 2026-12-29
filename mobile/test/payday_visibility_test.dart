@@ -131,7 +131,7 @@ void main() {
     for (int i = 0; i < dates.length; i++) {
       await tester.tap(find.text('Aggiungi').first);
       await settle();
-      await tester.tap(find.text('Acquisti'));
+      await tester.tap(find.text('Acquisti').last);
       await settle();
       await tester.tap(find.text('Scansiona scontrino'));
       await settle();

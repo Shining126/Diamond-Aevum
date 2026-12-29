@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.3",
+  "appVersionTag": "v0.4.4",
   "navFinance": "Finance",
   "navBudget": "Chart",
   "navHome": "Home",
@@ -115,7 +115,14 @@
   "homeQuickAddEvent": "Event",
   "homeTodayAgenda": "Today's schedule",
   "homeNoEventsToday": "No events scheduled for today.",
-  "homeRecentMovements": "Recent activity",
+  "homeRecentCategories": "Last categories used",
+  "homeCategoryUsage": "{count, plural, one{1 transaction} other{{count} transactions}} · {date}",
+  "@homeCategoryUsage": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "date": { "type": "String" }
+    }
+  },
   "homeSeeAll": "See all",
   "homeNoMovements": "Manually add your first income or expense to get started.",
 
@@ -200,6 +207,8 @@
   "settingsSectionDebug": "Test tools (Debug)",
   "settingsEditProfile": "Edit profile",
   "settingsPaydayRow": "Payday",
+  "financeChooseCategory": "Choose a category",
+  "financeShowMore": "Show more",
   "financeSavedInPeriod": "Saved in the period {range}",
   "@financeSavedInPeriod": {
     "placeholders": {
@@ -238,7 +247,7 @@
   "settingsDebugResetCategoriesDone": "Default categories restored",
   "settingsRestartWizard": "Replay initial wizard",
   "settingsRestartWizardSub": "Reconfigure profile, payday and preferences",
-  "settingsVersionInfo": "Mobile v0.4.3 (build 16) · Self-Management & Finance",
+  "settingsVersionInfo": "Mobile v0.4.4 (build 17) · Self-Management & Finance",
 
   "settingsSectionDataSync": "Data sync",
   "settingsSearchHint": "Search settings...",
@@ -594,8 +603,15 @@
   "catIncLoan": "Loan",
   "catIncParentalLeave": "Parental Leave",
   "catIncInsurance": "Insurance Bonus",
+  "catIncRefunds": "Refunds",
+  "catIncSales": "Sales",
+  "catIncInvestments": "Investments",
+  "catIncBonus": "Bonus",
+  "catIncRent": "Rent",
   "catIncOther": "Other",
 
+  "catExpGroceries": "Groceries",
+  "catExpHome": "Home",
   "catExpLeisure": "Leisure",
   "catExpHealth": "Health",
   "catExpShopping": "Shopping",

@@ -6,7 +6,7 @@ enum TransactionKind { income, expense }
 
 /// Customizable income or expense category (supports creation, editing, and deletion).
 ///
-/// The 17 built-in categories translate dynamically to the active locale until
+/// The 24 built-in categories translate dynamically to the active locale until
 /// manually renamed by the user (`isCustomName = true`).
 @immutable
 class FinanceCategory {
@@ -38,7 +38,14 @@ class FinanceCategory {
       'inc_loan' => l10n.catIncLoan,
       'inc_parental_leave' => l10n.catIncParentalLeave,
       'inc_insurance' => l10n.catIncInsurance,
+      'inc_refunds' => l10n.catIncRefunds,
+      'inc_sales' => l10n.catIncSales,
+      'inc_investments' => l10n.catIncInvestments,
+      'inc_bonus' => l10n.catIncBonus,
+      'inc_rent' => l10n.catIncRent,
       'inc_other' => l10n.catIncOther,
+      'exp_groceries' => l10n.catExpGroceries,
+      'exp_home' => l10n.catExpHome,
       'exp_leisure' => l10n.catExpLeisure,
       'exp_health' => l10n.catExpHealth,
       'exp_shopping' => l10n.catExpShopping,
@@ -101,7 +108,14 @@ class FinanceCategory {
     'inc_loan',
     'inc_parental_leave',
     'inc_insurance',
+    'inc_refunds',
+    'inc_sales',
+    'inc_investments',
+    'inc_bonus',
+    'inc_rent',
     'inc_other',
+    'exp_groceries',
+    'exp_home',
     'exp_leisure',
     'exp_health',
     'exp_shopping',
@@ -114,7 +128,7 @@ class FinanceCategory {
     'exp_fuel',
   };
 
-  /// Default built-in categories (7 Income + 10 Expense).
+  /// Default built-in categories (12 for each type).
   static List<FinanceCategory> defaults() => const <FinanceCategory>[
         // Income categories
         FinanceCategory(
@@ -160,6 +174,41 @@ class FinanceCategory {
           colorValue: 0xFF14B8A6,
         ),
         FinanceCategory(
+          id: 'inc_refunds',
+          name: 'Rimborsi',
+          kind: TransactionKind.income,
+          iconKey: 'refund',
+          colorValue: 0xFF0EA5E9,
+        ),
+        FinanceCategory(
+          id: 'inc_sales',
+          name: 'Vendite',
+          kind: TransactionKind.income,
+          iconKey: 'sale',
+          colorValue: 0xFFF97316,
+        ),
+        FinanceCategory(
+          id: 'inc_investments',
+          name: 'Investimenti',
+          kind: TransactionKind.income,
+          iconKey: 'investment',
+          colorValue: 0xFFA855F7,
+        ),
+        FinanceCategory(
+          id: 'inc_bonus',
+          name: 'Bonus',
+          kind: TransactionKind.income,
+          iconKey: 'bonus',
+          colorValue: 0xFFEAB308,
+        ),
+        FinanceCategory(
+          id: 'inc_rent',
+          name: 'Affitti',
+          kind: TransactionKind.income,
+          iconKey: 'key',
+          colorValue: 0xFF14B8A6,
+        ),
+        FinanceCategory(
           id: 'inc_other',
           name: 'Altro',
           kind: TransactionKind.income,
@@ -168,6 +217,20 @@ class FinanceCategory {
         ),
 
         // Expense categories
+        FinanceCategory(
+          id: 'exp_groceries',
+          name: 'Spesa',
+          kind: TransactionKind.expense,
+          iconKey: 'groceries',
+          colorValue: 0xFF22C55E,
+        ),
+        FinanceCategory(
+          id: 'exp_home',
+          name: 'Casa',
+          kind: TransactionKind.expense,
+          iconKey: 'home',
+          colorValue: 0xFF14B8A6,
+        ),
         FinanceCategory(
           id: 'exp_leisure',
           name: 'Svago',
@@ -225,18 +288,18 @@ class FinanceCategory {
           colorValue: 0xFF64748B,
         ),
         FinanceCategory(
-          id: 'exp_other',
-          name: 'Altro',
-          kind: TransactionKind.expense,
-          iconKey: 'other',
-          colorValue: 0xFF8E8E93,
-        ),
-        FinanceCategory(
           id: 'exp_fuel',
           name: 'Carburante',
           kind: TransactionKind.expense,
           iconKey: 'fuel',
           colorValue: 0xFFF59E0B,
+        ),
+        FinanceCategory(
+          id: 'exp_other',
+          name: 'Altro',
+          kind: TransactionKind.expense,
+          iconKey: 'other',
+          colorValue: 0xFF8E8E93,
         ),
       ];
 }
