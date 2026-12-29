@@ -29,6 +29,7 @@ class PixiiIcons {
   static IconData get edit => CupertinoIcons.pencil;
   static IconData get delete => CupertinoIcons.trash;
   static IconData get check => CupertinoIcons.check_mark;
+  static IconData get checklist => CupertinoIcons.list_bullet;
   static IconData get checkCircle => CupertinoIcons.check_mark_circled_solid;
   static IconData get circle => CupertinoIcons.circle;
   static IconData get chevronLeft => CupertinoIcons.chevron_left;

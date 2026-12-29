@@ -5,8 +5,8 @@ import '../../../core/icons/pixii_icons.dart';
 import '../../../core/models/finance_models.dart';
 import '../../../core/theme/app_theme.dart';
 
-/// A checklist in the day view: its title, then one line to tick per item.
-/// A checklist without items is ticked as a whole.
+/// A checklist in the day view: its name, which is only a heading, then one
+/// line to tick per item. An entry without items is a single thing to tick.
 class ChecklistTile extends StatelessWidget {
   const ChecklistTile({
     super.key,
@@ -42,8 +42,10 @@ class ChecklistTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             child: Row(
               children: <Widget>[
-                ChecklistCircle(done: event.completed),
-                const SizedBox(width: 12),
+                if (!hasItems) ...<Widget>[
+                  ChecklistCircle(done: event.completed),
+                  const SizedBox(width: 12),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,7 +54,7 @@ class ChecklistTile extends StatelessWidget {
                         event.title,
                         style: _textStyle(
                           scheme,
-                          done: event.completed,
+                          done: !hasItems && event.completed,
                           size: 15,
                           weight: FontWeight.w600,
                         ),
@@ -99,7 +101,7 @@ class ChecklistTile extends StatelessWidget {
                 onToggleItem(i);
               },
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(47, 9, 16, 9),
+                padding: const EdgeInsets.fromLTRB(14, 9, 16, 9),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[

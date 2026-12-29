@@ -2,6 +2,7 @@ import 'package:diamond_aevum/core/models/finance_models.dart';
 import 'package:diamond_aevum/core/services/native_calendar_service.dart';
 import 'package:diamond_aevum/core/state/app_settings_controller.dart';
 import 'package:diamond_aevum/core/state/finance_controller.dart';
+import 'package:diamond_aevum/features/calendar/widgets/checklist_tile.dart';
 import 'package:diamond_aevum/features/calendar/widgets/event_editor_sheet.dart';
 import 'package:diamond_aevum/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
@@ -244,6 +245,46 @@ void main() {
     final Map<Object?, Object?> args =
         callsTo('createEvent').single.arguments as Map<Object?, Object?>;
     expect(args['notes'], '• Latte\n• Pane');
+  });
+
+  testWidgets('only the items are ticked, not the name of the list', (
+    WidgetTester tester,
+  ) async {
+    final List<int> ticked = <int>[];
+    int whole = 0;
+    Future<void> show(CalendarEvent event) => tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: ChecklistTile(
+                event: event,
+                onToggle: () => whole++,
+                onToggleItem: ticked.add,
+                onEdit: () {},
+                onDelete: () {},
+              ),
+            ),
+          ),
+        );
+    final CalendarEvent list = CalendarEvent(
+      id: 'a',
+      title: 'Spesa',
+      date: day,
+    ).withItems(const <ChecklistItem>[ChecklistItem('Latte', done: true)]);
+    await show(list);
+    expect(list.completed, isTrue);
+    expect(find.byType(ChecklistCircle), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('Spesa')).style?.decoration,
+      isNull,
+    );
+    await tester.tap(find.text('Spesa'));
+    await tester.tap(find.text('Latte'));
+    expect(whole, 0);
+    expect(ticked, <int>[0]);
+
+    await show(CalendarEvent(id: 'b', title: 'Vecchia', date: day));
+    await tester.tap(find.text('Vecchia'));
+    expect(whole, 1);
   });
 
   test('ticking every item completes the checklist, also after a restart',

@@ -334,6 +334,8 @@ class HomeTab extends StatelessWidget {
                         }),
                         ...List<Widget>.generate(filteredLocal.length, (int i) {
                           final CalendarEvent ev = filteredLocal[i];
+                          // The name of a list is a heading, never ticked.
+                          final bool done = ev.items.isEmpty && ev.completed;
                           return Padding(
                             padding: EdgeInsets.only(
                               bottom: i == filteredLocal.length - 1 ? 0 : 12,
@@ -346,11 +348,13 @@ class HomeTab extends StatelessWidget {
                               child: Row(
                                 children: <Widget>[
                                   Icon(
-                                    ev.completed
-                                        ? PixiiIcons.checkCircle
-                                        : PixiiIcons.circle,
+                                    ev.items.isNotEmpty
+                                        ? PixiiIcons.checklist
+                                        : done
+                                            ? PixiiIcons.checkCircle
+                                            : PixiiIcons.circle,
                                     size: 19,
-                                    color: ev.completed
+                                    color: done
                                         ? scheme.onSurface
                                         : scheme.onSurfaceVariant,
                                   ),
@@ -361,10 +365,10 @@ class HomeTab extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 14.5,
                                         fontWeight: FontWeight.w500,
-                                        decoration: ev.completed
+                                        decoration: done
                                             ? TextDecoration.lineThrough
                                             : null,
-                                        color: ev.completed
+                                        color: done
                                             ? scheme.onSurfaceVariant
                                             : scheme.onSurface,
                                       ),
