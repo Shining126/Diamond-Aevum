@@ -29,6 +29,7 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyCurrencyCode = 'currency_code_v1';
   static const String _keyLocaleCode = 'app_locale_code';
   static const String _keyDebugMode = 'debug_mode_enabled';
+  static const String _keyPaydayReminder = 'payday_reminder_enabled_v1';
   static const String _keyNotifPromptSeen = 'notification_prompt_seen_v1';
   static const String _keyIntroSeen = 'first_launch_intro_seen_v1';
   static const String _keyNotifDismissedForever =
@@ -94,6 +95,7 @@ class AppSettingsController extends ChangeNotifier {
   bool _notificationPromptDismissedForever = false;
   bool _notificationPromptDeferredThisSession = false;
   bool _notificationsEnabled = false;
+  bool _paydayReminderEnabled = true;
   bool _autoCheckUpdates = true;
   String _lightThemeId = 'default_light';
   String _darkThemeId = 'default_dark';
@@ -162,6 +164,9 @@ class AppSettingsController extends ChangeNotifier {
       !_notificationPromptDismissedForever &&
       !_notificationPromptDeferredThisSession;
   bool get notificationsEnabled => _notificationsEnabled;
+
+  /// The user's choice; it has an effect only with [notificationsEnabled].
+  bool get paydayReminderEnabled => _paydayReminderEnabled;
   bool get autoCheckUpdates => _autoCheckUpdates;
   String get lightThemeId => _lightThemeId;
   String get darkThemeId => _darkThemeId;
@@ -293,6 +298,7 @@ class AppSettingsController extends ChangeNotifier {
     _notificationPromptDismissedForever =
         _prefs?.getBool(_keyNotifDismissedForever) ?? false;
     _notificationsEnabled = _prefs?.getBool(_keyNotifEnabled) ?? false;
+    _paydayReminderEnabled = _prefs?.getBool(_keyPaydayReminder) ?? true;
     _autoCheckUpdates = _prefs?.getBool(_keyAutoCheckUpdates) ?? true;
     _lightThemeId = _prefs?.getString(_keyLightThemeId) ?? 'default_light';
     _darkThemeId = _prefs?.getString(_keyDarkThemeId) ?? 'default_dark';
@@ -659,6 +665,13 @@ class AppSettingsController extends ChangeNotifier {
     _notificationsEnabled = enabled;
     notifyListeners();
     await _prefs?.setBool(_keyNotifEnabled, enabled);
+  }
+
+  Future<void> setPaydayReminderEnabled(bool enabled) async {
+    if (_paydayReminderEnabled == enabled) return;
+    _paydayReminderEnabled = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_keyPaydayReminder, enabled);
   }
 
   Future<void> setAutoCheckUpdates(bool enabled) async {

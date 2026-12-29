@@ -234,6 +234,7 @@ class NativeCalendarService {
     required DateTime date,
     String timeLabel = '',
     int? reminderMinutes,
+    String notes = '',
   }) async {
     try {
       final ({int startMs, int endMs, bool allDay}) bounds =
@@ -247,6 +248,7 @@ class NativeCalendarService {
           'endMs': bounds.endMs,
           'allDay': bounds.allDay,
           'reminderMinutes': ?reminderMinutes,
+          if (notes.isNotEmpty) 'notes': notes,
         },
       );
     } on MissingPluginException {

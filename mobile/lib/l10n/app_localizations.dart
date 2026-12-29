@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.4.5'**
+  /// **'v0.4.6'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -1234,7 +1234,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'Mobile v0.4.5 (build 18) · Autogestione & Finanze'**
+  /// **'Mobile v0.4.6 (build 19) · Autogestione & Finanze'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionDataSync.
@@ -1780,26 +1780,14 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Attiva le notifiche per ricevere promemoria puntuali sullo stipendio e sugli impegni in calendario.'**
+  /// **'Un avviso nel giorno dello stipendio e quando uno scontrino è pronto. Nient\'altro.'**
   String get notificationsSubtitle;
 
   /// No description provided for @notificationsBenefitPayday.
   ///
   /// In it, this message translates to:
-  /// **'Avviso nel giorno dello stipendio e all\'avvio del nuovo ciclo'**
+  /// **'Avviso nel giorno dello stipendio, all\'inizio del nuovo ciclo'**
   String get notificationsBenefitPayday;
-
-  /// No description provided for @notificationsBenefitCalendar.
-  ///
-  /// In it, this message translates to:
-  /// **'Promemoria per gli eventi e le scadenze in calendario'**
-  String get notificationsBenefitCalendar;
-
-  /// No description provided for @notificationsBenefitCycle.
-  ///
-  /// In it, this message translates to:
-  /// **'Riepilogo rapido dell\'andamento del tuo ciclo finanziario'**
-  String get notificationsBenefitCycle;
 
   /// No description provided for @notificationsAllowButton.
   ///
@@ -3324,6 +3312,72 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Salva senza verificare'**
   String get aiKeySaveAnywayAction;
+
+  /// No description provided for @checklistNewTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova checklist'**
+  String get checklistNewTitle;
+
+  /// No description provided for @checklistEditTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica checklist'**
+  String get checklistEditTitle;
+
+  /// No description provided for @checklistTitleHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Spesa, cose da pagare...'**
+  String get checklistTitleHint;
+
+  /// No description provided for @checklistItemsLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Voci'**
+  String get checklistItemsLabel;
+
+  /// No description provided for @checklistItemHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce {number}'**
+  String checklistItemHint(int number);
+
+  /// No description provided for @checklistAddItem.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi voce'**
+  String get checklistAddItem;
+
+  /// No description provided for @paydayReminderRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Avviso dello stipendio'**
+  String get paydayReminderRow;
+
+  /// No description provided for @paydayReminderRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Verso le 9:00 del giorno dello stipendio'**
+  String get paydayReminderRowSub;
+
+  /// No description provided for @paydayReminderTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi è il giorno dello stipendio'**
+  String get paydayReminderTitle;
+
+  /// No description provided for @paydayReminderBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia un nuovo periodo. Quando arriva, registra l\'entrata.'**
+  String get paydayReminderBody;
+
+  /// No description provided for @notificationsBenefitReceipt.
+  ///
+  /// In it, this message translates to:
+  /// **'Avviso quando la lettura di uno scontrino è finita'**
+  String get notificationsBenefitReceipt;
 }
 
 class _AppLocalizationsDelegate

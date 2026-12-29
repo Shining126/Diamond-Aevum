@@ -1,39 +1,30 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.4.5",
-  "buildNumber": 18,
+  "version": "0.4.6",
+  "buildNumber": 19,
   "components": {
     "mobile": {
-      "version": "0.4.5",
+      "version": "0.4.6",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.5/Diamond-Aevum-v0.4.5-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.4.6/Diamond-Aevum-v0.4.6-android.apk",
       "changelog": {
         "it": [
-          "Calendario: scegli se creare un evento vero nel calendario del telefono, con avviso, o una voce di checklist che resta nell'app",
-          "Gemini: quando inserisci la chiave, l'app la prova subito e ti dice se funziona",
-          "Più di 150 valute, con bandiera e ricerca per nome, codice o Paese",
-          "Stipendio stimato: il cursore si adatta alla valuta scelta, e con + puoi superarne il limite",
-          "Badge BETA nella Home: l'app è ancora in sviluppo",
-          "Modificare un evento del telefono non ne cambia più la durata",
-          "iPhone: gli eventi di tutto il giorno compaiono nel giorno giusto"
+          "Checklist con più voci: le spunti una a una e vedi quante ne mancano",
+          "Le checklist non chiedono più l'orario: se serve, crea un evento",
+          "Avviso verso le 9:00 del giorno dello stipendio, da attivare o spegnere nelle Impostazioni",
+          "La schermata delle notifiche elenca solo gli avvisi che l'app invia davvero"
         ],
         "en": [
-          "Calendar: choose between a real event in your phone's calendar, with an alert, and a checklist item that stays in the app",
-          "Gemini: when you enter your key, the app tests it right away and tells you if it works",
-          "More than 150 currencies, with flags and search by name, code or country",
-          "Estimated income: the slider adapts to the chosen currency, and + goes past its limit",
-          "BETA badge on Home: the app is still in development",
-          "Editing a phone event no longer changes its length",
-          "iPhone: all-day events appear on the right day"
+          "Checklists with several items: tick them one by one and see how many are left",
+          "Checklists no longer ask for a time: if you need one, create an event",
+          "Alert around 9:00 on your payday, to turn on or off in Settings",
+          "The notifications screen lists only the alerts the app really sends"
         ],
         "es": [
-          "Calendario: elige entre un evento real en el calendario del teléfono, con aviso, y un elemento de checklist que se queda en la app",
-          "Gemini: al introducir la clave, la app la prueba enseguida y te dice si funciona",
-          "Más de 150 divisas, con bandera y búsqueda por nombre, código o país",
-          "Ingreso estimado: el control se adapta a la divisa elegida, y con + puedes superar su límite",
-          "Distintivo BETA en Inicio: la app sigue en desarrollo",
-          "Editar un evento del teléfono ya no cambia su duración",
-          "iPhone: los eventos de todo el día aparecen en el día correcto"
+          "Checklists con varios elementos: márcalos uno a uno y ve cuántos faltan",
+          "Las checklists ya no piden la hora: si la necesitas, crea un evento",
+          "Aviso hacia las 9:00 del día de la nómina, que puedes activar o desactivar en Ajustes",
+          "La pantalla de notificaciones muestra solo los avisos que la app envía de verdad"
         ]
       }
     },

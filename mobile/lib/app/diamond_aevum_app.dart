@@ -7,6 +7,7 @@ import '../core/services/native_file_service.dart';
 import '../core/services/native_notifications_service.dart';
 import '../core/services/native_permissions_service.dart';
 import '../core/services/native_security_service.dart';
+import '../core/services/payday_reminder_service.dart';
 import '../core/state/app_settings_controller.dart';
 import '../core/state/finance_controller.dart';
 import '../core/theme/app_theme.dart';
@@ -89,6 +90,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
       _evaluateInitialLock();
     }
     _syncPrivacyShield();
+    PaydayReminderService.sync(_settings);
   }
 
   void _setLocked(bool locked) {
@@ -127,6 +129,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     _initialLockEvaluated = true;
     _syncPrivacyShield();
     _syncStartupNotificationStatus();
+    PaydayReminderService.sync(_settings);
     if (_settings.onboardingCompleted && _settings.hasPasscode) {
       _setLocked(true);
     } else {
@@ -151,6 +154,9 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      PaydayReminderService.sync(_settings);
+    }
     if (!_settings.onboardingCompleted || !_settings.hasPasscode) return;
     if (NativeSecurityService.isAuthenticating ||
         NativeFileService.isExternalFlowActive ||

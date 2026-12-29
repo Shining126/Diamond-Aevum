@@ -365,6 +365,22 @@ class FinanceTransaction {
   }
 }
 
+@immutable
+class ChecklistItem {
+  const ChecklistItem(this.text, {this.done = false});
+
+  final String text;
+  final bool done;
+
+  Map<String, dynamic> toJson() =>
+      <String, dynamic>{'text': text, 'done': done};
+
+  factory ChecklistItem.fromJson(Map<String, dynamic> json) => ChecklistItem(
+        json['text'] as String,
+        done: (json['done'] as bool?) ?? false,
+      );
+}
+
 /// Scheduled event or task stored in the Calendar module.
 @immutable
 class CalendarEvent {
@@ -373,6 +389,7 @@ class CalendarEvent {
     required this.title,
     required this.date,
     this.timeLabel = '',
+    this.items = const <ChecklistItem>[],
     this.completed = false,
     this.externalEventId,
     this.externalCalendarId,
@@ -382,14 +399,32 @@ class CalendarEvent {
   final String title;
   final DateTime date;
   final String timeLabel;
+
+  /// Lines to tick one by one; when empty, the entry is ticked as a whole.
+  final List<ChecklistItem> items;
+
+  /// With [items], kept in step with them: all of them are ticked.
   final bool completed;
   final String? externalEventId;
   final String? externalCalendarId;
+
+  /// Ticked items out of the total, for example `2/5`.
+  String get progressLabel =>
+      '${items.where((ChecklistItem i) => i.done).length}/${items.length}';
+
+  /// The same entry with other items, completed only if all are ticked.
+  CalendarEvent withItems(List<ChecklistItem> items) => copyWith(
+        items: items,
+        completed: items.isEmpty
+            ? completed
+            : items.every((ChecklistItem i) => i.done),
+      );
 
   CalendarEvent copyWith({
     String? title,
     DateTime? date,
     String? timeLabel,
+    List<ChecklistItem>? items,
     bool? completed,
     String? externalEventId,
     String? externalCalendarId,
@@ -399,6 +434,7 @@ class CalendarEvent {
       title: title ?? this.title,
       date: date ?? this.date,
       timeLabel: timeLabel ?? this.timeLabel,
+      items: items ?? this.items,
       completed: completed ?? this.completed,
       externalEventId: externalEventId ?? this.externalEventId,
       externalCalendarId: externalCalendarId ?? this.externalCalendarId,
@@ -411,6 +447,8 @@ class CalendarEvent {
         'date': date.toIso8601String(),
         'timeLabel': timeLabel,
         'completed': completed,
+        if (items.isNotEmpty)
+          'items': items.map((ChecklistItem i) => i.toJson()).toList(),
         if (externalEventId != null) 'externalEventId': externalEventId,
         if (externalCalendarId != null)
           'externalCalendarId': externalCalendarId,
@@ -422,6 +460,11 @@ class CalendarEvent {
       title: json['title'] as String,
       date: DateTime.parse(json['date'] as String),
       timeLabel: (json['timeLabel'] as String?) ?? '',
+      items: ((json['items'] as List<dynamic>?) ?? const <dynamic>[])
+          .map(
+            (dynamic i) => ChecklistItem.fromJson(i as Map<String, dynamic>),
+          )
+          .toList(),
       completed: (json['completed'] as bool?) ?? false,
       externalEventId: json['externalEventId'] as String?,
       externalCalendarId: json['externalCalendarId'] as String?,

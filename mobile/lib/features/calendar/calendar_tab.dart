@@ -13,6 +13,7 @@ import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
 import '../finance/widgets/transaction_editor_sheet.dart';
+import 'widgets/checklist_tile.dart';
 import 'widgets/event_editor_sheet.dart';
 
 /// **Calendar** tab:
@@ -496,81 +497,20 @@ class _CalendarTabState extends State<CalendarTab> {
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      InkWell(
-                        onTap: () => widget.finance.toggleEvent(ev.id),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 11,
-                          ),
-                          child: Row(
-                            children: <Widget>[
-                              Icon(
-                                ev.completed
-                                    ? PixiiIcons.checkCircle
-                                    : PixiiIcons.circle,
-                                size: 21,
-                                color: ev.completed
-                                    ? scheme.primary
-                                    : scheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      ev.title,
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                        decoration: ev.completed
-                                            ? TextDecoration.lineThrough
-                                            : null,
-                                        color: ev.completed
-                                            ? scheme.onSurfaceVariant
-                                            : scheme.onSurface,
-                                      ),
-                                    ),
-                                    if (ev.timeLabel.isNotEmpty)
-                                      Text(
-                                        ev.timeLabel,
-                                        style: TextStyle(
-                                          fontSize: 12.5,
-                                          color: scheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: () => _openEventEditor(existing: ev),
-                                visualDensity: VisualDensity.compact,
-                                icon: Icon(
-                                  PixiiIcons.edit,
-                                  size: 17,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: () async {
-                                  if (ev.externalEventId != null) {
-                                    await NativeCalendarService.deleteEvent(
-                                      ev.externalEventId!,
-                                    );
-                                  }
-                                  await widget.finance.deleteEvent(ev.id);
-                                },
-                                visualDensity: VisualDensity.compact,
-                                icon: Icon(
-                                  PixiiIcons.delete,
-                                  size: 17,
-                                  color: expenseCol,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      ChecklistTile(
+                        event: ev,
+                        onToggle: () => widget.finance.toggleEvent(ev.id),
+                        onToggleItem: (int item) =>
+                            widget.finance.toggleEventItem(ev.id, item),
+                        onEdit: () => _openEventEditor(existing: ev),
+                        onDelete: () async {
+                          if (ev.externalEventId != null) {
+                            await NativeCalendarService.deleteEvent(
+                              ev.externalEventId!,
+                            );
+                          }
+                          await widget.finance.deleteEvent(ev.id);
+                        },
                       ),
                       if (i < dayEvents.length - 1)
                         Padding(

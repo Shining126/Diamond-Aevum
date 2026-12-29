@@ -133,6 +133,16 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                         showLocalNotification(title, body)
                         result.success(true)
                     }
+                    "schedulePaydayReminders" -> {
+                        PaydayReminderReceiver.schedule(
+                            this,
+                            call.argument<List<String>>("dates") ?: emptyList(),
+                            call.argument<Int>("hour") ?: 9,
+                            call.argument<String>("title") ?: "",
+                            call.argument<String>("body") ?: ""
+                        )
+                        result.success(true)
+                    }
                     "requestPermission" -> {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             if (ContextCompat.checkSelfPermission(
@@ -569,8 +579,9 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             val endMs = (call.argument<Number>("endMs") ?: 0L).toLong()
                             val allDay = call.argument<Boolean>("allDay") ?: false
                             val reminder = call.argument<Number>("reminderMinutes")?.toInt()
+                            val notes = call.argument<String>("notes")
                             Thread {
-                                val createdId = createDeviceCalendarEvent(calId, title, startMs, endMs, allDay, reminder)
+                                val createdId = createDeviceCalendarEvent(calId, title, startMs, endMs, allDay, reminder, notes)
                                 runOnUiThread { result.success(createdId) }
                             }.start()
                         }
@@ -999,7 +1010,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
             }
             val pi = PendingIntent.getActivity(this, 7011, launchIntent, pendingFlags)
             val notif = NotificationCompat.Builder(this, channelId)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_diamond)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -1315,13 +1326,15 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         startMs: Long,
         endMs: Long,
         allDay: Boolean,
-        reminderMinutes: Int?
+        reminderMinutes: Int?,
+        notes: String?
     ): String? {
         val calLong = calendarId.toLongOrNull() ?: return null
         return try {
             val values = ContentValues().apply {
                 put(CalendarContract.Events.CALENDAR_ID, calLong)
                 put(CalendarContract.Events.TITLE, title)
+                if (notes != null) put(CalendarContract.Events.DESCRIPTION, notes)
                 put(CalendarContract.Events.DTSTART, startMs)
                 put(CalendarContract.Events.DTEND, maxOf(endMs, startMs))
                 put(CalendarContract.Events.ALL_DAY, if (allDay) 1 else 0)

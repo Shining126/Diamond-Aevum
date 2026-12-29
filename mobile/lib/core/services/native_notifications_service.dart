@@ -34,6 +34,32 @@ class NativeNotificationsService {
     }
   }
 
+  /// Replaces the scheduled payday notifications; no [dates] removes them.
+  /// Dates are local days written as `yyyy-MM-dd`.
+  static Future<bool> schedulePaydayReminders({
+    required List<String> dates,
+    required int hour,
+    required String title,
+    required String body,
+  }) async {
+    try {
+      return await _channel.invokeMethod<bool>(
+            'schedulePaydayReminders',
+            <String, Object>{
+              'dates': dates,
+              'hour': hour,
+              'title': title,
+              'body': body,
+            },
+          ) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   /// Posts an immediate local notification (e.g. when background AI receipt scanning completes).
   static Future<void> showLocalNotification({
     required String title,

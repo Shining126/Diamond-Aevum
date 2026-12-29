@@ -13,7 +13,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.4.5';
+  String get appVersionTag => 'v0.4.6';
 
   @override
   String get navFinance => 'Finanza';
@@ -624,7 +624,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.4.5 (build 18) · Autogestione & Finanze';
+      'Mobile v0.4.6 (build 19) · Autogestione & Finanze';
 
   @override
   String get settingsSectionDataSync => 'Sincronizzazione dati';
@@ -946,19 +946,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get notificationsSubtitle =>
-      'Attiva le notifiche per ricevere promemoria puntuali sullo stipendio e sugli impegni in calendario.';
+      'Un avviso nel giorno dello stipendio e quando uno scontrino è pronto. Nient\'altro.';
 
   @override
   String get notificationsBenefitPayday =>
-      'Avviso nel giorno dello stipendio e all\'avvio del nuovo ciclo';
-
-  @override
-  String get notificationsBenefitCalendar =>
-      'Promemoria per gli eventi e le scadenze in calendario';
-
-  @override
-  String get notificationsBenefitCycle =>
-      'Riepilogo rapido dell\'andamento del tuo ciclo finanziario';
+      'Avviso nel giorno dello stipendio, all\'inizio del nuovo ciclo';
 
   @override
   String get notificationsAllowButton => 'Attiva notifiche';
@@ -1794,4 +1786,41 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiKeySaveAnywayAction => 'Salva senza verificare';
+
+  @override
+  String get checklistNewTitle => 'Nuova checklist';
+
+  @override
+  String get checklistEditTitle => 'Modifica checklist';
+
+  @override
+  String get checklistTitleHint => 'Es. Spesa, cose da pagare...';
+
+  @override
+  String get checklistItemsLabel => 'Voci';
+
+  @override
+  String checklistItemHint(int number) {
+    return 'Voce $number';
+  }
+
+  @override
+  String get checklistAddItem => 'Aggiungi voce';
+
+  @override
+  String get paydayReminderRow => 'Avviso dello stipendio';
+
+  @override
+  String get paydayReminderRowSub => 'Verso le 9:00 del giorno dello stipendio';
+
+  @override
+  String get paydayReminderTitle => 'Oggi è il giorno dello stipendio';
+
+  @override
+  String get paydayReminderBody =>
+      'Inizia un nuovo periodo. Quando arriva, registra l\'entrata.';
+
+  @override
+  String get notificationsBenefitReceipt =>
+      'Avviso quando la lettura di uno scontrino è finita';
 }

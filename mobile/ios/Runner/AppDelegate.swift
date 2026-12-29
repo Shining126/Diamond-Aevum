@@ -169,6 +169,15 @@ extension UIWindow {
               result(enabled)
             }
           }
+        case "schedulePaydayReminders":
+          let args = call.arguments as? [String: Any]
+          Self.schedulePaydayReminders(
+            dates: args?["dates"] as? [String] ?? [],
+            hour: args?["hour"] as? Int ?? 9,
+            title: args?["title"] as? String ?? "",
+            body: args?["body"] as? String ?? ""
+          )
+          result(true)
         case "showLocalNotification":
           let args = call.arguments as? [String: Any]
           let title = args?["title"] as? String ?? "Diamond-Aevum"
@@ -439,6 +448,32 @@ extension UIWindow {
       }
       self.calendarBridge = bridge
       self.calendarChannel = channel
+    }
+  }
+
+  /// Replaces the scheduled payday notifications. Dates are local days as `yyyy-MM-dd`, and iOS
+  /// keeps the requests across restarts and time zone changes.
+  private static func schedulePaydayReminders(
+    dates: [String], hour: Int, title: String, body: String
+  ) {
+    let prefix = "diamond_aevum_payday_"
+    let center = UNUserNotificationCenter.current()
+    center.removePendingNotificationRequests(withIdentifiers: (0..<12).map { "\(prefix)\($0)" })
+    for (index, date) in dates.prefix(12).enumerated() {
+      let parts = date.split(separator: "-").compactMap { Int($0) }
+      guard parts.count == 3 else { continue }
+      let content = UNMutableNotificationContent()
+      content.title = title
+      content.body = body
+      content.sound = .default
+      let when = DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: hour)
+      center.add(
+        UNNotificationRequest(
+          identifier: "\(prefix)\(index)",
+          content: content,
+          trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
+        )
+      )
     }
   }
 
@@ -1178,6 +1213,9 @@ private final class NativeIosCalendarBridge {
       ev.endDate = endDate
       if let minutes = (args["reminderMinutes"] as? NSNumber)?.doubleValue {
         ev.addAlarm(EKAlarm(relativeOffset: -minutes * 60.0))
+      }
+      if let notes = args["notes"] as? String {
+        ev.notes = notes
       }
       do {
         try store.save(ev, span: .thisEvent, commit: true)

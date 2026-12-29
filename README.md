@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.4.5%2B18-F59E0B?style=flat-square" alt="Version 0.4.5+18" />
+    <img src="https://img.shields.io/badge/version-0.4.6%2B19-F59E0B?style=flat-square" alt="Version 0.4.6+19" />
     <img src="https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50+" />
     <img src="https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart 3.14+" />
     <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-141414?style=flat-square" alt="Android & iOS" />
@@ -110,7 +110,7 @@ Diamond-Aevum avoids heavy third-party native wrapper bloat by communicating dir
 | `diamond_aevum/security` | `BiometricPrompt`, `SensorManager` accelerometer, `FLAG_SECURE`, Android Keystore `AES/GCM/NoPadding` | `LocalAuthentication` (`LAContext`), `UIWindow.motionEnded`, blur shield, iOS `Keychain` (`SecItem`) |
 | `diamond_aevum/files` | `SAF` (`ACTION_CREATE_DOCUMENT` / `OPEN_DOCUMENT`), `FileProvider` camera & APK installer, `ML Kit` OCR | `UIActivityViewController`, `UIDocumentPicker`, `PHPicker`, `UIImagePickerController`, `Apple Vision` OCR |
 | `diamond_aevum/calendar` | `CalendarContract` (`Calendars`, `Instances`, `Events` CRUD) | `EventKit` (`EKEventStore`, `EKEvent` full-access CRUD) |
-| `diamond_aevum/notifications` | `POST_NOTIFICATIONS` (API 33+) & `NotificationCompat` high-priority channel | `UNUserNotificationCenter` authorization & foreground banners |
+| `diamond_aevum/notifications` | `POST_NOTIFICATIONS` (API 33+), `NotificationCompat` & payday alerts via `AlarmManager` | `UNUserNotificationCenter` authorization, banners & scheduled payday alerts |
 | `diamond_aevum/permissions` | Runtime `CAMERA` / `READ_MEDIA_IMAGES` & system settings intents | `AVCaptureDevice`, `PHPhotoLibrary` & `openNotificationSettingsURLString` |
 | `diamond_aevum/ios_tab_bar` | *(Uses Flutter 120fps `FloatingPillNavBar`)* | Native UIKit `UITabBar` via `UiKitView` with symmetrical label balancing |
 
@@ -152,7 +152,7 @@ Diamond-Aevum/
 │   │   │   └── settings/            # Live-searchable Settings sections & hidden Debug Mode tools
 │   │   └── l10n/                    # Localization bundles (.arb) for English, Italian, and Spanish
 │   ├── test/                        # Unit & end-to-end widget test suite
-│   └── pubspec.yaml                 # Package manifest (v0.4.5+18)
+│   └── pubspec.yaml                 # Package manifest (v0.4.6+19)
 ├── desktop/                         # Reserved workspace for the upcoming desktop client
 ├── version.json                     # Release metadata, build number & multilingual changelog
 ├── LICENSE                          # Apache License 2.0

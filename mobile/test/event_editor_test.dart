@@ -65,6 +65,7 @@ void main() {
     Map<String, Object> prefs = const <String, Object>{},
     String? localTitle,
     DeviceCalendarEvent? native,
+    List<ChecklistItem> items = const <ChecklistItem>[],
   }) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
@@ -77,7 +78,12 @@ void main() {
     await DeviceCalendarStore.instance.refresh(syncEnabled: false);
     CalendarEvent? local;
     if (localTitle != null) {
-      await finance.addEvent(title: localTitle, date: day, timeLabel: '09:30');
+      await finance.addEvent(
+        title: localTitle,
+        date: day,
+        timeLabel: items.isEmpty ? '09:30' : '',
+        items: items,
+      );
       local = finance.eventsOnDate(day).single;
     }
     await tester.pumpWidget(
@@ -106,7 +112,7 @@ void main() {
 
   Future<void> save(WidgetTester tester, [String? title]) async {
     if (title != null) {
-      await tester.enterText(find.byType(TextField), title);
+      await tester.enterText(find.byType(TextField).first, title);
       await tester.pump();
     }
     await tester.ensureVisible(find.text('Salva'));
@@ -147,6 +153,120 @@ void main() {
     expect(callsTo('createEvent'), isEmpty);
     expect(finance.eventsOnDate(day).single.title, 'Comprare il latte');
     expect(settings.newEntryOnDevice, isFalse);
+  });
+
+  testWidgets('a checklist takes several items and no time', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('Checklist'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nuova checklist'), findsOneWidget);
+    expect(find.textContaining('Orario'), findsNothing);
+
+    // Enter opens the next line; the button does the same.
+    await tester.enterText(find.byType(TextField).at(1), 'Latte');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(2), 'Pane');
+    await tester.ensureVisible(find.text('Aggiungi voce'));
+    await tester.tap(find.text('Aggiungi voce'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(3), 'Errore');
+    await tester.pump();
+    await tester.ensureVisible(find.byTooltip('Elimina').at(2));
+    await tester.tap(find.byTooltip('Elimina').at(2));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aggiungi voce'));
+    await tester.pumpAndSettle();
+    await save(tester, 'Spesa');
+
+    final CalendarEvent saved = finance.eventsOnDate(day).single;
+    expect(saved.title, 'Spesa');
+    expect(
+      saved.items.map((ChecklistItem i) => i.text),
+      <String>['Latte', 'Pane'],
+      reason: 'empty lines are dropped',
+    );
+    expect(saved.timeLabel, isEmpty);
+  });
+
+  testWidgets('a time chosen for an event does not end up in a checklist', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.textContaining('Orario'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Checklist'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Orario'), findsNothing);
+    await save(tester, 'Spesa');
+    expect(finance.eventsOnDate(day).single.timeLabel, isEmpty);
+  });
+
+  testWidgets('editing keeps ticks, and old times until removed', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      localTitle: 'Spesa',
+      items: const <ChecklistItem>[
+        ChecklistItem('Latte', done: true),
+        ChecklistItem('Pane'),
+      ],
+    );
+    expect(find.text('Modifica checklist'), findsOneWidget);
+    await save(tester, 'Spesa grande');
+    CalendarEvent saved = finance.eventsOnDate(day).single;
+    expect(saved.items.first.done, isTrue);
+    expect(saved.completed, isFalse);
+
+    await open(tester, localTitle: 'Vecchia');
+    expect(find.text('09:30'), findsOneWidget);
+    await save(tester);
+    saved = finance.eventsOnDate(day).single;
+    expect(saved.timeLabel, '09:30');
+  });
+
+  testWidgets('items follow a checklist turned into an event', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      localTitle: 'Spesa',
+      items: const <ChecklistItem>[ChecklistItem('Latte'), ChecklistItem('Pane')],
+    );
+    await tester.tap(find.text('Evento'));
+    await tester.pumpAndSettle();
+    await save(tester);
+    final Map<Object?, Object?> args =
+        callsTo('createEvent').single.arguments as Map<Object?, Object?>;
+    expect(args['notes'], '• Latte\n• Pane');
+  });
+
+  test('ticking every item completes the checklist, also after a restart',
+      () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final FinanceController f = FinanceController();
+    await f.load();
+    await f.addEvent(
+      title: 'Spesa',
+      date: day,
+      items: const <ChecklistItem>[ChecklistItem('Latte'), ChecklistItem('Pane')],
+    );
+    final String id = f.eventsOnDate(day).single.id;
+    await f.toggleEventItem(id, 0);
+    expect(f.eventsOnDate(day).single.progressLabel, '1/2');
+    expect(f.eventsOnDate(day).single.completed, isFalse);
+    await f.toggleEventItem(id, 1);
+
+    final FinanceController again = FinanceController();
+    await again.load();
+    expect(again.eventsOnDate(day).single.completed, isTrue);
+    await again.toggleEventItem(id, 0);
+    expect(again.eventsOnDate(day).single.completed, isFalse);
   });
 
   testWidgets('without permission nothing is lost or saved elsewhere', (

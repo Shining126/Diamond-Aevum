@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.4.5';
+  String get appVersionTag => 'v0.4.6';
 
   @override
   String get navFinance => 'Finance';
@@ -622,7 +622,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionInfo =>
-      'Mobile v0.4.5 (build 18) · Self-Management & Finance';
+      'Mobile v0.4.6 (build 19) · Self-Management & Finance';
 
   @override
   String get settingsSectionDataSync => 'Data sync';
@@ -942,19 +942,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsSubtitle =>
-      'Enable notifications to receive timely reminders for payday and your calendar schedule.';
+      'An alert on payday and when a receipt is ready. Nothing else.';
 
   @override
   String get notificationsBenefitPayday =>
-      'Alerts on payday and when a new financial cycle begins';
-
-  @override
-  String get notificationsBenefitCalendar =>
-      'Reminders for your scheduled calendar events';
-
-  @override
-  String get notificationsBenefitCycle =>
-      'Quick summaries of your active cycle activity';
+      'Alert on payday, when a new cycle begins';
 
   @override
   String get notificationsAllowButton => 'Enable notifications';
@@ -1781,4 +1773,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiKeySaveAnywayAction => 'Save without checking';
+
+  @override
+  String get checklistNewTitle => 'New checklist';
+
+  @override
+  String get checklistEditTitle => 'Edit checklist';
+
+  @override
+  String get checklistTitleHint => 'E.g. Groceries, bills to pay...';
+
+  @override
+  String get checklistItemsLabel => 'Items';
+
+  @override
+  String checklistItemHint(int number) {
+    return 'Item $number';
+  }
+
+  @override
+  String get checklistAddItem => 'Add item';
+
+  @override
+  String get paydayReminderRow => 'Payday alert';
+
+  @override
+  String get paydayReminderRowSub => 'Around 9:00 on your payday';
+
+  @override
+  String get paydayReminderTitle => 'It\'s payday';
+
+  @override
+  String get paydayReminderBody =>
+      'A new period begins. When it arrives, add your income.';
+
+  @override
+  String get notificationsBenefitReceipt =>
+      'Alert when a receipt has been read';
 }

@@ -233,13 +233,15 @@ class FinanceController extends ChangeNotifier {
         id: 'dbg_ev_${seed}_1',
         title: 'Revisione budget settimanale',
         date: today,
-        timeLabel: '18:30',
+        items: const <ChecklistItem>[
+          ChecklistItem('Controllare le spese', done: true),
+          ChecklistItem('Aggiornare i limiti'),
+        ],
       ),
       CalendarEvent(
         id: 'dbg_ev_${seed}_2',
         title: 'Scadenza bolletta',
         date: today.add(const Duration(days: 2)),
-        timeLabel: '10:00',
       ),
     ]..sort((CalendarEvent a, CalendarEvent b) => a.date.compareTo(b.date));
 
@@ -558,6 +560,7 @@ class FinanceController extends ChangeNotifier {
     required String title,
     required DateTime date,
     String timeLabel = '',
+    List<ChecklistItem> items = const <ChecklistItem>[],
     String? externalEventId,
     String? externalCalendarId,
   }) async {
@@ -571,7 +574,7 @@ class FinanceController extends ChangeNotifier {
         timeLabel: timeLabel.trim(),
         externalEventId: externalEventId,
         externalCalendarId: externalCalendarId,
-      ),
+      ).withItems(items),
     ]..sort((CalendarEvent a, CalendarEvent b) => a.date.compareTo(b.date));
     notifyListeners();
     await _saveEvents();
@@ -591,6 +594,20 @@ class FinanceController extends ChangeNotifier {
         .map((CalendarEvent e) =>
             e.id == id ? e.copyWith(completed: !e.completed) : e)
         .toList();
+    notifyListeners();
+    await _saveEvents();
+  }
+
+  Future<void> toggleEventItem(String id, int index) async {
+    _events = _events.map((CalendarEvent e) {
+      if (e.id != id) return e;
+      return e.withItems(<ChecklistItem>[
+        for (int i = 0; i < e.items.length; i++)
+          i == index
+              ? ChecklistItem(e.items[i].text, done: !e.items[i].done)
+              : e.items[i],
+      ]);
+    }).toList();
     notifyListeners();
     await _saveEvents();
   }

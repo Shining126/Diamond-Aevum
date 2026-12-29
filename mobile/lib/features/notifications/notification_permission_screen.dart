@@ -478,22 +478,10 @@ class _NotificationPermissionScreenState
                                           end: 0.78,
                                           slideY: 14,
                                           child: _NotificationBenefitRow(
-                                            icon: PixiiIcons.calendar,
+                                            icon: PixiiIcons.receiptScan,
                                             color: scheme.onSurface,
                                             text: l10n
-                                                .notificationsBenefitCalendar,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 14),
-                                        _staggered(
-                                          start: 0.56,
-                                          end: 0.88,
-                                          slideY: 14,
-                                          child: _NotificationBenefitRow(
-                                            icon: PixiiIcons.finance,
-                                            color: scheme.onSurface,
-                                            text: l10n
-                                                .notificationsBenefitCycle,
+                                                .notificationsBenefitReceipt,
                                           ),
                                         ),
                                       ],

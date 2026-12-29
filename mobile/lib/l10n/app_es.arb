@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.5",
+  "appVersionTag": "v0.4.6",
   "navFinance": "Finanzas",
   "navBudget": "Gráfico",
   "navHome": "Inicio",
@@ -247,7 +247,7 @@
   "settingsDebugResetCategoriesDone": "Categorías base restauradas",
   "settingsRestartWizard": "Repetir asistente inicial",
   "settingsRestartWizardSub": "Reconfigura perfil, día de cobro y preferencias",
-  "settingsVersionInfo": "Mobile v0.4.5 (build 18) · Autogestión y Finanzas",
+  "settingsVersionInfo": "Mobile v0.4.6 (build 19) · Autogestión y Finanzas",
 
   "settingsSectionDataSync": "Sincronización de datos",
   "settingsSearchHint": "Buscar en ajustes...",
@@ -383,10 +383,8 @@
   "settingsNotificationsOff": "Desactivadas",
   "notificationsEyebrow": "Notificaciones",
   "notificationsTitle": "Mantente siempre al día",
-  "notificationsSubtitle": "Activa las notificaciones para recibir recordatorios del día de cobro y de tus eventos del calendario.",
-  "notificationsBenefitPayday": "Aviso el día de cobro y al iniciar un nuevo ciclo",
-  "notificationsBenefitCalendar": "Recordatorios para tus eventos y citas del calendario",
-  "notificationsBenefitCycle": "Resumen rápido del progreso de tu ciclo financiero",
+  "notificationsSubtitle": "Un aviso el día de la nómina y cuando un recibo está listo. Nada más.",
+  "notificationsBenefitPayday": "Aviso el día de la nómina, al empezar el nuevo ciclo",
   "notificationsAllowButton": "Activar notificaciones",
   "notificationsDisableButton": "Desactivar notificaciones",
   "notificationsActiveBadge": "Notificaciones activas",
@@ -694,5 +692,21 @@
   "aiKeyUnreachableBody": "Gemini no ha respondido. Comprueba la conexión e inténtalo de nuevo.",
   "aiKeyFixAction": "Corregir la clave",
   "aiKeyRetryAction": "Reintentar",
-  "aiKeySaveAnywayAction": "Guardar sin comprobar"
+  "aiKeySaveAnywayAction": "Guardar sin comprobar",
+  "checklistNewTitle": "Nueva checklist",
+  "checklistEditTitle": "Editar checklist",
+  "checklistTitleHint": "Ej. Compra, cosas por pagar...",
+  "checklistItemsLabel": "Elementos",
+  "checklistItemHint": "Elemento {number}",
+  "checklistAddItem": "Añadir elemento",
+  "paydayReminderRow": "Aviso de la nómina",
+  "paydayReminderRowSub": "Hacia las 9:00 del día de la nómina",
+  "paydayReminderTitle": "Hoy es el día de la nómina",
+  "paydayReminderBody": "Empieza un nuevo periodo. Cuando llegue, registra el ingreso.",
+  "notificationsBenefitReceipt": "Aviso cuando termina la lectura de un recibo",
+  "@checklistItemHint": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  }
 }

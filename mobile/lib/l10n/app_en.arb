@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.4.5",
+  "appVersionTag": "v0.4.6",
   "navFinance": "Finance",
   "navBudget": "Chart",
   "navHome": "Home",
@@ -247,7 +247,7 @@
   "settingsDebugResetCategoriesDone": "Default categories restored",
   "settingsRestartWizard": "Replay initial wizard",
   "settingsRestartWizardSub": "Reconfigure profile, payday and preferences",
-  "settingsVersionInfo": "Mobile v0.4.5 (build 18) · Self-Management & Finance",
+  "settingsVersionInfo": "Mobile v0.4.6 (build 19) · Self-Management & Finance",
 
   "settingsSectionDataSync": "Data sync",
   "settingsSearchHint": "Search settings...",
@@ -383,10 +383,8 @@
   "settingsNotificationsOff": "Off",
   "notificationsEyebrow": "Notifications",
   "notificationsTitle": "Stay on top of your cycle",
-  "notificationsSubtitle": "Enable notifications to receive timely reminders for payday and your calendar schedule.",
-  "notificationsBenefitPayday": "Alerts on payday and when a new financial cycle begins",
-  "notificationsBenefitCalendar": "Reminders for your scheduled calendar events",
-  "notificationsBenefitCycle": "Quick summaries of your active cycle activity",
+  "notificationsSubtitle": "An alert on payday and when a receipt is ready. Nothing else.",
+  "notificationsBenefitPayday": "Alert on payday, when a new cycle begins",
   "notificationsAllowButton": "Enable notifications",
   "notificationsDisableButton": "Disable notifications",
   "notificationsActiveBadge": "Notifications enabled",
@@ -694,5 +692,21 @@
   "aiKeyUnreachableBody": "Gemini did not reply. Check your connection and try again.",
   "aiKeyFixAction": "Fix the key",
   "aiKeyRetryAction": "Try again",
-  "aiKeySaveAnywayAction": "Save without checking"
+  "aiKeySaveAnywayAction": "Save without checking",
+  "checklistNewTitle": "New checklist",
+  "checklistEditTitle": "Edit checklist",
+  "checklistTitleHint": "E.g. Groceries, bills to pay...",
+  "checklistItemsLabel": "Items",
+  "checklistItemHint": "Item {number}",
+  "checklistAddItem": "Add item",
+  "paydayReminderRow": "Payday alert",
+  "paydayReminderRowSub": "Around 9:00 on your payday",
+  "paydayReminderTitle": "It's payday",
+  "paydayReminderBody": "A new period begins. When it arrives, add your income.",
+  "notificationsBenefitReceipt": "Alert when a receipt has been read",
+  "@checklistItemHint": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  }
 }

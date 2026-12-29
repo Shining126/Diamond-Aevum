@@ -1410,6 +1410,19 @@ class _SettingsTabState extends State<SettingsTab>
     await (animation == null ? erase() : animation.play(erase));
   }
 
+  Future<void> _togglePaydayReminder() async {
+    HapticFeedback.selectionClick();
+    if (settings.notificationsEnabled) {
+      await settings.setPaydayReminderEnabled(!settings.paydayReminderEnabled);
+      return;
+    }
+    // Shown as off while the phone blocks notifications, so this turns it on.
+    await settings.setPaydayReminderEnabled(true);
+    final bool granted = await NativeNotificationsService.requestPermission();
+    await settings.setNotificationsEnabled(granted);
+    if (!granted) await NativePermissionsService.openNotificationSettings();
+  }
+
   Future<void> _openCurrencySheet(BuildContext context) async {
     final AppCurrency? picked = await showCurrencyPicker(
       context: context,
@@ -1516,6 +1529,27 @@ class _SettingsTabState extends State<SettingsTab>
               title: l10n.settingsPaydayRow,
               trailingText: l10n.settingsPaydayValue(settings.paydayDay),
               onTap: () => _openPaydayDialog(context),
+              showDivider: div,
+            ),
+          ),
+          (
+            keywords: <String?>[
+              l10n.paydayReminderRow,
+              l10n.paydayReminderRowSub,
+              l10n.settingsNotificationsRow,
+            ],
+            builder: (bool div) => AppleListRow(
+              icon: PixiiIcons.bell,
+              iconColor: scheme.onSurface,
+              useMonochromeIcon: true,
+              title: l10n.paydayReminderRow,
+              subtitle: l10n.paydayReminderRowSub,
+              trailing: Switch.adaptive(
+                value: settings.notificationsEnabled &&
+                    settings.paydayReminderEnabled,
+                onChanged: (_) => _togglePaydayReminder(),
+              ),
+              onTap: _togglePaydayReminder,
               showDivider: div,
             ),
           ),

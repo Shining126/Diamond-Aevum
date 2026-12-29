@@ -14,6 +14,7 @@ import '../../../core/widgets/adaptive_date_picker.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../l10n/app_localizations.dart';
+import 'checklist_tile.dart';
 
 /// Creates or edits a calendar entry, which is either a real event in the
 /// phone's calendar or a checklist item kept in the app.
@@ -74,6 +75,7 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
   late bool _onDevice;
   int? _timedReminder = 30;
   int? _allDayReminder = 900;
+  final List<_ItemDraft> _items = <_ItemDraft>[];
   bool _saving = false;
   _SaveError? _error;
 
@@ -85,6 +87,13 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
       widget.existingNative == null && widget.existing?.externalEventId == null;
 
   bool get _createsDeviceEvent => _canChoose && _onDevice;
+
+  bool get _isChecklist => _canChoose && !_onDevice;
+
+  /// Checklists have no time. Older ones may: it stays until it is removed.
+  bool get _showTime =>
+      !_isChecklist ||
+      (_time != null && (widget.existing?.timeLabel ?? '').isNotEmpty);
 
   int? get _reminder => _time == null ? _allDayReminder : _timedReminder;
 
@@ -103,11 +112,19 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
       widget.existing?.timeLabel ?? widget.existingNative?.timeLabel,
     );
     _onDevice = widget.existing == null && widget.settings.newEntryOnDevice;
+    for (final ChecklistItem item
+        in widget.existing?.items ?? const <ChecklistItem>[]) {
+      _items.add(_ItemDraft(item.text, done: item.done));
+    }
+    if (_items.isEmpty) _items.add(_ItemDraft(''));
   }
 
   @override
   void dispose() {
     _title.dispose();
+    for (final _ItemDraft item in _items) {
+      item.dispose();
+    }
     super.dispose();
   }
 
@@ -122,6 +139,35 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
   static String _formatTime(TimeOfDay? t) => t == null
       ? ''
       : '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  List<ChecklistItem> get _filledItems => <ChecklistItem>[
+        for (final _ItemDraft item in _items)
+          if (item.text.text.trim().isNotEmpty)
+            ChecklistItem(item.text.text.trim(), done: item.done),
+      ];
+
+  /// Adds an empty line after [index] and moves the cursor there; an empty
+  /// line already waiting is used first.
+  void _addItemAfter(int index) {
+    final int next = index + 1;
+    if (next >= _items.length || _items[next].text.text.isNotEmpty) {
+      setState(() => _items.insert(next, _ItemDraft('')));
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _items[next].focus.requestFocus();
+    });
+  }
+
+  void _removeItem(int index) {
+    HapticFeedback.selectionClick();
+    final _ItemDraft removed = _items[index];
+    setState(() {
+      _items.removeAt(index);
+      if (_items.isEmpty) _items.add(_ItemDraft(''));
+    });
+    // Its text field is still on screen until the next frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => removed.dispose());
+  }
 
   /// Where new events go: the calendar chosen by the user, or the main one.
   DeviceCalendar? get _targetCalendar {
@@ -165,7 +211,7 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
 
   Future<_SaveError?> _persist() async {
     final String title = _title.text.trim();
-    final String time = _formatTime(_time);
+    final String time = _showTime ? _formatTime(_time) : '';
     final DeviceCalendarEvent? native = widget.existingNative;
     final CalendarEvent? local = widget.existing;
 
@@ -197,10 +243,16 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
         );
       }
       await widget.finance.updateEvent(
-        local.copyWith(title: title, date: _date, timeLabel: time),
+        local
+            .copyWith(title: title, date: _date, timeLabel: time)
+            .withItems(_filledItems),
       );
     } else {
-      await widget.finance.addEvent(title: title, date: _date, timeLabel: time);
+      await widget.finance.addEvent(
+        title: title,
+        date: _date,
+        items: _filledItems,
+      );
     }
     if (local == null) await widget.settings.setNewEntryOnDevice(_onDevice);
     return null;
@@ -223,6 +275,8 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
       date: _date,
       timeLabel: time,
       reminderMinutes: _reminder,
+      // Items of a checklist turned into an event, so that they are not lost.
+      notes: _filledItems.map((ChecklistItem i) => '• ${i.text}').join('\n'),
     );
     if (id == null) return _SaveError.failed;
 
@@ -341,6 +395,87 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
     if (mounted) setState(() {});
   }
 
+  Widget _buildItems(
+    AppLocalizations l10n,
+    ColorScheme scheme,
+    TextTheme textTheme,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          l10n.checklistItemsLabel,
+          style: textTheme.labelMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 6),
+        AppleGroupedCard(
+          tintSoft: true,
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: <Widget>[
+              for (int i = 0; i < _items.length; i++)
+                Row(
+                  key: ObjectKey(_items[i]),
+                  children: <Widget>[
+                    const SizedBox(width: 16),
+                    ChecklistCircle(done: _items[i].done, size: 19),
+                    Expanded(
+                      child: TextField(
+                        controller: _items[i].text,
+                        focusNode: _items[i].focus,
+                        textCapitalization: TextCapitalization.sentences,
+                        textInputAction: TextInputAction.next,
+                        // Keeps the keyboard open for the next line.
+                        onEditingComplete: () {},
+                        onSubmitted: (String text) {
+                          if (text.trim().isNotEmpty) _addItemAfter(i);
+                        },
+                        decoration: InputDecoration(
+                          hintText: l10n.checklistItemHint(i + 1),
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 13,
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.commonDelete,
+                      onPressed: () => _removeItem(i),
+                      icon: Icon(
+                        PixiiIcons.close,
+                        size: 14,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    _addItemAfter(_items.length - 1);
+                  },
+                  icon: Icon(PixiiIcons.add, size: 15),
+                  label: Text(l10n.checklistAddItem),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -368,7 +503,11 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              _isEditing ? l10n.calendarEditEvent : l10n.calendarAddEvent,
+              _isChecklist
+                  ? (_isEditing
+                      ? l10n.checklistEditTitle
+                      : l10n.checklistNewTitle)
+                  : (_isEditing ? l10n.calendarEditEvent : l10n.calendarAddEvent),
               style: textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.5,
@@ -427,12 +566,26 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
               controller: _title,
               autofocus: !_isEditing,
               textCapitalization: TextCapitalization.sentences,
+              textInputAction:
+                  _isChecklist ? TextInputAction.next : TextInputAction.done,
               onChanged: (_) => setState(() {}),
+              onSubmitted: (_) {
+                if (_isChecklist) _items.first.focus.requestFocus();
+              },
+              onEditingComplete: _isChecklist
+                  ? () {} // Keeps the keyboard open while moving to the items.
+                  : null,
               decoration: InputDecoration(
-                hintText: l10n.calendarEventTitleHint,
+                hintText: _isChecklist
+                    ? l10n.checklistTitleHint
+                    : l10n.calendarEventTitleHint,
               ),
             ),
             const SizedBox(height: 16),
+            if (_isChecklist) ...<Widget>[
+              _buildItems(l10n, scheme, textTheme),
+              const SizedBox(height: 16),
+            ],
             AppleGroupedCard(
               tintSoft: true,
               padding: EdgeInsets.zero,
@@ -444,7 +597,7 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
                     useMonochromeIcon: true,
                     title: l10n.commonDate,
                     trailingText: DateFormat.yMMMd(localeName).format(_date),
-                    showDivider: true,
+                    showDivider: _showTime,
                     onTap: () async {
                       FocusScope.of(context).unfocus();
                       final DateTime? picked = await showAdaptiveDatePicker(
@@ -458,7 +611,8 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
                       }
                     },
                   ),
-                  AppleListRow(
+                  if (_showTime)
+                    AppleListRow(
                     icon: PixiiIcons.clock,
                     iconColor: scheme.onSurface,
                     useMonochromeIcon: true,
@@ -478,7 +632,7 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
                             ),
                           ),
                     showDivider: _createsDeviceEvent,
-                    onTap: () async {
+                    onTap: _isChecklist ? null : () async {
                       FocusScope.of(context).unfocus();
                       final TimeOfDay? picked = await showAdaptiveTimePicker(
                         context: context,
@@ -544,6 +698,21 @@ class _EventEditorSheetState extends State<_EventEditorSheet> {
         ),
       ),
     );
+  }
+}
+
+/// One line of the checklist being written.
+class _ItemDraft {
+  _ItemDraft(String text, {this.done = false})
+      : text = TextEditingController(text: text);
+
+  final TextEditingController text;
+  final FocusNode focus = FocusNode();
+  final bool done;
+
+  void dispose() {
+    text.dispose();
+    focus.dispose();
   }
 }
 

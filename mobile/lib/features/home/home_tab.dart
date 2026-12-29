@@ -339,7 +339,10 @@ class HomeTab extends StatelessWidget {
                               bottom: i == filteredLocal.length - 1 ? 0 : 12,
                             ),
                             child: InkWell(
-                              onTap: () => finance.toggleEvent(ev.id),
+                              // Items are ticked one by one in Calendar.
+                              onTap: () => ev.items.isEmpty
+                                  ? finance.toggleEvent(ev.id)
+                                  : onNavigateToTab(3),
                               child: Row(
                                 children: <Widget>[
                                   Icon(
@@ -367,9 +370,12 @@ class HomeTab extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  if (ev.timeLabel.isNotEmpty)
+                                  if (ev.items.isNotEmpty ||
+                                      ev.timeLabel.isNotEmpty)
                                     Text(
-                                      ev.timeLabel,
+                                      ev.items.isNotEmpty
+                                          ? ev.progressLabel
+                                          : ev.timeLabel,
                                       style: TextStyle(
                                         fontFamily: 'monospace',
                                         fontSize: 11.5,
