@@ -427,27 +427,6 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
                 ],
               ),
             ),
-
-            // Which one is used first, once there is a choice
-            if (ready.length > 1) ...<Widget>[
-              const SizedBox(height: 16),
-              AppleGroupedCard(
-                tintSoft: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      l10n.settingsReceiptEngineTitle,
-                      style: textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    ReceiptEngineSelector(settings: settings),
-                  ],
-                ),
-              ),
-            ],
           ],
         );
       },

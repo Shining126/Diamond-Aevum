@@ -241,6 +241,11 @@ void main() {
           await tester.tap(find.text(tab).last, warnIfMissed: false);
           await tester.pump(const Duration(seconds: 1));
           expect(tester.takeException(), isNull, reason: '$code $tab');
+          if (tab == l10n.navCalendar) {
+            await tester.tap(find.text(l10n.calendarViewYear));
+            await tester.pump(const Duration(seconds: 1));
+            expect(tester.takeException(), isNull, reason: '$code year');
+          }
         }
         await scrollThrough();
         await tester.pumpWidget(const SizedBox());

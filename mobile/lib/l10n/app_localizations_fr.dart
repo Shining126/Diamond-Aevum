@@ -387,6 +387,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get calendarTitle => 'Calendrier';
 
   @override
+  String get calendarViewYear => 'Année';
+
+  @override
   String get calendarAddEvent => 'Nouvel événement';
 
   @override

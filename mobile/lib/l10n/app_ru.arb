@@ -117,6 +117,7 @@
   "budgetNoLimitSet": "Без лимита",
   "budgetTapToSetLimit": "Нажми, чтобы задать бюджет",
   "calendarTitle": "Календарь",
+  "calendarViewYear": "Год",
   "calendarAddEvent": "Новое событие",
   "calendarEditEvent": "Изменить событие",
   "calendarEventTitle": "Название",

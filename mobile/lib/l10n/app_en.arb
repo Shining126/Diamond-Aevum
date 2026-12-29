@@ -158,6 +158,7 @@
   "budgetTapToSetLimit": "Tap to set a budget",
 
   "calendarTitle": "Calendar",
+  "calendarViewYear": "Year",
   "calendarAddEvent": "New event",
   "calendarEditEvent": "Edit event",
   "calendarEventTitle": "Title",

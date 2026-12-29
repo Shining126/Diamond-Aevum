@@ -813,6 +813,12 @@ abstract class AppLocalizations {
   /// **'Calendario'**
   String get calendarTitle;
 
+  /// No description provided for @calendarViewYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Anno'**
+  String get calendarViewYear;
+
   /// No description provided for @calendarAddEvent.
   ///
   /// In it, this message translates to:

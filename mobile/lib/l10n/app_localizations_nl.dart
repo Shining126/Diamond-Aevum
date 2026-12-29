@@ -386,6 +386,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get calendarTitle => 'Agenda';
 
   @override
+  String get calendarViewYear => 'Jaar';
+
+  @override
   String get calendarAddEvent => 'Nieuwe afspraak';
 
   @override

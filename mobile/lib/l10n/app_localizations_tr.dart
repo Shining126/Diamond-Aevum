@@ -386,6 +386,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get calendarTitle => 'Takvim';
 
   @override
+  String get calendarViewYear => 'Yıl';
+
+  @override
   String get calendarAddEvent => 'Yeni etkinlik';
 
   @override

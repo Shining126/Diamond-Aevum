@@ -387,6 +387,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get calendarTitle => 'Календарь';
 
   @override
+  String get calendarViewYear => 'Год';
+
+  @override
   String get calendarAddEvent => 'Новое событие';
 
   @override
