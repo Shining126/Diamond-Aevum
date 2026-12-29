@@ -58,7 +58,7 @@ Rather than forcing personal cash flow into artificial `1st → 30th/31st` calen
 - Anchors income, expenses, savings rate, and countdown metrics to any payday from **day `1` to `31`**, automatically clamping across 28/29/30-day months.
 - **Central Home Hub**: Displays active cycle availability, days remaining until the next payday, previous-cycle balance delta *(shown only when prior cycle records exist)*, today's unified agenda, and recent transactions.
 - **Finance & Analytics**:
-  - **Finance Tab**: Interactive 5-bucket paired **column chart** (Income vs. Expenses), instant type filters, and a streamlined **2-step transaction creator** (Category → Amount, Receipt Scan, Note & Date) with live European thousands/decimal formatting (`1.250,50`).
+  - **Finance Tab**: Four selectable views — paired **column chart** (Income vs. Expenses), **balance trend**, **spending by day**, and **compact**, instant type filters, and a streamlined **2-step transaction creator** (Category → Amount, Receipt Scan, Note & Date) with live European thousands/decimal formatting (`1.250,50`).
   - **Chart & Budget Tab**: Three interactive **donut-chart modes** (*Both*, *Expenses*, *Income*) with on-slice percentage labels, category manager CRUD (24 localized defaults + custom categories), and a dedicated **Budget Limits** screen supporting both **Payday Cycle** and **Calendar Month** tracking.
 
 ### 2. Dual Receipt Scanning — On-Device OCR & BYOK AI

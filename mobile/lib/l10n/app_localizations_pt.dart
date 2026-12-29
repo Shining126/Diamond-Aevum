@@ -270,6 +270,59 @@ class AppLocalizationsPt extends AppLocalizations {
   String get financeTitle => 'Finanças';
 
   @override
+  String get financeViewTitle => 'Vista de Finanças';
+
+  @override
+  String get financeViewColumns => 'Colunas';
+
+  @override
+  String get financeViewColumnsSub => 'Receitas e despesas comparadas';
+
+  @override
+  String get financeViewTrend => 'Evolução';
+
+  @override
+  String get financeViewTrendSub => 'O que te resta, dia a dia';
+
+  @override
+  String get financeViewDays => 'Dias';
+
+  @override
+  String get financeViewDaysSub => 'Os dias em que gastas mais';
+
+  @override
+  String get financeViewCompact => 'Essencial';
+
+  @override
+  String get financeViewCompactSub => 'Sem gráfico, direto aos movimentos';
+
+  @override
+  String get financeTrendLeft => 'Restam-te';
+
+  @override
+  String get financeTrendToday => 'Hoje';
+
+  @override
+  String get financeDaysTitle => 'Despesas dia a dia';
+
+  @override
+  String get financeDaysLess => 'Menos';
+
+  @override
+  String get financeDaysMore => 'Mais despesas';
+
+  @override
+  String financeTrendPayday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias para o próximo salário',
+      one: '1 dia para o próximo salário',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get financeCycleLabel => 'Ciclo de salário';
 
   @override

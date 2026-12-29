@@ -74,6 +74,9 @@ class PaydayCycle {
     return !d.isBefore(start) && !d.isAfter(end);
   }
 
+  /// Position of [date] in the cycle: 0 on its first day.
+  int dayIndex(DateTime date) => _daysBetween(start, date);
+
   int get totalDays => _daysBetween(start, end) + 1;
 
   /// Days remaining until the next payday (inclusive of [now] when inside the cycle).

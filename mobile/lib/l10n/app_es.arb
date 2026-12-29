@@ -108,6 +108,26 @@
   "homeNoMovements": "Añade manualmente tu primer ingreso o gasto para empezar.",
 
   "financeTitle": "Finanzas",
+  "financeViewTitle": "Vista de Finanzas",
+  "financeViewColumns": "Columnas",
+  "financeViewColumnsSub": "Ingresos y gastos comparados",
+  "financeViewTrend": "Evolución",
+  "financeViewTrendSub": "Lo que te queda, día a día",
+  "financeViewDays": "Días",
+  "financeViewDaysSub": "Los días en que más gastas",
+  "financeViewCompact": "Esencial",
+  "financeViewCompactSub": "Sin gráfico, directo a los movimientos",
+  "financeTrendLeft": "Te quedan",
+  "financeTrendToday": "Hoy",
+  "financeDaysTitle": "Gastos día a día",
+  "financeDaysLess": "Menos",
+  "financeDaysMore": "Más gasto",
+  "financeTrendPayday": "{count, plural, one{1 día para la próxima nómina} other{{count} días para la próxima nómina}}",
+  "@financeTrendPayday": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "financeCycleLabel": "Ciclo de nómina",
   "financeChartTitle": "Ingresos y gastos en columnas",
   "financeTransactionsTitle": "Movimientos del ciclo",

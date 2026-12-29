@@ -108,6 +108,26 @@
   "homeNoMovements": "Manually add your first income or expense to get started.",
 
   "financeTitle": "Finance",
+  "financeViewTitle": "Finance view",
+  "financeViewColumns": "Columns",
+  "financeViewColumnsSub": "Income and expenses compared",
+  "financeViewTrend": "Trend",
+  "financeViewTrendSub": "What you have left, day by day",
+  "financeViewDays": "Days",
+  "financeViewDaysSub": "The days when you spend the most",
+  "financeViewCompact": "Compact",
+  "financeViewCompactSub": "No chart, straight to the transactions",
+  "financeTrendLeft": "You have left",
+  "financeTrendToday": "Today",
+  "financeDaysTitle": "Expenses day by day",
+  "financeDaysLess": "Less",
+  "financeDaysMore": "More spent",
+  "financeTrendPayday": "{count, plural, one{1 day to the next payday} other{{count} days to the next payday}}",
+  "@financeTrendPayday": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "financeCycleLabel": "Payday cycle",
   "financeChartTitle": "Income & expenses by period",
   "financeTransactionsTitle": "Cycle transactions",

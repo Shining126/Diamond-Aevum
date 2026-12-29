@@ -270,6 +270,59 @@ class AppLocalizationsNl extends AppLocalizations {
   String get financeTitle => 'Financiën';
 
   @override
+  String get financeViewTitle => 'Weergave van Financiën';
+
+  @override
+  String get financeViewColumns => 'Kolommen';
+
+  @override
+  String get financeViewColumnsSub => 'Inkomsten en uitgaven vergeleken';
+
+  @override
+  String get financeViewTrend => 'Verloop';
+
+  @override
+  String get financeViewTrendSub => 'Wat je overhoudt, dag na dag';
+
+  @override
+  String get financeViewDays => 'Dagen';
+
+  @override
+  String get financeViewDaysSub => 'Op welke dagen je het meest uitgeeft';
+
+  @override
+  String get financeViewCompact => 'Compact';
+
+  @override
+  String get financeViewCompactSub => 'Geen grafiek, meteen de transacties';
+
+  @override
+  String get financeTrendLeft => 'Je hebt nog';
+
+  @override
+  String get financeTrendToday => 'Vandaag';
+
+  @override
+  String get financeDaysTitle => 'Uitgaven per dag';
+
+  @override
+  String get financeDaysLess => 'Minder';
+
+  @override
+  String get financeDaysMore => 'Meer uitgaven';
+
+  @override
+  String financeTrendPayday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagen tot het volgende salaris',
+      one: '1 dag tot het volgende salaris',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get financeCycleLabel => 'Salariscyclus';
 
   @override

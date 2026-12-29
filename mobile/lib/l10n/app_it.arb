@@ -108,6 +108,26 @@
   "homeNoMovements": "Aggiungi manualmente la tua prima entrata o spesa per iniziare.",
 
   "financeTitle": "Finanza",
+  "financeViewTitle": "Vista di Finanza",
+  "financeViewColumns": "Colonne",
+  "financeViewColumnsSub": "Entrate e uscite a confronto",
+  "financeViewTrend": "Andamento",
+  "financeViewTrendSub": "Quanto ti resta, giorno per giorno",
+  "financeViewDays": "Giorni",
+  "financeViewDaysSub": "In quali giorni spendi di più",
+  "financeViewCompact": "Essenziale",
+  "financeViewCompactSub": "Senza grafico, subito i movimenti",
+  "financeTrendLeft": "Ti restano",
+  "financeTrendToday": "Oggi",
+  "financeDaysTitle": "Uscite giorno per giorno",
+  "financeDaysLess": "Meno",
+  "financeDaysMore": "Più spese",
+  "financeTrendPayday": "{count, plural, one{1 giorno al prossimo stipendio} other{{count} giorni al prossimo stipendio}}",
+  "@financeTrendPayday": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "financeCycleLabel": "Ciclo stipendio",
   "financeChartTitle": "Entrate e uscite a colonne",
   "financeTransactionsTitle": "Movimenti del ciclo",

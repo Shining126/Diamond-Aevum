@@ -270,6 +270,59 @@ class AppLocalizationsEl extends AppLocalizations {
   String get financeTitle => 'Οικονομικά';
 
   @override
+  String get financeViewTitle => 'Προβολή Οικονομικών';
+
+  @override
+  String get financeViewColumns => 'Στήλες';
+
+  @override
+  String get financeViewColumnsSub => 'Σύγκριση εσόδων και εξόδων';
+
+  @override
+  String get financeViewTrend => 'Πορεία';
+
+  @override
+  String get financeViewTrendSub => 'Τι σου μένει, μέρα με τη μέρα';
+
+  @override
+  String get financeViewDays => 'Ημέρες';
+
+  @override
+  String get financeViewDaysSub => 'Ποιες ημέρες ξοδεύεις περισσότερο';
+
+  @override
+  String get financeViewCompact => 'Απλή';
+
+  @override
+  String get financeViewCompactSub => 'Χωρίς γράφημα, κατευθείαν οι κινήσεις';
+
+  @override
+  String get financeTrendLeft => 'Σου μένουν';
+
+  @override
+  String get financeTrendToday => 'Σήμερα';
+
+  @override
+  String get financeDaysTitle => 'Έξοδα ανά ημέρα';
+
+  @override
+  String get financeDaysLess => 'Λιγότερα';
+
+  @override
+  String get financeDaysMore => 'Περισσότερα';
+
+  @override
+  String financeTrendPayday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ημέρες έως τον επόμενο μισθό',
+      one: '1 ημέρα έως τον επόμενο μισθό',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get financeCycleLabel => 'Κύκλος μισθού';
 
   @override

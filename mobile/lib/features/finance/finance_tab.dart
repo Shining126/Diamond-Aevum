@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/icons/pixii_icons.dart';
 import '../../core/models/finance_models.dart';
+import '../../core/models/finance_view.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
@@ -14,11 +15,14 @@ import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
 import 'widgets/cycle_column_chart.dart';
+import 'widgets/cycle_days_grid.dart';
+import 'widgets/cycle_trend_chart.dart';
+import 'widgets/finance_view_sheet.dart';
 import 'widgets/transaction_editor_sheet.dart';
 
 /// **Finance** tab:
 /// - Real monthly financial period anchored to the user's payday
-/// - Paired **column chart** (Income vs Expenses across cycle sub-periods)
+/// - Four looks for the period: columns, trend, days or compact ([FinanceView])
 /// - Transactions grouped by day, [_FinanceTabState._pageSize] at a time
 /// - Full creation, editing, and deletion of income (`+`) and expense (`−`) transactions
 class FinanceTab extends StatefulWidget {
@@ -93,7 +97,6 @@ class _FinanceTabState extends State<FinanceTab> {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
     final String localeName = Localizations.localeOf(context).toLanguageTag();
-    final String currency = widget.settings.currencySymbol;
 
     final PaydayCycle cycle = PaydayCycle.forDate(
       DateTime.now(),
@@ -103,17 +106,9 @@ class _FinanceTabState extends State<FinanceTab> {
 
     final double totalIncome = widget.finance.totalIncomeInCycle(cycle);
     final double totalExpense = widget.finance.totalExpenseInCycle(cycle);
-    final double net = totalIncome - totalExpense;
-    final List<CycleColumnBucket> buckets = widget.finance.columnBucketsInCycle(
-      cycle,
-      bucketCount: 5,
-    );
     final List<FinanceTransaction> transactions = widget.finance
         .transactionsInCycle(cycle);
     final int visibleCount = _visibleCountFor(transactions);
-
-    final Color incomeCol = AppTheme.incomeColor(scheme.brightness);
-    final Color expenseCol = AppTheme.expenseColor(scheme.brightness);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 124),
@@ -123,15 +118,35 @@ class _FinanceTabState extends State<FinanceTab> {
         Row(
           children: <Widget>[
             Expanded(
-              child: Text(
-                l10n.financeTitle,
-                style: textTheme.headlineMedium?.copyWith(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.9,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.financeTitle,
+                  style: textTheme.headlineMedium?.copyWith(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.9,
+                  ),
                 ),
               ),
             ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: () => showFinanceViewSheet(
+                context: context,
+                settings: widget.settings,
+              ),
+              tooltip: l10n.financeViewTitle,
+              icon: Icon(financeViewIcon(widget.settings.financeView), size: 17),
+              style: IconButton.styleFrom(
+                backgroundColor: scheme.surfaceContainerHigh,
+                foregroundColor: scheme.onSurface,
+                minimumSize: const Size.square(38),
+                fixedSize: const Size.square(38),
+              ),
+            ),
+            const SizedBox(width: 4),
             SoftPillButton(
               label: l10n.commonAdd,
               icon: PixiiIcons.add,
@@ -184,71 +199,7 @@ class _FinanceTabState extends State<FinanceTab> {
         ),
         const SizedBox(height: 14),
 
-        // Net Balance Card + Cycle Column Chart
-        AppleGroupedCard(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              EditorialEyebrow(l10n.financeChartTitle),
-              const SizedBox(height: 6),
-              Text(
-                formatPrivateAmount(
-                  '${net >= 0 ? '+' : '−'}${formatAmount(net.abs())} $currency',
-                  hidden: widget.settings.amountsHidden,
-                  currency: currency,
-                ),
-                style: tabularAmountStyle(
-                  TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -1.1,
-                    color: widget.settings.amountsHidden || net >= 0
-                        ? scheme.onSurface
-                        : expenseCol,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _MiniFlowBadge(
-                      icon: PixiiIcons.arrowDownLeft,
-                      label: l10n.commonIncome,
-                      amount: formatPrivateAmount(
-                        '+${formatAmount(totalIncome)} $currency',
-                        hidden: widget.settings.amountsHidden,
-                        currency: currency,
-                      ),
-                      color: incomeCol,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _MiniFlowBadge(
-                      icon: PixiiIcons.arrowUpRight,
-                      label: l10n.commonExpense,
-                      amount: formatPrivateAmount(
-                        '−${formatAmount(totalExpense)} $currency',
-                        hidden: widget.settings.amountsHidden,
-                        currency: currency,
-                      ),
-                      color: expenseCol,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              CycleColumnChart(
-                buckets: buckets,
-                currencySymbol: currency,
-                incomeLabel: l10n.commonIncome,
-                expenseLabel: l10n.commonExpense,
-              ),
-            ],
-          ),
-        ),
+        _buildOverview(cycle, transactions, totalIncome, totalExpense),
 
         AppleSectionHeader(
           title: l10n.financeTransactionsTitle,
@@ -307,6 +258,177 @@ class _FinanceTabState extends State<FinanceTab> {
         ],
       ],
     );
+  }
+
+  /// The card on top, in the look chosen by the user.
+  Widget _buildOverview(
+    PaydayCycle cycle,
+    List<FinanceTransaction> transactions,
+    double totalIncome,
+    double totalExpense,
+  ) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final String currency = widget.settings.currencySymbol;
+    final bool hidden = widget.settings.amountsHidden;
+    final Color incomeCol = AppTheme.incomeColor(scheme.brightness);
+    final Color expenseCol = AppTheme.expenseColor(scheme.brightness);
+    final double net = totalIncome - totalExpense;
+    final DateTime now = DateTime.now();
+
+    String money(double value, {bool plus = true}) => formatPrivateAmount(
+          '${value < 0 ? '−' : plus ? '+' : ''}'
+          '${formatAmount(value.abs())} $currency',
+          hidden: hidden,
+          currency: currency,
+        );
+    final String incomeText = money(totalIncome);
+    final String expenseText = formatPrivateAmount(
+      '−${formatAmount(totalExpense)} $currency',
+      hidden: hidden,
+      currency: currency,
+    );
+
+    Widget amount(String text, {double size = 32, bool negative = false}) =>
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            text,
+            style: tabularAmountStyle(
+              TextStyle(
+                fontSize: size,
+                fontWeight: FontWeight.w600,
+                letterSpacing: size * -0.034,
+                color: negative && !hidden ? expenseCol : scheme.onSurface,
+              ),
+            ),
+          ),
+        );
+
+    final Widget badges = Row(
+      children: <Widget>[
+        Expanded(
+          child: _MiniFlowBadge(
+            icon: PixiiIcons.arrowDownLeft,
+            label: l10n.commonIncome,
+            amount: incomeText,
+            color: incomeCol,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _MiniFlowBadge(
+            icon: PixiiIcons.arrowUpRight,
+            label: l10n.commonExpense,
+            amount: expenseText,
+            color: expenseCol,
+          ),
+        ),
+      ],
+    );
+
+    Widget card(List<Widget> children) => AppleGroupedCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          ),
+        );
+
+    switch (widget.settings.financeView) {
+      case FinanceView.columns:
+        return card(<Widget>[
+          EditorialEyebrow(l10n.financeChartTitle),
+          const SizedBox(height: 6),
+          amount(money(net), negative: net < 0),
+          const SizedBox(height: 14),
+          badges,
+          const SizedBox(height: 18),
+          CycleColumnChart(
+            buckets:
+                widget.finance.columnBucketsInCycle(cycle, bucketCount: 5),
+            currencySymbol: currency,
+            incomeLabel: l10n.commonIncome,
+            expenseLabel: l10n.commonExpense,
+          ),
+        ]);
+      case FinanceView.trend:
+        final bool current = cycle.contains(now);
+        return card(<Widget>[
+          EditorialEyebrow(
+            current ? l10n.financeTrendLeft : l10n.commonBalance,
+          ),
+          const SizedBox(height: 6),
+          amount(money(net, plus: false), negative: net < 0),
+          if (current) ...<Widget>[
+            const SizedBox(height: 2),
+            Text(
+              l10n.financeTrendPayday(cycle.daysRemainingFrom(now)),
+              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+            ),
+          ],
+          const SizedBox(height: 18),
+          CycleTrendChart(cycle: cycle, transactions: transactions, now: now),
+          const SizedBox(height: 18),
+          badges,
+        ]);
+      case FinanceView.days:
+        return card(<Widget>[
+          EditorialEyebrow(l10n.financeDaysTitle),
+          const SizedBox(height: 6),
+          amount(expenseText),
+          const SizedBox(height: 16),
+          CycleDaysGrid(
+            key: ValueKey<DateTime>(cycle.start),
+            cycle: cycle,
+            transactions: transactions,
+            now: now,
+            formatExpense: (double v) => formatPrivateAmount(
+              '−${formatAmount(v)} $currency',
+              hidden: hidden,
+              currency: currency,
+            ),
+          ),
+        ]);
+      case FinanceView.compact:
+        Widget total(String text, Color color) => Text(
+              text,
+              style: tabularAmountStyle(
+                TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            );
+        return AppleGroupedCard(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    EditorialEyebrow(l10n.commonBalance),
+                    const SizedBox(height: 3),
+                    amount(money(net), size: 22, negative: net < 0),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  total(incomeText, incomeCol),
+                  const SizedBox(height: 3),
+                  total(expenseText, expenseCol),
+                ],
+              ),
+            ],
+          ),
+        );
+    }
   }
 
   int _visibleCountFor(List<FinanceTransaction> transactions) {

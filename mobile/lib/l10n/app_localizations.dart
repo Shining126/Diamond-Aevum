@@ -591,6 +591,96 @@ abstract class AppLocalizations {
   /// **'Finanza'**
   String get financeTitle;
 
+  /// No description provided for @financeViewTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Vista di Finanza'**
+  String get financeViewTitle;
+
+  /// No description provided for @financeViewColumns.
+  ///
+  /// In it, this message translates to:
+  /// **'Colonne'**
+  String get financeViewColumns;
+
+  /// No description provided for @financeViewColumnsSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrate e uscite a confronto'**
+  String get financeViewColumnsSub;
+
+  /// No description provided for @financeViewTrend.
+  ///
+  /// In it, this message translates to:
+  /// **'Andamento'**
+  String get financeViewTrend;
+
+  /// No description provided for @financeViewTrendSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Quanto ti resta, giorno per giorno'**
+  String get financeViewTrendSub;
+
+  /// No description provided for @financeViewDays.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorni'**
+  String get financeViewDays;
+
+  /// No description provided for @financeViewDaysSub.
+  ///
+  /// In it, this message translates to:
+  /// **'In quali giorni spendi di più'**
+  String get financeViewDaysSub;
+
+  /// No description provided for @financeViewCompact.
+  ///
+  /// In it, this message translates to:
+  /// **'Essenziale'**
+  String get financeViewCompact;
+
+  /// No description provided for @financeViewCompactSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza grafico, subito i movimenti'**
+  String get financeViewCompactSub;
+
+  /// No description provided for @financeTrendLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti restano'**
+  String get financeTrendLeft;
+
+  /// No description provided for @financeTrendToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi'**
+  String get financeTrendToday;
+
+  /// No description provided for @financeDaysTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscite giorno per giorno'**
+  String get financeDaysTitle;
+
+  /// No description provided for @financeDaysLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Meno'**
+  String get financeDaysLess;
+
+  /// No description provided for @financeDaysMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Più spese'**
+  String get financeDaysMore;
+
+  /// No description provided for @financeTrendPayday.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 giorno al prossimo stipendio} other{{count} giorni al prossimo stipendio}}'**
+  String financeTrendPayday(int count);
+
   /// No description provided for @financeCycleLabel.
   ///
   /// In it, this message translates to:

@@ -271,6 +271,60 @@ class AppLocalizationsRo extends AppLocalizations {
   String get financeTitle => 'Finanțe';
 
   @override
+  String get financeViewTitle => 'Vizualizarea Finanțe';
+
+  @override
+  String get financeViewColumns => 'Coloane';
+
+  @override
+  String get financeViewColumnsSub => 'Venituri și cheltuieli comparate';
+
+  @override
+  String get financeViewTrend => 'Evoluție';
+
+  @override
+  String get financeViewTrendSub => 'Cât îți rămâne, zi de zi';
+
+  @override
+  String get financeViewDays => 'Zile';
+
+  @override
+  String get financeViewDaysSub => 'Zilele în care cheltuiești cel mai mult';
+
+  @override
+  String get financeViewCompact => 'Esențial';
+
+  @override
+  String get financeViewCompactSub => 'Fără grafic, direct la tranzacții';
+
+  @override
+  String get financeTrendLeft => 'Îți rămân';
+
+  @override
+  String get financeTrendToday => 'Azi';
+
+  @override
+  String get financeDaysTitle => 'Cheltuieli zi de zi';
+
+  @override
+  String get financeDaysLess => 'Mai puțin';
+
+  @override
+  String get financeDaysMore => 'Mai mult';
+
+  @override
+  String financeTrendPayday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de zile până la următorul salariu',
+      few: '$count zile până la următorul salariu',
+      one: '1 zi până la următorul salariu',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get financeCycleLabel => 'Ciclu de salariu';
 
   @override

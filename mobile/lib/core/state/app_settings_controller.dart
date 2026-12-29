@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_distribution.dart';
 import '../models/currencies.dart';
+import '../models/finance_view.dart';
 import '../models/receipt_engine.dart';
 import '../services/local_receipt_service.dart';
 import '../services/native_security_service.dart';
@@ -38,6 +39,7 @@ class AppSettingsController extends ChangeNotifier {
       'notification_prompt_dismissed_forever_v1';
   static const String _keyNotifEnabled = 'notifications_enabled_v1';
   static const String _keyAutoCheckUpdates = 'android_auto_check_updates_v1';
+  static const String _keyFinanceView = 'finance_view_v1';
   static const String _keyLightThemeId = 'app_light_theme_id_v1';
   static const String _keyDarkThemeId = 'app_dark_theme_id_v1';
   static const String _keyPasscodeHash = 'security_passcode_hash_v1';
@@ -106,6 +108,7 @@ class AppSettingsController extends ChangeNotifier {
   bool _notificationsEnabled = false;
   bool _paydayReminderEnabled = true;
   bool _autoCheckUpdates = true;
+  FinanceView _financeView = FinanceView.columns;
   String _lightThemeId = 'default_light';
   String _darkThemeId = 'default_dark';
   String? _passcodeHash;
@@ -181,6 +184,7 @@ class AppSettingsController extends ChangeNotifier {
   /// The user's choice; it has an effect only with [notificationsEnabled].
   bool get paydayReminderEnabled => _paydayReminderEnabled;
   bool get autoCheckUpdates => _autoCheckUpdates;
+  FinanceView get financeView => _financeView;
   String get lightThemeId => _lightThemeId;
   String get darkThemeId => _darkThemeId;
   bool get hasPasscode => _passcodeHash != null && _passcodeHash!.isNotEmpty;
@@ -320,6 +324,9 @@ class AppSettingsController extends ChangeNotifier {
     _notificationsEnabled = _prefs?.getBool(_keyNotifEnabled) ?? false;
     _paydayReminderEnabled = _prefs?.getBool(_keyPaydayReminder) ?? true;
     _autoCheckUpdates = _prefs?.getBool(_keyAutoCheckUpdates) ?? true;
+    _financeView =
+        FinanceView.values.asNameMap()[_prefs?.getString(_keyFinanceView)] ??
+            FinanceView.columns;
     _lightThemeId = _prefs?.getString(_keyLightThemeId) ?? 'default_light';
     _darkThemeId = _prefs?.getString(_keyDarkThemeId) ?? 'default_dark';
     _passcodeHash =
@@ -776,6 +783,13 @@ class AppSettingsController extends ChangeNotifier {
     _autoCheckUpdates = enabled;
     notifyListeners();
     await _prefs?.setBool(_keyAutoCheckUpdates, enabled);
+  }
+
+  Future<void> setFinanceView(FinanceView view) async {
+    if (_financeView == view) return;
+    _financeView = view;
+    notifyListeners();
+    await _prefs?.setString(_keyFinanceView, view.name);
   }
 
   Future<void> setLightThemeId(String id) async {

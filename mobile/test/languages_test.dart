@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:diamond_aevum/app/diamond_aevum_app.dart';
 import 'package:diamond_aevum/core/models/app_languages.dart';
+import 'package:diamond_aevum/core/models/finance_view.dart';
 import 'package:diamond_aevum/core/models/receipt_engine.dart';
 import 'package:diamond_aevum/core/services/local_receipt_service.dart';
 import 'package:diamond_aevum/core/services/native_file_service.dart';
@@ -241,6 +242,18 @@ void main() {
           await tester.tap(find.text(tab).last, warnIfMissed: false);
           await tester.pump(const Duration(seconds: 1));
           expect(tester.takeException(), isNull, reason: '$code $tab');
+          if (tab == l10n.navFinance) {
+            await tester.tap(find.byTooltip(l10n.financeViewTitle));
+            await tester.pump(const Duration(seconds: 1));
+            expect(find.text(l10n.financeViewCompactSub), findsOneWidget);
+            await tester.tap(find.text(l10n.financeViewCompactSub));
+            await tester.pump(const Duration(seconds: 1));
+            for (final FinanceView v in FinanceView.values) {
+              await s.setFinanceView(v);
+              await tester.pump(const Duration(seconds: 1));
+              expect(tester.takeException(), isNull, reason: '$code $v');
+            }
+          }
           if (tab == l10n.navCalendar) {
             await tester.tap(find.text(l10n.calendarViewYear));
             await tester.pump(const Duration(seconds: 1));

@@ -270,6 +270,59 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeTitle => 'Finans';
 
   @override
+  String get financeViewTitle => 'Finans görünümü';
+
+  @override
+  String get financeViewColumns => 'Sütunlar';
+
+  @override
+  String get financeViewColumnsSub => 'Gelir ve gider karşılaştırması';
+
+  @override
+  String get financeViewTrend => 'Gidişat';
+
+  @override
+  String get financeViewTrendSub => 'Gün gün elinde kalan';
+
+  @override
+  String get financeViewDays => 'Günler';
+
+  @override
+  String get financeViewDaysSub => 'En çok harcadığın günler';
+
+  @override
+  String get financeViewCompact => 'Sade';
+
+  @override
+  String get financeViewCompactSub => 'Grafiksiz, doğrudan işlemler';
+
+  @override
+  String get financeTrendLeft => 'Elinde kalan';
+
+  @override
+  String get financeTrendToday => 'Bugün';
+
+  @override
+  String get financeDaysTitle => 'Gün gün giderler';
+
+  @override
+  String get financeDaysLess => 'Az';
+
+  @override
+  String get financeDaysMore => 'Çok harcama';
+
+  @override
+  String financeTrendPayday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sonraki maaşa $count gün',
+      one: 'Sonraki maaşa 1 gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get financeCycleLabel => 'Maaş dönemi';
 
   @override

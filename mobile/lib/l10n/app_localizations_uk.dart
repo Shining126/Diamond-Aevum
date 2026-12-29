@@ -271,6 +271,61 @@ class AppLocalizationsUk extends AppLocalizations {
   String get financeTitle => 'Фінанси';
 
   @override
+  String get financeViewTitle => 'Вигляд розділу «Фінанси»';
+
+  @override
+  String get financeViewColumns => 'Стовпці';
+
+  @override
+  String get financeViewColumnsSub => 'Порівняння доходів і витрат';
+
+  @override
+  String get financeViewTrend => 'Динаміка';
+
+  @override
+  String get financeViewTrendSub => 'Скільки залишається, день за днем';
+
+  @override
+  String get financeViewDays => 'Дні';
+
+  @override
+  String get financeViewDaysSub => 'У які дні ти витрачаєш найбільше';
+
+  @override
+  String get financeViewCompact => 'Компактний';
+
+  @override
+  String get financeViewCompactSub => 'Без графіка, одразу операції';
+
+  @override
+  String get financeTrendLeft => 'Залишилося';
+
+  @override
+  String get financeTrendToday => 'Сьогодні';
+
+  @override
+  String get financeDaysTitle => 'Витрати за днями';
+
+  @override
+  String get financeDaysLess => 'Менше';
+
+  @override
+  String get financeDaysMore => 'Більше';
+
+  @override
+  String financeTrendPayday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня до наступної зарплати',
+      many: '$count днів до наступної зарплати',
+      few: '$count дні до наступної зарплати',
+      one: '$count день до наступної зарплати',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get financeCycleLabel => 'Зарплатний цикл';
 
   @override
