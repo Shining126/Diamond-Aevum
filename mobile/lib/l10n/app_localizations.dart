@@ -123,12 +123,6 @@ abstract class AppLocalizations {
   /// **'Diamond-Aevum'**
   String get appName;
 
-  /// No description provided for @appVersionTag.
-  ///
-  /// In it, this message translates to:
-  /// **'v0.5.1'**
-  String get appVersionTag;
-
   /// No description provided for @navFinance.
   ///
   /// In it, this message translates to:
@@ -1208,12 +1202,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Riconfigura profilo, stipendio e preferenze'**
   String get settingsRestartWizardSub;
-
-  /// No description provided for @settingsVersionInfo.
-  ///
-  /// In it, this message translates to:
-  /// **'v0.5.1 (build 21)'**
-  String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionDataSync.
   ///

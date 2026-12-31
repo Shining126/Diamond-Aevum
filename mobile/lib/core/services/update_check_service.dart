@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../config/app_version.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -91,8 +92,6 @@ class RemoteVersionInfo {
 class UpdateCheckService {
   UpdateCheckService._();
 
-  static const String kCurrentVersion = '0.5.1';
-  static const int kCurrentBuildNumber = 21;
   static const String _versionJsonUrl =
       'https://raw.githubusercontent.com/Shining126/Diamond-Aevum/main/version.json';
   static const int _maxApkBytes = 200 * 1024 * 1024;
@@ -127,8 +126,8 @@ class UpdateCheckService {
   static bool isRemoteNewer({
     required String remoteVersion,
     required int remoteBuild,
-    String localVersion = kCurrentVersion,
-    int localBuild = kCurrentBuildNumber,
+    String localVersion = AppVersion.name,
+    int localBuild = AppVersion.build,
   }) {
     if (remoteBuild > 0 && localBuild > 0) {
       return remoteBuild > localBuild;
@@ -164,7 +163,7 @@ class UpdateCheckService {
       final HttpClientRequest req = await client.getUrl(uri);
       req.headers.set(
         HttpHeaders.userAgentHeader,
-        'Diamond-Aevum/$kCurrentVersion',
+        'Diamond-Aevum/${AppVersion.name}',
       );
       req.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
       final HttpClientResponse res =
@@ -232,7 +231,7 @@ class UpdateCheckService {
       req.maxRedirects = 6;
       req.headers.set(
         HttpHeaders.userAgentHeader,
-        'Diamond-Aevum/$kCurrentVersion',
+        'Diamond-Aevum/${AppVersion.name}',
       );
       final HttpClientResponse res =
           await req.close().timeout(const Duration(seconds: 30));
@@ -299,7 +298,7 @@ class UpdateCheckService {
 
     AppLogger.instance.info(
       'UPDATES',
-      'Startup check: local=$kCurrentVersion+$kCurrentBuildNumber, platform=${defaultTargetPlatform.name}, androidChannel=${channel.name}',
+      'Startup check: local=${AppVersion.name}+${AppVersion.build}, platform=${defaultTargetPlatform.name}, androidChannel=${channel.name}',
     );
 
     if (isAndroid && !settings.isPlayStoreBuild && !settings.autoCheckUpdates) {
@@ -434,8 +433,8 @@ class UpdateCheckService {
     String? downloadedApkPath;
     String? errorMsg;
 
-    final String targetVersion = remoteInfo?.version ?? kCurrentVersion;
-    final int targetBuild = remoteInfo?.buildNumber ?? kCurrentBuildNumber;
+    final String targetVersion = remoteInfo?.version ?? AppVersion.name;
+    final int targetBuild = remoteInfo?.buildNumber ?? AppVersion.build;
     final String? downloadUrl = remoteInfo?.androidDownloadUrl;
     final List<String> changelog =
         remoteInfo?.changelogForLocale(langCode) ?? const <String>[];

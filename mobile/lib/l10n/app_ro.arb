@@ -1,8 +1,6 @@
 {
   "@@locale": "ro",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.5.1",
-  "settingsVersionInfo": "v0.5.1 (build 21)",
   "navFinance": "Finanțe",
   "navBudget": "Grafic",
   "navHome": "Acasă",

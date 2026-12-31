@@ -13,9 +13,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.5.1';
-
-  @override
   String get navFinance => 'Finances';
 
   @override
@@ -601,9 +598,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsRestartWizardSub =>
       'Reconfigure le profil, le jour de paie et les préférences';
-
-  @override
-  String get settingsVersionInfo => 'v0.5.1 (build 21)';
 
   @override
   String get settingsSectionDataSync => 'Synchronisation des données';

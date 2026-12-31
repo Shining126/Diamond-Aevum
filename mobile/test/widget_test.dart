@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:diamond_aevum/core/config/app_version.dart';
 import 'package:diamond_aevum/app/diamond_aevum_app.dart';
 import 'package:diamond_aevum/core/config/app_distribution.dart';
 import 'package:diamond_aevum/core/models/avatar_presets.dart';
@@ -386,7 +387,7 @@ void main() {
   });
 
   testWidgets(
-    'v0.5.1+21 9-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
+    '9-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -430,7 +431,7 @@ void main() {
       // Welcome screen: no Skip action allowed
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.5.1'), findsOneWidget);
+      expect(find.textContaining(AppVersion.tag.toUpperCase()), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/config/app_version.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -334,7 +335,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                       else
                         const DiamondAevumLogo3D(size: 132),
                       const SizedBox(height: 16),
-                      EditorialEyebrow('${l10n.appName} · ${l10n.appVersionTag}'),
+                      EditorialEyebrow('${l10n.appName} · ${AppVersion.tag}'),
                       const SizedBox(height: 8),
                       Text(
                         l10n.wizardWelcomeTitle,

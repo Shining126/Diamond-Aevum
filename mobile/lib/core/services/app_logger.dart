@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../config/app_version.dart';
 import 'package:flutter/foundation.dart';
 
 import 'native_file_service.dart';
-import 'update_check_service.dart';
 
 enum AppLogLevel { info, warn, error }
 
@@ -195,7 +195,7 @@ class AppLogger extends ChangeNotifier {
     final StringBuffer sb = StringBuffer()
       ..writeln('=== Diamond-Aevum Diagnostic Logs ===')
       ..writeln(
-        'App Version: v${UpdateCheckService.kCurrentVersion} (build ${UpdateCheckService.kCurrentBuildNumber})',
+        'App Version: v${AppVersion.name} (build ${AppVersion.build})',
       )
       ..writeln('Platform: ${defaultTargetPlatform.name}')
       ..writeln('Generated: ${DateTime.now().toIso8601String()}')

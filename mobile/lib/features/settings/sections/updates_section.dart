@@ -1,3 +1,4 @@
+import '../../../core/config/app_version.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,7 +27,7 @@ List<Widget> updatesSection(SettingsPage page) {
         keywords: <String?>[
           l10n.settingsUpdatesRow,
           l10n.settingsUpdatesRowSub,
-          l10n.appVersionTag,
+          AppVersion.tag,
         ],
         builder: (bool div) => AppleListRow(
           icon: PixiiIcons.download,
@@ -34,7 +35,7 @@ List<Widget> updatesSection(SettingsPage page) {
           useMonochromeIcon: true,
           title: l10n.settingsUpdatesRow,
           subtitle: l10n.settingsUpdatesRowSub,
-          trailingText: l10n.appVersionTag,
+          trailingText: AppVersion.tag,
           onTap: () => _showUpdatesSheet(context, settings),
           showDivider: div,
         ),
@@ -111,7 +112,7 @@ Future<void> _showUpdatesSheet(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                '${l10n.appName} ${l10n.appVersionTag}',
+                                '${l10n.appName} ${AppVersion.tag}',
                                 style: textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -190,7 +191,7 @@ Future<void> _showUpdatesSheet(
                             );
                             AppLogger.instance.info(
                               'UPDATES',
-                              'Manual check: local=${UpdateCheckService.kCurrentVersion}+${UpdateCheckService.kCurrentBuildNumber}, remote=${remote.version}+${remote.buildNumber} -> newer=$newer',
+                              'Manual check: local=${AppVersion.name}+${AppVersion.build}, remote=${remote.version}+${remote.buildNumber} -> newer=$newer',
                             );
                             setLocal(() {
                               checking = false;

@@ -1,7 +1,6 @@
 {
   "@@locale": "en",
   "appName": "Diamond-Aevum",
-  "appVersionTag": "v0.5.1",
   "navFinance": "Finance",
   "navBudget": "Chart",
   "navHome": "Home",
@@ -240,7 +239,6 @@
   "settingsDebugResetCategoriesDone": "Default categories restored",
   "settingsRestartWizard": "Replay initial wizard",
   "settingsRestartWizardSub": "Reconfigure profile, payday and preferences",
-  "settingsVersionInfo": "v0.5.1 (build 21)",
 
   "settingsSectionDataSync": "Data sync",
   "settingsSearchHint": "Search settings...",

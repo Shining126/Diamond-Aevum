@@ -1,3 +1,4 @@
+import '../../../core/config/app_version.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +24,7 @@ List<Widget> infoSection(SettingsPage page) {
   if (!page.matches(<String?>[
     l10n.settingsSectionInfo,
     l10n.appName,
-    l10n.settingsVersionInfo,
+    AppVersion.full,
     l10n.feedbackRowTitle,
     l10n.feedbackRowSub,
     'Feedback',
@@ -83,7 +84,7 @@ List<Widget> infoSection(SettingsPage page) {
                         ),
                       ),
                       HighlightedText(
-                        l10n.settingsVersionInfo,
+                        AppVersion.full,
                         style: textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -170,7 +171,7 @@ List<Widget> infoSection(SettingsPage page) {
                     ),
                     child: LicensePage(
                       applicationName: l10n.appName,
-                      applicationVersion: l10n.settingsVersionInfo,
+                      applicationVersion: AppVersion.full,
                     ),
                   );
                 },

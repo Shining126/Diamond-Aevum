@@ -1,10 +1,10 @@
+import 'core/config/app_version.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/diamond_aevum_app.dart';
 import 'core/services/app_logger.dart';
-import 'core/services/update_check_service.dart';
 import 'core/state/app_settings_controller.dart';
 import 'core/state/finance_controller.dart';
 
@@ -24,7 +24,7 @@ Future<void> main() async {
   await AppLogger.instance.init();
   AppLogger.instance.info(
     'APP',
-    'Launch Diamond-Aevum v${UpdateCheckService.kCurrentVersion}+${UpdateCheckService.kCurrentBuildNumber} on ${defaultTargetPlatform.name}',
+    'Launch Diamond-Aevum v${AppVersion.name}+${AppVersion.build} on ${defaultTargetPlatform.name}',
   );
 
   FlutterError.onError = (FlutterErrorDetails details) {
