@@ -123,10 +123,18 @@ class BudgetOverviewCard extends StatelessWidget {
                 Text(
                   remaining >= 0
                       ? l10n.budgetRemainingLabel(
-                          '${formatAmount(remaining)} $currency',
+                          formatPrivateAmount(
+                            '${formatAmount(remaining)} $currency',
+                            hidden: settings.amountsHidden,
+                            currency: currency,
+                          ),
                         )
                       : l10n.budgetExceededLabel(
-                          '${formatAmount(remaining.abs())} $currency',
+                          formatPrivateAmount(
+                            '${formatAmount(remaining.abs())} $currency',
+                            hidden: settings.amountsHidden,
+                            currency: currency,
+                          ),
                         ),
                   style: TextStyle(
                     fontSize: 13,

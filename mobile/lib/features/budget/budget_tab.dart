@@ -156,15 +156,21 @@ class _BudgetTabState extends State<BudgetTab> {
         Row(
           children: <Widget>[
             Expanded(
-              child: Text(
-                l10n.budgetTitle,
-                style: textTheme.headlineMedium?.copyWith(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.9,
+              // Smaller rather than on two lines: `Diagramm` in German.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.budgetTitle,
+                  style: textTheme.headlineMedium?.copyWith(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.9,
+                  ),
                 ),
               ),
             ),
+            const SizedBox(width: 8),
             SoftPillButton(
               label: l10n.budgetPageTitle,
               icon: PixiiIcons.budgetGoal,
