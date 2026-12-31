@@ -136,7 +136,7 @@ Diamond-Aevum/
 │   │   ├── main.dart                # Application bootstrap, error hooks & state preloading
 │   │   ├── app/                     # Root MaterialApp, RouteObserver, lifecycle lock & animated switcher
 │   │   ├── core/
-│   │   │   ├── config/              # Compile-time Android distribution channel (standalone vs playstore)
+│   │   │   ├── config/              # App version & compile-time Android distribution channel
 │   │   │   ├── icons/               # Centralized PixiiUI & category icon registry
 │   │   │   ├── models/              # Immutable finance models & 46 compiled SVG avatar presets
 │   │   │   ├── services/            # Native bridges, OCR parser, Gemini, Claude & local model clients, import/export & updater
@@ -154,7 +154,7 @@ Diamond-Aevum/
 │   │   │   ├── finance/             # Paired column chart, transaction list & 2-step transaction editor
 │   │   │   ├── budget/              # 3-mode donut chart, category manager & Budget Limits screen
 │   │   │   ├── calendar/            # Monthly calendar grid, payday markers & two-way native event CRUD
-│   │   │   └── settings/            # Live-searchable Settings sections & hidden Debug Mode tools
+│   │   │   └── settings/            # Live-searchable Settings, one file per section, & hidden Debug Mode tools
 │   │   └── l10n/                    # Localization bundles (.arb) for 13 languages
 │   ├── test/                        # Unit & end-to-end widget test suite
 │   └── pubspec.yaml                 # Package manifest (v0.5.1+21)
