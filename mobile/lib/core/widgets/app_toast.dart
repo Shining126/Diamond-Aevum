@@ -16,7 +16,18 @@ void showAppToast(
   Duration duration = const Duration(milliseconds: 2400),
 }) {
   final OverlayState? overlay = Overlay.maybeOf(context, rootOverlay: true);
-  if (overlay == null) return;
+  if (overlay != null) {
+    showOverlayToast(overlay, message, icon: icon, duration: duration);
+  }
+}
+
+/// Same as [showAppToast], for code that lives above the navigator.
+void showOverlayToast(
+  OverlayState overlay,
+  String message, {
+  IconData? icon,
+  Duration duration = const Duration(milliseconds: 2400),
+}) {
 
   _activeToastTimer?.cancel();
   _activeToastEntry?.remove();
@@ -97,7 +108,9 @@ class _TopFloatingToastState extends State<_TopFloatingToast>
           child: SlideTransition(
             position: _slide,
             child: Center(
-              child: Material(
+              child: Semantics(
+                liveRegion: true,
+                child: Material(
                 color: Colors.transparent,
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 420),
@@ -149,6 +162,7 @@ class _TopFloatingToastState extends State<_TopFloatingToast>
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             ),

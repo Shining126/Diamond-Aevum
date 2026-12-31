@@ -13,6 +13,7 @@ import 'package:diamond_aevum/core/theme/app_theme.dart';
 import 'package:diamond_aevum/core/widgets/language_picker.dart';
 import 'package:diamond_aevum/features/finance/widgets/transaction_editor_sheet.dart';
 import 'package:diamond_aevum/features/home/widgets/payday_card.dart';
+import 'package:diamond_aevum/features/settings/help_screen.dart';
 import 'package:diamond_aevum/features/settings/widgets/ai_receipts_sheet.dart';
 import 'package:diamond_aevum/features/settings/widgets/api_key_setup_screen.dart';
 import 'package:diamond_aevum/features/settings/widgets/data_import_screen.dart';
@@ -158,6 +159,7 @@ void main() {
           await scrollThrough();
         }
         await show(LocalModelSetupScreen(settings: s));
+        await show(const HelpScreen());
         await scrollThrough();
 
         Widget opener(void Function(BuildContext c) open) => Builder(

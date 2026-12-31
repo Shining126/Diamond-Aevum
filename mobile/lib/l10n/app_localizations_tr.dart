@@ -13,7 +13,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.5.0';
+  String get appVersionTag => 'v0.5.1';
 
   @override
   String get navFinance => 'Finans';
@@ -95,7 +95,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get wizardWelcomeSubtitle =>
-      'Kişisel finans, gerçek maaş dönemleri ve takvim tek bir yerde.';
+      'Geleni ve gideni yaz, sonraki maaşa kadar elinde ne kaldığını gör.';
 
   @override
   String get wizardStart => 'Kuruluma başla';
@@ -138,7 +138,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get wizardStepPaydaySubtitle =>
-      'Her finans dönemi bu günde başlar; böylece bakiyen hep gerçeği gösterir.';
+      'Uygulama ayın 1\'inden 31\'ine değil, bir maaştan diğerine sayar. Böylece gerçekten ne kadar harcayabileceğini görürsün.';
 
   @override
   String get wizardStepAppearanceTitle => 'Görünümü seç';
@@ -176,7 +176,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get wizardStepIncomeSubtitle =>
-      'Maaşının yattığı günü seç; dönemler gerçek para akışına uysun.';
+      'Maaşını aldığın günü seç: uygulama her ayı o günden saymaya başlar.';
 
   @override
   String get wizardMainIncomeSource => 'Ana gelir kaynağı';
@@ -601,7 +601,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Profili, maaş gününü ve tercihleri yeniden ayarla';
 
   @override
-  String get settingsVersionInfo => 'v0.5.0 (build 20)';
+  String get settingsVersionInfo => 'v0.5.1 (build 21)';
 
   @override
   String get settingsSectionDataSync => 'Veri eşitleme';
@@ -635,7 +635,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsProAiRow => 'Fiş okuyucular';
 
   @override
-  String get settingsProAiRowSub => 'OCR, Gemini, Claude, yerel model';
+  String get settingsProAiRowSub =>
+      'Fişlerini kim okuyor: telefon mu, yapay zekâ mı';
 
   @override
   String get settingsProAiEyebrow => 'YAPAY ZEKÂ İLE FİŞ TARAMA';
@@ -645,7 +646,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsProAiSubtitle =>
-      'Fişlerindeki tutarı, tarihi ve mağazayı kimin okuyacağını seç. Birden fazlasını açabilirsin.';
+      'Fişin fotoğrafını çekersin, uygulama tutarı, tarihi ve mağazayı kendisi yazar. Kimin okuyacağını seç: birden fazlasını açabilirsin.';
 
   @override
   String get settingsProUnavailableNotice =>
@@ -671,11 +672,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiKeyGuideGemini =>
-      'Google AI Studio\'yu aç, Google hesabınla giriş yap ve buraya yapıştıracağın kişisel anahtarı oluşturmak için “Create API key” düğmesine tıkla.';
+      'API anahtarı kişisel bir koddur: uygulamanın Gemini\'yi senin hesabınla kullanmasını sağlar. Google AI Studio\'yu aç, Google ile giriş yap, “Create API key” düğmesine bas, kodu kopyala ve buraya yapıştır.';
 
   @override
   String get aiKeyGuideClaude =>
-      'Claude Console\'u aç, API Keys bölümüne git ve buraya yapıştırmak için kişisel bir anahtar oluştur. Hesabında kredi olmalı: her tarama kullanım başına ücretlendirilir.';
+      'API anahtarı kişisel bir koddur: uygulamanın Claude\'u senin hesabınla kullanmasını sağlar. Claude Console\'u aç, API Keys bölümüne git, bir anahtar oluştur ve buraya yapıştır. Ücretlidir: hesabında bakiye olmalı ve her fişin bir maliyeti vardır.';
 
   @override
   String get aiKeyGuideChatGpt =>
@@ -772,31 +773,32 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsOcrRowSubAndroid =>
-      'Fotoğraflar telefonda işlenir · API anahtarı gerekmez';
+      'Telefon fişi kendisi okur. Ücretsizdir ve fotoğraf burada kalır.';
 
   @override
   String get settingsOcrRowSubIos =>
-      'Apple Vision · %100 çevrimdışı, API anahtarı gerekmez';
+      'Telefon fişi kendisi okur. Ücretsizdir ve fotoğraf burada kalır.';
 
   @override
   String get settingsOcrEnhanceTitle => 'Görüntüyü daha okunur yap';
 
   @override
   String get settingsOcrEnhanceSub =>
-      'OCR\'den önce yönü, kontrastı ve netliği iyileştirir';
+      'Daha iyi okunması için fotoğrafı düzeltir ve aydınlatır';
 
   @override
   String get settingsReceiptEngineTitle => 'Varsayılan okuyucu';
 
   @override
   String get receiptScanButtonSubOcr =>
-      'Çevrimdışı yerel OCR · tutar, tarih ve mağaza';
+      'Fotoğraf çek: telefon tutarı, tarihi ve mağazayı yazar';
 
   @override
   String get receiptScanAnalyzingOcr => 'Fiş OCR ile okunuyor...';
 
   @override
-  String get receiptScanAnalyzingOcrSub => 'Cihazda yerel işlem';
+  String get receiptScanAnalyzingOcrSub =>
+      'Telefon okuyor: fotoğraf burada kalır';
 
   @override
   String get receiptScanErrorOcrEmpty =>
@@ -810,18 +812,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsCalendarSyncRowSub =>
-      'iCloud, Google, Outlook ve diğer hesapları eşitle';
+      'Google, iCloud ve Outlook etkinliklerini de burada gör';
 
   @override
   String get settingsCalendarSyncBadge => 'Yakında';
 
   @override
   String get settingsCalendarSyncSubtitle =>
-      'Cihazında kurulu takvimleri (iCloud, Google Takvim, Outlook, CalDAV) çift yönlü eşitlemeyle ve yeniden giriş yapmadan bağla.';
+      'Telefonunda zaten olan etkinlikleri uygulamada gör. Burada oluşturdukların takviminde de görünür.';
 
   @override
   String get calendarSyncNativeExplain =>
-      'Tek bir izinle Diamond-Aevum, telefonunda kurulu takvimleri (iCloud, Google, Outlook, CalDAV) çevrimdışıyken bile okur ve günceller.';
+      'İzni yalnızca bir kez verirsin: hesaplarına yeniden girmen gerekmez ve internetsiz de çalışır.';
 
   @override
   String get calendarSyncGrantButton => 'Takvimleri bağla';
@@ -942,18 +944,19 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir fişin fotoğrafını çek veya galeriden seç: toplam, tarih, saat ve mağaza kendiliğinden dolar.';
 
   @override
-  String get wizardAiSlide2Title => 'Senin anahtarın, aracı yok';
+  String get wizardAiSlide2Title =>
+      'Daha doğru sonuç mu istiyorsun? Yapay zekâyı kullan';
 
   @override
   String get wizardAiSlide2Body =>
-      'Uygulama, kişisel API anahtarınla (BYOK) telefonundan seçtiğin hizmete doğrudan bağlanır; ek abonelik veya üçüncü taraf sunucu yoktur.';
+      'Gemini veya Claude gibi bir hizmet, fişi telefonun yerine okuyabilir. Bunun için API anahtarı gerekir: sitelerinde oluşturup buraya yapıştırdığın kişisel bir kod.';
 
   @override
   String get wizardAiSlide3Title => 'Tam denetim, hızlı onay';
 
   @override
   String get wizardAiSlide3Body =>
-      'Hizmeti Ayarlar → Gelişmiş bölümünden istediğin zaman değiştir veya kapat; gideri kaydetmeden önce verileri hep kontrol et.';
+      'Kaydetmeden önce bilgileri hep sen kontrol edersin. Hizmeti istediğin zaman Ayarlar → Gelişmiş bölümünden değiştirebilir veya kapatabilirsin.';
 
   @override
   String get wizardReceiptsEyebrow => 'FİŞLER';
@@ -1000,7 +1003,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wizardProvidersActive => 'Etkin okuyucular';
 
   @override
-  String get wizardOcrRowSub => 'Telefonda, API anahtarı olmadan';
+  String get wizardOcrRowSub => 'Telefon okur, ücretsiz';
 
   @override
   String get securityNotifDetailsRow => 'Bildirim içeriğini göster';
@@ -1101,27 +1104,27 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get securityShakeToHideSub =>
-      'Tutarları gizlemek veya göstermek için cihazını salla';
+      'Biri mi bakıyor? Telefonu salla, tutarlar kaybolsun. Görmek için yeniden salla.';
 
   @override
   String get securityHideAmountsRow => 'Tutarları gizle';
 
   @override
-  String get securityHideAmountsSub =>
-      'Tüm ekranlarda bakiyeleri ve işlemleri gizler';
+  String get securityHideAmountsSub => 'Rakamların yerine noktalar görürsün';
 
   @override
   String get exportRowTitle => 'Verileri dışa aktar';
 
   @override
-  String get exportRowSub => 'İşlemleri CSV veya Excel (.xlsx) olarak kaydet';
+  String get exportRowSub =>
+      'Excel ile açmak için işlemlerin bir kopyasını kaydet';
 
   @override
   String get importRowTitle => 'Verileri içe aktar';
 
   @override
   String get importRowSub =>
-      'Diğer uygulamalardan, bankalardan, Excel veya CSV\'den';
+      'Başka bir uygulamadan, bankadan veya Excel\'den işlemleri getir';
 
   @override
   String get exportSheetTitle => 'İşlemleri dışa aktar';
@@ -1365,7 +1368,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsUpdatesAutoCheckSub =>
-      'Uygulama açılırken yeni sürüm arar';
+      'Uygulamayı açtığında yeni sürüm varsa sana söyler';
 
   @override
   String get settingsUpdatesCheckNow => 'Güncellemeleri denetle';
@@ -1772,7 +1775,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get localModelShort => 'Yerel';
 
   @override
-  String get localModelRowSub => 'Bilgisayarında, sunucunda veya cihazında';
+  String get localModelRowSub =>
+      'Uzmanlar için: kendi bilgisayarındaki yapay zekâ';
 
   @override
   String get localModelIntro =>
@@ -2001,4 +2005,51 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get languageSearchEmpty => 'Dil bulunamadı.';
+
+  @override
+  String get amountsHiddenToast => 'Veriler gizlendi';
+
+  @override
+  String get amountsShownToast => 'Veriler görünüyor';
+
+  @override
+  String get helpRowTitle => 'Uygulama nasıl çalışır';
+
+  @override
+  String get helpRowSub => 'En önemli şeyler, basit sözlerle';
+
+  @override
+  String get helpCycleTitle => 'Bir maaştan diğerine';
+
+  @override
+  String get helpCycleBody =>
+      'Maaşını aldığın günü seç. Bu gün 27 ise uygulamada ay 27\'sinden 26\'sına kadar sürer. Ana sayfa sekmesindeki büyük tutar elinde kalandır: gelirler eksi giderler.';
+
+  @override
+  String get helpMoneyTitle => 'Gelirler ve giderler';
+
+  @override
+  String get helpMoneyBody =>
+      'Finans sekmesinde “Ekle” düğmesine bas ve ne kadar harcadığını veya aldığını yaz. Grafik sekmesinde paranın nereye gittiğini görür, her kategoriye harcama sınırı koyabilirsin.';
+
+  @override
+  String get helpReceiptsTitle => 'Fişler';
+
+  @override
+  String get helpReceiptsBody =>
+      'Bir fişin fotoğrafını çek, uygulama tutarı, tarihi ve mağazayı kendisi yazmaya çalışır. Yanılabilir: kaydetmeden önce hep kontrol et.';
+
+  @override
+  String get helpCalendarTitle => 'Etkinlikler ve listeler';
+
+  @override
+  String get helpCalendarBody =>
+      'Takvim sekmesinde her gün ne kadar harcadığını görür, etkinliklerini not eder ve işaretlenecek listeler yaparsın.';
+
+  @override
+  String get helpDataTitle => 'Verilerin nerede';
+
+  @override
+  String get helpDataBody =>
+      'Yalnızca bu telefonda, hesap olmadan. Telefonu kaybeder veya uygulamayı silersen veriler de gider: ara sıra “Verileri dışa aktar” ile bir kopya kaydet.';
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/widgets/app_toast.dart';
+import '../core/icons/pixii_icons.dart';
 import '../core/services/app_logger.dart';
 import '../core/services/native_calendar_service.dart';
 import '../core/services/native_file_service.dart';
@@ -162,6 +164,16 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     if (_locked || !_settings.shakeToHideEnabled) return;
     HapticFeedback.heavyImpact();
     _settings.toggleAmountsHidden();
+    final OverlayState? overlay = appRouteObserver.navigator?.overlay;
+    if (overlay == null) return;
+    final AppLocalizations l10n = AppLocalizations.of(overlay.context);
+    final bool hidden = _settings.amountsHidden;
+    showOverlayToast(
+      overlay,
+      hidden ? l10n.amountsHiddenToast : l10n.amountsShownToast,
+      icon: hidden ? PixiiIcons.eyeSlash : PixiiIcons.eye,
+      duration: const Duration(milliseconds: 1600),
+    );
   }
 
   @override

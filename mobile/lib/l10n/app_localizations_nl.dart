@@ -13,7 +13,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.5.0';
+  String get appVersionTag => 'v0.5.1';
 
   @override
   String get navFinance => 'Financiën';
@@ -95,7 +95,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get wizardWelcomeSubtitle =>
-      'Persoonlijke financiën, echte salariscycli en agenda op één verzorgde plek.';
+      'Noteer wat erin komt en wat eruit gaat, en zie wat je overhoudt tot het volgende salaris.';
 
   @override
   String get wizardStart => 'Instellen beginnen';
@@ -138,7 +138,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get wizardStepPaydaySubtitle =>
-      'Elke financiële cyclus begint op deze dag, zodat je saldo altijd klopt met de werkelijkheid.';
+      'De app telt van salaris tot salaris, niet van de 1e tot de 31e. Zo zie je wat je echt kunt uitgeven.';
 
   @override
   String get wizardStepAppearanceTitle => 'Kies het uiterlijk';
@@ -176,7 +176,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get wizardStepIncomeSubtitle =>
-      'Stel in op welke dag je salaris komt, zodat de cycli je echte geldstroom volgen.';
+      'Kies de dag waarop je betaald wordt: vanaf dan telt de app elke maand.';
 
   @override
   String get wizardMainIncomeSource => 'Belangrijkste inkomstenbron';
@@ -602,7 +602,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Stel profiel, salarisdag en voorkeuren opnieuw in';
 
   @override
-  String get settingsVersionInfo => 'v0.5.0 (build 20)';
+  String get settingsVersionInfo => 'v0.5.1 (build 21)';
 
   @override
   String get settingsSectionDataSync => 'Gegevens synchroniseren';
@@ -636,7 +636,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsProAiRow => 'Bonnen lezen';
 
   @override
-  String get settingsProAiRowSub => 'OCR, Gemini, Claude, lokaal model';
+  String get settingsProAiRowSub =>
+      'Wie je bonnen leest: je telefoon of een AI';
 
   @override
   String get settingsProAiEyebrow => 'BONNEN SCANNEN MET AI';
@@ -646,7 +647,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsProAiSubtitle =>
-      'Kies wie het bedrag, de datum en de winkel van je bonnen leest. Je kunt er meer dan één inschakelen.';
+      'Je maakt een foto van de bon en de app vult bedrag, datum en winkel in. Kies wie hem leest: je kunt er meer dan één aanzetten.';
 
   @override
   String get settingsProUnavailableNotice =>
@@ -672,11 +673,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get aiKeyGuideGemini =>
-      'Open Google AI Studio, log in met je Google-account en klik op ‘Create API key’ om een persoonlijke sleutel te maken die je hier plakt.';
+      'De API-sleutel is een persoonlijke code: daarmee gebruikt de app Gemini met jouw account. Open Google AI Studio, log in met Google, druk op ‘Create API key’, kopieer de code en plak hem hier.';
 
   @override
   String get aiKeyGuideClaude =>
-      'Open de Claude Console, ga naar API Keys en maak een persoonlijke sleutel om hier te plakken. Je account heeft tegoed nodig: elke scan wordt per gebruik betaald.';
+      'De API-sleutel is een persoonlijke code: daarmee gebruikt de app Claude met jouw account. Open de Claude Console, ga naar API Keys, maak een sleutel en plak hem hier. Het is een betaalde dienst: je hebt tegoed nodig en elke bon kost iets.';
 
   @override
   String get aiKeyGuideChatGpt =>
@@ -773,31 +774,32 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsOcrRowSubAndroid =>
-      'Foto\'s worden op je telefoon verwerkt · geen API-sleutel';
+      'Je telefoon leest de bon zelf. Het is gratis en de foto blijft hier.';
 
   @override
   String get settingsOcrRowSubIos =>
-      'Apple Vision · 100% offline, geen API-sleutel';
+      'Je telefoon leest de bon zelf. Het is gratis en de foto blijft hier.';
 
   @override
   String get settingsOcrEnhanceTitle => 'Leesbaarheid van de foto verbeteren';
 
   @override
   String get settingsOcrEnhanceSub =>
-      'Verbetert stand, contrast en scherpte vóór OCR';
+      'Zet de foto recht en maakt hem lichter, zodat hij beter leesbaar is';
 
   @override
   String get settingsReceiptEngineTitle => 'Standaardlezer';
 
   @override
   String get receiptScanButtonSubOcr =>
-      'Offline OCR op het apparaat · bedrag, datum en winkel';
+      'Maak een foto: je telefoon vult bedrag, datum en winkel in';
 
   @override
   String get receiptScanAnalyzingOcr => 'Bon wordt met OCR gelezen...';
 
   @override
-  String get receiptScanAnalyzingOcrSub => 'Verwerking op je apparaat';
+  String get receiptScanAnalyzingOcrSub =>
+      'Je telefoon doet het: de foto blijft hier';
 
   @override
   String get receiptScanErrorOcrEmpty =>
@@ -811,18 +813,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsCalendarSyncRowSub =>
-      'Synchroniseer iCloud, Google, Outlook en andere accounts';
+      'Zie hier ook je afspraken van Google, iCloud en Outlook';
 
   @override
   String get settingsCalendarSyncBadge => 'Binnenkort';
 
   @override
   String get settingsCalendarSyncSubtitle =>
-      'Verbind de agenda\'s die al op je apparaat staan (iCloud, Google Agenda, Outlook, CalDAV), met synchronisatie in twee richtingen en zonder opnieuw in te loggen.';
+      'Zie in de app de afspraken die al op je telefoon staan. Wat je hier maakt, komt ook in je agenda.';
 
   @override
   String get calendarSyncNativeExplain =>
-      'Met één machtiging leest en wijzigt Diamond-Aevum de agenda\'s die al op je telefoon staan (iCloud, Google, Outlook, CalDAV), ook offline.';
+      'Je geeft maar één keer toestemming: je hoeft niet opnieuw in te loggen en het werkt ook zonder internet.';
 
   @override
   String get calendarSyncGrantButton => 'Agenda\'s verbinden';
@@ -942,18 +944,19 @@ class AppLocalizationsNl extends AppLocalizations {
       'Maak een foto van een bon of kies er een uit de galerij: totaal, datum, tijd en winkel worden vanzelf ingevuld.';
 
   @override
-  String get wizardAiSlide2Title => 'Je eigen sleutel, geen tussenpersoon';
+  String get wizardAiSlide2Title =>
+      'Liever nauwkeuriger? Gebruik kunstmatige intelligentie';
 
   @override
   String get wizardAiSlide2Body =>
-      'De app verbindt rechtstreeks vanaf je telefoon met de gekozen dienst, met je persoonlijke API-sleutel (BYOK), zonder extra abonnementen of servers van derden.';
+      'Een dienst zoals Gemini of Claude kan de bon lezen in plaats van je telefoon. Je hebt een API-sleutel nodig: een persoonlijke code die je op hun website maakt en hier plakt.';
 
   @override
   String get wizardAiSlide3Title => 'Volledige controle, snel bevestigen';
 
   @override
   String get wizardAiSlide3Body =>
-      'Wissel van dienst of schakel hem uit bij Instellingen → Geavanceerd, en controleer altijd de gegevens voordat je de uitgave opslaat.';
+      'Je controleert de gegevens altijd voordat je opslaat. Je kunt de dienst wisselen of uitzetten wanneer je wilt via Instellingen → Geavanceerd.';
 
   @override
   String get wizardReceiptsEyebrow => 'BONNEN';
@@ -1001,7 +1004,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get wizardProvidersActive => 'Actieve lezers';
 
   @override
-  String get wizardOcrRowSub => 'Op je telefoon, zonder API-sleutel';
+  String get wizardOcrRowSub => 'Je telefoon doet het, gratis';
 
   @override
   String get securityNotifDetailsRow => 'Inhoud van meldingen tonen';
@@ -1103,26 +1106,27 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get securityShakeToHideSub =>
-      'Schud je apparaat om bedragen te verbergen of te tonen';
+      'Kijkt er iemand mee? Schud je telefoon en de bedragen verdwijnen. Schud nog eens om ze te zien.';
 
   @override
   String get securityHideAmountsRow => 'Bedragen verbergen';
 
   @override
-  String get securityHideAmountsSub =>
-      'Verbergt saldo\'s en transacties op alle schermen';
+  String get securityHideAmountsSub => 'In plaats van cijfers zie je puntjes';
 
   @override
   String get exportRowTitle => 'Gegevens exporteren';
 
   @override
-  String get exportRowSub => 'Transacties opslaan als CSV of Excel (.xlsx)';
+  String get exportRowSub =>
+      'Bewaar een kopie van je transacties, te openen met Excel';
 
   @override
   String get importRowTitle => 'Gegevens importeren';
 
   @override
-  String get importRowSub => 'Uit andere apps, banken, Excel of CSV';
+  String get importRowSub =>
+      'Haal transacties uit een andere app, van je bank of uit Excel';
 
   @override
   String get exportSheetTitle => 'Transacties exporteren';
@@ -1370,7 +1374,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsUpdatesAutoCheckSub =>
-      'Zoekt nieuwe versies bij het openen van de app';
+      'Als je de app opent, zegt hij of er een nieuwe versie is';
 
   @override
   String get settingsUpdatesCheckNow => 'Zoeken naar updates';
@@ -1781,7 +1785,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get localModelShort => 'Lokaal';
 
   @override
-  String get localModelRowSub => 'Op je pc, server of apparaat';
+  String get localModelRowSub => 'Voor experts: een AI op je eigen computer';
 
   @override
   String get localModelIntro =>
@@ -2012,4 +2016,51 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get languageSearchEmpty => 'Geen taal gevonden.';
+
+  @override
+  String get amountsHiddenToast => 'Gegevens verborgen';
+
+  @override
+  String get amountsShownToast => 'Gegevens zichtbaar';
+
+  @override
+  String get helpRowTitle => 'Hoe de app werkt';
+
+  @override
+  String get helpRowSub => 'Het belangrijkste, in gewone woorden';
+
+  @override
+  String get helpCycleTitle => 'Van salaris tot salaris';
+
+  @override
+  String get helpCycleBody =>
+      'Kies de dag waarop je betaald wordt. Is dat de 27e, dan loopt de maand voor de app van de 27e tot de 26e. Het grote bedrag bij Start is wat je overhoudt: inkomsten min uitgaven.';
+
+  @override
+  String get helpMoneyTitle => 'Inkomsten en uitgaven';
+
+  @override
+  String get helpMoneyBody =>
+      'Druk bij Financiën op Toevoegen en schrijf wat je hebt uitgegeven of gekregen. Bij Grafiek zie je waar het geld heen gaat en kun je per categorie een limiet instellen.';
+
+  @override
+  String get helpReceiptsTitle => 'Bonnen';
+
+  @override
+  String get helpReceiptsBody =>
+      'Maak een foto van een bon en de app probeert bedrag, datum en winkel in te vullen. Hij kan zich vergissen: controleer altijd voordat je opslaat.';
+
+  @override
+  String get helpCalendarTitle => 'Afspraken en lijstjes';
+
+  @override
+  String get helpCalendarBody =>
+      'Bij Agenda zie je wat je elke dag hebt uitgegeven, noteer je afspraken en maak je lijstjes om af te vinken.';
+
+  @override
+  String get helpDataTitle => 'Waar je gegevens staan';
+
+  @override
+  String get helpDataBody =>
+      'Alleen op deze telefoon, zonder account. Raak je de telefoon kwijt of verwijder je de app, dan ben je ook de gegevens kwijt: bewaar af en toe een kopie met ‘Gegevens exporteren’.';
 }

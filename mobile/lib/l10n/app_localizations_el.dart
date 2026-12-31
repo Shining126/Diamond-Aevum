@@ -13,7 +13,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.5.0';
+  String get appVersionTag => 'v0.5.1';
 
   @override
   String get navFinance => 'Οικονομικά';
@@ -95,7 +95,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get wizardWelcomeSubtitle =>
-      'Προσωπικά οικονομικά, πραγματικοί κύκλοι μισθοδοσίας και ημερολόγιο σε έναν προσεγμένο χώρο.';
+      'Γράψε τι μπαίνει και τι βγαίνει και δες τι σου μένει μέχρι τον επόμενο μισθό.';
 
   @override
   String get wizardStart => 'Έναρξη ρύθμισης';
@@ -138,7 +138,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get wizardStepPaydaySubtitle =>
-      'Κάθε οικονομικός κύκλος ξεκινά αυτή την ημέρα, ώστε το υπόλοιπο να δείχνει πάντα την πραγματικότητα.';
+      'Η εφαρμογή μετρά από μισθό σε μισθό, όχι από την 1η ως τις 31. Έτσι βλέπεις πόσα μπορείς πραγματικά να ξοδέψεις.';
 
   @override
   String get wizardStepAppearanceTitle => 'Διάλεξε εμφάνιση';
@@ -176,7 +176,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get wizardStepIncomeSubtitle =>
-      'Όρισε την ημέρα που έρχεται ο μισθός, ώστε οι κύκλοι να ακολουθούν την πραγματική ροή των χρημάτων σου.';
+      'Διάλεξε την ημέρα που πληρώνεσαι: από εκεί η εφαρμογή αρχίζει να μετρά κάθε μήνα.';
 
   @override
   String get wizardMainIncomeSource => 'Κύρια πηγή εσόδων';
@@ -604,7 +604,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ρύθμισε ξανά προφίλ, ημέρα μισθού και προτιμήσεις';
 
   @override
-  String get settingsVersionInfo => 'v0.5.0 (build 20)';
+  String get settingsVersionInfo => 'v0.5.1 (build 21)';
 
   @override
   String get settingsSectionDataSync => 'Συγχρονισμός δεδομένων';
@@ -638,7 +638,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsProAiRow => 'Ανάγνωση αποδείξεων';
 
   @override
-  String get settingsProAiRowSub => 'OCR, Gemini, Claude, τοπικό μοντέλο';
+  String get settingsProAiRowSub =>
+      'Ποιος διαβάζει τις αποδείξεις: το τηλέφωνο ή μια AI';
 
   @override
   String get settingsProAiEyebrow => 'ΣΑΡΩΣΗ ΑΠΟΔΕΙΞΕΩΝ ΜΕ ΤΝ';
@@ -648,7 +649,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get settingsProAiSubtitle =>
-      'Διάλεξε ποιος διαβάζει το ποσό, την ημερομηνία και το κατάστημα από τις αποδείξεις. Μπορείς να ενεργοποιήσεις περισσότερους από έναν.';
+      'Φωτογραφίζεις την απόδειξη και η εφαρμογή γράφει μόνη της το ποσό, την ημερομηνία και το κατάστημα. Διάλεξε ποιος τη διαβάζει: μπορείς να ενεργοποιήσεις περισσότερους από έναν.';
 
   @override
   String get settingsProUnavailableNotice =>
@@ -674,11 +675,11 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get aiKeyGuideGemini =>
-      'Άνοιξε το Google AI Studio, συνδέσου με τον λογαριασμό Google και πάτησε «Create API key» για να δημιουργήσεις ένα προσωπικό κλειδί και να το επικολλήσεις εδώ.';
+      'Το κλειδί API είναι ένας προσωπικός κωδικός: με αυτόν η εφαρμογή χρησιμοποιεί το Gemini με τον λογαριασμό σου. Άνοιξε το Google AI Studio, συνδέσου με Google, πάτησε «Create API key», αντίγραψε τον κωδικό και επικόλλησέ τον εδώ.';
 
   @override
   String get aiKeyGuideClaude =>
-      'Άνοιξε το Claude Console, πήγαινε στα API Keys και δημιούργησε ένα προσωπικό κλειδί για να το επικολλήσεις εδώ. Ο λογαριασμός σου χρειάζεται πίστωση: κάθε σάρωση χρεώνεται ανά χρήση.';
+      'Το κλειδί API είναι ένας προσωπικός κωδικός: με αυτόν η εφαρμογή χρησιμοποιεί το Claude με τον λογαριασμό σου. Άνοιξε το Claude Console, πήγαινε στα API Keys, φτιάξε ένα κλειδί και επικόλλησέ το εδώ. Η υπηρεσία πληρώνεται: χρειάζεσαι υπόλοιπο και κάθε απόδειξη κοστίζει κάτι.';
 
   @override
   String get aiKeyGuideChatGpt =>
@@ -777,31 +778,32 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get settingsOcrRowSubAndroid =>
-      'Επεξεργασία στο τηλέφωνο · χωρίς κλειδί API';
+      'Το τηλέφωνο διαβάζει μόνο του την απόδειξη. Είναι δωρεάν και η φωτογραφία μένει εδώ.';
 
   @override
   String get settingsOcrRowSubIos =>
-      'Apple Vision · 100% εκτός σύνδεσης, χωρίς κλειδί API';
+      'Το τηλέφωνο διαβάζει μόνο του την απόδειξη. Είναι δωρεάν και η φωτογραφία μένει εδώ.';
 
   @override
   String get settingsOcrEnhanceTitle => 'Βελτίωση αναγνωσιμότητας εικόνας';
 
   @override
   String get settingsOcrEnhanceSub =>
-      'Βελτιώνει προσανατολισμό, αντίθεση και ευκρίνεια πριν το OCR';
+      'Ισιώνει και φωτίζει τη φωτογραφία για να διαβάζεται καλύτερα';
 
   @override
   String get settingsReceiptEngineTitle => 'Προεπιλεγμένη επιλογή';
 
   @override
   String get receiptScanButtonSubOcr =>
-      'Τοπικό OCR εκτός σύνδεσης · ποσό, ημερομηνία και κατάστημα';
+      'Βγάλε φωτογραφία: το τηλέφωνο γράφει ποσό, ημερομηνία και κατάστημα';
 
   @override
   String get receiptScanAnalyzingOcr => 'Ανάγνωση με OCR...';
 
   @override
-  String get receiptScanAnalyzingOcrSub => 'Τοπική επεξεργασία στη συσκευή';
+  String get receiptScanAnalyzingOcrSub =>
+      'Το κάνει το τηλέφωνο: η φωτογραφία μένει εδώ';
 
   @override
   String get receiptScanErrorOcrEmpty =>
@@ -815,18 +817,18 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get settingsCalendarSyncRowSub =>
-      'Συγχρονισμός iCloud, Google, Outlook και άλλων λογαριασμών';
+      'Δες εδώ και τα συμβάντα από Google, iCloud και Outlook';
 
   @override
   String get settingsCalendarSyncBadge => 'Σύντομα';
 
   @override
   String get settingsCalendarSyncSubtitle =>
-      'Σύνδεσε τα ημερολόγια που υπάρχουν ήδη στη συσκευή σου (iCloud, Google Calendar, Outlook, CalDAV), με αμφίδρομο συγχρονισμό και χωρίς νέα σύνδεση.';
+      'Δες στην εφαρμογή τα συμβάντα που έχεις ήδη στο τηλέφωνο. Όσα φτιάχνεις εδώ εμφανίζονται και στο ημερολόγιό σου.';
 
   @override
   String get calendarSyncNativeExplain =>
-      'Με ένα μόνο δικαίωμα, το Diamond-Aevum διαβάζει και ενημερώνει τα ημερολόγια του τηλεφώνου σου (iCloud, Google, Outlook, CalDAV), ακόμη και εκτός σύνδεσης.';
+      'Δίνεις άδεια μόνο μία φορά: δεν χρειάζεται να συνδεθείς ξανά στους λογαριασμούς σου και λειτουργεί και χωρίς Internet.';
 
   @override
   String get calendarSyncGrantButton => 'Σύνδεση ημερολογίων';
@@ -947,18 +949,19 @@ class AppLocalizationsEl extends AppLocalizations {
       'Φωτογράφισε μια απόδειξη ή διάλεξε μία από τη συλλογή: σύνολο, ημερομηνία, ώρα και κατάστημα συμπληρώνονται μόνα τους.';
 
   @override
-  String get wizardAiSlide2Title => 'Το δικό σου κλειδί, χωρίς μεσάζοντες';
+  String get wizardAiSlide2Title =>
+      'Θέλεις μεγαλύτερη ακρίβεια; Χρησιμοποίησε τεχνητή νοημοσύνη';
 
   @override
   String get wizardAiSlide2Body =>
-      'Η εφαρμογή συνδέεται απευθείας από το τηλέφωνο με την υπηρεσία που διαλέγεις, με το προσωπικό σου κλειδί API (BYOK), χωρίς επιπλέον συνδρομές ή ξένους διακομιστές.';
+      'Μια υπηρεσία όπως το Gemini ή το Claude μπορεί να διαβάσει την απόδειξη αντί για το τηλέφωνο. Χρειάζεσαι ένα κλειδί API: έναν προσωπικό κωδικό που φτιάχνεις στον ιστότοπό τους και επικολλάς εδώ.';
 
   @override
   String get wizardAiSlide3Title => 'Πλήρης έλεγχος και γρήγορη επιβεβαίωση';
 
   @override
   String get wizardAiSlide3Body =>
-      'Άλλαξε υπηρεσία ή απενεργοποίησέ την όποτε θέλεις στις Ρυθμίσεις → Για προχωρημένους και έλεγχε πάντα τα στοιχεία πριν αποθηκεύσεις το έξοδο.';
+      'Ελέγχεις πάντα τα στοιχεία πριν από την αποθήκευση. Μπορείς να αλλάξεις ή να κλείσεις την υπηρεσία όποτε θέλεις: Ρυθμίσεις → Για προχωρημένους.';
 
   @override
   String get wizardReceiptsEyebrow => 'ΑΠΟΔΕΙΞΕΙΣ';
@@ -1005,7 +1008,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get wizardProvidersActive => 'Ενεργές επιλογές';
 
   @override
-  String get wizardOcrRowSub => 'Στο τηλέφωνο, χωρίς κλειδί API';
+  String get wizardOcrRowSub => 'Το κάνει το τηλέφωνο, δωρεάν';
 
   @override
   String get securityNotifDetailsRow => 'Εμφάνιση περιεχομένου ειδοποιήσεων';
@@ -1107,26 +1110,27 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get securityShakeToHideSub =>
-      'Κούνησε τη συσκευή για να κρύψεις ή να δείξεις τα ποσά';
+      'Κοιτάζει κάποιος; Κούνησε το τηλέφωνο και τα ποσά εξαφανίζονται. Κούνησέ το ξανά για να τα δεις.';
 
   @override
   String get securityHideAmountsRow => 'Απόκρυψη ποσών';
 
   @override
-  String get securityHideAmountsSub =>
-      'Κρύβει υπόλοιπα και κινήσεις σε όλες τις οθόνες';
+  String get securityHideAmountsSub => 'Αντί για αριθμούς βλέπεις τελείες';
 
   @override
   String get exportRowTitle => 'Εξαγωγή δεδομένων';
 
   @override
-  String get exportRowSub => 'Αποθήκευση κινήσεων σε CSV ή Excel (.xlsx)';
+  String get exportRowSub =>
+      'Αποθήκευσε ένα αντίγραφο των κινήσεων, για άνοιγμα με Excel';
 
   @override
   String get importRowTitle => 'Εισαγωγή δεδομένων';
 
   @override
-  String get importRowSub => 'Από άλλες εφαρμογές, τράπεζες, Excel ή CSV';
+  String get importRowSub =>
+      'Φέρε κινήσεις από άλλη εφαρμογή, την τράπεζα ή το Excel';
 
   @override
   String get exportSheetTitle => 'Εξαγωγή κινήσεων';
@@ -1376,7 +1380,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get settingsUpdatesAutoCheckSub =>
-      'Έλεγχος για νέες εκδόσεις στο άνοιγμα της εφαρμογής';
+      'Όταν ανοίγεις την εφαρμογή, σου λέει αν υπάρχει νέα έκδοση';
 
   @override
   String get settingsUpdatesCheckNow => 'Έλεγχος για ενημερώσεις';
@@ -1787,8 +1791,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get localModelShort => 'Τοπικό';
 
   @override
-  String get localModelRowSub =>
-      'Στον υπολογιστή, τον διακομιστή ή τη συσκευή σου';
+  String get localModelRowSub => 'Για ειδικούς: μια AI στον υπολογιστή σου';
 
   @override
   String get localModelIntro =>
@@ -2019,4 +2022,51 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get languageSearchEmpty => 'Δεν βρέθηκε γλώσσα.';
+
+  @override
+  String get amountsHiddenToast => 'Τα δεδομένα κρύφτηκαν';
+
+  @override
+  String get amountsShownToast => 'Τα δεδομένα φαίνονται';
+
+  @override
+  String get helpRowTitle => 'Πώς λειτουργεί η εφαρμογή';
+
+  @override
+  String get helpRowSub => 'Τα βασικά, με απλά λόγια';
+
+  @override
+  String get helpCycleTitle => 'Από μισθό σε μισθό';
+
+  @override
+  String get helpCycleBody =>
+      'Διάλεξε την ημέρα που πληρώνεσαι. Αν είναι 27, για την εφαρμογή ο μήνας πάει από τις 27 ως τις 26. Το μεγάλο ποσό στην καρτέλα «Αρχική» είναι αυτό που σου μένει: έσοδα μείον έξοδα.';
+
+  @override
+  String get helpMoneyTitle => 'Έσοδα και έξοδα';
+
+  @override
+  String get helpMoneyBody =>
+      'Στην καρτέλα «Οικονομικά» πάτησε «Προσθήκη» και γράψε πόσα ξόδεψες ή πήρες. Στην καρτέλα «Γράφημα» βλέπεις πού πάνε τα χρήματα και μπορείς να βάλεις όριο σε κάθε κατηγορία.';
+
+  @override
+  String get helpReceiptsTitle => 'Αποδείξεις';
+
+  @override
+  String get helpReceiptsBody =>
+      'Φωτογράφισε μια απόδειξη και η εφαρμογή προσπαθεί να γράψει μόνη της ποσό, ημερομηνία και κατάστημα. Μπορεί να κάνει λάθος: έλεγχε πάντα πριν από την αποθήκευση.';
+
+  @override
+  String get helpCalendarTitle => 'Συμβάντα και λίστες';
+
+  @override
+  String get helpCalendarBody =>
+      'Στην καρτέλα «Ημερολόγιο» βλέπεις πόσα ξόδεψες κάθε μέρα, σημειώνεις συμβάντα και φτιάχνεις λίστες για τσεκάρισμα.';
+
+  @override
+  String get helpDataTitle => 'Πού είναι τα δεδομένα σου';
+
+  @override
+  String get helpDataBody =>
+      'Μόνο σε αυτό το τηλέφωνο, χωρίς λογαριασμό. Αν χάσεις το τηλέφωνο ή διαγράψεις την εφαρμογή, χάνεις και τα δεδομένα: κράτα πού και πού ένα αντίγραφο με «Εξαγωγή δεδομένων».';
 }

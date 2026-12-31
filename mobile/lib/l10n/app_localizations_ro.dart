@@ -13,7 +13,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.5.0';
+  String get appVersionTag => 'v0.5.1';
 
   @override
   String get navFinance => 'Finanțe';
@@ -95,7 +95,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get wizardWelcomeSubtitle =>
-      'Finanțe personale, cicluri reale de salariu și calendar într-un singur loc îngrijit.';
+      'Notează ce intră și ce iese și vezi cât îți rămâne până la următorul salariu.';
 
   @override
   String get wizardStart => 'Începe configurarea';
@@ -138,7 +138,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get wizardStepPaydaySubtitle =>
-      'Fiecare ciclu financiar începe în această zi, astfel soldul reflectă mereu realitatea.';
+      'Aplicația numără de la un salariu la altul, nu de la 1 la 31. Așa vezi cât poți cheltui cu adevărat.';
 
   @override
   String get wizardStepAppearanceTitle => 'Alege aspectul';
@@ -176,7 +176,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get wizardStepIncomeSubtitle =>
-      'Alege ziua în care vine salariul, ca ciclurile să urmeze banii tăi reali.';
+      'Alege ziua în care ești plătit: de acolo aplicația începe să numere fiecare lună.';
 
   @override
   String get wizardMainIncomeSource => 'Sursa principală de venit';
@@ -604,7 +604,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Reconfigurează profilul, ziua de salariu și preferințele';
 
   @override
-  String get settingsVersionInfo => 'v0.5.0 (build 20)';
+  String get settingsVersionInfo => 'v0.5.1 (build 21)';
 
   @override
   String get settingsSectionDataSync => 'Sincronizarea datelor';
@@ -638,7 +638,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get settingsProAiRow => 'Cititori de bonuri';
 
   @override
-  String get settingsProAiRowSub => 'OCR, Gemini, Claude, model local';
+  String get settingsProAiRowSub =>
+      'Cine îți citește bonurile: telefonul sau un AI';
 
   @override
   String get settingsProAiEyebrow => 'SCANAREA BONURILOR CU AI';
@@ -648,7 +649,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get settingsProAiSubtitle =>
-      'Alege cine citește suma, data și magazinul de pe bonuri. Poți activa mai mulți.';
+      'Fotografiezi bonul, iar aplicația scrie singură suma, data și magazinul. Alege cine îl citește: poți activa mai mulți.';
 
   @override
   String get settingsProUnavailableNotice =>
@@ -674,11 +675,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get aiKeyGuideGemini =>
-      'Deschide Google AI Studio, conectează-te cu contul Google și apasă pe „Create API key” ca să creezi o cheie personală de lipit aici.';
+      'Cheia API este un cod personal: permite aplicației să folosească Gemini cu contul tău. Deschide Google AI Studio, conectează-te cu Google, apasă „Create API key”, copiază codul și lipește-l aici.';
 
   @override
   String get aiKeyGuideClaude =>
-      'Deschide Claude Console, mergi la API Keys și creează o cheie personală de lipit aici. Contul tău are nevoie de credit: fiecare scanare se plătește după consum.';
+      'Cheia API este un cod personal: permite aplicației să folosească Claude cu contul tău. Deschide Consola Claude, mergi la API Keys, creează o cheie și lipește-o aici. Este contra cost: ai nevoie de credit și fiecare bon costă ceva.';
 
   @override
   String get aiKeyGuideChatGpt =>
@@ -776,31 +777,32 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get settingsOcrRowSubAndroid =>
-      'Fotografii procesate pe telefon · fără cheie API';
+      'Telefonul citește singur bonul. Este gratuit și poza rămâne aici.';
 
   @override
   String get settingsOcrRowSubIos =>
-      'Apple Vision nativ · 100% offline, fără cheie API';
+      'Telefonul citește singur bonul. Este gratuit și poza rămâne aici.';
 
   @override
   String get settingsOcrEnhanceTitle => 'Îmbunătățește lizibilitatea imaginii';
 
   @override
   String get settingsOcrEnhanceSub =>
-      'Optimizează orientarea, contrastul și claritatea înainte de OCR';
+      'Îndreaptă și luminează poza, ca să se citească mai bine';
 
   @override
   String get settingsReceiptEngineTitle => 'Cititor implicit';
 
   @override
   String get receiptScanButtonSubOcr =>
-      'OCR local offline · sumă, dată și magazin';
+      'Fă o poză: telefonul scrie suma, data și magazinul';
 
   @override
   String get receiptScanAnalyzingOcr => 'Se citește bonul cu OCR...';
 
   @override
-  String get receiptScanAnalyzingOcrSub => 'Procesare locală pe dispozitiv';
+  String get receiptScanAnalyzingOcrSub =>
+      'Se ocupă telefonul: poza rămâne aici';
 
   @override
   String get receiptScanErrorOcrEmpty =>
@@ -814,18 +816,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get settingsCalendarSyncRowSub =>
-      'Sincronizează iCloud, Google, Outlook și alte conturi';
+      'Vezi aici și evenimentele din Google, iCloud și Outlook';
 
   @override
   String get settingsCalendarSyncBadge => 'În curând';
 
   @override
   String get settingsCalendarSyncSubtitle =>
-      'Conectează calendarele deja configurate pe dispozitiv (iCloud, Google Calendar, Outlook, CalDAV), cu sincronizare în ambele sensuri și fără alte autentificări.';
+      'Vezi în aplicație evenimentele pe care le ai deja în telefon. Cele create aici apar și în calendarul tău.';
 
   @override
   String get calendarSyncNativeExplain =>
-      'Cu o singură permisiune, Diamond-Aevum citește și actualizează calendarele deja configurate pe telefon (iCloud, Google, Outlook, CalDAV), chiar și offline.';
+      'Dai permisiunea o singură dată: nu trebuie să te conectezi din nou la conturi și merge și fără internet.';
 
   @override
   String get calendarSyncGrantButton => 'Conectează calendarele';
@@ -946,18 +948,19 @@ class AppLocalizationsRo extends AppLocalizations {
       'Fotografiază un bon sau alege unul din galerie: totalul, data, ora și magazinul se completează singure.';
 
   @override
-  String get wizardAiSlide2Title => 'Cheia ta, fără intermediari';
+  String get wizardAiSlide2Title =>
+      'Vrei mai multă precizie? Folosește inteligența artificială';
 
   @override
   String get wizardAiSlide2Body =>
-      'Aplicația se conectează direct de pe telefon la serviciul ales, cu cheia ta API personală (BYOK), fără abonamente în plus sau servere terțe.';
+      'Un serviciu ca Gemini sau Claude poate citi bonul în locul telefonului. Ai nevoie de o cheie API: un cod personal pe care îl creezi pe site-ul lor și îl lipești aici.';
 
   @override
   String get wizardAiSlide3Title => 'Control total și confirmare rapidă';
 
   @override
   String get wizardAiSlide3Body =>
-      'Schimbă serviciul sau dezactivează-l oricând din Setări → Avansat și verifică mereu datele înainte să salvezi cheltuiala.';
+      'Verifici mereu datele înainte de salvare. Poți schimba serviciul sau îl poți opri oricând din Setări → Avansat.';
 
   @override
   String get wizardReceiptsEyebrow => 'BONURI';
@@ -1003,7 +1006,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get wizardProvidersActive => 'Cititori activi';
 
   @override
-  String get wizardOcrRowSub => 'Pe telefon, fără cheie API';
+  String get wizardOcrRowSub => 'Se ocupă telefonul, gratuit';
 
   @override
   String get securityNotifDetailsRow => 'Arată conținutul notificărilor';
@@ -1104,26 +1107,27 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get securityShakeToHideSub =>
-      'Scutură dispozitivul ca să ascunzi sau să arăți sumele';
+      'Se uită cineva? Scutură telefonul și sumele dispar. Scutură din nou ca să le vezi.';
 
   @override
   String get securityHideAmountsRow => 'Ascunde sumele';
 
   @override
-  String get securityHideAmountsSub =>
-      'Maschează soldurile și tranzacțiile pe toate ecranele';
+  String get securityHideAmountsSub => 'În locul cifrelor vezi puncte';
 
   @override
   String get exportRowTitle => 'Exportă datele';
 
   @override
-  String get exportRowSub => 'Salvează tranzacțiile în CSV sau Excel (.xlsx)';
+  String get exportRowSub =>
+      'Salvează o copie a tranzacțiilor, de deschis cu Excel';
 
   @override
   String get importRowTitle => 'Importă date';
 
   @override
-  String get importRowSub => 'Din alte aplicații, bănci, Excel sau CSV';
+  String get importRowSub =>
+      'Adu tranzacțiile din altă aplicație, de la bancă sau din Excel';
 
   @override
   String get exportSheetTitle => 'Exportă tranzacțiile';
@@ -1368,7 +1372,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get settingsUpdatesAutoCheckSub =>
-      'Caută versiuni noi la deschiderea aplicației';
+      'Când deschizi aplicația, îți spune dacă există o versiune nouă';
 
   @override
   String get settingsUpdatesCheckNow => 'Caută actualizări';
@@ -1776,7 +1780,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get localModelShort => 'Local';
 
   @override
-  String get localModelRowSub => 'Pe PC-ul, serverul sau dispozitivul tău';
+  String get localModelRowSub =>
+      'Pentru experți: un AI instalat pe calculatorul tău';
 
   @override
   String get localModelIntro =>
@@ -2005,4 +2010,51 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get languageSearchEmpty => 'Nicio limbă găsită.';
+
+  @override
+  String get amountsHiddenToast => 'Date ascunse';
+
+  @override
+  String get amountsShownToast => 'Date vizibile';
+
+  @override
+  String get helpRowTitle => 'Cum funcționează aplicația';
+
+  @override
+  String get helpRowSub => 'Lucrurile principale, în cuvinte simple';
+
+  @override
+  String get helpCycleTitle => 'De la un salariu la altul';
+
+  @override
+  String get helpCycleBody =>
+      'Alege ziua în care ești plătit. Dacă e 27, pentru aplicație luna merge din 27 până în 26. Suma mare din Acasă este ce îți rămâne: veniturile minus cheltuielile.';
+
+  @override
+  String get helpMoneyTitle => 'Venituri și cheltuieli';
+
+  @override
+  String get helpMoneyBody =>
+      'În Finanțe apasă Adaugă și scrie cât ai cheltuit sau ai primit. În Grafic vezi unde se duc banii și poți pune o limită de cheltuieli pentru fiecare categorie.';
+
+  @override
+  String get helpReceiptsTitle => 'Bonuri';
+
+  @override
+  String get helpReceiptsBody =>
+      'Fotografiază un bon, iar aplicația încearcă să scrie singură suma, data și magazinul. Poate greși: verifică mereu înainte de salvare.';
+
+  @override
+  String get helpCalendarTitle => 'Evenimente și liste';
+
+  @override
+  String get helpCalendarBody =>
+      'În Calendar vezi cât ai cheltuit în fiecare zi, îți notezi evenimentele și faci liste de bifat.';
+
+  @override
+  String get helpDataTitle => 'Unde sunt datele tale';
+
+  @override
+  String get helpDataBody =>
+      'Doar pe acest telefon, fără cont. Dacă pierzi telefonul sau ștergi aplicația, pierzi și datele: salvează din când în când o copie cu Exportă datele.';
 }

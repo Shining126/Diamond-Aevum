@@ -126,7 +126,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionTag.
   ///
   /// In it, this message translates to:
-  /// **'v0.5.0'**
+  /// **'v0.5.1'**
   String get appVersionTag;
 
   /// No description provided for @navFinance.
@@ -288,7 +288,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizardWelcomeSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Finanze personali, ciclo stipendio reale e calendario in un unico spazio curato.'**
+  /// **'Segna quanto entra e quanto esce, e vedi quanto ti resta fino al prossimo stipendio.'**
   String get wizardWelcomeSubtitle;
 
   /// No description provided for @wizardStart.
@@ -366,7 +366,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizardStepPaydaySubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Calcoliamo ogni mese finanziario a partire da questo giorno, così il saldo è sempre reale.'**
+  /// **'L\'app conta da uno stipendio all\'altro, non dal 1° al 31. Così vedi quanto puoi spendere davvero.'**
   String get wizardStepPaydaySubtitle;
 
   /// No description provided for @wizardStepAppearanceTitle.
@@ -438,7 +438,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizardStepIncomeSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Imposta il giorno in cui ricevi lo stipendio per calcolare cicli mensili reali, senza falsare il saldo.'**
+  /// **'Scegli il giorno in cui vieni pagato: da lì l\'app comincia a contare ogni mese.'**
   String get wizardStepIncomeSubtitle;
 
   /// No description provided for @wizardMainIncomeSource.
@@ -1212,7 +1212,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersionInfo.
   ///
   /// In it, this message translates to:
-  /// **'v0.5.0 (build 20)'**
+  /// **'v0.5.1 (build 21)'**
   String get settingsVersionInfo;
 
   /// No description provided for @settingsSectionDataSync.
@@ -1272,7 +1272,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsProAiRowSub.
   ///
   /// In it, this message translates to:
-  /// **'OCR, Gemini, Claude, modello locale'**
+  /// **'Chi legge i tuoi scontrini: il telefono o un\'AI'**
   String get settingsProAiRowSub;
 
   /// No description provided for @settingsProAiEyebrow.
@@ -1290,7 +1290,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsProAiSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Scegli chi legge importo, data e negozio dai tuoi scontrini. Puoi attivarne più di uno.'**
+  /// **'Fotografi lo scontrino e l\'app scrive da sola importo, data e negozio. Scegli chi lo legge: puoi attivarne più di uno.'**
   String get settingsProAiSubtitle;
 
   /// No description provided for @settingsProUnavailableNotice.
@@ -1326,13 +1326,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiKeyGuideGemini.
   ///
   /// In it, this message translates to:
-  /// **'Apri Google AI Studio, accedi con il tuo account Google e clicca su \"Create API key\" per generare una chiave personale da incollare qui.'**
+  /// **'La chiave API è un codice personale: permette all\'app di usare Gemini con il tuo account. Apri Google AI Studio, accedi con Google, premi \"Create API key\", copia il codice e incollalo qui.'**
   String get aiKeyGuideGemini;
 
   /// No description provided for @aiKeyGuideClaude.
   ///
   /// In it, this message translates to:
-  /// **'Apri la Console di Claude, vai su API Keys e crea una chiave personale da incollare qui. Serve del credito sul tuo account: ogni scansione si paga a consumo.'**
+  /// **'La chiave API è un codice personale: permette all\'app di usare Claude con il tuo account. Apri la Console di Claude, vai su API Keys, crea una chiave e incollala qui. È a pagamento: serve del credito e ogni scontrino costa qualcosa.'**
   String get aiKeyGuideClaude;
 
   /// No description provided for @aiKeyGuideChatGpt.
@@ -1482,13 +1482,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsOcrRowSubAndroid.
   ///
   /// In it, this message translates to:
-  /// **'Foto elaborate sul telefono · nessuna API Key'**
+  /// **'Il telefono legge lo scontrino da solo. È gratis e la foto resta qui.'**
   String get settingsOcrRowSubAndroid;
 
   /// No description provided for @settingsOcrRowSubIos.
   ///
   /// In it, this message translates to:
-  /// **'Apple Vision nativo · 100% offline, nessuna API Key'**
+  /// **'Il telefono legge lo scontrino da solo. È gratis e la foto resta qui.'**
   String get settingsOcrRowSubIos;
 
   /// No description provided for @settingsOcrEnhanceTitle.
@@ -1500,7 +1500,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsOcrEnhanceSub.
   ///
   /// In it, this message translates to:
-  /// **'Ottimizza orientamento, contrasto e nitidezza prima della lettura OCR'**
+  /// **'Raddrizza e schiarisce la foto, così si legge meglio'**
   String get settingsOcrEnhanceSub;
 
   /// No description provided for @settingsReceiptEngineTitle.
@@ -1512,7 +1512,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptScanButtonSubOcr.
   ///
   /// In it, this message translates to:
-  /// **'OCR locale offline · importo, data e negozio'**
+  /// **'Fai una foto: il telefono scrive importo, data e negozio'**
   String get receiptScanButtonSubOcr;
 
   /// No description provided for @receiptScanAnalyzingOcr.
@@ -1524,7 +1524,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptScanAnalyzingOcrSub.
   ///
   /// In it, this message translates to:
-  /// **'Elaborazione locale sul dispositivo'**
+  /// **'Ci pensa il telefono: la foto resta qui'**
   String get receiptScanAnalyzingOcrSub;
 
   /// No description provided for @receiptScanErrorOcrEmpty.
@@ -1548,7 +1548,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCalendarSyncRowSub.
   ///
   /// In it, this message translates to:
-  /// **'Sincronizza iCloud, Google, Outlook e altri account'**
+  /// **'Vedi qui anche gli impegni di Google, iCloud e Outlook'**
   String get settingsCalendarSyncRowSub;
 
   /// No description provided for @settingsCalendarSyncBadge.
@@ -1560,13 +1560,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCalendarSyncSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Collega i calendari già configurati sul tuo dispositivo (iCloud, Google Calendar, Outlook, CalDAV) con sincronizzazione bidirezionale e zero login aggiuntivi.'**
+  /// **'Vedi nell\'app gli impegni che hai già nel telefono. Quelli che crei qui compaiono anche nel tuo calendario.'**
   String get settingsCalendarSyncSubtitle;
 
   /// No description provided for @calendarSyncNativeExplain.
   ///
   /// In it, this message translates to:
-  /// **'Con un solo permesso di sistema, Diamond-Aevum legge e aggiorna i calendari già presenti sul tuo telefono (iCloud, Google, Outlook, CalDAV), anche offline.'**
+  /// **'Dai il permesso una volta sola: non devi accedere di nuovo ai tuoi account e funziona anche senza Internet.'**
   String get calendarSyncNativeExplain;
 
   /// No description provided for @calendarSyncGrantButton.
@@ -1782,13 +1782,13 @@ abstract class AppLocalizations {
   /// No description provided for @wizardAiSlide2Title.
   ///
   /// In it, this message translates to:
-  /// **'La tua API Key, nessun server di mezzo'**
+  /// **'Vuoi più precisione? Usa l\'intelligenza artificiale'**
   String get wizardAiSlide2Title;
 
   /// No description provided for @wizardAiSlide2Body.
   ///
   /// In it, this message translates to:
-  /// **'L\'app si collega direttamente dal tuo telefono al provider scelto usando la tua chiave personale (BYOK), senza abbonamenti extra né server esterni.'**
+  /// **'Un servizio come Gemini o Claude può leggere lo scontrino al posto del telefono. Ti serve una chiave API: un codice personale che crei sul loro sito e incolli qui.'**
   String get wizardAiSlide2Body;
 
   /// No description provided for @wizardAiSlide3Title.
@@ -1800,7 +1800,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizardAiSlide3Body.
   ///
   /// In it, this message translates to:
-  /// **'Puoi cambiare provider o disattivarlo quando vuoi in Impostazioni → Avanzate, e controlli sempre i dati prima di salvare la spesa.'**
+  /// **'Prima di salvare, controlli sempre i dati. Puoi cambiare servizio o spegnerlo quando vuoi in Impostazioni → Avanzate.'**
   String get wizardAiSlide3Body;
 
   /// No description provided for @wizardReceiptsEyebrow.
@@ -1884,7 +1884,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizardOcrRowSub.
   ///
   /// In it, this message translates to:
-  /// **'Sul telefono, senza API Key'**
+  /// **'Ci pensa il telefono, gratis'**
   String get wizardOcrRowSub;
 
   /// No description provided for @securityNotifDetailsRow.
@@ -2064,7 +2064,7 @@ abstract class AppLocalizations {
   /// No description provided for @securityShakeToHideSub.
   ///
   /// In it, this message translates to:
-  /// **'Agita il dispositivo per oscurare o mostrare gli importi'**
+  /// **'Qualcuno guarda? Scuoti il telefono e gli importi spariscono. Scuoti di nuovo per rivederli.'**
   String get securityShakeToHideSub;
 
   /// No description provided for @securityHideAmountsRow.
@@ -2076,7 +2076,7 @@ abstract class AppLocalizations {
   /// No description provided for @securityHideAmountsSub.
   ///
   /// In it, this message translates to:
-  /// **'Oscura tutti i saldi e i movimenti nelle schermate'**
+  /// **'Al posto dei numeri vedi dei puntini'**
   String get securityHideAmountsSub;
 
   /// No description provided for @exportRowTitle.
@@ -2088,7 +2088,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportRowSub.
   ///
   /// In it, this message translates to:
-  /// **'Salva i movimenti in formato CSV o Excel (.xlsx)'**
+  /// **'Salva una copia dei movimenti, da aprire con Excel'**
   String get exportRowSub;
 
   /// No description provided for @importRowTitle.
@@ -2100,7 +2100,7 @@ abstract class AppLocalizations {
   /// No description provided for @importRowSub.
   ///
   /// In it, this message translates to:
-  /// **'Da altre app, banche, Excel o CSV'**
+  /// **'Porta qui i movimenti di un\'altra app, della banca o di Excel'**
   String get importRowSub;
 
   /// No description provided for @exportSheetTitle.
@@ -2556,7 +2556,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdatesAutoCheckSub.
   ///
   /// In it, this message translates to:
-  /// **'Verifica la disponibilità di nuove versioni all\'avvio'**
+  /// **'Quando apri l\'app, ti dice se c\'è una versione nuova'**
   String get settingsUpdatesAutoCheckSub;
 
   /// No description provided for @settingsUpdatesCheckNow.
@@ -3276,7 +3276,7 @@ abstract class AppLocalizations {
   /// No description provided for @localModelRowSub.
   ///
   /// In it, this message translates to:
-  /// **'Sul tuo PC, server o dispositivo'**
+  /// **'Per esperti: un\'AI installata sul tuo computer'**
   String get localModelRowSub;
 
   /// No description provided for @localModelIntro.
@@ -3674,6 +3674,90 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessuna lingua trovata.'**
   String get languageSearchEmpty;
+
+  /// No description provided for @amountsHiddenToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati nascosti'**
+  String get amountsHiddenToast;
+
+  /// No description provided for @amountsShownToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati visibili'**
+  String get amountsShownToast;
+
+  /// No description provided for @helpRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Come funziona l\'app'**
+  String get helpRowTitle;
+
+  /// No description provided for @helpRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Le cose principali, in parole semplici'**
+  String get helpRowSub;
+
+  /// No description provided for @helpCycleTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Da uno stipendio all\'altro'**
+  String get helpCycleTitle;
+
+  /// No description provided for @helpCycleBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il giorno in cui vieni pagato. Se è il 27, per l\'app il mese va dal 27 al 26. L\'importo grande in Home è quello che ti resta: le entrate meno le uscite.'**
+  String get helpCycleBody;
+
+  /// No description provided for @helpMoneyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrate e uscite'**
+  String get helpMoneyTitle;
+
+  /// No description provided for @helpMoneyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'In Finanza premi Aggiungi e scrivi quanto hai speso o ricevuto. In Grafico vedi dove vanno i soldi e puoi mettere un limite di spesa a ogni categoria.'**
+  String get helpMoneyBody;
+
+  /// No description provided for @helpReceiptsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scontrini'**
+  String get helpReceiptsTitle;
+
+  /// No description provided for @helpReceiptsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Fotografa uno scontrino e l\'app prova a scrivere da sola importo, data e negozio. Può sbagliare: controlla sempre prima di salvare.'**
+  String get helpReceiptsBody;
+
+  /// No description provided for @helpCalendarTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Impegni e liste'**
+  String get helpCalendarTitle;
+
+  /// No description provided for @helpCalendarBody.
+  ///
+  /// In it, this message translates to:
+  /// **'In Calendario vedi cosa hai speso ogni giorno, segni gli impegni e fai liste da spuntare.'**
+  String get helpCalendarBody;
+
+  /// No description provided for @helpDataTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove sono i tuoi dati'**
+  String get helpDataTitle;
+
+  /// No description provided for @helpDataBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo su questo telefono, senza account. Se perdi il telefono o elimini l\'app, perdi anche i dati: ogni tanto salvane una copia con Esporta dati.'**
+  String get helpDataBody;
 }
 
 class _AppLocalizationsDelegate

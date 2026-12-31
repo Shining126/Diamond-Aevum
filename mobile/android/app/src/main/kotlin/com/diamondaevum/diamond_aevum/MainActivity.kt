@@ -668,8 +668,10 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         val gForce = sqrt((gx * gx + gy * gy + gz * gz).toDouble())
         if (gForce > 2.35) {
             val now = System.currentTimeMillis()
-            if (now - lastShakeTimeMs > 950L) {
-                lastShakeTimeMs = now
+            // Counted from the last strong movement: one long shake is one shake.
+            val startsNow = now - lastShakeTimeMs > 950L
+            lastShakeTimeMs = now
+            if (startsNow) {
                 runOnUiThread {
                     securityChannel?.invokeMethod("onShake", null)
                 }

@@ -13,7 +13,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.5.0';
+  String get appVersionTag => 'v0.5.1';
 
   @override
   String get navFinance => 'Finanza';
@@ -95,7 +95,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wizardWelcomeSubtitle =>
-      'Finanze personali, ciclo stipendio reale e calendario in un unico spazio curato.';
+      'Segna quanto entra e quanto esce, e vedi quanto ti resta fino al prossimo stipendio.';
 
   @override
   String get wizardStart => 'Inizia configurazione';
@@ -138,7 +138,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wizardStepPaydaySubtitle =>
-      'Calcoliamo ogni mese finanziario a partire da questo giorno, così il saldo è sempre reale.';
+      'L\'app conta da uno stipendio all\'altro, non dal 1° al 31. Così vedi quanto puoi spendere davvero.';
 
   @override
   String get wizardStepAppearanceTitle => 'Scegli la luminosità';
@@ -176,7 +176,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wizardStepIncomeSubtitle =>
-      'Imposta il giorno in cui ricevi lo stipendio per calcolare cicli mensili reali, senza falsare il saldo.';
+      'Scegli il giorno in cui vieni pagato: da lì l\'app comincia a contare ogni mese.';
 
   @override
   String get wizardMainIncomeSource => 'Entrata principale';
@@ -603,7 +603,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Riconfigura profilo, stipendio e preferenze';
 
   @override
-  String get settingsVersionInfo => 'v0.5.0 (build 20)';
+  String get settingsVersionInfo => 'v0.5.1 (build 21)';
 
   @override
   String get settingsSectionDataSync => 'Sincronizzazione dati';
@@ -637,7 +637,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsProAiRow => 'Provider per scontrini';
 
   @override
-  String get settingsProAiRowSub => 'OCR, Gemini, Claude, modello locale';
+  String get settingsProAiRowSub =>
+      'Chi legge i tuoi scontrini: il telefono o un\'AI';
 
   @override
   String get settingsProAiEyebrow => 'SCANSIONE SCONTRINI AI';
@@ -647,7 +648,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsProAiSubtitle =>
-      'Scegli chi legge importo, data e negozio dai tuoi scontrini. Puoi attivarne più di uno.';
+      'Fotografi lo scontrino e l\'app scrive da sola importo, data e negozio. Scegli chi lo legge: puoi attivarne più di uno.';
 
   @override
   String get settingsProUnavailableNotice =>
@@ -673,11 +674,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiKeyGuideGemini =>
-      'Apri Google AI Studio, accedi con il tuo account Google e clicca su \"Create API key\" per generare una chiave personale da incollare qui.';
+      'La chiave API è un codice personale: permette all\'app di usare Gemini con il tuo account. Apri Google AI Studio, accedi con Google, premi \"Create API key\", copia il codice e incollalo qui.';
 
   @override
   String get aiKeyGuideClaude =>
-      'Apri la Console di Claude, vai su API Keys e crea una chiave personale da incollare qui. Serve del credito sul tuo account: ogni scansione si paga a consumo.';
+      'La chiave API è un codice personale: permette all\'app di usare Claude con il tuo account. Apri la Console di Claude, vai su API Keys, crea una chiave e incollala qui. È a pagamento: serve del credito e ogni scontrino costa qualcosa.';
 
   @override
   String get aiKeyGuideChatGpt =>
@@ -774,32 +775,32 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsOcrRowSubAndroid =>
-      'Foto elaborate sul telefono · nessuna API Key';
+      'Il telefono legge lo scontrino da solo. È gratis e la foto resta qui.';
 
   @override
   String get settingsOcrRowSubIos =>
-      'Apple Vision nativo · 100% offline, nessuna API Key';
+      'Il telefono legge lo scontrino da solo. È gratis e la foto resta qui.';
 
   @override
   String get settingsOcrEnhanceTitle => 'Migliora leggibilità immagine';
 
   @override
   String get settingsOcrEnhanceSub =>
-      'Ottimizza orientamento, contrasto e nitidezza prima della lettura OCR';
+      'Raddrizza e schiarisce la foto, così si legge meglio';
 
   @override
   String get settingsReceiptEngineTitle => 'Motore predefinito';
 
   @override
   String get receiptScanButtonSubOcr =>
-      'OCR locale offline · importo, data e negozio';
+      'Fai una foto: il telefono scrive importo, data e negozio';
 
   @override
   String get receiptScanAnalyzingOcr => 'Lettura OCR in corso...';
 
   @override
   String get receiptScanAnalyzingOcrSub =>
-      'Elaborazione locale sul dispositivo';
+      'Ci pensa il telefono: la foto resta qui';
 
   @override
   String get receiptScanErrorOcrEmpty =>
@@ -813,18 +814,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsCalendarSyncRowSub =>
-      'Sincronizza iCloud, Google, Outlook e altri account';
+      'Vedi qui anche gli impegni di Google, iCloud e Outlook';
 
   @override
   String get settingsCalendarSyncBadge => 'Presto';
 
   @override
   String get settingsCalendarSyncSubtitle =>
-      'Collega i calendari già configurati sul tuo dispositivo (iCloud, Google Calendar, Outlook, CalDAV) con sincronizzazione bidirezionale e zero login aggiuntivi.';
+      'Vedi nell\'app gli impegni che hai già nel telefono. Quelli che crei qui compaiono anche nel tuo calendario.';
 
   @override
   String get calendarSyncNativeExplain =>
-      'Con un solo permesso di sistema, Diamond-Aevum legge e aggiorna i calendari già presenti sul tuo telefono (iCloud, Google, Outlook, CalDAV), anche offline.';
+      'Dai il permesso una volta sola: non devi accedere di nuovo ai tuoi account e funziona anche senza Internet.';
 
   @override
   String get calendarSyncGrantButton => 'Collega calendari del dispositivo';
@@ -945,18 +946,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Fotografa uno scontrino o sceglilo dalla galleria: totale, data, ora e negozio si compilano da soli.';
 
   @override
-  String get wizardAiSlide2Title => 'La tua API Key, nessun server di mezzo';
+  String get wizardAiSlide2Title =>
+      'Vuoi più precisione? Usa l\'intelligenza artificiale';
 
   @override
   String get wizardAiSlide2Body =>
-      'L\'app si collega direttamente dal tuo telefono al provider scelto usando la tua chiave personale (BYOK), senza abbonamenti extra né server esterni.';
+      'Un servizio come Gemini o Claude può leggere lo scontrino al posto del telefono. Ti serve una chiave API: un codice personale che crei sul loro sito e incolli qui.';
 
   @override
   String get wizardAiSlide3Title => 'Controllo totale e conferma sempre tua';
 
   @override
   String get wizardAiSlide3Body =>
-      'Puoi cambiare provider o disattivarlo quando vuoi in Impostazioni → Avanzate, e controlli sempre i dati prima di salvare la spesa.';
+      'Prima di salvare, controlli sempre i dati. Puoi cambiare servizio o spegnerlo quando vuoi in Impostazioni → Avanzate.';
 
   @override
   String get wizardReceiptsEyebrow => 'SCONTRINI';
@@ -1003,7 +1005,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get wizardProvidersActive => 'Provider attivi';
 
   @override
-  String get wizardOcrRowSub => 'Sul telefono, senza API Key';
+  String get wizardOcrRowSub => 'Ci pensa il telefono, gratis';
 
   @override
   String get securityNotifDetailsRow => 'Mostra contenuto notifiche';
@@ -1104,26 +1106,27 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get securityShakeToHideSub =>
-      'Agita il dispositivo per oscurare o mostrare gli importi';
+      'Qualcuno guarda? Scuoti il telefono e gli importi spariscono. Scuoti di nuovo per rivederli.';
 
   @override
   String get securityHideAmountsRow => 'Nascondi importi';
 
   @override
-  String get securityHideAmountsSub =>
-      'Oscura tutti i saldi e i movimenti nelle schermate';
+  String get securityHideAmountsSub => 'Al posto dei numeri vedi dei puntini';
 
   @override
   String get exportRowTitle => 'Esporta dati';
 
   @override
-  String get exportRowSub => 'Salva i movimenti in formato CSV o Excel (.xlsx)';
+  String get exportRowSub =>
+      'Salva una copia dei movimenti, da aprire con Excel';
 
   @override
   String get importRowTitle => 'Importa dati';
 
   @override
-  String get importRowSub => 'Da altre app, banche, Excel o CSV';
+  String get importRowSub =>
+      'Porta qui i movimenti di un\'altra app, della banca o di Excel';
 
   @override
   String get exportSheetTitle => 'Esporta movimenti';
@@ -1371,7 +1374,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsUpdatesAutoCheckSub =>
-      'Verifica la disponibilità di nuove versioni all\'avvio';
+      'Quando apri l\'app, ti dice se c\'è una versione nuova';
 
   @override
   String get settingsUpdatesCheckNow => 'Verifica aggiornamenti';
@@ -1781,7 +1784,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get localModelShort => 'Locale';
 
   @override
-  String get localModelRowSub => 'Sul tuo PC, server o dispositivo';
+  String get localModelRowSub =>
+      'Per esperti: un\'AI installata sul tuo computer';
 
   @override
   String get localModelIntro =>
@@ -2009,4 +2013,51 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get languageSearchEmpty => 'Nessuna lingua trovata.';
+
+  @override
+  String get amountsHiddenToast => 'Dati nascosti';
+
+  @override
+  String get amountsShownToast => 'Dati visibili';
+
+  @override
+  String get helpRowTitle => 'Come funziona l\'app';
+
+  @override
+  String get helpRowSub => 'Le cose principali, in parole semplici';
+
+  @override
+  String get helpCycleTitle => 'Da uno stipendio all\'altro';
+
+  @override
+  String get helpCycleBody =>
+      'Scegli il giorno in cui vieni pagato. Se è il 27, per l\'app il mese va dal 27 al 26. L\'importo grande in Home è quello che ti resta: le entrate meno le uscite.';
+
+  @override
+  String get helpMoneyTitle => 'Entrate e uscite';
+
+  @override
+  String get helpMoneyBody =>
+      'In Finanza premi Aggiungi e scrivi quanto hai speso o ricevuto. In Grafico vedi dove vanno i soldi e puoi mettere un limite di spesa a ogni categoria.';
+
+  @override
+  String get helpReceiptsTitle => 'Scontrini';
+
+  @override
+  String get helpReceiptsBody =>
+      'Fotografa uno scontrino e l\'app prova a scrivere da sola importo, data e negozio. Può sbagliare: controlla sempre prima di salvare.';
+
+  @override
+  String get helpCalendarTitle => 'Impegni e liste';
+
+  @override
+  String get helpCalendarBody =>
+      'In Calendario vedi cosa hai speso ogni giorno, segni gli impegni e fai liste da spuntare.';
+
+  @override
+  String get helpDataTitle => 'Dove sono i tuoi dati';
+
+  @override
+  String get helpDataBody =>
+      'Solo su questo telefono, senza account. Se perdi il telefono o elimini l\'app, perdi anche i dati: ogni tanto salvane una copia con Esporta dati.';
 }

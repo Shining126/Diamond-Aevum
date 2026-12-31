@@ -386,7 +386,7 @@ void main() {
   });
 
   testWidgets(
-    'v0.5.0+20 9-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
+    'v0.5.1+21 9-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -430,7 +430,7 @@ void main() {
       // Welcome screen: no Skip action allowed
       expect(find.text('Salta'), findsNothing);
       expect(find.text('Skip'), findsNothing);
-      expect(find.textContaining('V0.5.0'), findsOneWidget);
+      expect(find.textContaining('V0.5.1'), findsOneWidget);
 
       await tester.tap(find.text('Inizia configurazione'));
       await tester.pump();

@@ -57,6 +57,7 @@ class PixiiIcons {
   static IconData get tag => CupertinoIcons.tag;
   static IconData get repeat => CupertinoIcons.arrow_2_circlepath;
   static IconData get info => CupertinoIcons.info_circle;
+  static IconData get help => CupertinoIcons.question_circle;
   static IconData get payday => CupertinoIcons.star_fill;
   static IconData get bell => CupertinoIcons.bell;
   static IconData get bellFill => CupertinoIcons.bell_fill;

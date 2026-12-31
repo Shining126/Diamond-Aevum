@@ -13,7 +13,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.5.0';
+  String get appVersionTag => 'v0.5.1';
 
   @override
   String get navFinance => 'Финансы';
@@ -95,7 +95,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get wizardWelcomeSubtitle =>
-      'Личные финансы, реальные циклы от зарплаты до зарплаты и календарь в одном месте.';
+      'Записывай, что пришло и что ушло, и смотри, сколько осталось до следующей зарплаты.';
 
   @override
   String get wizardStart => 'Начать настройку';
@@ -138,7 +138,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get wizardStepPaydaySubtitle =>
-      'Каждый финансовый цикл начинается в этот день, поэтому баланс всегда отражает реальность.';
+      'Приложение считает от зарплаты до зарплаты, а не с 1-го по 31-е. Так видно, сколько можно потратить на самом деле.';
 
   @override
   String get wizardStepAppearanceTitle => 'Выбери оформление';
@@ -176,7 +176,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get wizardStepIncomeSubtitle =>
-      'Укажи день, когда приходит зарплата, чтобы циклы совпадали с реальным движением денег.';
+      'Выбери день, когда приходит зарплата: с него приложение начинает считать каждый месяц.';
 
   @override
   String get wizardMainIncomeSource => 'Основной источник дохода';
@@ -605,7 +605,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Настроить заново профиль, день зарплаты и предпочтения';
 
   @override
-  String get settingsVersionInfo => 'v0.5.0 (build 20)';
+  String get settingsVersionInfo => 'v0.5.1 (build 21)';
 
   @override
   String get settingsSectionDataSync => 'Синхронизация данных';
@@ -639,7 +639,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsProAiRow => 'Чтение чеков';
 
   @override
-  String get settingsProAiRowSub => 'OCR, Gemini, Claude, локальная модель';
+  String get settingsProAiRowSub => 'Кто читает твои чеки: телефон или ИИ';
 
   @override
   String get settingsProAiEyebrow => 'СКАНИРОВАНИЕ ЧЕКОВ С ИИ';
@@ -649,7 +649,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsProAiSubtitle =>
-      'Выбери, кто будет читать сумму, дату и магазин с чеков. Можно включить несколько вариантов.';
+      'Сфотографируй чек, и приложение само впишет сумму, дату и магазин. Выбери, кто его читает: можно включить несколько вариантов.';
 
   @override
   String get settingsProUnavailableNotice =>
@@ -675,11 +675,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aiKeyGuideGemini =>
-      'Открой Google AI Studio, войди в аккаунт Google и нажми «Create API key», чтобы создать личный ключ и вставить его сюда.';
+      'Ключ API — это личный код: с ним приложение использует Gemini через твой аккаунт. Открой Google AI Studio, войди через Google, нажми «Create API key», скопируй код и вставь его сюда.';
 
   @override
   String get aiKeyGuideClaude =>
-      'Открой Claude Console, перейди в API Keys и создай личный ключ, чтобы вставить его сюда. На аккаунте нужны средства: каждое сканирование оплачивается по факту.';
+      'Ключ API — это личный код: с ним приложение использует Claude через твой аккаунт. Открой Claude Console, перейди в API Keys, создай ключ и вставь его сюда. Это платно: нужны средства на счёте, и каждый чек чего-то стоит.';
 
   @override
   String get aiKeyGuideChatGpt =>
@@ -777,31 +777,32 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsOcrRowSubAndroid =>
-      'Фото обрабатываются на телефоне · без ключа API';
+      'Телефон сам читает чек. Это бесплатно, и фото остаётся здесь.';
 
   @override
   String get settingsOcrRowSubIos =>
-      'Apple Vision · полностью офлайн, без ключа API';
+      'Телефон сам читает чек. Это бесплатно, и фото остаётся здесь.';
 
   @override
   String get settingsOcrEnhanceTitle => 'Улучшить читаемость изображения';
 
   @override
   String get settingsOcrEnhanceSub =>
-      'Исправляет поворот, контраст и резкость перед OCR';
+      'Выравнивает и осветляет фото, чтобы его было легче прочитать';
 
   @override
   String get settingsReceiptEngineTitle => 'Способ по умолчанию';
 
   @override
   String get receiptScanButtonSubOcr =>
-      'OCR офлайн на устройстве · сумма, дата и магазин';
+      'Сделай фото: телефон впишет сумму, дату и магазин';
 
   @override
   String get receiptScanAnalyzingOcr => 'Читаю чек через OCR...';
 
   @override
-  String get receiptScanAnalyzingOcrSub => 'Обработка на устройстве';
+  String get receiptScanAnalyzingOcrSub =>
+      'Читает сам телефон: фото остаётся здесь';
 
   @override
   String get receiptScanErrorOcrEmpty =>
@@ -815,18 +816,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsCalendarSyncRowSub =>
-      'Синхронизация iCloud, Google, Outlook и других аккаунтов';
+      'Здесь видны и события из Google, iCloud и Outlook';
 
   @override
   String get settingsCalendarSyncBadge => 'Скоро';
 
   @override
   String get settingsCalendarSyncSubtitle =>
-      'Подключи календари, уже настроенные на устройстве (iCloud, Google Календарь, Outlook, CalDAV): синхронизация в обе стороны и без нового входа.';
+      'В приложении видны события, которые уже есть в телефоне. Созданные здесь появятся и в твоём календаре.';
 
   @override
   String get calendarSyncNativeExplain =>
-      'С одним разрешением Diamond-Aevum читает и обновляет календари, уже настроенные на телефоне (iCloud, Google, Outlook, CalDAV), даже офлайн.';
+      'Разрешение нужно дать один раз: заново входить в аккаунты не придётся, и всё работает без интернета.';
 
   @override
   String get calendarSyncGrantButton => 'Подключить календари';
@@ -946,18 +947,19 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сфотографируй чек или выбери фото из галереи: сумма, дата, время и магазин заполнятся сами.';
 
   @override
-  String get wizardAiSlide2Title => 'Твой ключ, без посредников';
+  String get wizardAiSlide2Title =>
+      'Нужно точнее? Используй искусственный интеллект';
 
   @override
   String get wizardAiSlide2Body =>
-      'Приложение подключается прямо с телефона к выбранному сервису с твоим личным ключом API (BYOK), без лишних подписок и чужих серверов.';
+      'Сервис вроде Gemini или Claude может прочитать чек вместо телефона. Нужен ключ API: личный код, который ты создаёшь на их сайте и вставляешь сюда.';
 
   @override
   String get wizardAiSlide3Title => 'Полный контроль и быстрое подтверждение';
 
   @override
   String get wizardAiSlide3Body =>
-      'Меняй сервис или отключай его в любой момент: Настройки → Дополнительно. И всегда проверяй данные перед сохранением расхода.';
+      'Перед сохранением ты всегда проверяешь данные. Сменить или отключить сервис можно в любой момент: Настройки → Дополнительно.';
 
   @override
   String get wizardReceiptsEyebrow => 'ЧЕКИ';
@@ -1004,7 +1006,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get wizardProvidersActive => 'Включённые способы';
 
   @override
-  String get wizardOcrRowSub => 'На телефоне, без ключа API';
+  String get wizardOcrRowSub => 'Читает сам телефон, бесплатно';
 
   @override
   String get securityNotifDetailsRow => 'Показывать содержимое уведомлений';
@@ -1105,26 +1107,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get securityShakeToHideSub =>
-      'Встряхни устройство, чтобы скрыть или показать суммы';
+      'Кто-то смотрит? Встряхни телефон, и суммы исчезнут. Встряхни ещё раз, чтобы их увидеть.';
 
   @override
   String get securityHideAmountsRow => 'Скрыть суммы';
 
   @override
-  String get securityHideAmountsSub =>
-      'Скрывает баланс и операции на всех экранах';
+  String get securityHideAmountsSub => 'Вместо цифр видны точки';
 
   @override
   String get exportRowTitle => 'Экспорт данных';
 
   @override
-  String get exportRowSub => 'Сохранить операции в CSV или Excel (.xlsx)';
+  String get exportRowSub => 'Сохрани копию операций, чтобы открыть её в Excel';
 
   @override
   String get importRowTitle => 'Импорт данных';
 
   @override
-  String get importRowSub => 'Из других приложений, банков, Excel или CSV';
+  String get importRowSub =>
+      'Перенеси операции из другого приложения, банка или Excel';
 
   @override
   String get exportSheetTitle => 'Экспорт операций';
@@ -1368,7 +1370,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsUpdatesAutoCheckSub =>
-      'Искать новые версии при запуске приложения';
+      'При запуске приложение скажет, есть ли новая версия';
 
   @override
   String get settingsUpdatesCheckNow => 'Проверить обновления';
@@ -1776,7 +1778,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get localModelShort => 'Локально';
 
   @override
-  String get localModelRowSub => 'На твоём компьютере, сервере или устройстве';
+  String get localModelRowSub => 'Для опытных: ИИ на твоём компьютере';
 
   @override
   String get localModelIntro =>
@@ -2004,4 +2006,51 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get languageSearchEmpty => 'Язык не найден.';
+
+  @override
+  String get amountsHiddenToast => 'Данные скрыты';
+
+  @override
+  String get amountsShownToast => 'Данные видны';
+
+  @override
+  String get helpRowTitle => 'Как работает приложение';
+
+  @override
+  String get helpRowSub => 'Главное простыми словами';
+
+  @override
+  String get helpCycleTitle => 'От зарплаты до зарплаты';
+
+  @override
+  String get helpCycleBody =>
+      'Выбери день, когда приходит зарплата. Если это 27-е, то для приложения месяц идёт с 27-го по 26-е. Большая сумма на вкладке «Главная» — это то, что осталось: доходы минус расходы.';
+
+  @override
+  String get helpMoneyTitle => 'Доходы и расходы';
+
+  @override
+  String get helpMoneyBody =>
+      'На вкладке «Финансы» нажми «Добавить» и впиши, сколько потрачено или получено. На вкладке «График» видно, куда уходят деньги, и можно задать лимит для каждой категории.';
+
+  @override
+  String get helpReceiptsTitle => 'Чеки';
+
+  @override
+  String get helpReceiptsBody =>
+      'Сфотографируй чек, и приложение попробует само вписать сумму, дату и магазин. Оно может ошибиться: всегда проверяй перед сохранением.';
+
+  @override
+  String get helpCalendarTitle => 'События и списки';
+
+  @override
+  String get helpCalendarBody =>
+      'На вкладке «Календарь» видно, сколько потрачено за каждый день. Там же можно записывать события и вести списки с отметками.';
+
+  @override
+  String get helpDataTitle => 'Где хранятся данные';
+
+  @override
+  String get helpDataBody =>
+      'Только на этом телефоне, без аккаунта. Если потерять телефон или удалить приложение, данные тоже пропадут: иногда сохраняй копию через «Экспорт данных».';
 }

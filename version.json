@@ -1,39 +1,27 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.5.0",
-  "buildNumber": 20,
+  "version": "0.5.1",
+  "buildNumber": 21,
   "components": {
     "mobile": {
-      "version": "0.5.0",
+      "version": "0.5.1",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.5.0/Diamond-Aevum-v0.5.0-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.5.1/Diamond-Aevum-v0.5.1-android.apk",
       "changelog": {
         "it": [
-          "Scontrini letti anche da Claude, con la tua chiave, o da un modello sul tuo PC o server",
-          "Importa registri da altre app, banche ed Excel, con anteprima e barra di avanzamento",
-          "Dieci nuove lingue, con la ricerca: francese, tedesco, rumeno, russo e altre",
-          "Quattro viste per Finanza e vista anno nel Calendario",
-          "Rimanda alla sera l'avviso dello stipendio, dalla notifica o dalla Home",
-          "Animazione iniziale più corta e vibrazione più forte",
-          "L'email è facoltativa e non viene più chiesta all'inizio"
+          "Il totale degli scontrini scritti in piccolo si legge meglio e non viene più confuso con l'IVA",
+          "Quando scuoti il telefono un avviso dice se i dati sono nascosti o visibili",
+          "Spiegazioni più semplici in tutta l'app e una nuova pagina \"Come funziona l'app\""
         ],
         "en": [
-          "Receipts can also be read by Claude, with your key, or by a model on your PC or server",
-          "Import registers from other apps, banks and Excel, with a preview and a progress bar",
-          "Ten new languages, with search: French, German, Romanian, Russian and more",
-          "Four views for Finance and a year view in the Calendar",
-          "Put the payday alert off to the evening, from the notification or Home",
-          "Shorter opening animation and stronger vibration",
-          "The email is optional and no longer asked during setup"
+          "The total of receipts in small print is read better and no longer mixed up with the VAT",
+          "When you shake the phone, a message says if the amounts are hidden or visible",
+          "Simpler explanations throughout the app and a new \"How the app works\" page"
         ],
         "es": [
-          "Los tickets también los lee Claude, con tu clave, o un modelo en tu PC o servidor",
-          "Importa registros de otras apps, bancos y Excel, con vista previa y barra de progreso",
-          "Diez idiomas nuevos, con búsqueda: francés, alemán, rumano, ruso y más",
-          "Cuatro vistas para Finanzas y vista anual en el Calendario",
-          "Aplaza a la noche el aviso de la nómina, desde la notificación o Inicio",
-          "Animación inicial más corta y vibración más fuerte",
-          "El correo es opcional y ya no se pide al principio"
+          "El total de los recibos con letra pequeña se lee mejor y ya no se confunde con el IVA",
+          "Al agitar el teléfono, un aviso dice si los datos están ocultos o visibles",
+          "Explicaciones más sencillas en toda la app y una nueva página \"Cómo funciona la app\""
         ]
       }
     },

@@ -1,4 +1,5 @@
 import 'package:diamond_aevum/app/diamond_aevum_app.dart';
+import 'package:diamond_aevum/core/icons/pixii_icons.dart';
 import 'package:diamond_aevum/core/state/app_settings_controller.dart';
 import 'package:diamond_aevum/core/state/finance_controller.dart';
 import 'package:diamond_aevum/features/onboarding/onboarding_wizard_screen.dart';
@@ -229,5 +230,37 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await hold.up();
     expect(calls, 1);
+  });
+
+  testWidgets('shaking says whether the amounts are hidden', (
+    WidgetTester tester,
+  ) async {
+    final (AppSettingsController settings, _) = await openApp(tester);
+    Future<void> shake() async {
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'diamond_aevum/security',
+        const StandardMethodCodec().encodeMethodCall(const MethodCall('onShake')),
+        (_) {},
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await shake();
+    expect(settings.amountsHidden, isFalse, reason: 'off until chosen');
+    expect(find.text('Dati nascosti'), findsNothing);
+
+    await settings.setShakeToHideEnabled(true);
+    await shake();
+    expect(settings.amountsHidden, isTrue);
+    expect(find.text('Dati nascosti'), findsOneWidget);
+    expect(find.byIcon(PixiiIcons.eyeSlash), findsWidgets);
+
+    await shake();
+    expect(settings.amountsHidden, isFalse);
+    expect(find.text('Dati nascosti'), findsNothing);
+    expect(find.text('Dati visibili'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Dati visibili'), findsNothing);
   });
 }

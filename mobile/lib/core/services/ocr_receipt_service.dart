@@ -113,7 +113,10 @@ class OcrReceiptService {
 
     final List<List<OcrTextLine>> buckets = <List<OcrTextLine>>[];
     for (final OcrTextLine item in sorted) {
+      // The closest row, measured on the height of the text itself: on a long
+      // receipt, or far from the camera, rows are only a few thousandths apart.
       List<OcrTextLine>? targetBucket;
+      double closest = double.infinity;
       for (final List<OcrTextLine> bucket in buckets) {
         final double avgCenterY = bucket
                 .map((OcrTextLine e) => e.centerY)
@@ -123,13 +126,11 @@ class OcrReceiptService {
                 .map((OcrTextLine e) => e.height)
                 .reduce((double a, double b) => a + b) /
             bucket.length;
-        final double refHeight = math.max(
-          0.012,
-          math.max(avgHeight, item.height),
-        );
-        if ((item.centerY - avgCenterY).abs() <= refHeight * 0.62) {
+        final double distance = (item.centerY - avgCenterY).abs();
+        if (distance <= math.max(avgHeight, item.height) * 0.62 &&
+            distance < closest) {
+          closest = distance;
           targetBucket = bucket;
-          break;
         }
       }
       if (targetBucket != null) {
@@ -254,11 +255,41 @@ class OcrReceiptService {
     return double.parse(val.toStringAsFixed(2));
   }
 
-  /// VAT share printed right under the total: never the amount paid.
-  static final RegExp _vatShareRegex = RegExp(
-    r'\bDI\s*CUI\b',
-    caseSensitive: false,
+  static final RegExp _vatWordRegex = RegExp(
+    r'(^|[^A-Z])(I\.?V\.?A\.?|VAT|TVA|MWST|IMPOSTA|IMPOSTE)(?![A-Z])',
   );
+
+  /// Rows about the VAT, never the amount paid: the share printed under the
+  /// total (`di cui IVA 1,76`), the table with a row per rate (`INCL. IVA:
+  /// 10.00% 17.65 1.61`), its header (`IVA% TOTALE IVA`) and its sum (`TOTALE
+  /// IVA 3,09`). A total that only says it includes VAT is not one of them.
+  static bool _isVatRow(String line) {
+    final String label = _label(line);
+    if (RegExp(r'\bDI\s*CUI\b').hasMatch(label)) return true;
+    if (!_vatWordRegex.hasMatch(label)) return false;
+    if (line.contains('%') ||
+        RegExp(r'\bTOT(ALE|AL|\.)?\s+(IVA|I\.V\.A|VAT|TVA|IMPOST)(?!\s*(INCL|COMPR))')
+            .hasMatch(label)) {
+      return true;
+    }
+    // A total printed with its VAT is one number; a row of the table has more.
+    return _extractMoneyAmountsFromLine(line).length != 1;
+  }
+
+  /// The words of a row in capitals, with the digits that small print often
+  /// turns letters into (`T0TA1E`) put back. For recognising labels only.
+  static String _label(String line) => line
+      .toUpperCase()
+      .replaceAllMapped(
+        RegExp(r'[A-Z0-9|]*[A-Z][A-Z0-9|]*'),
+        (Match m) => RegExp('[A-Z]').allMatches(m[0]!).length < 2
+            ? m[0]!
+            : m[0]!
+                .replaceAll('0', 'O')
+                .replaceAll(RegExp('[1|]'), 'L')
+                .replaceAll('4', 'A')
+                .replaceAll('5', 'S'),
+      );
 
   /// Cash handed over, which can be more than the total.
   static final RegExp _cashRegex = RegExp(
@@ -296,53 +327,67 @@ class OcrReceiptService {
   static double? _extractTotalAmount(List<String> rows) {
     final List<({double amount, int score, int lineIdx})> candidates =
         <({double amount, int score, int lineIdx})>[];
+    final List<bool> skipped = <bool>[
+      for (final String row in rows)
+        _excludeTotalLineRegex.hasMatch(row) || _isVatRow(row),
+    ];
 
     for (int i = 0; i < rows.length; i++) {
-      final String line = rows[i];
-      if (_excludeTotalLineRegex.hasMatch(line)) continue;
-      if (_vatShareRegex.hasMatch(line)) continue;
+      if (skipped[i]) continue;
+      final String label = _label(rows[i]);
 
-      final bool isStrong = _strongTotalRegex.hasMatch(line);
-      final bool isMedium = !isStrong && _mediumTotalRegex.hasMatch(line);
+      final bool isStrong = _strongTotalRegex.hasMatch(label);
+      final bool isMedium = !isStrong && _mediumTotalRegex.hasMatch(label);
       final bool isPayment =
-          !isStrong && !isMedium && _paymentMethodRegex.hasMatch(line);
+          !isStrong && !isMedium && _paymentMethodRegex.hasMatch(label);
+      if (!isStrong && !isMedium && !isPayment) continue;
 
-      final List<double> amounts = _extractMoneyAmountsFromLine(line);
-      if (isStrong || isMedium || isPayment) {
-        final int baseScore = isStrong
-            ? 120
-            : (isMedium ? 95 : 70);
-        // Favor lines in the lower half of the receipt.
-        final int posBonus = (i >= rows.length * 0.45) ? 10 : 0;
-
-        if (amounts.isNotEmpty) {
-          // On a TOTAL line, the rightmost monetary token is typically the final amount paid.
+      final int baseScore = isStrong ? 120 : (isMedium ? 95 : 70);
+      // Favor lines in the lower half of the receipt.
+      final int posBonus = (i >= rows.length * 0.45) ? 10 : 0;
+      List<double> amounts = _extractMoneyAmountsFromLine(rows[i]);
+      if (amounts.isEmpty) {
+        // Small print can lose the decimal point: `Totale EURO 25 81`.
+        final RegExpMatch? split = RegExp(r'(?<![\d.,/:\-])(\d{1,4}) (\d{2})$')
+            .firstMatch(rows[i].trim());
+        final double? value =
+            split == null ? null : _parseMoneyToken('${split[1]}.${split[2]}');
+        if (value != null) amounts = <double>[value];
+      }
+      if (amounts.isNotEmpty) {
+        // On a TOTAL line, the rightmost monetary token is typically the final amount paid.
+        candidates.add((
+          amount: amounts.last,
+          score: baseScore + posBonus,
+          lineIdx: i,
+        ));
+      } else if (i + 1 < rows.length &&
+          !skipped[i + 1] &&
+          !_cashRegex.hasMatch(rows[i + 1])) {
+        // TOTAL label on one line with the amount printed immediately on the next line.
+        final List<double> nextAmounts =
+            _extractMoneyAmountsFromLine(rows[i + 1]);
+        // Several numbers are the row of a table, not a total by itself.
+        if (nextAmounts.length == 1) {
           candidates.add((
-            amount: amounts.last,
-            score: baseScore + posBonus,
-            lineIdx: i,
+            amount: nextAmounts.last,
+            score: baseScore + posBonus - 8,
+            lineIdx: i + 1,
           ));
-        } else if (i + 1 < rows.length &&
-            !_excludeTotalLineRegex.hasMatch(rows[i + 1]) &&
-            !_vatShareRegex.hasMatch(rows[i + 1]) &&
-            !_cashRegex.hasMatch(rows[i + 1])) {
-          // TOTAL label on one line with the amount printed immediately on the next line.
-          final List<double> nextAmounts =
-              _extractMoneyAmountsFromLine(rows[i + 1]);
-          if (nextAmounts.isNotEmpty) {
-            candidates.add((
-              amount: nextAmounts.last,
-              score: baseScore + posBonus - 8,
-              lineIdx: i + 1,
-            ));
-          }
         }
       }
     }
 
     if (candidates.isNotEmpty) {
+      // The total is usually printed again as the amount paid: the same number
+      // on two rows counts more than any single label.
+      int score(({double amount, int score, int lineIdx}) c) =>
+          c.score +
+          (candidates.any((o) => o.lineIdx != c.lineIdx && o.amount == c.amount)
+              ? 40
+              : 0);
       candidates.sort((a, b) {
-        final int s = b.score.compareTo(a.score);
+        final int s = score(b).compareTo(score(a));
         if (s != 0) return s;
         // Tie-breaker: prefer lines closer to the bottom of the receipt.
         return b.lineIdx.compareTo(a.lineIdx);
@@ -350,12 +395,15 @@ class OcrReceiptService {
       return candidates.first.amount;
     }
 
+    // Without a readable label the taxable amounts per rate still add up to it.
+    final double? fromVat = _totalFromVatTable(rows);
+    if (fromVat != null) return fromVat;
+
     // Fallback: largest two-decimal monetary value in the lower 75% of the receipt.
     double? bestFallback;
     final int startIdx = (rows.length * 0.25).floor();
     for (int i = startIdx; i < rows.length; i++) {
-      if (_excludeTotalLineRegex.hasMatch(rows[i])) continue;
-      if (_vatShareRegex.hasMatch(rows[i])) continue;
+      if (skipped[i]) continue;
       if (_cashRegex.hasMatch(rows[i])) continue;
       final List<double> amounts = _extractMoneyAmountsFromLine(rows[i]);
       for (final double a in amounts) {
@@ -365,6 +413,25 @@ class OcrReceiptService {
       }
     }
     return bestFallback;
+  }
+
+  /// Total from a VAT table whose rows give the rate, the amount with VAT and
+  /// the VAT in it (`10.00% 17.65 1.61`). Each row is checked with its own rate
+  /// and one that does not add up makes the whole table unusable.
+  static double? _totalFromVatTable(List<String> rows) {
+    double sum = 0;
+    for (final String row in rows) {
+      final RegExpMatch? rate =
+          RegExp(r'(\d{1,2})(?:[.,]\d{1,2})?\s*%').firstMatch(row);
+      if (rate == null || !_vatWordRegex.hasMatch(_label(row))) continue;
+      final List<double> amounts = _extractMoneyAmountsFromLine(row);
+      if (amounts.length != 2) return null;
+      final double percent = double.parse(rate[1]!);
+      final double vat = amounts[0] * percent / (100 + percent);
+      if ((vat - amounts[1]).abs() > 0.02) return null;
+      sum += amounts[0];
+    }
+    return sum == 0 ? null : double.parse(sum.toStringAsFixed(2));
   }
 
   // ==================== ISSUE DATE ====================
@@ -523,7 +590,7 @@ class OcrReceiptService {
   // ==================== MERCHANT NAME ====================
 
   static final RegExp _merchantNoiseRegex = RegExp(
-    r'(DOCUMENTO\s+COMMERCIALE|SCONTRINO|RICEVUTA|FATTURA|NON\s+FISCALE|'
+    r'(DOCUMENTO\s+COMMERCIALE|DI\s+VENDITA|PRESTAZIONE|SCONTRINO|RICEVUTA|FATTURA|NON\s+FISCALE|'
     r'P\.?\s*IVA|PARTITA\s+IVA|CODICE\s+FISCALE|C\.?\s*F\.?\s*:?|'
     r'\bTEL\.?\b|\bFAX\b|WWW\.|HTTP|@|OPERATORE|CASSA\s+\d|REGISTRATORE|'
     r'DESCRIZIONE|PREZZO|QUANTIT|IMPORTO|TOTALE|SUBTOTALE|DATA\s|ORA\s|'
@@ -541,6 +608,12 @@ class OcrReceiptService {
     final int scanLimit = math.min(rows.length, math.max(5, (rows.length * 0.32).ceil()));
     for (int i = 0; i < scanLimit; i++) {
       final String raw = rows[i].trim();
+      // The shop is printed above this heading: past it there are only products.
+      if (i > 1 &&
+          RegExp('DOCUMENTOCOMM|DIVENDITA|PRESTAZIONE')
+              .hasMatch(_label(raw).replaceAll(' ', ''))) {
+        return null;
+      }
       if (raw.length < 2 || raw.length > 52) continue;
       if (_merchantNoiseRegex.hasMatch(raw)) continue;
       if (_addressLineRegex.hasMatch(raw)) continue;

@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Diamond-Aevum';
 
   @override
-  String get appVersionTag => 'v0.5.0';
+  String get appVersionTag => 'v0.5.1';
 
   @override
   String get navFinance => 'Finance';
@@ -95,7 +95,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizardWelcomeSubtitle =>
-      'Personal finance, real payday cycles, and calendar in one refined space.';
+      'Write down what comes in and what goes out, and see what you have left until the next payday.';
 
   @override
   String get wizardStart => 'Start setup';
@@ -138,7 +138,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizardStepPaydaySubtitle =>
-      'Each financial cycle starts on this day so your balance always reflects reality.';
+      'The app counts from one payday to the next, not from the 1st to the 31st. So you see what you can really spend.';
 
   @override
   String get wizardStepAppearanceTitle => 'Choose appearance';
@@ -176,7 +176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizardStepIncomeSubtitle =>
-      'Set the day your salary arrives so monthly cycles match your real cash flow.';
+      'Choose the day you get paid: the app starts counting each month from there.';
 
   @override
   String get wizardMainIncomeSource => 'Primary income source';
@@ -601,7 +601,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reconfigure profile, payday and preferences';
 
   @override
-  String get settingsVersionInfo => 'v0.5.0 (build 20)';
+  String get settingsVersionInfo => 'v0.5.1 (build 21)';
 
   @override
   String get settingsSectionDataSync => 'Data sync';
@@ -635,7 +635,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProAiRow => 'Receipt providers';
 
   @override
-  String get settingsProAiRowSub => 'OCR, Gemini, Claude, local model';
+  String get settingsProAiRowSub =>
+      'Who reads your receipts: your phone or an AI';
 
   @override
   String get settingsProAiEyebrow => 'AI RECEIPT SCANNING';
@@ -645,7 +646,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsProAiSubtitle =>
-      'Choose who reads the amount, date and shop from your receipts. You can turn on more than one.';
+      'Take a photo of the receipt and the app fills in the amount, date and shop. Choose who reads it: you can turn on more than one.';
 
   @override
   String get settingsProUnavailableNotice =>
@@ -671,11 +672,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiKeyGuideGemini =>
-      'Open Google AI Studio, sign in with your Google account, and click \"Create API key\" to generate your personal key to paste here.';
+      'The API key is a personal code: it lets the app use Gemini with your account. Open Google AI Studio, sign in with Google, press \"Create API key\", copy the code and paste it here.';
 
   @override
   String get aiKeyGuideClaude =>
-      'Open the Claude Console, go to API Keys and create a personal key to paste here. Your account needs credit: each scan is billed per use.';
+      'The API key is a personal code: it lets the app use Claude with your account. Open the Claude Console, go to API Keys, create a key and paste it here. It is a paid service: you need credit and each receipt costs something.';
 
   @override
   String get aiKeyGuideChatGpt =>
@@ -772,31 +773,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOcrRowSubAndroid =>
-      'Photos processed on your phone · no API key';
+      'Your phone reads the receipt by itself. It is free and the photo stays here.';
 
   @override
   String get settingsOcrRowSubIos =>
-      'Native Apple Vision · 100% offline, no API key';
+      'Your phone reads the receipt by itself. It is free and the photo stays here.';
 
   @override
   String get settingsOcrEnhanceTitle => 'Enhance image readability';
 
   @override
   String get settingsOcrEnhanceSub =>
-      'Optimize orientation, contrast and sharpness before OCR';
+      'Straightens and brightens the photo, so it is easier to read';
 
   @override
   String get settingsReceiptEngineTitle => 'Default engine';
 
   @override
   String get receiptScanButtonSubOcr =>
-      'Offline on-device OCR · amount, date & store';
+      'Take a photo: your phone fills in the amount, date and shop';
 
   @override
   String get receiptScanAnalyzingOcr => 'Reading receipt with OCR...';
 
   @override
-  String get receiptScanAnalyzingOcrSub => 'Processing locally on your device';
+  String get receiptScanAnalyzingOcrSub =>
+      'Your phone does it: the photo stays here';
 
   @override
   String get receiptScanErrorOcrEmpty =>
@@ -810,18 +812,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCalendarSyncRowSub =>
-      'Sync iCloud, Google, Outlook & other accounts';
+      'See your Google, iCloud and Outlook events here too';
 
   @override
   String get settingsCalendarSyncBadge => 'Soon';
 
   @override
   String get settingsCalendarSyncSubtitle =>
-      'Connect calendars already configured on your device (iCloud, Google Calendar, Outlook, CalDAV) with real two-way sync and zero extra sign-ins.';
+      'See in the app the events you already have on your phone. The ones you create here also appear in your calendar.';
 
   @override
   String get calendarSyncNativeExplain =>
-      'With a single system permission, Diamond-Aevum reads and updates calendars already set up on your phone (iCloud, Google, Outlook, CalDAV), even offline.';
+      'Give permission just once: no need to sign in to your accounts again, and it works without Internet too.';
 
   @override
   String get calendarSyncGrantButton => 'Connect device calendars';
@@ -941,18 +943,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Take a photo of a receipt or pick one from the gallery: total, date, time and shop fill themselves in.';
 
   @override
-  String get wizardAiSlide2Title => 'Your own key, zero middlemen';
+  String get wizardAiSlide2Title =>
+      'Want more accuracy? Use artificial intelligence';
 
   @override
   String get wizardAiSlide2Body =>
-      'The app connects directly from your phone to the provider you choose, using your personal API key (BYOK), with no extra subscriptions or third-party servers.';
+      'A service like Gemini or Claude can read the receipt instead of your phone. You need an API key: a personal code that you create on their website and paste here.';
 
   @override
   String get wizardAiSlide3Title => 'Full control & quick confirmation';
 
   @override
   String get wizardAiSlide3Body =>
-      'Switch provider or turn it off anytime in Settings → Advanced, and always check the details before saving the expense.';
+      'You always check the details before saving. You can change service or turn it off at any time in Settings → Advanced.';
 
   @override
   String get wizardReceiptsEyebrow => 'RECEIPTS';
@@ -999,7 +1002,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wizardProvidersActive => 'Active providers';
 
   @override
-  String get wizardOcrRowSub => 'On your phone, no API key';
+  String get wizardOcrRowSub => 'Your phone does it, for free';
 
   @override
   String get securityNotifDetailsRow => 'Show notification content';
@@ -1099,26 +1102,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get securityShakeToHideSub =>
-      'Shake your device to hide or reveal monetary amounts';
+      'Someone looking? Shake your phone and the amounts disappear. Shake again to see them.';
 
   @override
   String get securityHideAmountsRow => 'Hide amounts';
 
   @override
-  String get securityHideAmountsSub =>
-      'Mask balances and transactions across all screens';
+  String get securityHideAmountsSub => 'You see dots instead of the numbers';
 
   @override
   String get exportRowTitle => 'Export data';
 
   @override
-  String get exportRowSub => 'Save transactions as CSV or Excel (.xlsx)';
+  String get exportRowSub =>
+      'Save a copy of your transactions, to open with Excel';
 
   @override
   String get importRowTitle => 'Import data';
 
   @override
-  String get importRowSub => 'From other apps, banks, Excel or CSV';
+  String get importRowSub =>
+      'Bring in transactions from another app, your bank or Excel';
 
   @override
   String get exportSheetTitle => 'Export transactions';
@@ -1362,7 +1366,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUpdatesAutoCheckSub =>
-      'Check for new versions when launching the app';
+      'When you open the app, it tells you if there is a new version';
 
   @override
   String get settingsUpdatesCheckNow => 'Check for updates';
@@ -1771,7 +1775,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localModelShort => 'Local';
 
   @override
-  String get localModelRowSub => 'On your PC, server or device';
+  String get localModelRowSub =>
+      'For experts: an AI installed on your computer';
 
   @override
   String get localModelIntro =>
@@ -2000,4 +2005,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSearchEmpty => 'No language found.';
+
+  @override
+  String get amountsHiddenToast => 'Amounts hidden';
+
+  @override
+  String get amountsShownToast => 'Amounts visible';
+
+  @override
+  String get helpRowTitle => 'How the app works';
+
+  @override
+  String get helpRowSub => 'The main things, in simple words';
+
+  @override
+  String get helpCycleTitle => 'From one payday to the next';
+
+  @override
+  String get helpCycleBody =>
+      'Choose the day you get paid. If it is the 27th, for the app the month runs from the 27th to the 26th. The big amount in Home is what you have left: income minus expenses.';
+
+  @override
+  String get helpMoneyTitle => 'Income and expenses';
+
+  @override
+  String get helpMoneyBody =>
+      'In Finance press Add and write what you spent or received. In Chart you see where the money goes and can set a spending limit for each category.';
+
+  @override
+  String get helpReceiptsTitle => 'Receipts';
+
+  @override
+  String get helpReceiptsBody =>
+      'Take a photo of a receipt and the app tries to fill in the amount, date and shop. It can make mistakes: always check before saving.';
+
+  @override
+  String get helpCalendarTitle => 'Events and lists';
+
+  @override
+  String get helpCalendarBody =>
+      'In Calendar you see what you spent each day, note your events and make lists to tick off.';
+
+  @override
+  String get helpDataTitle => 'Where your data is';
+
+  @override
+  String get helpDataBody =>
+      'Only on this phone, with no account. If you lose the phone or delete the app, you lose the data too: save a copy now and then with Export data.';
 }

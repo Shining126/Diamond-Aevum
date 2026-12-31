@@ -37,6 +37,7 @@ import '../onboarding/widgets/first_launch_intro.dart';
 import '../profile/avatar_picker_sheet.dart';
 import '../security/app_lock_screen.dart';
 import 'debug_logs_screen.dart';
+import 'help_screen.dart';
 import 'legal_screen.dart';
 import 'widgets/ai_receipts_sheet.dart';
 import 'widgets/calendar_sync_sheet.dart';
@@ -2473,6 +2474,8 @@ class _SettingsTabState extends State<SettingsTab>
       'Shining126 - Luis Stefano Pislaru',
       l10n.settingsLicenseRow,
       'Apache 2.0',
+      l10n.helpRowTitle,
+      l10n.helpRowSub,
       l10n.legalRowTitle,
       l10n.legalRowSub,
       l10n.licensesRowTitle,
@@ -2538,6 +2541,17 @@ class _SettingsTabState extends State<SettingsTab>
                   thickness: 0.8,
                   color: scheme.outlineVariant,
                 ),
+              ),
+              AppleListRow(
+                icon: PixiiIcons.help,
+                iconColor: scheme.onSurface,
+                useMonochromeIcon: true,
+                title: l10n.helpRowTitle,
+                subtitle: l10n.helpRowSub,
+                onTap: () => Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(builder: (_) => const HelpScreen()),
+                ),
+                showDivider: true,
               ),
               AppleListRow(
                 icon: PixiiIcons.mail,
