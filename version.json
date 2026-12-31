@@ -12,19 +12,22 @@
           "Il totale degli scontrini scritti in piccolo si legge meglio e non viene più confuso con l'IVA",
           "Quando scuoti il telefono un avviso dice se i dati sono nascosti o visibili",
           "Spiegazioni più semplici in tutta l'app e una nuova pagina \"Come funziona l'app\"",
-          "L'avviso dello stipendio si spegne da Autorizzazioni → Notifiche"
+          "L'avviso dello stipendio si spegne da Autorizzazioni → Notifiche",
+          "La ricerca nelle Impostazioni si chiude con la X o con il gesto dal bordo"
         ],
         "en": [
           "The total of receipts in small print is read better and no longer mixed up with the VAT",
           "When you shake the phone, a message says if the amounts are hidden or visible",
           "Simpler explanations throughout the app and a new \"How the app works\" page",
-          "The payday alert is turned off from Permissions → Notifications"
+          "The payday alert is turned off from Permissions → Notifications",
+          "The search in Settings closes with the X or with a drag from the edge"
         ],
         "es": [
           "El total de los recibos con letra pequeña se lee mejor y ya no se confunde con el IVA",
           "Al agitar el teléfono, un aviso dice si los datos están ocultos o visibles",
           "Explicaciones más sencillas en toda la app y una nueva página \"Cómo funciona la app\"",
-          "El aviso de la nómina se apaga desde Permisos → Notificaciones"
+          "El aviso de la nómina se apaga desde Permisos → Notificaciones",
+          "La búsqueda en Ajustes se cierra con la X o con el gesto desde el borde"
         ]
       }
     },

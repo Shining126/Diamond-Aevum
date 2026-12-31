@@ -24,6 +24,7 @@ import '../../core/widgets/receipt_engine_widgets.dart';
 import '../../core/widgets/adaptive_date_picker.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
+import '../../core/widgets/edge_back_gesture.dart';
 import '../../core/widgets/biometric_icon.dart';
 import '../../core/widgets/currency_picker.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
@@ -86,6 +87,15 @@ class _SettingsTabState extends State<SettingsTab>
 
   void _onSearchFocusChanged() {
     if (mounted) setState(() {});
+  }
+
+  bool get _searchOpen => _searchFocusNode.hasFocus || _searchQuery.isNotEmpty;
+
+  void _closeSearch() {
+    HapticFeedback.selectionClick();
+    _searchFocusNode.unfocus();
+    _searchCtrl.clear();
+    setState(() => _searchQuery = '');
   }
 
   @override
@@ -2613,9 +2623,10 @@ class _SettingsTabState extends State<SettingsTab>
       ),
     );
 
-    return SearchHighlightScope(
+    final Widget page = SearchHighlightScope(
       query: _searchQuery,
       child: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 124),
         children: <Widget>[
           EditorialEyebrow(l10n.appName),
@@ -2631,135 +2642,131 @@ class _SettingsTabState extends State<SettingsTab>
           const SizedBox(height: 14),
 
           // Floating capsule search bar matching Diamond-Aevum's editorial surface styling
-          GestureDetector(
-            onTap: () => _searchFocusNode.requestFocus(),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
-              height: 46,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: _searchFocusNode.hasFocus || searching
-                      ? scheme.onSurface.withValues(alpha: 0.28)
-                      : scheme.outlineVariant,
-                  width: _searchFocusNode.hasFocus || searching ? 1.1 : 0.8,
-                ),
-                boxShadow: scheme.brightness == Brightness.dark
-                    ? null
-                    : <BoxShadow>[
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 18,
-                          offset: const Offset(0, 5),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.02),
-                          blurRadius: 4,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
-              ),
-              child: Row(
-                children: <Widget>[
-                  Icon(
-                    PixiiIcons.search,
-                    size: 17,
-                    color: _searchFocusNode.hasFocus || searching
-                        ? scheme.onSurface
-                        : scheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Theme(
-                      data: Theme.of(context).copyWith(
-                        inputDecorationTheme: const InputDecorationTheme(
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          focusedErrorBorder: InputBorder.none,
-                        ),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => _searchFocusNode.requestFocus(),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
+                    height: 46,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: _searchFocusNode.hasFocus || searching
+                            ? scheme.onSurface.withValues(alpha: 0.28)
+                            : scheme.outlineVariant,
+                        width: _searchFocusNode.hasFocus || searching ? 1.1 : 0.8,
                       ),
-                      child: TextField(
-                        controller: _searchCtrl,
-                        focusNode: _searchFocusNode,
-                        textInputAction: TextInputAction.search,
-                        cursorColor: scheme.primary,
-                        onChanged: (String value) {
-                          setState(() => _searchQuery = value);
-                        },
-                        style: textTheme.bodyMedium?.copyWith(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: -0.15,
-                          color: scheme.onSurface,
-                        ),
-                        decoration: InputDecoration(
-                          isCollapsed: true,
-                          filled: false,
-                          fillColor: Colors.transparent,
-                          hoverColor: Colors.transparent,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          focusedErrorBorder: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
-                          hintText: l10n.settingsSearchHint,
-                          hintStyle: TextStyle(
-                            color:
-                                scheme.onSurfaceVariant.withValues(alpha: 0.8),
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w400,
-                            letterSpacing: -0.15,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 160),
-                    transitionBuilder: (Widget child, Animation<double> anim) =>
-                        ScaleTransition(
-                      scale: anim,
-                      child: FadeTransition(opacity: anim, child: child),
-                    ),
-                    child: searching
-                        ? GestureDetector(
-                            key: const ValueKey<String>('search-clear'),
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              _searchCtrl.clear();
-                              setState(() => _searchQuery = '');
-                            },
-                            child: Container(
-                              width: 22,
-                              height: 22,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: scheme.surfaceContainerHigh,
-                                shape: BoxShape.circle,
+                      boxShadow: scheme.brightness == Brightness.dark
+                          ? null
+                          : <BoxShadow>[
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 18,
+                                offset: const Offset(0, 5),
                               ),
-                              child: Icon(
-                                PixiiIcons.close,
-                                size: 12,
-                                color: scheme.onSurfaceVariant,
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.02),
+                                blurRadius: 4,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          PixiiIcons.search,
+                          size: 17,
+                          color: _searchFocusNode.hasFocus || searching
+                              ? scheme.onSurface
+                              : scheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Theme(
+                            data: Theme.of(context).copyWith(
+                              inputDecorationTheme: const InputDecorationTheme(
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                errorBorder: InputBorder.none,
+                                focusedErrorBorder: InputBorder.none,
                               ),
                             ),
-                          )
-                        : const SizedBox.shrink(
-                            key: ValueKey<String>('search-empty'),
+                            child: TextField(
+                              controller: _searchCtrl,
+                              focusNode: _searchFocusNode,
+                              textInputAction: TextInputAction.search,
+                              cursorColor: scheme.primary,
+                              onChanged: (String value) {
+                                setState(() => _searchQuery = value);
+                              },
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: -0.15,
+                                color: scheme.onSurface,
+                              ),
+                              decoration: InputDecoration(
+                                isCollapsed: true,
+                                filled: false,
+                                fillColor: Colors.transparent,
+                                hoverColor: Colors.transparent,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                errorBorder: InputBorder.none,
+                                focusedErrorBorder: InputBorder.none,
+                                contentPadding: EdgeInsets.zero,
+                                hintText: l10n.settingsSearchHint,
+                                hintStyle: TextStyle(
+                                  color:
+                                      scheme.onSurfaceVariant.withValues(alpha: 0.8),
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w400,
+                                  letterSpacing: -0.15,
+                                ),
+                              ),
+                            ),
                           ),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
-            ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.centerLeft,
+                child: !_searchOpen
+                    ? const SizedBox(height: 46)
+                    : Padding(
+                        padding: const EdgeInsets.only(left: 10),
+                        child: IconButton(
+                          key: const ValueKey<String>('search-close'),
+                          onPressed: _closeSearch,
+                          tooltip: l10n.commonCancel,
+                          icon: Icon(PixiiIcons.close, size: 17),
+                          style: IconButton.styleFrom(
+                            backgroundColor: scheme.surfaceContainerHigh,
+                            foregroundColor: scheme.onSurface,
+                            minimumSize: const Size.square(44),
+                            fixedSize: const Size.square(44),
+                            // The row keeps the height of the field.
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        ),
+                      ),
+              ),
+            ],
           ),
 
           if (sections.isEmpty && searching) ...<Widget>[
@@ -2788,6 +2795,20 @@ class _SettingsTabState extends State<SettingsTab>
           ] else
             ...sections,
         ],
+      ),
+    );
+
+    // Going back leaves the search before anything else, only while this tab is
+    // the one on screen.
+    return PopScope<Object?>(
+      canPop: !_searchOpen || !Visibility.of(context),
+      onPopInvokedWithResult: (bool didPop, _) {
+        if (!didPop) _closeSearch();
+      },
+      child: EdgeBackGesture(
+        enabled: _searchOpen,
+        onBack: _closeSearch,
+        child: page,
       ),
     );
   }
