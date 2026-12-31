@@ -13,6 +13,7 @@ import 'package:diamond_aevum/core/theme/app_theme.dart';
 import 'package:diamond_aevum/core/widgets/language_picker.dart';
 import 'package:diamond_aevum/features/finance/widgets/transaction_editor_sheet.dart';
 import 'package:diamond_aevum/features/home/widgets/payday_card.dart';
+import 'package:diamond_aevum/features/notifications/notification_permission_screen.dart';
 import 'package:diamond_aevum/features/settings/help_screen.dart';
 import 'package:diamond_aevum/features/settings/widgets/ai_receipts_sheet.dart';
 import 'package:diamond_aevum/features/settings/widgets/api_key_setup_screen.dart';
@@ -160,6 +161,19 @@ void main() {
         }
         await show(LocalModelSetupScreen(settings: s));
         await show(const HelpScreen());
+        await s.setNotificationsEnabled(true);
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            locale: Locale(code),
+            theme: AppTheme.light,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: NotificationPermissionScreen(settings: s, isModal: true),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull, reason: '$code notifications');
         await scrollThrough();
 
         Widget opener(void Function(BuildContext c) open) => Builder(

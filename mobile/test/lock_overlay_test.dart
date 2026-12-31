@@ -263,4 +263,43 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('Dati visibili'), findsNothing);
   });
+
+  testWidgets('the payday alert is turned off from Permissions, Notifications', (
+    WidgetTester tester,
+  ) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('diamond_aevum/notifications'),
+      (MethodCall call) async => true,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('diamond_aevum/notifications'),
+        null,
+      ),
+    );
+    final (AppSettingsController settings, _) = await openApp(tester);
+    await settings.setNotificationsEnabled(true);
+    expect(settings.paydayReminderEnabled, isTrue, reason: 'on by default');
+    await tester.tap(find.text('Impostazioni').last);
+    await tester.pump(const Duration(seconds: 1));
+    final Finder page = find.byType(Scrollable).hitTestable().first;
+    for (int i = 0; i < 20 && find.text('Notifiche').evaluate().isEmpty; i++) {
+      await tester.drag(page, const Offset(0, -250));
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await tester.ensureVisible(find.text('Notifiche'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Avviso dello stipendio'), findsNothing);
+
+    await tester.tap(find.text('Notifiche'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Avviso dello stipendio'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(settings.paydayReminderEnabled, isFalse);
+    await tester.tap(find.byType(Switch));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(settings.paydayReminderEnabled, isTrue);
+  });
 }

@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 /// permanently dismissed via **"Don't ask again"**, as well as from *Settings → Permissions*):
 /// - Staggered entrance choreography (hero, title, benefit rows, action buttons)
 /// - Continuous concentric pulse rings and periodic bell chime oscillation
+/// - From Settings, once notifications are on, the payday alert can be turned off
 /// - Actions: **Enable notifications**, **Not now** (session-only), and **Don't ask again**.
 class NotificationPermissionScreen extends StatefulWidget {
   const NotificationPermissionScreen({
@@ -465,12 +466,16 @@ class _NotificationPermissionScreenState
                                           start: 0.36,
                                           end: 0.68,
                                           slideY: 14,
-                                          child: _NotificationBenefitRow(
-                                            icon: PixiiIcons.payday,
-                                            color: AppTheme.paydayAmber,
-                                            text: l10n
-                                                .notificationsBenefitPayday,
-                                          ),
+                                          child: isEnabled && widget.isModal
+                                              ? _PaydayAlertSwitch(
+                                                  settings: widget.settings,
+                                                )
+                                              : _NotificationBenefitRow(
+                                                  icon: PixiiIcons.payday,
+                                                  color: AppTheme.paydayAmber,
+                                                  text: l10n
+                                                      .notificationsBenefitPayday,
+                                                ),
                                         ),
                                         const SizedBox(height: 14),
                                         _staggered(
@@ -587,16 +592,58 @@ class _NotificationPermissionScreenState
   }
 }
 
+/// The payday alert, on by default.
+class _PaydayAlertSwitch extends StatelessWidget {
+  const _PaydayAlertSwitch({required this.settings});
+
+  final AppSettingsController settings;
+
+  void _set(bool enabled) {
+    HapticFeedback.selectionClick();
+    settings.setPaydayReminderEnabled(enabled);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return MergeSemantics(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _set(!settings.paydayReminderEnabled),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: _NotificationBenefitRow(
+                icon: PixiiIcons.payday,
+                color: AppTheme.paydayAmber,
+                text: l10n.paydayReminderRow,
+                detail: l10n.paydayReminderRowSub,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Switch.adaptive(
+              value: settings.paydayReminderEnabled,
+              onChanged: _set,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _NotificationBenefitRow extends StatelessWidget {
   const _NotificationBenefitRow({
     required this.icon,
     required this.color,
     required this.text,
+    this.detail,
   });
 
   final IconData icon;
   final Color color;
   final String text;
+  final String? detail;
 
   @override
   Widget build(BuildContext context) {
@@ -615,13 +662,28 @@ class _NotificationBenefitRow extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            text,
-            style: TextStyle(
-              fontSize: 13.5,
-              height: 1.38,
-              color: scheme.onSurface,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                text,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  height: 1.38,
+                  fontWeight: detail == null ? null : FontWeight.w600,
+                  color: scheme.onSurface,
+                ),
+              ),
+              if (detail != null)
+                Text(
+                  detail!,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.35,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
           ),
         ),
       ],
