@@ -1,20 +1,17 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/icons/pixii_icons.dart';
-import '../../core/models/finance_models.dart';
-import '../../core/services/native_calendar_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/stage_badge.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
-import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../l10n/app_localizations.dart';
+import 'widgets/availability_card.dart';
 import 'widgets/payday_card.dart';
+import 'widgets/recent_categories_card.dart';
+import 'widgets/today_agenda_card.dart';
 
 /// Central **Home** tab:
 /// high-contrast editorial hub displaying active cycle availability, payday
@@ -38,41 +35,8 @@ class HomeTab extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
     final String localeName = Localizations.localeOf(context).toLanguageTag();
-    final String currency = settings.currencySymbol;
 
     final DateTime now = DateTime.now();
-    final PaydayCycle cycle = PaydayCycle.forDate(now, settings.paydayDay);
-    final List<FinanceTransaction> cycleTransactions =
-        finance.transactionsInCycle(cycle);
-    final double income = finance.totalIncomeInCycle(cycle);
-    final double expense = finance.totalExpenseInCycle(cycle);
-    final double balance = income - expense;
-    final int daysLeft = cycle.daysRemainingFrom(now);
-
-    // Previous payday cycle delta: displayed only when transactions exist in the prior cycle.
-    final PaydayCycle prevCycle =
-        PaydayCycle.forDate(now, settings.paydayDay, monthOffset: -1);
-    final List<FinanceTransaction> prevCycleTransactions =
-        finance.transactionsInCycle(prevCycle);
-    final bool hasPrevCycleData = prevCycleTransactions.isNotEmpty;
-    final double prevBalance = hasPrevCycleData
-        ? finance.totalIncomeInCycle(prevCycle) -
-            finance.totalExpenseInCycle(prevCycle)
-        : 0;
-    final double diffVsPrev = balance - prevBalance;
-
-    final List<CalendarEvent> todayEvents = finance.eventsOnDate(now);
-    // The three categories used last, each with its movements in this cycle.
-    final Map<String, List<FinanceTransaction>> byCategory =
-        <String, List<FinanceTransaction>>{};
-    for (final FinanceTransaction t in cycleTransactions) {
-      byCategory.putIfAbsent(t.categoryId, () => <FinanceTransaction>[]).add(t);
-    }
-    final List<List<FinanceTransaction>> recentCategories =
-        byCategory.values.take(3).toList();
-
-    final Color incomeCol = AppTheme.incomeColor(scheme.brightness);
-    final Color expenseCol = AppTheme.expenseColor(scheme.brightness);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 124),
@@ -113,123 +77,7 @@ class HomeTab extends StatelessWidget {
 
         PaydayCard(settings: settings, finance: finance),
 
-        // Cycle Availability Hero Card
-        AppleGroupedCard(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(child: EditorialEyebrow(l10n.homeCycleNet)),
-                  if (settings.amountsHidden)
-                    GestureDetector(
-                      onTap: settings.toggleAmountsHidden,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Icon(
-                          PixiiIcons.eyeSlash,
-                          size: 15,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: scheme.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                formatPrivateAmount(
-                  '${balance >= 0 ? '' : '−'}${formatAmount(balance.abs())} $currency',
-                  hidden: settings.amountsHidden,
-                  currency: currency,
-                ),
-                style: tabularAmountStyle(
-                  TextStyle(
-                    fontSize: 38,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -1.4,
-                    color: settings.amountsHidden || balance >= 0
-                        ? scheme.onSurface
-                        : expenseCol,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _EditorialStatPill(
-                      label: l10n.homeNextPaydayLabel,
-                      value: l10n.commonDaysShort(daysLeft),
-                    ),
-                  ),
-                  if (hasPrevCycleData) ...<Widget>[
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _EditorialStatPill(
-                        label: l10n.homeVsLastMonth,
-                        value: formatPrivateAmount(
-                          '${diffVsPrev >= 0 ? '+' : '−'}${formatAmount(diffVsPrev.abs())} $currency',
-                          hidden: settings.amountsHidden,
-                          currency: currency,
-                        ),
-                        valueColor: settings.amountsHidden
-                            ? scheme.onSurface
-                            : (diffVsPrev >= 0 ? incomeCol : expenseCol),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: <Widget>[
-                  Icon(PixiiIcons.arrowDownLeft, size: 14, color: incomeCol),
-                  const SizedBox(width: 4),
-                  Text(
-                    formatPrivateAmount(
-                      '+${formatAmount(income)} $currency',
-                      hidden: settings.amountsHidden,
-                      currency: currency,
-                    ),
-                    style: tabularAmountStyle(
-                      TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: incomeCol,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Icon(PixiiIcons.arrowUpRight, size: 14, color: expenseCol),
-                  const SizedBox(width: 4),
-                  Text(
-                    formatPrivateAmount(
-                      '−${formatAmount(expense)} $currency',
-                      hidden: settings.amountsHidden,
-                      currency: currency,
-                    ),
-                    style: tabularAmountStyle(
-                      TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: expenseCol,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+        AvailabilityCard(settings: settings, finance: finance, now: now),
 
         // Today's Agenda (local events + synchronized device calendars)
         AppleSectionHeader(
@@ -246,158 +94,11 @@ class HomeTab extends StatelessWidget {
             ),
           ),
         ),
-        AnimatedBuilder(
-          animation: DeviceCalendarStore.instance,
-          builder: (BuildContext _, Widget? _) {
-            final List<DeviceCalendarEvent> todayNative =
-                DeviceCalendarStore.instance.eventsOnDate(
-              now,
-              syncEnabled: settings.calendarSyncEnabled,
-              selectedCalendarIds: settings.selectedCalendarIds,
-            );
-            final Set<String> nativeIds =
-                todayNative.map((DeviceCalendarEvent e) => e.eventId).toSet();
-            final List<CalendarEvent> filteredLocal = todayEvents
-                .where((CalendarEvent e) =>
-                    e.externalEventId == null ||
-                    !nativeIds.contains(e.externalEventId))
-                .toList();
-            final bool empty = filteredLocal.isEmpty && todayNative.isEmpty;
-
-            return AppleGroupedCard(
-              tintSoft: empty,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-              child: empty
-                  ? Row(
-                      children: <Widget>[
-                        Icon(
-                          PixiiIcons.calendar,
-                          size: 17,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            l10n.homeNoEventsToday,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  : Column(
-                      children: <Widget>[
-                        ...List<Widget>.generate(todayNative.length, (int i) {
-                          final DeviceCalendarEvent nev = todayNative[i];
-                          final bool hasMore = i < todayNative.length - 1 ||
-                              filteredLocal.isNotEmpty;
-                          return Padding(
-                            padding: EdgeInsets.only(bottom: hasMore ? 12 : 0),
-                            child: InkWell(
-                              onTap: () => onNavigateToTab(3),
-                              child: Row(
-                                children: <Widget>[
-                                  Container(
-                                    width: 10,
-                                    height: 10,
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 4.5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: nev.calendarColor,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 11),
-                                  Expanded(
-                                    child: Text(
-                                      nev.title,
-                                      style: TextStyle(
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: scheme.onSurface,
-                                      ),
-                                    ),
-                                  ),
-                                  if (nev.timeLabel.isNotEmpty)
-                                    Text(
-                                      nev.timeLabel,
-                                      style: TextStyle(
-                                        fontFamily: 'monospace',
-                                        fontSize: 11.5,
-                                        color: scheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
-                        ...List<Widget>.generate(filteredLocal.length, (int i) {
-                          final CalendarEvent ev = filteredLocal[i];
-                          // The name of a list is a heading, never ticked.
-                          final bool done = ev.items.isEmpty && ev.completed;
-                          return Padding(
-                            padding: EdgeInsets.only(
-                              bottom: i == filteredLocal.length - 1 ? 0 : 12,
-                            ),
-                            child: InkWell(
-                              // Items are ticked one by one in Calendar.
-                              onTap: () => ev.items.isEmpty
-                                  ? finance.toggleEvent(ev.id)
-                                  : onNavigateToTab(3),
-                              child: Row(
-                                children: <Widget>[
-                                  Icon(
-                                    ev.items.isNotEmpty
-                                        ? PixiiIcons.checklist
-                                        : done
-                                            ? PixiiIcons.checkCircle
-                                            : PixiiIcons.circle,
-                                    size: 19,
-                                    color: done
-                                        ? scheme.onSurface
-                                        : scheme.onSurfaceVariant,
-                                  ),
-                                  const SizedBox(width: 11),
-                                  Expanded(
-                                    child: Text(
-                                      ev.title,
-                                      style: TextStyle(
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w500,
-                                        decoration: done
-                                            ? TextDecoration.lineThrough
-                                            : null,
-                                        color: done
-                                            ? scheme.onSurfaceVariant
-                                            : scheme.onSurface,
-                                      ),
-                                    ),
-                                  ),
-                                  if (ev.items.isNotEmpty ||
-                                      ev.timeLabel.isNotEmpty)
-                                    Text(
-                                      ev.items.isNotEmpty
-                                          ? ev.progressLabel
-                                          : ev.timeLabel,
-                                      style: TextStyle(
-                                        fontFamily: 'monospace',
-                                        fontSize: 11.5,
-                                        color: scheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
-                      ],
-                    ),
-            );
-          },
+        TodayAgendaCard(
+          settings: settings,
+          finance: finance,
+          now: now,
+          onOpenCalendar: () => onNavigateToTab(3),
         ),
 
         // Categories used last
@@ -415,114 +116,13 @@ class HomeTab extends StatelessWidget {
             ),
           ),
         ),
-        AppleGroupedCard(
-          tintSoft: recentCategories.isEmpty,
-          padding: EdgeInsets.zero,
-          child: recentCategories.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Text(
-                    l10n.homeNoMovements,
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                )
-              : Column(
-                  children:
-                      List<Widget>.generate(recentCategories.length, (int i) {
-                    final List<FinanceTransaction> used = recentCategories[i];
-                    final FinanceCategory? cat =
-                        finance.categoryById(used.first.categoryId);
-                    final bool isIncome =
-                        used.first.kind == TransactionKind.income;
-                    final double total = used.fold<double>(
-                      0,
-                      (double acc, FinanceTransaction t) => acc + t.amount,
-                    );
-                    return AppleListRow(
-                      icon: PixiiIcons.resolveCategory(cat?.iconKey ?? 'other'),
-                      iconColor: cat?.color ?? scheme.onSurface,
-                      useMonochromeIcon: true,
-                      title: cat?.localizedName(l10n) ?? l10n.commonCategory,
-                      subtitle: l10n.homeCategoryUsage(
-                        used.length,
-                        DateFormat.MMMMd(localeName).format(used.first.date),
-                      ),
-                      trailing: Text(
-                        formatPrivateAmount(
-                          '${isIncome ? '+' : '−'}${formatAmount(total)} $currency',
-                          hidden: settings.amountsHidden,
-                          currency: currency,
-                        ),
-                        style: tabularAmountStyle(
-                          TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            color: isIncome ? incomeCol : expenseCol,
-                          ),
-                        ),
-                      ),
-                      showDivider: i < recentCategories.length - 1,
-                      onTap: () => onNavigateToTab(0),
-                    );
-                  }),
-                ),
+        RecentCategoriesCard(
+          settings: settings,
+          finance: finance,
+          now: now,
+          onOpenFinance: () => onNavigateToTab(0),
         ),
       ],
-    );
-  }
-}
-
-class _EditorialStatPill extends StatelessWidget {
-  const _EditorialStatPill({
-    required this.label,
-    required this.value,
-    this.valueColor,
-  });
-
-  final String label;
-  final String value;
-  final Color? valueColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: tabularAmountStyle(
-              TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: valueColor ?? scheme.onSurface,
-              ),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11.5,
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

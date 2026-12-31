@@ -6,10 +6,11 @@ import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
-import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/apple_surface.dart';
+import '../../core/widgets/period_selector.dart';
 import '../../l10n/app_localizations.dart';
 import 'budget_limits_screen.dart';
+import 'widgets/category_breakdown_card.dart';
 import 'widgets/category_manager_sheet.dart';
 import 'widgets/donut_pie_chart.dart';
 
@@ -60,19 +61,16 @@ class _BudgetTabState extends State<BudgetTab> {
     final double savingsRate =
         totalIncome > 0 ? ((net / totalIncome) * 100).clamp(-100, 100) : 0;
 
-    final List<MapEntry<String, double>> sortedExpenses = widget.finance
-        .totalsByCategoryInCycle(cycle, TransactionKind.expense)
-        .entries
-        .toList()
-      ..sort((MapEntry<String, double> a, MapEntry<String, double> b) =>
-          b.value.compareTo(a.value));
-
-    final List<MapEntry<String, double>> sortedIncomes = widget.finance
-        .totalsByCategoryInCycle(cycle, TransactionKind.income)
-        .entries
-        .toList()
-      ..sort((MapEntry<String, double> a, MapEntry<String, double> b) =>
-          b.value.compareTo(a.value));
+    List<MapEntry<String, double>> largestFirst(TransactionKind kind) =>
+        widget.finance.totalsByCategoryInCycle(cycle, kind).entries.toList()
+          ..sort(
+            (MapEntry<String, double> a, MapEntry<String, double> b) =>
+                b.value.compareTo(a.value),
+          );
+    final List<MapEntry<String, double>> sortedExpenses =
+        largestFirst(TransactionKind.expense);
+    final List<MapEntry<String, double>> sortedIncomes =
+        largestFirst(TransactionKind.income);
 
     final Color incomeCol = AppTheme.incomeColor(scheme.brightness);
     final Color expenseCol = AppTheme.expenseColor(scheme.brightness);
@@ -136,6 +134,20 @@ class _BudgetTabState extends State<BudgetTab> {
       _BudgetChartMode.income => l10n.budgetTotalIncome,
     };
 
+    Widget breakdown(
+      List<MapEntry<String, double>> entries,
+      double total,
+      String emptyText,
+    ) =>
+        CategoryBreakdownCard(
+          entries: entries,
+          total: total,
+          finance: widget.finance,
+          currency: currency,
+          hideAmounts: hideAmounts,
+          emptyText: emptyText,
+        );
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 124),
       children: <Widget>[
@@ -182,33 +194,10 @@ class _BudgetTabState extends State<BudgetTab> {
         const SizedBox(height: 16),
 
         // Payday cycle selector
-        AppleGroupedCard(
-          tintSoft: true,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Row(
-            children: <Widget>[
-              IconButton(
-                onPressed: () =>
-                    widget.onCycleOffsetChanged(widget.cycleOffset - 1),
-                icon: Icon(PixiiIcons.chevronLeft, size: 17),
-              ),
-              Expanded(
-                child: Text(
-                  cycle.formatRange(localeName),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: () =>
-                    widget.onCycleOffsetChanged(widget.cycleOffset + 1),
-                icon: Icon(PixiiIcons.chevronRight, size: 17),
-              ),
-            ],
-          ),
+        PeriodSelector(
+          label: cycle.formatRange(localeName),
+          onMove: (int by) =>
+              widget.onCycleOffsetChanged(widget.cycleOffset + by),
         ),
         const SizedBox(height: 14),
 
@@ -278,165 +267,15 @@ class _BudgetTabState extends State<BudgetTab> {
           ),
         ),
 
-        if (_mode == _BudgetChartMode.income) ...<Widget>[
+        if (_mode != _BudgetChartMode.expenses) ...<Widget>[
           AppleSectionHeader(title: l10n.budgetDetailIncome),
-          _CategoryBreakdownCard(
-            entries: sortedIncomes,
-            total: totalIncome,
-            finance: widget.finance,
-            currency: currency,
-            hideAmounts: hideAmounts,
-            emptyText: l10n.budgetNoIncomeCycle,
-          ),
-        ] else if (_mode == _BudgetChartMode.expenses) ...<Widget>[
+          breakdown(sortedIncomes, totalIncome, l10n.budgetNoIncomeCycle),
+        ],
+        if (_mode != _BudgetChartMode.income) ...<Widget>[
           AppleSectionHeader(title: l10n.budgetDetailExpenses),
-          _CategoryBreakdownCard(
-            entries: sortedExpenses,
-            total: totalExpense,
-            finance: widget.finance,
-            currency: currency,
-            hideAmounts: hideAmounts,
-            emptyText: l10n.budgetNoExpensesCycle,
-          ),
-        ] else ...<Widget>[
-          AppleSectionHeader(title: l10n.budgetDetailIncome),
-          _CategoryBreakdownCard(
-            entries: sortedIncomes,
-            total: totalIncome,
-            finance: widget.finance,
-            currency: currency,
-            hideAmounts: hideAmounts,
-            emptyText: l10n.budgetNoIncomeCycle,
-          ),
-          AppleSectionHeader(title: l10n.budgetDetailExpenses),
-          _CategoryBreakdownCard(
-            entries: sortedExpenses,
-            total: totalExpense,
-            finance: widget.finance,
-            currency: currency,
-            hideAmounts: hideAmounts,
-            emptyText: l10n.budgetNoExpensesCycle,
-          ),
+          breakdown(sortedExpenses, totalExpense, l10n.budgetNoExpensesCycle),
         ],
       ],
-    );
-  }
-}
-
-class _CategoryBreakdownCard extends StatelessWidget {
-  const _CategoryBreakdownCard({
-    required this.entries,
-    required this.total,
-    required this.finance,
-    required this.currency,
-    required this.hideAmounts,
-    required this.emptyText,
-  });
-
-  final List<MapEntry<String, double>> entries;
-  final double total;
-  final FinanceController finance;
-  final String currency;
-  final bool hideAmounts;
-  final String emptyText;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-
-    if (entries.isEmpty) {
-      return AppleGroupedCard(
-        tintSoft: true,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-        child: Text(
-          emptyText,
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
-        ),
-      );
-    }
-
-    return AppleGroupedCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: List<Widget>.generate(entries.length, (int i) {
-          final MapEntry<String, double> entry = entries[i];
-          final FinanceCategory? cat = finance.categoryById(entry.key);
-          final double ratio = total > 0 ? entry.value / total : 0;
-          final Color col = cat?.color ?? scheme.primary;
-
-          return Padding(
-            padding: EdgeInsets.only(bottom: i == entries.length - 1 ? 0 : 14),
-            child: Column(
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Container(
-                      width: 34,
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        PixiiIcons.resolveCategory(cat?.iconKey ?? 'other'),
-                        size: 17,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        cat?.localizedName(l10n) ?? l10n.commonCategory,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '${(ratio * 100).round()}%',
-                      style: tabularAmountStyle(
-                        TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 12,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      formatPrivateAmount(
-                        '${formatAmount(entry.value)} $currency',
-                        hidden: hideAmounts,
-                        currency: currency,
-                      ),
-                      style: tabularAmountStyle(
-                        const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: ratio.clamp(0.0, 1.0),
-                    minHeight: 5,
-                    backgroundColor: scheme.surfaceContainerHigh,
-                    valueColor: AlwaysStoppedAnimation<Color>(col),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-      ),
     );
   }
 }

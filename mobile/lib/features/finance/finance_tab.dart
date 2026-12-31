@@ -13,6 +13,8 @@ import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/apple_surface.dart';
+import '../../core/widgets/category_tile.dart';
+import '../../core/widgets/period_selector.dart';
 import '../../l10n/app_localizations.dart';
 import 'widgets/cycle_column_chart.dart';
 import 'widgets/cycle_days_grid.dart';
@@ -158,44 +160,11 @@ class _FinanceTabState extends State<FinanceTab> {
         const SizedBox(height: 16),
 
         // Payday Cycle Selector (< 15 Dec – 14 Jan >)
-        AppleGroupedCard(
-          tintSoft: true,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Row(
-            children: <Widget>[
-              IconButton(
-                onPressed: () =>
-                    widget.onCycleOffsetChanged(widget.cycleOffset - 1),
-                icon: Icon(PixiiIcons.chevronLeft, size: 17),
-              ),
-              Expanded(
-                child: Column(
-                  children: <Widget>[
-                    Text(
-                      cycle.formatRange(localeName),
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                    Text(
-                      l10n.settingsPaydayValue(widget.settings.paydayDay),
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: () =>
-                    widget.onCycleOffsetChanged(widget.cycleOffset + 1),
-                icon: Icon(PixiiIcons.chevronRight, size: 17),
-              ),
-            ],
-          ),
+        PeriodSelector(
+          label: cycle.formatRange(localeName),
+          detail: l10n.settingsPaydayValue(widget.settings.paydayDay),
+          onMove: (int by) =>
+              widget.onCycleOffsetChanged(widget.cycleOffset + by),
         ),
         const SizedBox(height: 14),
 
@@ -513,20 +482,7 @@ class _FinanceTabState extends State<FinanceTab> {
                   ),
                   child: Row(
                     children: <Widget>[
-                      Container(
-                        width: 36,
-                        height: 36,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: scheme.surfaceContainerHigh,
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                        child: Icon(
-                          PixiiIcons.resolveCategory(cat?.iconKey ?? 'other'),
-                          size: 18,
-                          color: scheme.onSurface,
-                        ),
-                      ),
+                      CategoryTile(iconKey: cat?.iconKey),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

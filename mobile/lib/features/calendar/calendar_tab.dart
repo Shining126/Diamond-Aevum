@@ -9,12 +9,12 @@ import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
-import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../l10n/app_localizations.dart';
-import '../finance/widgets/transaction_editor_sheet.dart';
+import 'widgets/calendar_month_grid.dart';
 import 'widgets/calendar_year_grid.dart';
-import 'widgets/checklist_tile.dart';
+import 'widgets/day_events_card.dart';
+import 'widgets/day_transactions_card.dart';
 import 'widgets/event_editor_sheet.dart';
 
 /// **Calendar** tab:
@@ -115,46 +115,15 @@ class _CalendarTabState extends State<CalendarTab> {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
     final String localeName = Localizations.localeOf(context).toLanguageTag();
-    final String currency = widget.settings.currencySymbol;
 
     final DateTime today = PaydayCycle.dateOnly(DateTime.now());
-    final int daysInMonth =
-        DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0).day;
-    final int leadingBlanks = (_visibleMonth.weekday - 1) % 7; // Monday = 0
-    final int totalCells = ((leadingBlanks + daysInMonth + 6) ~/ 7) * 7;
-
     final PaydayCycle cycleRef =
         PaydayCycle.forDate(_selectedDate, widget.settings.paydayDay);
     final bool isSelectedPayday = cycleRef.isPaydayDate(_selectedDate);
-    final List<DeviceCalendarEvent> dayNativeEvents =
-        DeviceCalendarStore.instance.eventsOnDate(
-      _selectedDate,
-      syncEnabled: widget.settings.calendarSyncEnabled,
-      selectedCalendarIds: widget.settings.selectedCalendarIds,
-    );
-    final Set<String> nativeIdsOnDay =
-        dayNativeEvents.map((DeviceCalendarEvent e) => e.eventId).toSet();
-    final List<CalendarEvent> dayEvents = widget.finance
-        .eventsOnDate(_selectedDate)
-        .where((CalendarEvent e) =>
-            e.externalEventId == null ||
-            !nativeIdsOnDay.contains(e.externalEventId))
-        .toList();
     final List<FinanceTransaction> dayTx =
         widget.finance.transactionsOnDate(_selectedDate);
 
-    // Localized weekday headers (Mon -> Sun)
-    final DateTime mondaySample = DateTime(2026, 1, 5);
-    final List<String> weekdayLabels = List<String>.generate(
-      7,
-      (int i) => DateFormat.E(localeName)
-          .format(mondaySample.add(Duration(days: i)))
-          .substring(0, 2)
-          .toUpperCase(),
-    );
-
     final Color incomeCol = AppTheme.incomeColor(scheme.brightness);
-    final Color expenseCol = AppTheme.expenseColor(scheme.brightness);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 124),
@@ -227,161 +196,16 @@ class _CalendarTabState extends State<CalendarTab> {
               const SizedBox(height: 6),
               if (_yearView)
                 _buildYear(scheme, today, incomeCol)
-              else ...<Widget>[
-              Row(
-                children: weekdayLabels
-                    .map(
-                      (String label) => Expanded(
-                        child: Text(
-                          label,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
-              const SizedBox(height: 8),
-              // Static 7-column row grid: avoids GridView MediaQuery padding inheritance on iOS.
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: List<Widget>.generate(totalCells ~/ 7, (int row) {
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      bottom: row == (totalCells ~/ 7) - 1 ? 0 : 4,
-                    ),
-                    child: Row(
-                      children: List<Widget>.generate(7, (int col) {
-                        final int index = row * 7 + col;
-                        final int dayNumber = index - leadingBlanks + 1;
-                        if (dayNumber < 1 || dayNumber > daysInMonth) {
-                          return const Expanded(child: SizedBox(height: 46));
-                        }
-
-                        final DateTime cellDate = DateTime(
-                          _visibleMonth.year,
-                          _visibleMonth.month,
-                          dayNumber,
-                        );
-                        final bool isSelected = cellDate == _selectedDate;
-                        final bool isToday = cellDate == today;
-                        final bool isPayday = cycleRef.isPaydayDate(cellDate);
-                        final List<DeviceCalendarEvent> cellNative =
-                            DeviceCalendarStore.instance.eventsOnDate(
-                          cellDate,
-                          syncEnabled: widget.settings.calendarSyncEnabled,
-                          selectedCalendarIds:
-                              widget.settings.selectedCalendarIds,
-                        );
-                        final bool hasEvents =
-                            widget.finance.eventsOnDate(cellDate).isNotEmpty ||
-                                cellNative.isNotEmpty;
-                        final Color eventDotColor = cellNative.isNotEmpty
-                            ? cellNative.first.calendarColor
-                            : scheme.primary;
-                        final bool hasTx = widget.finance
-                            .transactionsOnDate(cellDate)
-                            .isNotEmpty;
-
-                        return Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: GestureDetector(
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                setState(() => _selectedDate = cellDate);
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 160),
-                                height: 46,
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? scheme.onSurface
-                                      : isToday
-                                          ? scheme.surfaceContainerHigh
-                                          : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: <Widget>[
-                                    Text(
-                                      '$dayNumber',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: isSelected || isToday
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                        color: isSelected
-                                            ? scheme.surface
-                                            : scheme.onSurface,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: <Widget>[
-                                        if (isPayday)
-                                          Container(
-                                            width: 5,
-                                            height: 5,
-                                            margin: const EdgeInsets.symmetric(
-                                              horizontal: 1,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: isSelected
-                                                  ? scheme.onPrimary
-                                                  : AppTheme.paydayAmber,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                        if (hasEvents)
-                                          Container(
-                                            width: 5,
-                                            height: 5,
-                                            margin: const EdgeInsets.symmetric(
-                                              horizontal: 1,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: isSelected
-                                                  ? scheme.onPrimary
-                                                  : eventDotColor,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                        if (hasTx)
-                                          Container(
-                                            width: 5,
-                                            height: 5,
-                                            margin: const EdgeInsets.symmetric(
-                                              horizontal: 1,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: isSelected
-                                                  ? scheme.onPrimary
-                                                  : incomeCol,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                  );
-                }),
-              ),
-              ],
+              else
+                CalendarMonthGrid(
+                  month: _visibleMonth,
+                  today: today,
+                  selectedDate: _selectedDate,
+                  settings: widget.settings,
+                  finance: widget.finance,
+                  onDay: (DateTime day) =>
+                      setState(() => _selectedDate = day),
+                ),
             ],
           ),
         ),
@@ -414,200 +238,23 @@ class _CalendarTabState extends State<CalendarTab> {
           title:
               '${l10n.calendarEventsForDay} · ${DateFormat('d MMM', localeName).format(_selectedDate)}',
         ),
-        if (dayEvents.isEmpty && dayNativeEvents.isEmpty)
-          AppleGroupedCard(
-            tintSoft: true,
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              l10n.calendarNoEventsDay,
-              style: TextStyle(
-                fontSize: 14,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          )
-        else
-          AppleGroupedCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: <Widget>[
-                ...List<Widget>.generate(dayNativeEvents.length, (int i) {
-                  final DeviceCalendarEvent nev = dayNativeEvents[i];
-                  final bool hasMore =
-                      i < dayNativeEvents.length - 1 || dayEvents.isNotEmpty;
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 11,
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            Container(
-                              width: 11,
-                              height: 11,
-                              margin: const EdgeInsets.symmetric(horizontal: 5),
-                              decoration: BoxDecoration(
-                                color: nev.calendarColor,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    nev.title,
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                      color: scheme.onSurface,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    <String>[
-                                      if (nev.timeLabel.isNotEmpty)
-                                        nev.timeLabel,
-                                      if (nev.calendarName.isNotEmpty)
-                                        nev.calendarName,
-                                    ].join(' · '),
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      color: scheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (nev.isWritable) ...<Widget>[
-                              IconButton(
-                                onPressed: () =>
-                                    _openEventEditor(existingNative: nev),
-                                visualDensity: VisualDensity.compact,
-                                icon: Icon(
-                                  PixiiIcons.edit,
-                                  size: 17,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: () async {
-                                  HapticFeedback.mediumImpact();
-                                  await NativeCalendarService.deleteEvent(
-                                    nev.eventId,
-                                  );
-                                  await DeviceCalendarStore.instance.refresh(
-                                    syncEnabled:
-                                        widget.settings.calendarSyncEnabled,
-                                    selectedCalendarIds:
-                                        widget.settings.selectedCalendarIds,
-                                    anchorMonth: _visibleMonth,
-                                  );
-                                },
-                                visualDensity: VisualDensity.compact,
-                                icon: Icon(
-                                  PixiiIcons.delete,
-                                  size: 17,
-                                  color: expenseCol,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (hasMore)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 48),
-                          child: Divider(
-                            height: 0.6,
-                            thickness: 0.6,
-                            color: scheme.outlineVariant,
-                          ),
-                        ),
-                    ],
-                  );
-                }),
-                ...List<Widget>.generate(dayEvents.length, (int i) {
-                  final CalendarEvent ev = dayEvents[i];
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      ChecklistTile(
-                        event: ev,
-                        onToggle: () => widget.finance.toggleEvent(ev.id),
-                        onToggleItem: (int item) =>
-                            widget.finance.toggleEventItem(ev.id, item),
-                        onEdit: () => _openEventEditor(existing: ev),
-                        onDelete: () async {
-                          if (ev.externalEventId != null) {
-                            await NativeCalendarService.deleteEvent(
-                              ev.externalEventId!,
-                            );
-                          }
-                          await widget.finance.deleteEvent(ev.id);
-                        },
-                      ),
-                      if (i < dayEvents.length - 1)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 48),
-                          child: Divider(
-                            height: 0.6,
-                            thickness: 0.6,
-                            color: scheme.outlineVariant,
-                          ),
-                        ),
-                    ],
-                  );
-                }),
-              ],
-            ),
-          ),
+        DayEventsCard(
+          settings: widget.settings,
+          finance: widget.finance,
+          day: _selectedDate,
+          visibleMonth: _visibleMonth,
+          onEdit: (CalendarEvent event) => _openEventEditor(existing: event),
+          onEditNative: (DeviceCalendarEvent event) =>
+              _openEventEditor(existingNative: event),
+        ),
 
         // Financial transactions recorded on the selected date
         if (dayTx.isNotEmpty) ...<Widget>[
           AppleSectionHeader(title: l10n.calendarMovementsForDay),
-          AppleGroupedCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: List<Widget>.generate(dayTx.length, (int i) {
-                final FinanceTransaction tx = dayTx[i];
-                final FinanceCategory? cat =
-                    widget.finance.categoryById(tx.categoryId);
-                final String catLabel =
-                    cat?.localizedName(l10n) ?? l10n.commonCategory;
-                final bool isIncome = tx.kind == TransactionKind.income;
-                return AppleListRow(
-                  icon: PixiiIcons.resolveCategory(cat?.iconKey ?? 'other'),
-                  iconColor: cat?.color ?? scheme.primary,
-                  title: tx.note.isNotEmpty ? tx.note : catLabel,
-                  subtitle: catLabel,
-                  trailing: Text(
-                    formatPrivateAmount(
-                      '${isIncome ? '+' : '−'}${formatAmount(tx.amount)} $currency',
-                      hidden: widget.settings.amountsHidden,
-                      currency: currency,
-                    ),
-                    style: tabularAmountStyle(
-                      TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: isIncome ? incomeCol : expenseCol,
-                      ),
-                    ),
-                  ),
-                  showDivider: i < dayTx.length - 1,
-                  onTap: () => showTransactionEditorSheet(
-                    context: context,
-                    finance: widget.finance,
-                    currencySymbol: currency,
-                    existing: tx,
-                  ),
-                );
-              }),
-            ),
+          DayTransactionsCard(
+            settings: widget.settings,
+            finance: widget.finance,
+            transactions: dayTx,
           ),
         ],
         ],

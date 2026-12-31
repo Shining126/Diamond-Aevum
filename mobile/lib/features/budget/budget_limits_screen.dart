@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,11 +5,13 @@ import '../../core/icons/pixii_icons.dart';
 import '../../core/models/finance_models.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/utils/amount_input_formatter.dart';
 import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/apple_surface.dart';
+import '../../core/widgets/period_selector.dart';
 import '../../l10n/app_localizations.dart';
+import 'widgets/budget_overview_card.dart';
+import 'widgets/category_limit_row.dart';
+import 'widgets/category_limit_sheet.dart';
 
 enum _BudgetPeriodMode { paydayCycle, calendarMonth }
 
@@ -35,162 +36,12 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
   _BudgetPeriodMode _periodMode = _BudgetPeriodMode.paydayCycle;
   int _periodOffset = 0;
 
-  Future<void> _openEditCategoryBudgetSheet(
-    BuildContext context,
-    FinanceCategory category,
-  ) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final double? existing = widget.finance.budgetForCategory(category.id);
-    final TextEditingController ctrl = TextEditingController(
-      text: existing != null ? formatEuroAmountInput(existing) : '',
-    );
-    final String currency = widget.settings.currencySymbol;
-    const List<int> quickPresets = <int>[50, 100, 200, 300, 500];
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (BuildContext sheetCtx) {
-        final ColorScheme scheme = Theme.of(sheetCtx).colorScheme;
-        final TextTheme textTheme = Theme.of(sheetCtx).textTheme;
-
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 4,
-            bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                EditorialEyebrow(l10n.budgetPageTitle),
-                const SizedBox(height: 4),
-                Row(
-                  children: <Widget>[
-                    Container(
-                      width: 36,
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: Icon(
-                        PixiiIcons.resolveCategory(category.iconKey),
-                        size: 18,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        category.localizedName(l10n),
-                        style: textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  l10n.budgetLimitAmountLabel,
-                  style: textTheme.labelMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: ctrl,
-                  autofocus: true,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                    signed: false,
-                  ),
-                  inputFormatters: const <TextInputFormatter>[
-                    EuroAmountInputFormatter(),
-                  ],
-                  style: tabularAmountStyle(
-                    TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  decoration: InputDecoration(
-                    hintText: '200',
-                    hintStyle: tabularAmountStyle(
-                      TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurfaceVariant.withValues(alpha: 0.45),
-                      ),
-                    ),
-                    suffixText: currency,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: <Widget>[
-                    for (final int preset in quickPresets)
-                      ActionChip(
-                        label: Text('$preset $currency'),
-                        onPressed: () {
-                          ctrl.text = '$preset';
-                          ctrl.selection = TextSelection.collapsed(
-                            offset: ctrl.text.length,
-                          );
-                        },
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: () async {
-                    final double? parsed = parseEuroAmount(ctrl.text);
-                    await widget.finance.setCategoryBudget(category.id, parsed);
-                    if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
-                  },
-                  child: Text(l10n.commonSave),
-                ),
-                if (existing != null && existing > 0) ...<Widget>[
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () async {
-                      await widget.finance.setCategoryBudget(category.id, null);
-                      if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
-                    },
-                    child: Text(
-                      l10n.budgetRemoveLimit,
-                      style: TextStyle(
-                        color: AppTheme.expenseColor(scheme.brightness),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
     final String localeName = Localizations.localeOf(context).toLanguageTag();
-    final String currency = widget.settings.currencySymbol;
 
     return AnimatedBuilder(
       animation: widget.finance,
@@ -250,16 +101,6 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
             totalSpentOnBudgeted += spentByCategory[cat.id] ?? 0;
           }
         }
-        final double overallRatio =
-            totalLimit > 0 ? totalSpentOnBudgeted / totalLimit : 0;
-        final double remaining = totalLimit - totalSpentOnBudgeted;
-        final Color incomeCol = AppTheme.incomeColor(scheme.brightness);
-        final Color expenseCol = AppTheme.expenseColor(scheme.brightness);
-        final Color barColor = overallRatio > 1.0
-            ? expenseCol
-            : overallRatio >= 0.8
-                ? AppTheme.paydayAmber
-                : incomeCol;
 
         return Scaffold(
           body: PremiumBackdrop(
@@ -325,140 +166,17 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
                   const SizedBox(height: 12),
 
                   // Period navigator (< period >)
-                  AppleGroupedCard(
-                    tintSoft: true,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                    child: Row(
-                      children: <Widget>[
-                        IconButton(
-                          onPressed: () => setState(() => _periodOffset -= 1),
-                          icon: Icon(PixiiIcons.chevronLeft, size: 17),
-                        ),
-                        Expanded(
-                          child: Text(
-                            periodLabel,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => setState(() => _periodOffset += 1),
-                          icon: Icon(PixiiIcons.chevronRight, size: 17),
-                        ),
-                      ],
-                    ),
+                  PeriodSelector(
+                    label: periodLabel,
+                    onMove: (int by) => setState(() => _periodOffset += by),
                   ),
                   const SizedBox(height: 14),
 
                   // Overall budget summary card
-                  AppleGroupedCard(
-                    padding: const EdgeInsets.all(20),
-                    child: totalLimit <= 0
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              EditorialEyebrow(l10n.budgetOverallTitle),
-                              const SizedBox(height: 8),
-                              Text(
-                                l10n.budgetEmptyHint,
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                  height: 1.45,
-                                ),
-                              ),
-                            ],
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: <Widget>[
-                                  EditorialEyebrow(l10n.budgetOverallTitle),
-                                  Text(
-                                    '${(overallRatio * 100).round()}%',
-                                    style: tabularAmountStyle(
-                                      TextStyle(
-                                        fontFamily: 'monospace',
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: barColor,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              RichText(
-                                text: TextSpan(
-                                  children: <InlineSpan>[
-                                    TextSpan(
-                                      text: formatPrivateAmount(
-                                        '${formatAmount(totalSpentOnBudgeted)} $currency',
-                                        hidden: widget.settings.amountsHidden,
-                                        currency: currency,
-                                      ),
-                                      style: tabularAmountStyle(
-                                        TextStyle(
-                                          fontFamily: AppTheme.fontFamily,
-                                          fontSize: 30,
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: -1.0,
-                                          color: scheme.onSurface,
-                                        ),
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: widget.settings.amountsHidden
-                                          ? '  /  •••• $currency'
-                                          : '  /  ${totalLimit.toStringAsFixed(0)} $currency',
-                                      style: tabularAmountStyle(
-                                        TextStyle(
-                                          fontFamily: AppTheme.fontFamily,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                          color: scheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 14),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(999),
-                                child: LinearProgressIndicator(
-                                  value: overallRatio.clamp(0.0, 1.0),
-                                  minHeight: 7,
-                                  backgroundColor: scheme.surfaceContainerHigh,
-                                  valueColor:
-                                      AlwaysStoppedAnimation<Color>(barColor),
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                remaining >= 0
-                                    ? l10n.budgetRemainingLabel(
-                                        '${formatAmount(remaining)} $currency',
-                                      )
-                                    : l10n.budgetExceededLabel(
-                                        '${formatAmount(remaining.abs())} $currency',
-                                      ),
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: remaining >= 0
-                                      ? scheme.onSurfaceVariant
-                                      : expenseCol,
-                                ),
-                              ),
-                            ],
-                          ),
+                  BudgetOverviewCard(
+                    settings: widget.settings,
+                    limit: totalLimit,
+                    spent: totalSpentOnBudgeted,
                   ),
 
                   AppleSectionHeader(title: l10n.budgetCategoriesHeader),
@@ -470,154 +188,18 @@ class _BudgetLimitsScreenState extends State<BudgetLimitsScreen> {
                         sortedCategories.length,
                         (int i) {
                           final FinanceCategory cat = sortedCategories[i];
-                          final double spent = spentByCategory[cat.id] ?? 0;
-                          final double? limit =
-                              widget.finance.budgetForCategory(cat.id);
-                          final bool hasLimit = limit != null && limit > 0;
-                          final double ratio = hasLimit ? spent / limit : 0;
-                          final Color progressColor = !hasLimit
-                              ? scheme.onSurfaceVariant
-                              : ratio > 1.0
-                                  ? expenseCol
-                                  : ratio >= 0.8
-                                      ? AppTheme.paydayAmber
-                                      : cat.color;
-
-                          return Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              InkWell(
-                                onTap: () =>
-                                    _openEditCategoryBudgetSheet(context, cat),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 14,
-                                  ),
-                                  child: Column(
-                                    children: <Widget>[
-                                      Row(
-                                        children: <Widget>[
-                                          Container(
-                                            width: 36,
-                                            height: 36,
-                                            alignment: Alignment.center,
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  scheme.surfaceContainerHigh,
-                                              borderRadius:
-                                                  BorderRadius.circular(11),
-                                            ),
-                                            child: Icon(
-                                              PixiiIcons.resolveCategory(
-                                                cat.iconKey,
-                                              ),
-                                              size: 18,
-                                              color: scheme.onSurface,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: <Widget>[
-                                                Text(
-                                                  cat.localizedName(l10n),
-                                                  style: const TextStyle(
-                                                    fontSize: 15,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  hasLimit
-                                                      ? (widget.settings.amountsHidden
-                                                          ? '•••• $currency / •••• $currency'
-                                                          : '${formatAmount(spent)} $currency / ${limit.toStringAsFixed(0)} $currency')
-                                                      : spent > 0
-                                                          ? '${formatPrivateAmount('${formatAmount(spent)} $currency', hidden: widget.settings.amountsHidden, currency: currency)} · ${l10n.budgetNoLimitSet}'
-                                                          : l10n
-                                                              .budgetTapToSetLimit,
-                                                  style: tabularAmountStyle(
-                                                    TextStyle(
-                                                      fontSize: 12.5,
-                                                      color: hasLimit &&
-                                                              ratio > 1.0
-                                                          ? expenseCol
-                                                          : scheme
-                                                              .onSurfaceVariant,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          if (hasLimit)
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 9,
-                                                vertical: 4,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: progressColor
-                                                    .withValues(alpha: 0.14),
-                                                borderRadius:
-                                                    BorderRadius.circular(999),
-                                              ),
-                                              child: Text(
-                                                '${(ratio * 100).round()}%',
-                                                style: tabularAmountStyle(
-                                                  TextStyle(
-                                                    fontFamily: 'monospace',
-                                                    fontSize: 11.5,
-                                                    fontWeight: FontWeight.w700,
-                                                    color: progressColor,
-                                                  ),
-                                                ),
-                                              ),
-                                            )
-                                          else
-                                            Icon(
-                                              PixiiIcons.chevronRight,
-                                              size: 15,
-                                              color: scheme.onSurfaceVariant
-                                                  .withValues(alpha: 0.6),
-                                            ),
-                                        ],
-                                      ),
-                                      if (hasLimit) ...<Widget>[
-                                        const SizedBox(height: 10),
-                                        ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(999),
-                                          child: LinearProgressIndicator(
-                                            value: ratio.clamp(0.0, 1.0),
-                                            minHeight: 5,
-                                            backgroundColor:
-                                                scheme.surfaceContainerHigh,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                              progressColor,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              if (i < sortedCategories.length - 1)
-                                Padding(
-                                  padding: const EdgeInsets.only(left: 64),
-                                  child: Divider(
-                                    height: 0.8,
-                                    thickness: 0.8,
-                                    color: scheme.outlineVariant,
-                                  ),
-                                ),
-                            ],
+                          return CategoryLimitRow(
+                            category: cat,
+                            settings: widget.settings,
+                            spent: spentByCategory[cat.id] ?? 0,
+                            limit: widget.finance.budgetForCategory(cat.id),
+                            showDivider: i < sortedCategories.length - 1,
+                            onTap: () => showCategoryLimitSheet(
+                              context: context,
+                              settings: widget.settings,
+                              finance: widget.finance,
+                              category: cat,
+                            ),
                           );
                         },
                       ),

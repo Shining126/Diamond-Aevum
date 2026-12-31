@@ -103,6 +103,258 @@ class _CalendarSyncSheetState extends State<_CalendarSyncSheet> {
     }
   }
 
+  Future<void> _setSync(bool enabled) async {
+    await widget.settings.setCalendarSyncEnabled(enabled);
+    await DeviceCalendarStore.instance.refresh(
+      syncEnabled: enabled,
+      selectedCalendarIds: widget.settings.selectedCalendarIds,
+    );
+  }
+
+  /// Shown until the phone gives access to its calendars.
+  Widget _permissionCard(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return AppleGroupedCard(
+      tintSoft: true,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  PixiiIcons.calendar,
+                  size: 20,
+                  color: scheme.onSurface,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.calendarSyncNativeExplain,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _requesting ? null : _connectDeviceCalendars,
+            child: _requesting
+                ? SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: scheme.onPrimary,
+                    ),
+                  )
+                : Text(l10n.calendarSyncGrantButton),
+          ),
+          if (_deniedOnce) ...<Widget>[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                NativePermissionsService.openAppSettings();
+              },
+              child: Text(l10n.permissionOpenSystemSettings),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Which calendars are shown in the app.
+  Widget _visibleCalendars(
+    BuildContext context,
+    List<DeviceCalendar> calendars,
+    Set<String> selectedIds,
+  ) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+
+    return AppleGroupedCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: List<Widget>.generate(calendars.length, (int i) {
+          final DeviceCalendar cal = calendars[i];
+          final bool visible = selectedIds.contains(cal.id);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              InkWell(
+                onTap: () async {
+                  HapticFeedback.selectionClick();
+                  await widget.settings.toggleSelectedCalendarId(
+                    cal.id,
+                    allAvailableIds: calendars
+                        .map((DeviceCalendar c) => c.id)
+                        .toList(),
+                  );
+                  await DeviceCalendarStore.instance.refresh(
+                    syncEnabled: true,
+                    selectedCalendarIds: widget.settings.selectedCalendarIds,
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Container(
+                        width: 14,
+                        height: 14,
+                        decoration: BoxDecoration(
+                          color: cal.color,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              cal.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (cal.accountName.isNotEmpty)
+                              Text(
+                                cal.accountName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        visible ? PixiiIcons.checkCircle : PixiiIcons.circle,
+                        size: 20,
+                        color: visible
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant.withValues(alpha: 0.45),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (i < calendars.length - 1)
+                Padding(
+                  padding: const EdgeInsets.only(left: 42),
+                  child: Divider(
+                    height: 0.6,
+                    thickness: 0.6,
+                    color: scheme.outlineVariant,
+                  ),
+                ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
+  /// Where the events created in the app are saved.
+  Widget _writableCalendars(
+    BuildContext context,
+    List<DeviceCalendar> writable,
+    String? selectedId,
+  ) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+
+    return AppleGroupedCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: List<Widget>.generate(writable.length, (int i) {
+          final DeviceCalendar cal = writable[i];
+          final bool isSelected = cal.id == selectedId;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              InkWell(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  widget.settings.setDefaultWriteCalendarId(cal.id);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 11,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: cal.color,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          cal.accountName.isNotEmpty
+                              ? '${cal.name} · ${cal.accountName}'
+                              : cal.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      if (isSelected)
+                        Icon(PixiiIcons.check, size: 17, color: scheme.primary),
+                    ],
+                  ),
+                ),
+              ),
+              if (i < writable.length - 1)
+                Padding(
+                  padding: const EdgeInsets.only(left: 40),
+                  child: Divider(
+                    height: 0.6,
+                    thickness: 0.6,
+                    color: scheme.outlineVariant,
+                  ),
+                ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -120,17 +372,20 @@ class _CalendarSyncSheetState extends State<_CalendarSyncSheet> {
         final bool syncOn = hasPerm && widget.settings.calendarSyncEnabled;
         final List<DeviceCalendar> calendars = store.calendars;
         final List<DeviceCalendar> writable = store.writableCalendars;
-        final List<String> allIds =
-            calendars.map((DeviceCalendar c) => c.id).toList();
+        final List<String> allIds = calendars
+            .map((DeviceCalendar c) => c.id)
+            .toList();
         final Set<String> selectedIds =
             widget.settings.selectedCalendarIds.isEmpty
-                ? allIds.toSet()
-                : widget.settings.selectedCalendarIds.toSet();
+            ? allIds.toSet()
+            : widget.settings.selectedCalendarIds.toSet();
         final String? effectiveWriteId =
-            writable.any((DeviceCalendar c) =>
-                    c.id == widget.settings.defaultWriteCalendarId)
-                ? widget.settings.defaultWriteCalendarId
-                : (writable.isNotEmpty ? writable.first.id : null);
+            writable.any(
+              (DeviceCalendar c) =>
+                  c.id == widget.settings.defaultWriteCalendarId,
+            )
+            ? widget.settings.defaultWriteCalendarId
+            : (writable.isNotEmpty ? writable.first.id : null);
 
         return SafeArea(
           child: Padding(
@@ -191,68 +446,7 @@ class _CalendarSyncSheetState extends State<_CalendarSyncSheet> {
                   const SizedBox(height: 18),
 
                   if (!hasPerm) ...<Widget>[
-                    AppleGroupedCard(
-                      tintSoft: true,
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              Container(
-                                width: 40,
-                                height: 40,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: scheme.surfaceContainerHigh,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  PixiiIcons.calendar,
-                                  size: 20,
-                                  color: scheme.onSurface,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  l10n.calendarSyncNativeExplain,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    height: 1.45,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          FilledButton(
-                            onPressed:
-                                _requesting ? null : _connectDeviceCalendars,
-                            child: _requesting
-                                ? SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: scheme.onPrimary,
-                                    ),
-                                  )
-                                : Text(l10n.calendarSyncGrantButton),
-                          ),
-                          if (_deniedOnce) ...<Widget>[
-                            const SizedBox(height: 8),
-                            OutlinedButton(
-                              onPressed: () {
-                                HapticFeedback.selectionClick();
-                                NativePermissionsService.openAppSettings();
-                              },
-                              child: Text(l10n.permissionOpenSystemSettings),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
+                    _permissionCard(context),
                   ] else ...<Widget>[
                     // Shows the phone's events in the app
                     AppleGroupedCard(
@@ -267,27 +461,13 @@ class _CalendarSyncSheetState extends State<_CalendarSyncSheet> {
                             subtitle: l10n.calendarSyncToggleSub,
                             trailing: Switch.adaptive(
                               value: widget.settings.calendarSyncEnabled,
-                              onChanged: (bool v) async {
+                              onChanged: (bool v) {
                                 HapticFeedback.selectionClick();
-                                await widget.settings.setCalendarSyncEnabled(v);
-                                await DeviceCalendarStore.instance.refresh(
-                                  syncEnabled: v,
-                                  selectedCalendarIds:
-                                      widget.settings.selectedCalendarIds,
-                                );
+                                _setSync(v);
                               },
                             ),
-                            onTap: () async {
-                              final bool next =
-                                  !widget.settings.calendarSyncEnabled;
-                              await widget.settings
-                                  .setCalendarSyncEnabled(next);
-                              await DeviceCalendarStore.instance.refresh(
-                                syncEnabled: next,
-                                selectedCalendarIds:
-                                    widget.settings.selectedCalendarIds,
-                              );
-                            },
+                            onTap: () =>
+                                _setSync(!widget.settings.calendarSyncEnabled),
                           ),
                         ],
                       ),
@@ -322,184 +502,14 @@ class _CalendarSyncSheetState extends State<_CalendarSyncSheet> {
                           ),
                         )
                       else
-                        AppleGroupedCard(
-                          padding: EdgeInsets.zero,
-                          child: Column(
-                            children: List<Widget>.generate(calendars.length,
-                                (int i) {
-                              final DeviceCalendar cal = calendars[i];
-                              final bool visible =
-                                  selectedIds.contains(cal.id);
-                              return Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  InkWell(
-                                    onTap: () async {
-                                      HapticFeedback.selectionClick();
-                                      await widget.settings
-                                          .toggleSelectedCalendarId(
-                                        cal.id,
-                                        allAvailableIds: allIds,
-                                      );
-                                      await DeviceCalendarStore.instance
-                                          .refresh(
-                                        syncEnabled: true,
-                                        selectedCalendarIds: widget
-                                            .settings.selectedCalendarIds,
-                                      );
-                                    },
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 12,
-                                      ),
-                                      child: Row(
-                                        children: <Widget>[
-                                          Container(
-                                            width: 14,
-                                            height: 14,
-                                            decoration: BoxDecoration(
-                                              color: cal.color,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: <Widget>[
-                                                Text(
-                                                  cal.name,
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    fontSize: 15,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                if (cal.accountName.isNotEmpty)
-                                                  Text(
-                                                    cal.accountName,
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      color: scheme
-                                                          .onSurfaceVariant,
-                                                    ),
-                                                  ),
-                                              ],
-                                            ),
-                                          ),
-                                          Icon(
-                                            visible
-                                                ? PixiiIcons.checkCircle
-                                                : PixiiIcons.circle,
-                                            size: 20,
-                                            color: visible
-                                                ? scheme.primary
-                                                : scheme.onSurfaceVariant
-                                                    .withValues(alpha: 0.45),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  if (i < calendars.length - 1)
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 42),
-                                      child: Divider(
-                                        height: 0.6,
-                                        thickness: 0.6,
-                                        color: scheme.outlineVariant,
-                                      ),
-                                    ),
-                                ],
-                              );
-                            }),
-                          ),
-                        ),
+                        _visibleCalendars(context, calendars, selectedIds),
 
                       // Default target calendar for newly created events
                       if (writable.isNotEmpty) ...<Widget>[
                         const SizedBox(height: 16),
                         EditorialEyebrow(l10n.calendarSyncDefaultWriteHeading),
                         const SizedBox(height: 8),
-                        AppleGroupedCard(
-                          padding: EdgeInsets.zero,
-                          child: Column(
-                            children: List<Widget>.generate(writable.length,
-                                (int i) {
-                              final DeviceCalendar cal = writable[i];
-                              final bool isSelected =
-                                  cal.id == effectiveWriteId;
-                              return Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  InkWell(
-                                    onTap: () {
-                                      HapticFeedback.selectionClick();
-                                      widget.settings
-                                          .setDefaultWriteCalendarId(cal.id);
-                                    },
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 11,
-                                      ),
-                                      child: Row(
-                                        children: <Widget>[
-                                          Container(
-                                            width: 12,
-                                            height: 12,
-                                            decoration: BoxDecoration(
-                                              color: cal.color,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Text(
-                                              cal.accountName.isNotEmpty
-                                                  ? '${cal.name} · ${cal.accountName}'
-                                                  : cal.name,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: isSelected
-                                                    ? FontWeight.w700
-                                                    : FontWeight.w500,
-                                              ),
-                                            ),
-                                          ),
-                                          if (isSelected)
-                                            Icon(
-                                              PixiiIcons.check,
-                                              size: 17,
-                                              color: scheme.primary,
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  if (i < writable.length - 1)
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 40),
-                                      child: Divider(
-                                        height: 0.6,
-                                        thickness: 0.6,
-                                        color: scheme.outlineVariant,
-                                      ),
-                                    ),
-                                ],
-                              );
-                            }),
-                          ),
-                        ),
+                        _writableCalendars(context, writable, effectiveWriteId),
                       ],
                     ],
                   ],
