@@ -12,6 +12,7 @@ import '../../core/icons/pixii_icons.dart';
 import '../../core/models/currencies.dart';
 import '../../core/models/finance_models.dart';
 import '../../core/services/native_security_service.dart';
+import '../../core/services/site_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/theme/app_theme.dart';
@@ -30,21 +31,23 @@ import '../../l10n/app_localizations.dart';
 import '../profile/avatar_picker_sheet.dart';
 import '../security/app_lock_screen.dart';
 import '../settings/widgets/ai_receipts_sheet.dart';
+import 'usage_count_screen.dart';
 import 'widgets/first_launch_intro.dart';
 import 'widgets/receipt_scan_carousel.dart';
 import 'widgets/step_progress_bar.dart';
 
-/// Linear 9-step onboarding wizard (one focused topic per screen):
+/// Linear 10-step onboarding wizard (one focused topic per screen):
 /// - Page 0: Welcome & quick language switcher
-/// - Step 01/09: First name, last name & optional avatar
-/// - Step 02/09: Gender
-/// - Step 03/09: Date of birth
-/// - Step 04/09: Primary income source, currency & estimated monthly income
-/// - Step 05/09: Payday (`1–31` grid with live cycle preview)
-/// - Step 06/09: Top spending categories
-/// - Step 07/09: Receipt scanning (carousel + provider setup, OCR included)
-/// - Step 08/09: Appearance (`Auto / Light / Dark`)
-/// - Step 09/09: Passcode & Biometrics (optional final step)
+/// - Step 01/10: First name, last name & optional avatar
+/// - Step 02/10: Gender
+/// - Step 03/10: Date of birth
+/// - Step 04/10: Primary income source, currency & estimated monthly income
+/// - Step 05/10: Payday (`1–31` grid with live cycle preview)
+/// - Step 06/10: Top spending categories
+/// - Step 07/10: Receipt scanning (carousel + provider setup, OCR included)
+/// - Step 08/10: Appearance (`Auto / Light / Dark`)
+/// - Step 09/10: Count of active users (yes or no)
+/// - Step 10/10: Passcode & Biometrics (optional final step)
 class OnboardingWizardScreen extends StatefulWidget {
   const OnboardingWizardScreen({
     super.key,
@@ -60,14 +63,14 @@ class OnboardingWizardScreen extends StatefulWidget {
 }
 
 class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
-  static const int _totalSteps = 9;
+  static const int _totalSteps = 10;
   static const List<String> _genderIds = <String>[
     'male',
     'female',
     'prefer_not',
   ];
 
-  int _pageIndex = 0; // 0 = Welcome, 1..9 = Focused setup steps
+  int _pageIndex = 0; // 0 = Welcome, 1..10 = Focused setup steps
   late bool _showIntro;
   late final TextEditingController _firstNameCtrl;
   late final TextEditingController _lastNameCtrl;
@@ -214,6 +217,8 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         _goTo(8);
       case 8:
         _goTo(9);
+      case 9:
+        _goTo(10);
       default:
         await _finishWizard();
     }
@@ -235,6 +240,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
       paydayDay: _paydayDraft ?? widget.settings.paydayDay,
     );
     await widget.settings.completeOnboarding();
+    await SiteService.countUsage(widget.settings);
   }
 
   /// Development shortcut, see [DevFlags.guestUser].
@@ -257,6 +263,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         widget.finance.categoriesByKind(TransactionKind.expense).first.id,
       );
     }
+    await s.setUsageCounting(false);
     await s.completeOnboarding();
   }
 
@@ -468,6 +475,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                 6 => _buildStepSpending(context, l10n),
                 7 => _buildStepAiReceipts(context, l10n),
                 8 => _buildStepAppearance(context, l10n),
+                9 => const UsageCountExplanation(),
                 _ => _buildStepPasscode(context, l10n),
               },
             ),
@@ -491,6 +499,13 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                       child: Text(l10n.notificationsLaterButton),
                     ),
                   ],
+                )
+              : step == 9
+              ? UsageCountButtons(
+                  onChosen: (bool allowed) async {
+                    await widget.settings.setUsageCounting(allowed);
+                    if (mounted) await _persistStepAndAdvance(9);
+                  },
                 )
               : SizedBox(
                   width: double.infinity,
@@ -1149,7 +1164,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     );
   }
 
-  // ==================== STEP 9: PASSCODE & BIOMETRICS (OPTIONAL) ====================
+  // ==================== STEP 10: PASSCODE & BIOMETRICS (OPTIONAL) ====================
   Widget _buildStepPasscode(BuildContext context, AppLocalizations l10n) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;

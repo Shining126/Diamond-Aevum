@@ -6,8 +6,6 @@ import '../../../core/models/receipt_engine.dart';
 import '../../../core/services/native_file_service.dart';
 import '../../../core/state/app_settings_controller.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/ai_provider_icons.dart';
-import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../core/widgets/receipt_engine_widgets.dart';
 import '../../../l10n/app_localizations.dart';
@@ -402,26 +400,6 @@ class _AiReceiptsProvidersContent extends StatelessWidget {
                         LocalModelSetupScreen(settings: settings),
                       ),
                     ),
-                    showDivider: true,
-                  ),
-
-                  // 4. ChatGPT (coming soon)
-                  _AiProviderRow(
-                    engine: null,
-                    name: 'ChatGPT',
-                    actionLabel: l10n.settingsCalendarSyncBadge,
-                    actionProminent: false,
-                    onInfoTap: () => _showApiKeyGuideDialog(
-                      context,
-                      providerName: 'ChatGPT',
-                      guideText: l10n.aiKeyGuideChatGpt,
-                      portalLabel: 'OpenAI Platform',
-                      portalUrl: 'https://platform.openai.com/api-keys',
-                    ),
-                    onActionTap: () => showAppToast(
-                      context,
-                      l10n.aiProviderSoonNotice('ChatGPT'),
-                    ),
                     showDivider: false,
                   ),
                 ],
@@ -448,8 +426,7 @@ class _AiProviderRow extends StatelessWidget {
     this.isEnabled = false,
   });
 
-  /// `null` for ChatGPT, not available yet.
-  final ReceiptScanEngine? engine;
+  final ReceiptScanEngine engine;
   final String name;
   final String description;
   final String? statusText;
@@ -484,12 +461,7 @@ class _AiProviderRow extends StatelessWidget {
                     color: scheme.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(11),
                   ),
-                  child: engine == null
-                      ? const AiProviderIcon(
-                          provider: AiProviderKind.chatgpt,
-                          size: 21,
-                        )
-                      : ReceiptEngineIcon(engine: engine!, size: 21),
+                  child: ReceiptEngineIcon(engine: engine, size: 21),
                 ),
                 const SizedBox(width: 13),
                 Expanded(

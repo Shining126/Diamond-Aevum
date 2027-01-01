@@ -17,8 +17,10 @@ class HelpScreen extends StatelessWidget {
       notes: <({String title, String body})>[
         (title: l10n.helpCycleTitle, body: l10n.helpCycleBody),
         (title: l10n.helpMoneyTitle, body: l10n.helpMoneyBody),
+        (title: l10n.helpRecurringTitle, body: l10n.helpRecurringBody),
         (title: l10n.helpReceiptsTitle, body: l10n.helpReceiptsBody),
         (title: l10n.helpCalendarTitle, body: l10n.helpCalendarBody),
+        (title: l10n.helpWidgetTitle, body: l10n.helpWidgetBody),
         (title: l10n.helpDataTitle, body: l10n.helpDataBody),
       ],
     );

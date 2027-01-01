@@ -674,12 +674,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiKeyGuideChatGpt =>
-      'OpenAI Platform\'da API Keys bölümünü aç ve yeni bir gizli anahtar oluştur. ChatGPT desteği gelecek bir güncellemede gelecek.';
-
-  @override
-  String aiProviderSoonNotice(String provider) {
-    return '$provider desteği gelecek bir güncellemede gelecek.';
-  }
+      'API anahtarı kişisel bir koddur: uygulamanın ChatGPT\'yi senin hesabınla kullanmasını sağlar. OpenAI Platform\'u aç, API Keys bölümüne git, bir anahtar oluştur ve buraya yapıştır. Ücretlidir: hesabında bakiye olmalı ve her fişin bir maliyeti vardır. ChatGPT aboneliği API\'yi kapsamaz.';
 
   @override
   String get aiGeminiConsentTitle => 'Koşullar ve gizlilik';
@@ -943,7 +938,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get wizardAiSlide2Body =>
-      'Gemini veya Claude gibi bir hizmet, fişi telefonun yerine okuyabilir. Bunun için API anahtarı gerekir: sitelerinde oluşturup buraya yapıştırdığın kişisel bir kod.';
+      'Gemini, Claude veya ChatGPT gibi bir hizmet, fişi telefonun yerine okuyabilir. Bunun için API anahtarı gerekir: sitelerinde oluşturup buraya yapıştırdığın kişisel bir kod.';
 
   @override
   String get wizardAiSlide3Title => 'Tam denetim, hızlı onay';
@@ -1443,13 +1438,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get catExpFuel => 'Yakıt';
 
   @override
-  String get legalRowTitle => 'Gizlilik ve yasal bilgiler';
+  String get settingsSectionPrivacy => 'Gizlilik';
 
   @override
-  String get legalRowSub => 'Verilerin nasıl işlendiği ve bilmen gerekenler';
+  String get settingsSectionFeedback => 'Geri bildirim';
 
   @override
-  String get legalUpdated => 'Son güncelleme: 29 Aralık 2026';
+  String get privacyRowTitle => 'Gizlilik politikası';
+
+  @override
+  String get privacyRowSub =>
+      'Uygulama hangi verileri kullanır ve bunlar nereye gider';
+
+  @override
+  String get legalNotesRowTitle => 'Yasal bilgiler';
+
+  @override
+  String get legalNotesRowSub => 'Para, fişler ve markalar: bilmen gerekenler';
+
+  @override
+  String get legalUpdated => 'Son güncelleme: 1 Ocak 2027';
 
   @override
   String get legalStorageTitle => 'Verilerin cihazında kalır';
@@ -1463,7 +1471,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Güncellemeler: uygulama GitHub\'dan bir sürüm dosyası okur ve istersen güncellemeyi oradan indirir. GitHub, IP adresin gibi teknik verileri alır.\n• Gemini veya Claude ile tarama, yalnızca açarsan: fişin fotoğrafı API anahtarınla Google\'a veya Anthropic\'e gönderilir.\n• Yerel model, yalnızca açarsan: fotoğraf girdiğin adrese gönderilir.\n• Android cihazlarda OCR: fotoğraf ve metin telefonda işlenir, ancak Google\'ın ML Kit bileşeni Google\'a teknik kullanım ve performans verileri gönderir. iPhone\'da tanıma, cihazdaki Apple Vision ile yapılır.';
+      '• Güncellemeler: uygulama GitHub\'dan bir sürüm dosyası okur ve istersen güncellemeyi oradan indirir. GitHub, IP adresin gibi teknik verileri alır.\n• Gemini, Claude veya ChatGPT ile tarama, yalnızca açarsan: fişin fotoğrafı API anahtarınla Google\'a, Anthropic\'e veya OpenAI\'a gönderilir.\n• Yerel model, yalnızca açarsan: fotoğraf girdiğin adrese gönderilir.\n• Android cihazlarda OCR: fotoğraf ve metin telefonda işlenir, ancak Google\'ın ML Kit bileşeni Google\'a teknik kullanım ve performans verileri gönderir. iPhone\'da tanıma, cihazdaki Apple Vision ile yapılır.\n• Etkin kullanıcılar, yalnızca kabul edersen: uygulama günde bir kez geliştiricinin Cloudflare\'de barındırılan sitesine rastgele bir numara, uygulama sürümünü ve sistemi gönderir. Site numarayı değil, yalnızca onun özetini, son kullanım günü, sürüm ve sistemle birlikte saklar; IP adresini saklamaz. Yalnızca uygulamayı kullananları saymaya yarar.\n• Geri bildirim, yalnızca Gönder\'e bastığında: aynı site mesajını, yazarsan e-postanı, dili, uygulama sürümünü ve sistemi alır.';
 
   @override
   String get legalPermissionsTitle => 'İzinler';
@@ -1477,7 +1485,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalRightsBody =>
-      'Verilerini uygulamada düzenleyebilir, işlemleri CSV veya Excel olarak dışa aktarabilir ve Ayarlar → Tehlikeli bölge → Tüm verileri sil yolundan her şeyi silebilirsin. Google, Anthropic veya GitHub\'ın işlediği veriler için kendi politikaları geçerlidir.';
+      'Verilerini uygulamada düzenleyebilir, işlemleri CSV veya Excel olarak dışa aktarabilir ve Ayarlar → Tehlikeli bölge → Tüm verileri sil yolundan her şeyi silebilirsin. Google, Anthropic, OpenAI veya GitHub\'ın işlediği veriler için kendi politikaları geçerlidir.';
 
   @override
   String get legalFinanceTitle => 'Finansal danışmanlık değildir';
@@ -1505,7 +1513,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'Soruların için projenin GitHub sayfasında bir kayıt aç. Kayıtlar herkese açıktır: kişisel bilgi yazma.';
+      'Soruların için “Geri bildirim gönder” seçeneğini kullan: Ayarlar → Geri bildirim. Mesajın geliştiriciye özel olarak ulaşır. GitHub\'da bir kayıt da açabilirsin, ama orada herkese açıktır: kişisel bilgi yazma.';
 
   @override
   String get legalContactLink => 'Projeyi GitHub\'da aç';
@@ -1729,6 +1737,14 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get aiClaudeConsentUsageBody =>
       '• Anthropic\'in ticari koşullarına göre API ile gönderilen veriler, sen izin vermedikçe modelleri eğitmek için kullanılmaz.\n• Anthropic bunları normalde 30 gün saklar; yasal yükümlülük veya kötüye kullanım gibi özel durumlarda daha uzun tutar.\n• Hizmet ücretlidir: ücretler Anthropic hesabına yansıtılır.';
+
+  @override
+  String get aiChatGptConsentDataBody =>
+      '• Bir fiş taradığında fotoğraf telefonundan çıkar ve kişisel API anahtarınla HTTPS üzerinden doğrudan OpenAI API\'sine gönderilir.\n• Uygulama aracı sunucu kullanmaz: okunan veriler ve anahtarın yalnızca cihazında saklanır.\n• Fotoğraf çekmeden önce gereksiz hassas bilgileri (örn. kart numarası) kapat.';
+
+  @override
+  String get aiChatGptConsentUsageBody =>
+      '• OpenAI\'ın ticari koşullarına göre API ile gönderilen veriler, sen izin vermedikçe modelleri eğitmek için kullanılmaz.\n• OpenAI bunları normalde 30 gün saklar; yasal yükümlülük veya kötüye kullanım gibi özel durumlarda daha uzun tutar.\n• Hizmet ücretlidir: ücretler OpenAI hesabına yansıtılır.';
 
   @override
   String aiTermsLinkLabel(String company) {
@@ -1991,10 +2007,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get feedbackRowSub => 'Sorun bildir veya özellik öner';
 
   @override
-  String get feedbackSoonToast =>
-      'Yakında buradan geri bildirim gönderebileceksin.';
-
-  @override
   String get languageSearchHint => 'Dil ara';
 
   @override
@@ -2046,4 +2058,160 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get helpDataBody =>
       'Yalnızca bu telefonda, hesap olmadan. Telefonu kaybeder veya uygulamayı silersen veriler de gider: ara sıra “Verileri dışa aktar” ile bir kopya kaydet.';
+
+  @override
+  String get usageRowTitle => 'Etkin kullanıcı sayımı';
+
+  @override
+  String get usageRowSub =>
+      'Uygulamayı kimlerin kullandığını ad ve tutar olmadan sayar';
+
+  @override
+  String get usageStepTitle =>
+      'Seni uygulamayı kullananlar arasında sayabilir miyiz?';
+
+  @override
+  String get usageStepSubtitle =>
+      'Yalnızca Diamond-Aevum\'u kaç kişinin kullandığını bilmemizi sağlar. Başka bir şey değil.';
+
+  @override
+  String get usageSentTitle => 'Günde bir kez ne gönderilir';
+
+  @override
+  String get usageSentBody =>
+      'Rastgele bir numara, uygulama sürümü ve telefonunun sistemi (örneğin Android 16).';
+
+  @override
+  String get usageNotSentTitle => 'Ne gönderilmez';
+
+  @override
+  String get usageNotSentBody =>
+      'Ad, e-posta, tutarlar, işlemler, etkinlikler ve uygulamada yaptıkların.';
+
+  @override
+  String get usageChangeNote =>
+      'Fikrini istediğin zaman değiştirebilirsin: Ayarlar → Gizlilik.';
+
+  @override
+  String get usageAccept => 'Evet, beni say';
+
+  @override
+  String get usageDecline => 'Hayır, teşekkürler';
+
+  @override
+  String get feedbackIntro => 'Mesajın geliştiriciye özel olarak ulaşır.';
+
+  @override
+  String get feedbackMessageLabel => 'Mesaj';
+
+  @override
+  String get feedbackMessageHint => 'Ne çalışmıyor veya ne isterdin?';
+
+  @override
+  String get feedbackEmailLabel => 'E-posta';
+
+  @override
+  String get feedbackEmailHint => 'Yalnızca yanıt istiyorsan';
+
+  @override
+  String feedbackAttached(String details) {
+    return 'Mesajla birlikte dil, uygulama sürümü ve sistem de gönderilir: $details.';
+  }
+
+  @override
+  String get feedbackSend => 'Gönder';
+
+  @override
+  String get feedbackSentTitle => 'Teşekkürler!';
+
+  @override
+  String get feedbackSentBody => 'Mesajın ulaştı.';
+
+  @override
+  String get feedbackErrorEmail =>
+      'E-postayı kontrol et: yanlış yazılmış görünüyor.';
+
+  @override
+  String get feedbackErrorTooMany =>
+      'Kısa sürede çok fazla mesaj. Birkaç dakika sonra tekrar dene.';
+
+  @override
+  String get feedbackErrorFailed =>
+      'Gönderilemedi. Metnin hâlâ burada: bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get recurringTitle => 'Düzenli ödemeler';
+
+  @override
+  String get recurringIntro =>
+      'Kira, abonelikler, faturalar: bir kez yaz, günü gelince uygulama bunları işlemlere kendisi eklesin. Para aktarılmaz, yalnızca hesabın güncel kalır.';
+
+  @override
+  String get recurringNoteHint => 'Örn. Kira';
+
+  @override
+  String get recurringEveryLabel => 'Tekrar';
+
+  @override
+  String get repeatWeek => 'Her hafta';
+
+  @override
+  String get repeatMonth => 'Her ay';
+
+  @override
+  String get repeatTwoMonths => 'Her 2 ayda bir';
+
+  @override
+  String get repeatThreeMonths => 'Her 3 ayda bir';
+
+  @override
+  String get repeatYear => 'Her yıl';
+
+  @override
+  String get recurringNextLabel => 'Sonraki tarih';
+
+  @override
+  String get recurringDeleteNote => 'Eklenmiş işlemler kalır.';
+
+  @override
+  String recurringUpcoming(String amount) {
+    return 'Maaştan önce ödenecek: $amount';
+  }
+
+  @override
+  String get widgetDescription => 'Sonraki maaşa kadar elinde kalan';
+
+  @override
+  String get widgetStale => 'Güncellemek için uygulamayı aç';
+
+  @override
+  String get securityWidgetRow => 'Tutarları widget\'ta göster';
+
+  @override
+  String get securityWidgetSub =>
+      'Kapalıysa widget noktalar gösterir: kod olmadan da okunabilir';
+
+  @override
+  String get helpRecurringTitle => 'Düzenli ödemeler';
+
+  @override
+  String get helpRecurringBody =>
+      'Finans bölümünde Düzenli ödemeler\'i aç ve kira gibi hep aynı ödediklerini yaz. Günü gelince uygulama kendisi ekler.';
+
+  @override
+  String get helpWidgetTitle => 'Widget';
+
+  @override
+  String get helpWidgetBody =>
+      'Telefonunun ana ekranına basılı tut, Widget\'ları seç ve Diamond Aevum\'u bul: uygulamayı açmadan elinde kalanı görürsün.';
+
+  @override
+  String widgetPayday(String days) {
+    return 'Maaşa $days';
+  }
+
+  @override
+  String widgetUpcoming(String amount) {
+    return 'Ödenecek $amount';
+  }
 }

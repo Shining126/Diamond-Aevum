@@ -2,13 +2,14 @@ import 'package:flutter/widgets.dart';
 
 import '../models/receipt_engine.dart';
 import '../utils/amount_input_formatter.dart';
+import 'chatgpt_receipt_service.dart';
 import 'claude_receipt_service.dart';
 import 'gemini_receipt_service.dart';
 import 'local_receipt_service.dart';
 import 'native_notifications_service.dart';
 import 'ocr_receipt_service.dart';
 
-/// Runs receipt scans (native OCR, Gemini, Claude or the user's model) for the
+/// Runs receipt scans (native OCR, Gemini, Claude, ChatGPT or the user's model) for the
 /// transaction editor, which stays open and shows both progress and result.
 ///
 /// A system notification is posted only when the user has left the app in the
@@ -48,6 +49,12 @@ class ReceiptScanCoordinator {
           deleteSourceAfter: deleteSourceAfter,
         ),
       ReceiptScanEngine.claude => await ClaudeReceiptService.analyzeReceiptImage(
+          imagePath: imagePath,
+          apiKey: apiKey ?? '',
+          deleteSourceAfter: deleteSourceAfter,
+        ),
+      ReceiptScanEngine.chatgpt =>
+        await ChatGptReceiptService.analyzeReceiptImage(
           imagePath: imagePath,
           apiKey: apiKey ?? '',
           deleteSourceAfter: deleteSourceAfter,

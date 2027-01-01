@@ -675,12 +675,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aiKeyGuideChatGpt =>
-      'Abre a OpenAI Platform em API Keys e cria uma nova chave secreta. O suporte para o ChatGPT chegará numa próxima atualização.';
-
-  @override
-  String aiProviderSoonNotice(String provider) {
-    return 'O suporte para $provider chegará numa próxima atualização.';
-  }
+      'A chave API é um código pessoal: permite à app usar o ChatGPT com a tua conta. Abre OpenAI Platform, vai a API Keys, cria uma chave e cola-a aqui. É pago: precisas de crédito e cada recibo custa alguma coisa. A assinatura do ChatGPT não inclui a API.';
 
   @override
   String get aiGeminiConsentTitle => 'Termos e privacidade';
@@ -943,7 +938,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get wizardAiSlide2Body =>
-      'Um serviço como o Gemini ou o Claude pode ler o recibo em vez do telemóvel. Precisas de uma chave API: um código pessoal que crias no site deles e colas aqui.';
+      'Um serviço como o Gemini, o Claude ou o ChatGPT pode ler o recibo em vez do telemóvel. Precisas de uma chave API: um código pessoal que crias no site deles e colas aqui.';
 
   @override
   String get wizardAiSlide3Title => 'Controlo total e confirmação rápida';
@@ -1445,14 +1440,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get catExpFuel => 'Combustível';
 
   @override
-  String get legalRowTitle => 'Privacidade e notas legais';
+  String get settingsSectionPrivacy => 'Privacidade';
 
   @override
-  String get legalRowSub =>
-      'Como são tratados os teus dados e o que deves saber';
+  String get settingsSectionFeedback => 'Feedback';
 
   @override
-  String get legalUpdated => 'Última atualização: 29 de dezembro de 2026';
+  String get privacyRowTitle => 'Política de privacidade';
+
+  @override
+  String get privacyRowSub => 'Que dados a app usa e para onde vão';
+
+  @override
+  String get legalNotesRowTitle => 'Notas legais';
+
+  @override
+  String get legalNotesRowSub =>
+      'Dinheiro, recibos e marcas: o que deves saber';
+
+  @override
+  String get legalUpdated => 'Última atualização: 1 de janeiro de 2027';
 
   @override
   String get legalStorageTitle => 'Os teus dados ficam no dispositivo';
@@ -1466,7 +1473,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Atualizações: a app lê um ficheiro de versão no GitHub e, se quiseres, descarrega de lá a atualização. O GitHub recebe dados técnicos como o teu endereço IP.\n• Leitura com Gemini ou Claude, só se a ativares: a foto do recibo é enviada à Google ou à Anthropic com a tua chave API.\n• Modelo local, só se o ativares: a foto é enviada para o endereço que indicaste.\n• OCR no dispositivo Android: foto e texto são processados no telemóvel, mas o componente ML Kit da Google envia-lhe dados técnicos de utilização e desempenho. No iPhone, o reconhecimento usa o Apple Vision no dispositivo.';
+      '• Atualizações: a app lê um ficheiro de versão no GitHub e, se quiseres, descarrega de lá a atualização. O GitHub recebe dados técnicos como o teu endereço IP.\n• Leitura com Gemini, Claude ou ChatGPT, só se a ativares: a foto do recibo é enviada à Google, à Anthropic ou à OpenAI com a tua chave API.\n• Modelo local, só se o ativares: a foto é enviada para o endereço que indicaste.\n• OCR no dispositivo Android: foto e texto são processados no telemóvel, mas o componente ML Kit da Google envia-lhe dados técnicos de utilização e desempenho. No iPhone, o reconhecimento usa o Apple Vision no dispositivo.\n• Utilizadores ativos, só se aceitares: uma vez por dia a app envia ao site do programador, alojado na Cloudflare, um número ao acaso, a versão da app e o sistema. O site não guarda o número, mas apenas uma impressão digital dele, com o último dia de uso, a versão e o sistema, e não guarda o endereço IP. Serve só para contar quem usa a app.\n• Feedback, só quando carregas em Enviar: o mesmo site recebe a mensagem, o email se o escreveres, o idioma, a versão da app e o sistema.';
 
   @override
   String get legalPermissionsTitle => 'Permissões';
@@ -1480,7 +1487,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalRightsBody =>
-      'Podes editar os teus dados na app, exportar os movimentos em CSV ou Excel e eliminar tudo em Definições → Zona de perigo → Eliminar todos os dados. Aos dados tratados pela Google, Anthropic ou GitHub aplicam-se as respetivas políticas.';
+      'Podes editar os teus dados na app, exportar os movimentos em CSV ou Excel e eliminar tudo em Definições → Zona de perigo → Eliminar todos os dados. Aos dados tratados pela Google, Anthropic, OpenAI ou GitHub aplicam-se as respetivas políticas.';
 
   @override
   String get legalFinanceTitle => 'Sem aconselhamento financeiro';
@@ -1508,7 +1515,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'Para dúvidas, abre uma questão na página GitHub do projeto. As questões são públicas: não incluas dados pessoais.';
+      'Para dúvidas, usa Enviar feedback em Definições → Feedback: a mensagem chega em privado ao programador. Também podes abrir uma questão no GitHub, mas aí é pública: não incluas dados pessoais.';
 
   @override
   String get legalContactLink => 'Abrir o projeto no GitHub';
@@ -1734,6 +1741,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get aiClaudeConsentUsageBody =>
       '• Segundo os termos comerciais da Anthropic, os dados enviados pela API não são usados para treinar os modelos, salvo se o autorizares.\n• A Anthropic guarda-os normalmente 30 dias, e mais tempo só em casos especiais como obrigações legais ou abusos.\n• O serviço é pago: os custos são cobrados na tua conta Anthropic.';
+
+  @override
+  String get aiChatGptConsentDataBody =>
+      '• Quando digitalizas um recibo, a foto sai do teu telemóvel e é enviada diretamente por HTTPS para a API da OpenAI com a tua chave API pessoal.\n• A app não usa servidores intermédios: os dados extraídos e a tua chave ficam guardados apenas no teu dispositivo.\n• Antes da foto, tapa dados sensíveis desnecessários (por ex. os números do cartão).';
+
+  @override
+  String get aiChatGptConsentUsageBody =>
+      '• Segundo os termos comerciais da OpenAI, os dados enviados pela API não são usados para treinar os modelos, salvo se o autorizares.\n• A OpenAI guarda-os normalmente 30 dias, e mais tempo só em casos especiais como obrigações legais ou abusos.\n• O serviço é pago: os custos são cobrados na tua conta OpenAI.';
 
   @override
   String aiTermsLinkLabel(String company) {
@@ -1996,10 +2011,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get feedbackRowSub => 'Comunica um problema ou sugere uma função';
 
   @override
-  String get feedbackSoonToast =>
-      'Em breve poderás enviar feedback a partir daqui.';
-
-  @override
   String get languageSearchHint => 'Procurar um idioma';
 
   @override
@@ -2051,4 +2062,158 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get helpDataBody =>
       'Só neste telemóvel, sem conta. Se perderes o telemóvel ou apagares a app, perdes também os dados: guarda uma cópia de vez em quando com Exportar dados.';
+
+  @override
+  String get usageRowTitle => 'Contagem de utilizadores ativos';
+
+  @override
+  String get usageRowSub => 'Conta quem usa a app, sem nomes nem valores';
+
+  @override
+  String get usageStepTitle => 'Podemos contar-te entre quem usa a app?';
+
+  @override
+  String get usageStepSubtitle =>
+      'Serve só para saber quantas pessoas usam o Diamond-Aevum. Mais nada.';
+
+  @override
+  String get usageSentTitle => 'O que é enviado, uma vez por dia';
+
+  @override
+  String get usageSentBody =>
+      'Um número ao acaso, a versão da app e o sistema do telemóvel (por exemplo, Android 16).';
+
+  @override
+  String get usageNotSentTitle => 'O que não é enviado';
+
+  @override
+  String get usageNotSentBody =>
+      'Nome, email, valores, movimentos, eventos e o que fazes na app.';
+
+  @override
+  String get usageChangeNote =>
+      'Podes mudar de ideias quando quiseres em Definições → Privacidade.';
+
+  @override
+  String get usageAccept => 'Sim, contem comigo';
+
+  @override
+  String get usageDecline => 'Não, obrigado';
+
+  @override
+  String get feedbackIntro => 'A mensagem chega em privado ao programador.';
+
+  @override
+  String get feedbackMessageLabel => 'Mensagem';
+
+  @override
+  String get feedbackMessageHint =>
+      'O que não funciona ou o que gostarias de ter?';
+
+  @override
+  String get feedbackEmailLabel => 'Email';
+
+  @override
+  String get feedbackEmailHint => 'Só se quiseres uma resposta';
+
+  @override
+  String feedbackAttached(String details) {
+    return 'Com a mensagem seguem também o idioma, a versão da app e o sistema: $details.';
+  }
+
+  @override
+  String get feedbackSend => 'Enviar';
+
+  @override
+  String get feedbackSentTitle => 'Obrigado!';
+
+  @override
+  String get feedbackSentBody => 'A mensagem chegou.';
+
+  @override
+  String get feedbackErrorEmail => 'Verifica o email: parece mal escrito.';
+
+  @override
+  String get feedbackErrorTooMany =>
+      'Demasiados envios em pouco tempo. Tenta de novo daqui a alguns minutos.';
+
+  @override
+  String get feedbackErrorFailed =>
+      'Não foi possível enviar. O texto continua aqui: verifica a ligação e tenta de novo.';
+
+  @override
+  String get recurringTitle => 'Pagamentos recorrentes';
+
+  @override
+  String get recurringIntro =>
+      'Renda, assinaturas, contas: escreve-os uma vez e, no dia certo, a app junta-os sozinha aos movimentos. Não se move dinheiro, só se mantêm as tuas contas em dia.';
+
+  @override
+  String get recurringNoteHint => 'Ex. Renda';
+
+  @override
+  String get recurringEveryLabel => 'Repete-se';
+
+  @override
+  String get repeatWeek => 'Todas as semanas';
+
+  @override
+  String get repeatMonth => 'Todos os meses';
+
+  @override
+  String get repeatTwoMonths => 'A cada 2 meses';
+
+  @override
+  String get repeatThreeMonths => 'A cada 3 meses';
+
+  @override
+  String get repeatYear => 'Todos os anos';
+
+  @override
+  String get recurringNextLabel => 'Próxima vez';
+
+  @override
+  String get recurringDeleteNote => 'Os movimentos já adicionados ficam.';
+
+  @override
+  String recurringUpcoming(String amount) {
+    return 'A pagar antes do salário: $amount';
+  }
+
+  @override
+  String get widgetDescription => 'Quanto te resta até ao próximo salário';
+
+  @override
+  String get widgetStale => 'Abre a app para atualizar';
+
+  @override
+  String get securityWidgetRow => 'Mostrar valores no widget';
+
+  @override
+  String get securityWidgetSub =>
+      'Se desativado, o widget mostra pontos: pode ser lido sem o código';
+
+  @override
+  String get helpRecurringTitle => 'Pagamentos recorrentes';
+
+  @override
+  String get helpRecurringBody =>
+      'Em Finanças abre Pagamentos recorrentes e escreve o que pagas sempre igual, por exemplo a renda. No dia certo a app junta-o sozinha.';
+
+  @override
+  String get helpWidgetTitle => 'Widget';
+
+  @override
+  String get helpWidgetBody =>
+      'Mantém premido o ecrã inicial do telemóvel, escolhe Widgets e procura Diamond Aevum: vês quanto te resta sem abrir a app.';
+
+  @override
+  String widgetPayday(String days) {
+    return '$days até ao salário';
+  }
+
+  @override
+  String widgetUpcoming(String amount) {
+    return 'A pagar $amount';
+  }
 }

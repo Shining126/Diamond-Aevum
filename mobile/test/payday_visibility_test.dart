@@ -119,8 +119,10 @@ void main() {
     await tester.tap(find.text('Finanza'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    Future<void> settle() async {
-      for (int i = 0; i < 12; i++) {
+    // [until] waits for the photo, which is read from a real file: how long it
+    // takes depends on how busy the computer is.
+    Future<void> settle({bool Function()? until}) async {
+      for (int i = 0; i < 12 || (i < 400 && !(until?.call() ?? true)); i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 5)),
         );
@@ -136,11 +138,15 @@ void main() {
       await tester.tap(find.text('Scansiona scontrino'));
       await settle();
       await tester.tap(find.text('Galleria'));
-      await settle();
+      await settle(
+        until: () => tester
+            .widgetList<EditableText>(find.byType(EditableText))
+            .any((EditableText t) => t.controller.text.contains('${i + 1},50')),
+      );
       await tester.ensureVisible(find.text('Salva'));
       await settle();
       await tester.tap(find.text('Salva'));
-      await settle();
+      await settle(until: () => finance.transactions.length > i);
 
       expect(finance.transactions, hasLength(i + 1));
       expect(

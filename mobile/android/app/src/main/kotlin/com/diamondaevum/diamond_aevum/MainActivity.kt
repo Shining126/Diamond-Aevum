@@ -86,6 +86,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         private const val CHANNEL_SECURITY = "diamond_aevum/security"
         private const val CHANNEL_FILES = "diamond_aevum/files"
         private const val CHANNEL_CALENDAR = "diamond_aevum/calendar"
+        private const val CHANNEL_WIDGET = "diamond_aevum/widget"
 
         private const val REQ_POST_NOTIFICATIONS = 4021
         private const val REQ_CREATE_DOCUMENT = 4022
@@ -106,6 +107,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
     )
 
     private var securityChannel: MethodChannel? = null
+    private var widgetChannel: MethodChannel? = null
     private var sensorManager: SensorManager? = null
     private var accelerometer: Sensor? = null
     private var lastShakeTimeMs: Long = 0L
@@ -120,6 +122,23 @@ class MainActivity : FlutterActivity(), SensorEventListener {
     private var pendingGalleryResult: MethodChannel.Result? = null
     private var pendingCameraPhotoResult: MethodChannel.Result? = null
     private var pendingCameraPhotoPath: String? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.hasExtra(AvailabilityWidget.EXTRA_ACTION)) {
+            widgetChannel?.invokeMethod("action", null)
+        }
+    }
+
+    /** What was pressed on the widget, only once and not when reopened from the recent apps. */
+    private fun takeWidgetAction(): String? {
+        val opened = intent ?: return null
+        val action = opened.getStringExtra(AvailabilityWidget.EXTRA_ACTION)
+        opened.removeExtra(AvailabilityWidget.EXTRA_ACTION)
+        val reopened = opened.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        return if (reopened) null else action
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -183,6 +202,22 @@ class MainActivity : FlutterActivity(), SensorEventListener {
             }
 
         // 2. Camera & Gallery Permissions
+        widgetChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL_WIDGET)
+            .apply {
+                setMethodCallHandler { call, result ->
+                    when (call.method) {
+                        "update" -> {
+                            AvailabilityWidget.update(
+                                this@MainActivity, call.argument<String>("data") ?: ""
+                            )
+                            result.success(null)
+                        }
+                        "takeAction" -> result.success(takeWidgetAction())
+                        else -> result.notImplemented()
+                    }
+                }
+            }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL_HAPTICS)
             .setMethodCallHandler { call, result ->
                 if (call.method == "pulse") {
@@ -340,6 +375,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                 when (call.method) {
                     "getAppDocumentsDir" -> result.success(filesDir.absolutePath)
                     "getAppCacheDir" -> result.success(cacheDir.absolutePath)
+                    "getAndroidVersion" -> result.success(Build.VERSION.RELEASE)
                     "openExternalUrl" -> {
                         val url = call.argument<String>("url")
                         if (url.isNullOrBlank()) {

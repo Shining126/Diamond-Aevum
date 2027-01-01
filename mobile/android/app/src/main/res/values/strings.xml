@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Available</string>
+    <string name="widget_name_wide">Available · Income · Expenses</string>
+    <string name="widget_name_add">Available · Add</string>
+    <string name="widget_add">Add</string>
+    <string name="widget_description">What you have left until the next payday</string>
+    <string name="widget_stale">Open the app to update</string>
+</resources>

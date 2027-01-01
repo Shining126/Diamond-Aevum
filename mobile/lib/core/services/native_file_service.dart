@@ -78,6 +78,17 @@ class NativeFileService {
     }
   }
 
+  /// `16`; null on the other systems.
+  static Future<String?> getAndroidVersion() async {
+    try {
+      return await _channel.invokeMethod<String>('getAndroidVersion');
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
   static Future<String?> getAppCacheDir() async {
     try {
       return await _channel.invokeMethod<String>('getAppCacheDir');

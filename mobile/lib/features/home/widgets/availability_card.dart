@@ -37,6 +37,7 @@ class AvailabilityCard extends StatelessWidget {
     final double expense = finance.totalExpenseInCycle(cycle);
     final double balance = income - expense;
     final int daysLeft = cycle.daysRemainingFrom(now);
+    final double upcoming = finance.upcomingExpensesIn(cycle, now);
 
     // Previous payday cycle delta: displayed only when transactions exist in the prior cycle.
     final PaydayCycle prevCycle = PaydayCycle.forDate(
@@ -166,6 +167,34 @@ class AvailabilityCard extends StatelessWidget {
               ),
             ],
           ),
+          if (upcoming > 0) ...<Widget>[
+            const SizedBox(height: 10),
+            Row(
+              children: <Widget>[
+                Icon(
+                  PixiiIcons.repeat,
+                  size: 14,
+                  color: scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.recurringUpcoming(
+                      formatPrivateAmount(
+                        '−${formatAmount(upcoming)} $currency',
+                        hidden: settings.amountsHidden,
+                        currency: currency,
+                      ),
+                    ),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

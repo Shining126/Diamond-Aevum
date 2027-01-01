@@ -14,7 +14,13 @@ import 'package:diamond_aevum/core/widgets/language_picker.dart';
 import 'package:diamond_aevum/features/finance/widgets/transaction_editor_sheet.dart';
 import 'package:diamond_aevum/features/home/widgets/payday_card.dart';
 import 'package:diamond_aevum/features/notifications/notification_permission_screen.dart';
+import 'package:diamond_aevum/features/onboarding/usage_count_screen.dart';
+import 'package:diamond_aevum/core/models/finance_models.dart';
+import 'package:diamond_aevum/core/models/recurring_payment.dart';
+import 'package:diamond_aevum/features/recurring/recurring_screen.dart';
+import 'package:diamond_aevum/features/settings/feedback_screen.dart';
 import 'package:diamond_aevum/features/settings/help_screen.dart';
+import 'package:diamond_aevum/features/settings/legal_screen.dart';
 import 'package:diamond_aevum/features/settings/widgets/ai_receipts_sheet.dart';
 import 'package:diamond_aevum/features/settings/widgets/api_key_setup_screen.dart';
 import 'package:diamond_aevum/features/settings/widgets/data_import_screen.dart';
@@ -99,6 +105,7 @@ void main() {
         addTearDown(tester.view.reset);
         SharedPreferences.setMockInitialValues(<String, Object>{
           'onboarding_completed_v3': true,
+          'usage_counting_v1': false,
           'first_launch_intro_seen_v1': true,
           'app_locale_code': code,
           'payday_day': 27,
@@ -113,6 +120,8 @@ void main() {
         await s.acceptGeminiPrivacyConsent();
         await s.setClaudeApiKey('c');
         await s.acceptClaudePrivacyConsent();
+        await s.setChatGptApiKey('o');
+        await s.acceptChatGptPrivacyConsent();
         await s.setLocalModel(const LocalModelConfig(
           address: '192.168.1.2:11434',
           model: 'qwen-vl',
@@ -161,6 +170,28 @@ void main() {
         }
         await show(LocalModelSetupScreen(settings: s));
         await show(const HelpScreen());
+        await show(const PrivacyScreen());
+        await scrollThrough();
+        await show(const LegalScreen());
+        await scrollThrough();
+        await f.saveRecurring(
+          RecurringPayment(
+            id: 'rec_1',
+            kind: TransactionKind.expense,
+            categoryId: 'exp_home',
+            amount: 1234.56,
+            every: RepeatEvery.threeMonths,
+            first: DateTime(2090, 12, 30),
+          ),
+        );
+        await show(RecurringScreen(settings: s, finance: f));
+        await tester.tap(find.text(l10n.catExpHome));
+        await tester.pumpAndSettle();
+        await scrollThrough();
+        await show(const FeedbackScreen());
+        await scrollThrough();
+        await show(UsageCountScreen(settings: s));
+        await scrollThrough();
         await s.setNotificationsEnabled(true);
         await tester.pumpWidget(
           MaterialApp(
@@ -341,6 +372,8 @@ void main() {
         }
         await next('receipts', label: l10n.notificationsLaterButton);
         await next('appearance');
+        await next('active users', label: l10n.usageDecline);
+        expect(s.usageCounting, isFalse);
         await next('passcode', label: l10n.wizardFinish);
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull, reason: '$code end');

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Kullanılabilir</string>
+    <string name="widget_name_wide">Kullanılabilir · Gelirler · Giderler</string>
+    <string name="widget_name_add">Kullanılabilir · Ekle</string>
+    <string name="widget_add">Ekle</string>
+    <string name="widget_description">Sonraki maaşa kadar elinde kalan</string>
+    <string name="widget_stale">Güncellemek için uygulamayı aç</string>
+</resources>

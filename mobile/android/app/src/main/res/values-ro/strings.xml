@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Disponibil</string>
+    <string name="widget_name_wide">Disponibil · Venituri · Cheltuieli</string>
+    <string name="widget_name_add">Disponibil · Adaugă</string>
+    <string name="widget_add">Adaugă</string>
+    <string name="widget_description">Cât îți rămâne până la următorul salariu</string>
+    <string name="widget_stale">Deschide aplicația pentru actualizare</string>
+</resources>

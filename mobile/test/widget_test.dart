@@ -387,7 +387,7 @@ void main() {
   });
 
   testWidgets(
-    '9-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
+    '10-step wizard (? avatar, haptic slider, PIN & biometrics), AI receipts, permissions & tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -565,6 +565,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
+      // Step 09: Count of active users, with no choice made in advance
+      expect(find.text("Possiamo contarti tra chi usa l'app?"), findsOneWidget);
+      expect(settings.usageCounting, isNull);
+      await tester.tap(find.text('Sì, contami'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(settings.usageCounting, isTrue);
+
       // Step 10 (final step): Optional Passcode -> Animated Notifications screen -> Enter app
       expect(find.text('Proteggi con un codice'), findsOneWidget);
       await tester.tap(find.text('Entra in Diamond-Aevum'));
@@ -594,7 +602,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Budget'), findsOneWidget);
 
-      // Settings -> Highlighter Search + Data Sync -> Advanced -> Appearance -> Security -> Info (long-press Debug)
+      // Settings -> Highlighter Search + Security -> Advanced -> Data Sync -> Appearance -> Info (long-press Debug)
       await tester.tap(find.text('Impostazioni'));
       await tester.pumpAndSettle();
 
@@ -608,12 +616,13 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Calendari del dispositivo'),
+        find.text('Codice di accesso'),
         280,
         scrollable: find.byType(Scrollable).last,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Calendari del dispositivo'), findsOneWidget);
+      expect(find.text('Codice di accesso'), findsOneWidget);
+      expect(find.text('Modalità Debug'), findsNothing);
 
       await tester.scrollUntilVisible(
         find.text('Esporta dati'),
@@ -635,6 +644,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(settings.ocrReceiptEnabled, isTrue);
       expect(settings.ocrEnhanceImage, isTrue);
+
+      await tester.scrollUntilVisible(
+        find.text('Calendari del dispositivo'),
+        280,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Calendari del dispositivo'), findsOneWidget);
 
       await tester.scrollUntilVisible(
         find.text('Mostra altro'),
@@ -668,15 +685,6 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
       expect(find.text('Mostra altro'), findsOneWidget);
-
-      await tester.scrollUntilVisible(
-        find.text('Codice di accesso'),
-        280,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Codice di accesso'), findsOneWidget);
-      expect(find.text('Modalità Debug'), findsNothing);
 
       // Long-press on the Info app emblem toggles Debug Mode on and off
       await tester.scrollUntilVisible(

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Verfügbar</string>
+    <string name="widget_name_wide">Verfügbar · Einnahmen · Ausgaben</string>
+    <string name="widget_name_add">Verfügbar · Hinzufügen</string>
+    <string name="widget_add">Hinzufügen</string>
+    <string name="widget_description">Was dir bis zum nächsten Gehalt bleibt</string>
+    <string name="widget_stale">App öffnen, um zu aktualisieren</string>
+</resources>

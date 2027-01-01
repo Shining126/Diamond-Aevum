@@ -281,13 +281,7 @@
   },
   "aiKeyGuideGemini": "La clave API es un código personal: permite a la app usar Gemini con tu cuenta. Abre Google AI Studio, entra con Google, pulsa \"Create API key\", copia el código y pégalo aquí.",
   "aiKeyGuideClaude": "La clave API es un código personal: permite a la app usar Claude con tu cuenta. Abre la Consola de Claude, ve a API Keys, crea una clave y pégala aquí. Es de pago: necesitas saldo y cada recibo cuesta algo.",
-  "aiKeyGuideChatGpt": "Abre OpenAI Platform en la sección API Keys y crea una clave secreta. El soporte de ChatGPT llegará próximamente.",
-  "aiProviderSoonNotice": "El soporte para {provider} llegará en una próxima actualización.",
-  "@aiProviderSoonNotice": {
-    "placeholders": {
-      "provider": { "type": "String" }
-    }
-  },
+  "aiKeyGuideChatGpt": "La clave API es un código personal: permite a la app usar ChatGPT con tu cuenta. Abre OpenAI Platform, ve a API Keys, crea una clave y pégala aquí. Es de pago: necesitas saldo y cada recibo cuesta algo. La suscripción a ChatGPT no incluye la API.",
   "aiGeminiConsentTitle": "Términos y Privacidad",
   "aiGeminiConsentDataHeading": "Los datos salen del dispositivo",
   "aiGeminiConsentDataBody": "• Al escanear un recibo, la foto sale de tu teléfono y se envía directamente por HTTPS a las APIs de Google Gemini usando tu clave API personal.\n• La app no utiliza servidores intermedios: los datos extraídos y tu clave permanecen guardados solo en tu dispositivo.\n• Cubre cualquier dato sensible innecesario antes de tomar la foto.",
@@ -402,7 +396,7 @@
   "wizardAiSlide1Title": "Haz una foto y registra al instante",
   "wizardAiSlide1Body": "Haz una foto de un recibo o elígelo de la galería: total, fecha, hora y tienda se rellenan solos.",
   "wizardAiSlide2Title": "¿Quieres más precisión? Usa la inteligencia artificial",
-  "wizardAiSlide2Body": "Un servicio como Gemini o Claude puede leer el recibo en lugar del teléfono. Necesitas una clave API: un código personal que creas en su web y pegas aquí.",
+  "wizardAiSlide2Body": "Un servicio como Gemini, Claude o ChatGPT puede leer el recibo en lugar del teléfono. Necesitas una clave API: un código personal que creas en su web y pegas aquí.",
   "wizardAiSlide3Title": "Control total y confirmación rápida",
   "wizardAiSlide3Body": "Siempre revisas los datos antes de guardar. Puedes cambiar de servicio o apagarlo cuando quieras en Ajustes → Avanzado.",
   "wizardReceiptsEyebrow": "RECIBOS",
@@ -593,17 +587,21 @@
   "catExpWork": "Trabajo",
   "catExpOther": "Otro",
   "catExpFuel": "Combustible",
-  "legalRowTitle": "Privacidad y notas legales",
-  "legalRowSub": "Cómo se tratan tus datos y qué debes saber",
-  "legalUpdated": "Última actualización: 29 de diciembre de 2026",
+  "settingsSectionPrivacy": "Privacidad",
+  "settingsSectionFeedback": "Comentarios",
+  "privacyRowTitle": "Política de privacidad",
+  "privacyRowSub": "Qué datos usa la app y adónde van",
+  "legalNotesRowTitle": "Notas legales",
+  "legalNotesRowSub": "Dinero, recibos y marcas: qué debes saber",
+  "legalUpdated": "Última actualización: 1 de enero de 2027",
   "legalStorageTitle": "Tus datos permanecen en tu dispositivo",
   "legalStorageBody": "Tu perfil, movimientos, presupuestos, categorías, eventos y preferencias se guardan solo en este dispositivo. El desarrollador no tiene servidores que los reciban, no puede verlos y no los recopila. El código de acceso (en forma de hash) y tus claves API se guardan en el almacenamiento seguro del sistema.",
   "legalNetworkTitle": "Cuándo se conecta la app a Internet",
-  "legalNetworkBody": "• Actualizaciones: la app lee un archivo de versión de GitHub y, si lo eliges, descarga de allí la actualización. GitHub recibe datos técnicos como tu dirección IP.\n• Escaneo con Gemini o Claude, solo si lo activas: la foto del recibo se envía a Google o a Anthropic con tu clave API.\n• Modelo local, solo si lo activas: la foto se envía a la dirección que has indicado.\n• OCR en el dispositivo Android: la foto y el texto se procesan en el teléfono, pero el componente ML Kit de Google le envía datos técnicos de uso y rendimiento. En iPhone, el reconocimiento usa Apple Vision en el dispositivo.",
+  "legalNetworkBody": "• Actualizaciones: la app lee un archivo de versión de GitHub y, si lo eliges, descarga de allí la actualización. GitHub recibe datos técnicos como tu dirección IP.\n• Escaneo con Gemini, Claude o ChatGPT, solo si lo activas: la foto del recibo se envía a Google, a Anthropic o a OpenAI con tu clave API.\n• Modelo local, solo si lo activas: la foto se envía a la dirección que has indicado.\n• OCR en el dispositivo Android: la foto y el texto se procesan en el teléfono, pero el componente ML Kit de Google le envía datos técnicos de uso y rendimiento. En iPhone, el reconocimiento usa Apple Vision en el dispositivo.\n• Usuarios activos, solo si aceptas: una vez al día la app envía al sitio web del desarrollador, alojado en Cloudflare, un número al azar, la versión de la app y el sistema. El sitio no guarda el número, sino solo una huella de este, con el último día de uso, la versión y el sistema, y no guarda la dirección IP. Solo sirve para contar quién usa la app.\n• Comentarios, solo cuando pulsas Enviar: el mismo sitio recibe el mensaje, el email si lo escribes, el idioma, la versión de la app y el sistema.",
   "legalPermissionsTitle": "Permisos",
   "legalPermissionsBody": "Cámara, fotos, calendario, notificaciones y biometría son opcionales y se usan solo para sus funciones. La app nunca recibe los datos de tu huella o rostro. Puedes revocar los permisos en cualquier momento desde los ajustes del sistema.",
   "legalRightsTitle": "El control de tus datos",
-  "legalRightsBody": "Puedes editar tus datos en la app, exportar los movimientos en CSV o Excel y eliminarlo todo desde Ajustes → Zona de peligro → Eliminar todos los datos. Para los datos tratados por Google, Anthropic o GitHub se aplican sus propias políticas.",
+  "legalRightsBody": "Puedes editar tus datos en la app, exportar los movimientos en CSV o Excel y eliminarlo todo desde Ajustes → Zona de peligro → Eliminar todos los datos. Para los datos tratados por Google, Anthropic, OpenAI o GitHub se aplican sus propias políticas.",
   "legalFinanceTitle": "No es asesoramiento financiero",
   "legalFinanceBody": "Diamond-Aevum es una herramienta de registro personal. No ofrece asesoramiento financiero, fiscal, contable ni de inversión, no se conecta a cuentas bancarias y no mueve dinero.",
   "legalReceiptsTitle": "Recibos y lectura automática",
@@ -611,7 +609,7 @@
   "legalTrademarksTitle": "Marcas",
   "legalTrademarksBody": "Google, Gemini, Claude, ChatGPT, Apple y los demás nombres y logotipos pertenecen a sus respectivos propietarios. Diamond-Aevum es un proyecto independiente, no afiliado ni respaldado por ellos.",
   "legalContactTitle": "Contacto",
-  "legalContactBody": "Si tienes preguntas, abre una incidencia en la página de GitHub del proyecto. Las incidencias son públicas: no incluyas datos personales.",
+  "legalContactBody": "Si tienes preguntas, usa Enviar comentarios en Ajustes → Comentarios: el mensaje llega en privado al desarrollador. También puedes abrir una incidencia en GitHub, pero allí es pública: no incluyas datos personales.",
   "legalContactLink": "Abrir el proyecto en GitHub",
   "licensesRowTitle": "Licencias de código abierto",
   "licensesRowSub": "Fuente Inter, Flutter y bibliotecas",
@@ -722,6 +720,8 @@
     }
   },
   "aiClaudeConsentUsageBody": "• Según los términos comerciales de Anthropic, los datos enviados por la API no se usan para entrenar sus modelos, salvo que lo autorices.\n• Anthropic los conserva normalmente 30 días, y más tiempo solo en casos especiales como obligaciones legales o abusos.\n• El servicio es de pago: los costes se cargan a tu cuenta de Anthropic.",
+  "aiChatGptConsentDataBody": "• Cuando escaneas un recibo, la foto sale de tu teléfono y se envía directamente por HTTPS a la API de OpenAI con tu API Key personal.\n• La app no usa servidores intermedios: los datos extraídos y tu clave se guardan solo en tu dispositivo.\n• Antes de hacer la foto, cubre los datos sensibles innecesarios (p. ej. los números de la tarjeta).",
+  "aiChatGptConsentUsageBody": "• Según los términos comerciales de OpenAI, los datos enviados por la API no se usan para entrenar sus modelos, salvo que lo autorices.\n• OpenAI los conserva normalmente 30 días, y más tiempo solo en casos especiales como obligaciones legales o abusos.\n• El servicio es de pago: los costes se cargan a tu cuenta de OpenAI.",
   "aiTermsLinkLabel": "Leer los términos de {company}",
   "@aiTermsLinkLabel": {
     "placeholders": {
@@ -857,7 +857,6 @@
   "importErrorUnreadable": "El contenido no es una tabla que la app reconozca. Hace falta un archivo CSV, Excel (.xlsx) u OpenDocument (.ods).",
   "feedbackRowTitle": "Enviar comentarios",
   "feedbackRowSub": "Informa de un problema o propón una función",
-  "feedbackSoonToast": "Pronto podrás enviar comentarios desde aquí.",
   "languageSearchHint": "Buscar un idioma",
   "languageSearchEmpty": "No se encontró ningún idioma.",
   "amountsHiddenToast": "Datos ocultos",
@@ -873,5 +872,70 @@
   "helpCalendarTitle": "Eventos y listas",
   "helpCalendarBody": "En Calendario ves lo que has gastado cada día, apuntas eventos y haces listas para ir marcando.",
   "helpDataTitle": "Dónde están tus datos",
-  "helpDataBody": "Solo en este teléfono, sin cuenta. Si pierdes el teléfono o borras la app, pierdes también los datos: guarda una copia de vez en cuando con Exportar datos."
+  "helpDataBody": "Solo en este teléfono, sin cuenta. Si pierdes el teléfono o borras la app, pierdes también los datos: guarda una copia de vez en cuando con Exportar datos.",
+  "usageRowTitle": "Recuento de usuarios activos",
+  "usageRowSub": "Cuenta quién usa la app, sin nombres ni importes",
+  "usageStepTitle": "¿Podemos contarte entre quienes usan la app?",
+  "usageStepSubtitle": "Solo sirve para saber cuántas personas usan Diamond-Aevum. Nada más.",
+  "usageSentTitle": "Qué se envía, una vez al día",
+  "usageSentBody": "Un número al azar, la versión de la app y el sistema del teléfono (por ejemplo, Android 16).",
+  "usageNotSentTitle": "Qué no se envía",
+  "usageNotSentBody": "Nombre, email, importes, movimientos, eventos y lo que haces en la app.",
+  "usageChangeNote": "Puedes cambiar de idea cuando quieras en Ajustes → Privacidad.",
+  "usageAccept": "Sí, contadme",
+  "usageDecline": "No, gracias",
+  "feedbackIntro": "El mensaje llega en privado al desarrollador.",
+  "feedbackMessageLabel": "Mensaje",
+  "feedbackMessageHint": "¿Qué no funciona o qué te gustaría?",
+  "feedbackEmailLabel": "Email",
+  "feedbackEmailHint": "Solo si quieres una respuesta",
+  "feedbackAttached": "Con el mensaje se envían también el idioma, la versión de la app y el sistema: {details}.",
+  "@feedbackAttached": {
+    "placeholders": {
+      "details": { "type": "String" }
+    }
+  },
+  "feedbackSend": "Enviar",
+  "feedbackSentTitle": "¡Gracias!",
+  "feedbackSentBody": "El mensaje ha llegado.",
+  "feedbackErrorEmail": "Revisa el email: parece mal escrito.",
+  "feedbackErrorTooMany": "Demasiados envíos en poco tiempo. Vuelve a intentarlo en unos minutos.",
+  "feedbackErrorFailed": "No se ha podido enviar. El texto sigue aquí: comprueba la conexión y vuelve a intentarlo.",
+  "recurringTitle": "Pagos recurrentes",
+  "recurringIntro": "Alquiler, suscripciones, facturas: escríbelos una vez y, el día justo, la app los añade sola a los movimientos. No se mueve dinero, solo se mantienen tus cuentas al día.",
+  "recurringNoteHint": "Ej. Alquiler",
+  "recurringEveryLabel": "Se repite",
+  "repeatWeek": "Cada semana",
+  "repeatMonth": "Cada mes",
+  "repeatTwoMonths": "Cada 2 meses",
+  "repeatThreeMonths": "Cada 3 meses",
+  "repeatYear": "Cada año",
+  "recurringNextLabel": "Próxima vez",
+  "recurringDeleteNote": "Los movimientos ya añadidos se quedan.",
+  "recurringUpcoming": "Pendiente antes de la nómina: {amount}",
+  "@recurringUpcoming": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "widgetDescription": "Lo que te queda hasta la próxima nómina",
+  "widgetStale": "Abre la app para actualizar",
+  "securityWidgetRow": "Mostrar importes en el widget",
+  "securityWidgetSub": "Si está desactivado, el widget muestra puntos: se puede leer sin el código",
+  "helpRecurringTitle": "Pagos recurrentes",
+  "helpRecurringBody": "En Finanzas abre Pagos recurrentes y escribe lo que pagas siempre igual, por ejemplo el alquiler. El día justo la app lo añade sola.",
+  "helpWidgetTitle": "Widget",
+  "helpWidgetBody": "Mantén pulsada la pantalla de inicio del teléfono, elige Widgets y busca Diamond Aevum: ves lo que te queda sin abrir la app.",
+  "widgetPayday": "{days} para cobrar",
+  "@widgetPayday": {
+    "placeholders": {
+      "days": { "type": "String" }
+    }
+  },
+  "widgetUpcoming": "Pendiente {amount}",
+  "@widgetUpcoming": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  }
 }

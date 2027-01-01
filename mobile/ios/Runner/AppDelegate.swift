@@ -11,6 +11,7 @@ import UIKit
 import UniformTypeIdentifiers
 import UserNotifications
 import Vision
+import WidgetKit
 
 private extension Notification.Name {
   static let diamondAevumShakeDetected = Notification.Name("diamondAevumShakeDetected")
@@ -35,6 +36,7 @@ extension UIWindow {
 /// - `diamond_aevum/files`: Share sheet export, bounded document import, `PHPicker`, camera capture,
 ///   and offline Apple Vision (`VNRecognizeTextRequest`) receipt OCR.
 /// - `diamond_aevum/calendar`: Two-way device calendar integration via Apple `EventKit`.
+/// - `diamond_aevum/widget`: What the home screen widget shows, in `WidgetStore`.
 /// - `diamond_aevum/alerts`: System `UIAlertController`, drawn in Liquid Glass by iOS 26.
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -47,6 +49,7 @@ extension UIWindow {
   private var calendarChannel: FlutterMethodChannel?
   private var calendarBridge: NativeIosCalendarBridge?
   private var alertsChannel: FlutterMethodChannel?
+  private var widgetChannel: FlutterMethodChannel?
   private var shakeObserver: NSObjectProtocol?
   private var resignActiveObserver: NSObjectProtocol?
   private var becomeActiveObserver: NSObjectProtocol?
@@ -472,6 +475,31 @@ extension UIWindow {
       }
       self.calendarBridge = bridge
       self.calendarChannel = channel
+    }
+
+    // Home screen widget
+    if let widgetRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "DiamondAevumWidget") {
+      let channel = FlutterMethodChannel(
+        name: "diamond_aevum/widget",
+        binaryMessenger: widgetRegistrar.messenger()
+      )
+      channel.setMethodCallHandler { call, result in
+        switch call.method {
+        case "update":
+          let args = call.arguments as? [String: Any]
+          WidgetStore.save(args?["data"] as? String ?? "")
+          WidgetCenter.shared.reloadAllTimelines()
+          result(nil)
+        case "takeAction":
+          result(WidgetAction.take())
+        default:
+          result(FlutterMethodNotImplemented)
+        }
+      }
+      WidgetAction.onReceived = { [weak channel] in
+        channel?.invokeMethod("action", arguments: nil)
+      }
+      self.widgetChannel = channel
     }
 
     // 6. System alerts

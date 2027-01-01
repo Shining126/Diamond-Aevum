@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
@@ -7,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../models/finance_models.dart';
 import '../state/app_settings_controller.dart';
 import '../state/finance_controller.dart';
+import '../utils/background_texts.dart';
 import '../utils/payday_cycle.dart';
 import 'app_logger.dart';
 import 'native_notifications_service.dart';
@@ -106,7 +106,7 @@ class PaydayReminderService {
             in upcoming(now ?? DateTime.now(), settings.paydayDay))
           d.toIso8601String().substring(0, 10),
     ];
-    final AppLocalizations l10n = _texts(settings.locale);
+    final AppLocalizations l10n = backgroundTexts(settings.locale);
     final Map<String, String> texts = <String, String>{
       'title': l10n.paydayReminderTitle,
       'body': l10n.paydayReminderBody,
@@ -134,18 +134,5 @@ class PaydayReminderService {
           ? 'Payday reminders off'
           : 'Payday reminders scheduled, next ${dates.first}',
     );
-  }
-
-  /// Notifications are written in advance, outside the widget tree.
-  static AppLocalizations _texts(Locale? chosen) {
-    for (final Locale locale in <Locale>[
-      ?chosen,
-      ...PlatformDispatcher.instance.locales,
-    ]) {
-      if (AppLocalizations.delegate.isSupported(locale)) {
-        return lookupAppLocalizations(Locale(locale.languageCode));
-      }
-    }
-    return lookupAppLocalizations(AppLocalizations.supportedLocales.first);
   }
 }

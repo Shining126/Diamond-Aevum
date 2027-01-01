@@ -17,7 +17,8 @@ class PaydayCycle {
   final DateTime end;
   final int paydayDay;
 
-  static DateTime _clampedDate(int year, int month, int desiredDay) {
+  /// The day asked for, or the last one of a shorter month.
+  static DateTime clampedDate(int year, int month, int desiredDay) {
     final DateTime firstOfMonth = DateTime(year, month, 1);
     final int lastDay = DateTime(firstOfMonth.year, firstOfMonth.month + 1, 0).day;
     final int safeDay = desiredDay.clamp(1, lastDay);
@@ -51,7 +52,7 @@ class PaydayCycle {
   }) {
     final int safePayday = paydayDay.clamp(1, 31);
     final DateTime ref = dateOnly(reference);
-    final DateTime thisMonthPayday = _clampedDate(ref.year, ref.month, safePayday);
+    final DateTime thisMonthPayday = clampedDate(ref.year, ref.month, safePayday);
 
     final int baseYear;
     final int baseMonth;
@@ -63,8 +64,8 @@ class PaydayCycle {
       baseMonth = ref.month - 1 + monthOffset;
     }
 
-    final DateTime start = _clampedDate(baseYear, baseMonth, safePayday);
-    final DateTime nextStart = _clampedDate(baseYear, baseMonth + 1, safePayday);
+    final DateTime start = clampedDate(baseYear, baseMonth, safePayday);
+    final DateTime nextStart = clampedDate(baseYear, baseMonth + 1, safePayday);
     final DateTime end = addDays(nextStart, -1);
     return PaydayCycle(start: start, end: end, paydayDay: safePayday);
   }
@@ -89,7 +90,7 @@ class PaydayCycle {
 
   bool isPaydayDate(DateTime date) {
     final DateTime d = dateOnly(date);
-    final DateTime expected = _clampedDate(d.year, d.month, paydayDay);
+    final DateTime expected = clampedDate(d.year, d.month, paydayDay);
     return d.year == expected.year &&
         d.month == expected.month &&
         d.day == expected.day;

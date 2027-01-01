@@ -1,6 +1,37 @@
 import Flutter
 import UIKit
 
+/// Besides Flutter's own work, receives the link of the home screen widget.
 class SceneDelegate: FlutterSceneDelegate {
+  override func scene(
+    _ scene: UIScene, willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    WidgetAction.receive(connectionOptions.urlContexts)
+    super.scene(scene, willConnectTo: session, options: connectionOptions)
+  }
 
+  override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    WidgetAction.receive(URLContexts)
+    super.scene(scene, openURLContexts: URLContexts)
+  }
+}
+
+/// What was pressed on the widget, until Dart asks for it.
+enum WidgetAction {
+  private static var pending: String?
+
+  /// Tells Dart that there is something to take.
+  static var onReceived: (() -> Void)?
+
+  static func receive(_ contexts: Set<UIOpenURLContext>) {
+    guard let url = contexts.first(where: { $0.url.scheme == "diamondaevum" })?.url else { return }
+    pending = url.host
+    onReceived?()
+  }
+
+  static func take() -> String? {
+    defer { pending = nil }
+    return pending
+  }
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Disponibilità</string>
+    <string name="widget_name_wide">Disponibilità · Entrate · Uscite</string>
+    <string name="widget_name_add">Disponibilità · Aggiungi</string>
+    <string name="widget_add">Aggiungi</string>
+    <string name="widget_description">Quanto ti resta fino al prossimo stipendio</string>
+    <string name="widget_stale">Apri l\'app per aggiornare</string>
+</resources>

@@ -677,12 +677,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get aiKeyGuideChatGpt =>
-      'Deschide OpenAI Platform la secțiunea API Keys și creează o cheie secretă nouă. Suportul pentru ChatGPT va veni într-o actualizare viitoare.';
-
-  @override
-  String aiProviderSoonNotice(String provider) {
-    return 'Suportul pentru $provider va veni într-o actualizare viitoare.';
-  }
+      'Cheia API este un cod personal: permite aplicației să folosească ChatGPT cu contul tău. Deschide OpenAI Platform, mergi la API Keys, creează o cheie și lipește-o aici. Este contra cost: ai nevoie de credit și fiecare bon costă ceva. Abonamentul ChatGPT nu include API-ul.';
 
   @override
   String get aiGeminiConsentTitle => 'Termeni și confidențialitate';
@@ -947,7 +942,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get wizardAiSlide2Body =>
-      'Un serviciu ca Gemini sau Claude poate citi bonul în locul telefonului. Ai nevoie de o cheie API: un cod personal pe care îl creezi pe site-ul lor și îl lipești aici.';
+      'Un serviciu ca Gemini, Claude sau ChatGPT poate citi bonul în locul telefonului. Ai nevoie de o cheie API: un cod personal pe care îl creezi pe site-ul lor și îl lipești aici.';
 
   @override
   String get wizardAiSlide3Title => 'Control total și confirmare rapidă';
@@ -1447,13 +1442,25 @@ class AppLocalizationsRo extends AppLocalizations {
   String get catExpFuel => 'Combustibil';
 
   @override
-  String get legalRowTitle => 'Confidențialitate și note legale';
+  String get settingsSectionPrivacy => 'Confidențialitate';
 
   @override
-  String get legalRowSub => 'Cum sunt tratate datele tale și ce e bine să știi';
+  String get settingsSectionFeedback => 'Feedback';
 
   @override
-  String get legalUpdated => 'Ultima actualizare: 29 decembrie 2026';
+  String get privacyRowTitle => 'Politica de confidențialitate';
+
+  @override
+  String get privacyRowSub => 'Ce date folosește aplicația și unde ajung';
+
+  @override
+  String get legalNotesRowTitle => 'Note legale';
+
+  @override
+  String get legalNotesRowSub => 'Bani, bonuri și mărci: ce e bine să știi';
+
+  @override
+  String get legalUpdated => 'Ultima actualizare: 1 ianuarie 2027';
 
   @override
   String get legalStorageTitle => 'Datele tale rămân pe dispozitiv';
@@ -1467,7 +1474,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Actualizări: aplicația citește un fișier de versiune de pe GitHub și, dacă alegi, descarcă de acolo actualizarea. GitHub primește date tehnice, cum ar fi adresa ta IP.\n• Scanare cu Gemini sau Claude, doar dacă o activezi: fotografia bonului este trimisă la Google sau Anthropic cu cheia ta API.\n• Model local, doar dacă îl activezi: fotografia este trimisă la adresa introdusă de tine.\n• OCR pe dispozitiv Android: fotografia și textul sunt procesate pe telefon, dar componenta ML Kit de la Google îi trimite date tehnice de utilizare și performanță. Pe iPhone, recunoașterea folosește Apple Vision pe dispozitiv.';
+      '• Actualizări: aplicația citește un fișier de versiune de pe GitHub și, dacă alegi, descarcă de acolo actualizarea. GitHub primește date tehnice, cum ar fi adresa ta IP.\n• Scanare cu Gemini, Claude sau ChatGPT, doar dacă o activezi: fotografia bonului este trimisă la Google, Anthropic sau OpenAI cu cheia ta API.\n• Model local, doar dacă îl activezi: fotografia este trimisă la adresa introdusă de tine.\n• OCR pe dispozitiv Android: fotografia și textul sunt procesate pe telefon, dar componenta ML Kit de la Google îi trimite date tehnice de utilizare și performanță. Pe iPhone, recunoașterea folosește Apple Vision pe dispozitiv.\n• Utilizatori activi, doar dacă accepți: o dată pe zi, aplicația trimite site-ului dezvoltatorului, găzduit de Cloudflare, un număr la întâmplare, versiunea aplicației și sistemul. Site-ul nu salvează numărul, ci doar o amprentă a lui, cu ultima zi de utilizare, versiunea și sistemul, și nu salvează adresa IP. Servește doar la numărarea celor care folosesc aplicația.\n• Feedback, doar când apeși Trimite: același site primește mesajul, emailul dacă îl scrii, limba, versiunea aplicației și sistemul.';
 
   @override
   String get legalPermissionsTitle => 'Permisiuni';
@@ -1481,7 +1488,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get legalRightsBody =>
-      'Poți modifica datele în aplicație, poți exporta tranzacțiile în CSV sau Excel și poți șterge totul din Setări → Zonă periculoasă → Șterge toate datele. Pentru datele tratate de Google, Anthropic sau GitHub se aplică politicile lor.';
+      'Poți modifica datele în aplicație, poți exporta tranzacțiile în CSV sau Excel și poți șterge totul din Setări → Zonă periculoasă → Șterge toate datele. Pentru datele tratate de Google, Anthropic, OpenAI sau GitHub se aplică politicile lor.';
 
   @override
   String get legalFinanceTitle => 'Nu oferim consultanță financiară';
@@ -1509,7 +1516,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'Pentru întrebări, deschide o sesizare pe pagina GitHub a proiectului. Sesizările sunt publice: nu include date personale.';
+      'Pentru întrebări, folosește Trimite feedback din Setări → Feedback: mesajul ajunge în privat la dezvoltator. Poți deschide și o sesizare pe GitHub, dar acolo este publică: nu include date personale.';
 
   @override
   String get legalContactLink => 'Deschide proiectul pe GitHub';
@@ -1734,6 +1741,14 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get aiClaudeConsentUsageBody =>
       '• Conform termenilor comerciali Anthropic, datele trimise prin API nu sunt folosite pentru antrenarea modelelor, decât cu acordul tău.\n• Anthropic le păstrează de obicei 30 de zile și mai mult doar în cazuri speciale, precum obligații legale sau abuzuri.\n• Serviciul este cu plată: costurile se percep din contul tău Anthropic.';
+
+  @override
+  String get aiChatGptConsentDataBody =>
+      '• Când scanezi un bon, fotografia părăsește telefonul și este trimisă direct prin HTTPS la API-ul OpenAI cu cheia ta API personală.\n• Aplicația nu folosește servere intermediare: datele extrase și cheia ta rămân salvate doar pe dispozitivul tău.\n• Înainte de fotografie, acoperă datele sensibile inutile (de ex. cifrele cardului).';
+
+  @override
+  String get aiChatGptConsentUsageBody =>
+      '• Conform termenilor comerciali OpenAI, datele trimise prin API nu sunt folosite pentru antrenarea modelelor, decât cu acordul tău.\n• OpenAI le păstrează de obicei 30 de zile și mai mult doar în cazuri speciale, precum obligații legale sau abuzuri.\n• Serviciul este cu plată: costurile se percep din contul tău OpenAI.';
 
   @override
   String aiTermsLinkLabel(String company) {
@@ -1996,10 +2011,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get feedbackRowSub => 'Raportează o problemă sau propune o funcție';
 
   @override
-  String get feedbackSoonToast =>
-      'În curând vei putea trimite feedback de aici.';
-
-  @override
   String get languageSearchHint => 'Caută o limbă';
 
   @override
@@ -2051,4 +2062,159 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get helpDataBody =>
       'Doar pe acest telefon, fără cont. Dacă pierzi telefonul sau ștergi aplicația, pierzi și datele: salvează din când în când o copie cu Exportă datele.';
+
+  @override
+  String get usageRowTitle => 'Numărarea utilizatorilor activi';
+
+  @override
+  String get usageRowSub =>
+      'Numără cine folosește aplicația, fără nume sau sume';
+
+  @override
+  String get usageStepTitle =>
+      'Te putem număra printre cei care folosesc aplicația?';
+
+  @override
+  String get usageStepSubtitle =>
+      'Ne ajută doar să știm câți oameni folosesc Diamond-Aevum. Nimic altceva.';
+
+  @override
+  String get usageSentTitle => 'Ce se trimite, o dată pe zi';
+
+  @override
+  String get usageSentBody =>
+      'Un număr la întâmplare, versiunea aplicației și sistemul telefonului (de exemplu Android 16).';
+
+  @override
+  String get usageNotSentTitle => 'Ce nu se trimite';
+
+  @override
+  String get usageNotSentBody =>
+      'Numele, emailul, sumele, tranzacțiile, evenimentele și ce faci în aplicație.';
+
+  @override
+  String get usageChangeNote =>
+      'Te poți răzgândi oricând din Setări → Confidențialitate.';
+
+  @override
+  String get usageAccept => 'Da, numărați-mă';
+
+  @override
+  String get usageDecline => 'Nu, mulțumesc';
+
+  @override
+  String get feedbackIntro => 'Mesajul ajunge în privat la dezvoltator.';
+
+  @override
+  String get feedbackMessageLabel => 'Mesaj';
+
+  @override
+  String get feedbackMessageHint => 'Ce nu merge sau ce ți-ai dori?';
+
+  @override
+  String get feedbackEmailLabel => 'Email';
+
+  @override
+  String get feedbackEmailHint => 'Doar dacă vrei un răspuns';
+
+  @override
+  String feedbackAttached(String details) {
+    return 'Odată cu mesajul se trimit și limba, versiunea aplicației și sistemul: $details.';
+  }
+
+  @override
+  String get feedbackSend => 'Trimite';
+
+  @override
+  String get feedbackSentTitle => 'Mulțumim!';
+
+  @override
+  String get feedbackSentBody => 'Mesajul a ajuns.';
+
+  @override
+  String get feedbackErrorEmail => 'Verifică emailul: pare scris greșit.';
+
+  @override
+  String get feedbackErrorTooMany =>
+      'Prea multe mesaje în scurt timp. Încearcă din nou peste câteva minute.';
+
+  @override
+  String get feedbackErrorFailed =>
+      'Nu s-a putut trimite. Textul este încă aici: verifică conexiunea și încearcă din nou.';
+
+  @override
+  String get recurringTitle => 'Plăți recurente';
+
+  @override
+  String get recurringIntro =>
+      'Chirie, abonamente, facturi: scrie-le o singură dată și, în ziua potrivită, aplicația le adaugă singură la tranzacții. Nu se mută bani, doar conturile tale rămân la zi.';
+
+  @override
+  String get recurringNoteHint => 'De ex. Chirie';
+
+  @override
+  String get recurringEveryLabel => 'Se repetă';
+
+  @override
+  String get repeatWeek => 'În fiecare săptămână';
+
+  @override
+  String get repeatMonth => 'În fiecare lună';
+
+  @override
+  String get repeatTwoMonths => 'La 2 luni';
+
+  @override
+  String get repeatThreeMonths => 'La 3 luni';
+
+  @override
+  String get repeatYear => 'În fiecare an';
+
+  @override
+  String get recurringNextLabel => 'Data următoare';
+
+  @override
+  String get recurringDeleteNote => 'Tranzacțiile deja adăugate rămân.';
+
+  @override
+  String recurringUpcoming(String amount) {
+    return 'De plătit înainte de salariu: $amount';
+  }
+
+  @override
+  String get widgetDescription => 'Cât îți rămâne până la următorul salariu';
+
+  @override
+  String get widgetStale => 'Deschide aplicația pentru actualizare';
+
+  @override
+  String get securityWidgetRow => 'Arată sumele în widget';
+
+  @override
+  String get securityWidgetSub =>
+      'Dacă este oprit, widgetul arată puncte: poate fi citit fără cod';
+
+  @override
+  String get helpRecurringTitle => 'Plăți recurente';
+
+  @override
+  String get helpRecurringBody =>
+      'În Finanțe deschide Plăți recurente și scrie ce plătești mereu la fel, de exemplu chiria. În ziua potrivită aplicația o adaugă singură.';
+
+  @override
+  String get helpWidgetTitle => 'Widget';
+
+  @override
+  String get helpWidgetBody =>
+      'Ține apăsat pe ecranul principal al telefonului, alege Widgeturi și caută Diamond Aevum: vezi cât îți rămâne fără să deschizi aplicația.';
+
+  @override
+  String widgetPayday(String days) {
+    return '$days până la salariu';
+  }
+
+  @override
+  String widgetUpcoming(String amount) {
+    return 'De plătit $amount';
+  }
 }

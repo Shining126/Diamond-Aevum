@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Доступно</string>
+    <string name="widget_name_wide">Доступно · Доходи · Витрати</string>
+    <string name="widget_name_add">Доступно · Додати</string>
+    <string name="widget_add">Додати</string>
+    <string name="widget_description">Скільки лишається до наступної зарплати</string>
+    <string name="widget_stale">Відкрий застосунок, щоб оновити</string>
+</resources>

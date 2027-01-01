@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Διαθέσιμα</string>
+    <string name="widget_name_wide">Διαθέσιμα · Έσοδα · Έξοδα</string>
+    <string name="widget_name_add">Διαθέσιμα · Προσθήκη</string>
+    <string name="widget_add">Προσθήκη</string>
+    <string name="widget_description">Πόσα σου μένουν ως τον επόμενο μισθό</string>
+    <string name="widget_stale">Άνοιξε την εφαρμογή για ενημέρωση</string>
+</resources>

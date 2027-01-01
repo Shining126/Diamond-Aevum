@@ -3,6 +3,7 @@ enum ReceiptScanEngine {
   ocr,
   gemini,
   claude,
+  chatgpt,
 
   /// A model run by the user, reached through its OpenAI-compatible API.
   local,

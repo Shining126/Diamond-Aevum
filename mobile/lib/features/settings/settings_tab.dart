@@ -15,10 +15,12 @@ import 'sections/appearance_section.dart';
 import 'sections/danger_section.dart';
 import 'sections/data_sync_section.dart';
 import 'sections/debug_section.dart';
+import 'sections/feedback_section.dart';
 import 'sections/finance_section.dart';
 import 'sections/info_section.dart';
 import 'sections/language_section.dart';
 import 'sections/permissions_section.dart';
+import 'sections/privacy_section.dart';
 import 'sections/profile_section.dart';
 import 'sections/security_section.dart';
 import 'sections/updates_section.dart';
@@ -130,22 +132,26 @@ class _SettingsTabState extends State<SettingsTab>
       query: _searchQuery,
     );
     final List<Widget> sections = <Widget>[
+      // From what is used most to what is opened once in a while. Deleting
+      // everything always stays at the bottom.
       ...profileSection(page),
       ...financeSection(page),
-      ...dataSyncSection(page),
-      ...advancedSection(page),
-      ...languageSection(page),
-      ...appearanceSection(page),
-      ...permissionsSection(page),
       ...securitySection(
         page,
         capabilities: _securityCaps,
         onCapabilities: (DeviceSecurityCapabilities caps) =>
             setState(() => _securityCaps = caps),
       ),
+      ...permissionsSection(page),
+      ...advancedSection(page),
+      ...dataSyncSection(page),
+      ...appearanceSection(page),
+      ...languageSection(page),
+      ...privacySection(page),
+      ...feedbackSection(page),
       ...updatesSection(page),
-      ...debugSection(page),
       ...infoSection(page),
+      ...debugSection(page),
       ...dangerSection(page),
     ];
 

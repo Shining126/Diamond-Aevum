@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Disponible</string>
+    <string name="widget_name_wide">Disponible · Revenus · Dépenses</string>
+    <string name="widget_name_add">Disponible · Ajouter</string>
+    <string name="widget_add">Ajouter</string>
+    <string name="widget_description">Ce qu\'il te reste jusqu\'à la prochaine paie</string>
+    <string name="widget_stale">Ouvre l\'app pour actualiser</string>
+</resources>

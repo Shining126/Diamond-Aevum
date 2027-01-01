@@ -6,8 +6,8 @@
 class AppVersion {
   AppVersion._();
 
-  static const String name = '0.5.2';
-  static const int build = 22;
+  static const String name = '0.6.0';
+  static const int build = 23;
 
   /// `v0.5.1`
   static const String tag = 'v$name';

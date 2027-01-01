@@ -193,11 +193,11 @@ void main() {
                 .copyWith(textScaler: const TextScaler.linear(1.6)),
             child: child!,
           ),
-          home: const LegalScreen(),
+          home: const PrivacyScreen(),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text(l10n.legalRowTitle), findsOneWidget);
+      expect(find.text(l10n.privacyRowTitle), findsOneWidget);
       await tester.scrollUntilVisible(find.text(l10n.legalContactLink), 300);
       expect(tester.takeException(), isNull);
     });

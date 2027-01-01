@@ -13,6 +13,7 @@ import '../../../core/widgets/income_amount_slider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../budget/budget_limits_screen.dart';
 import '../../budget/widgets/category_manager_sheet.dart';
+import '../../recurring/recurring_screen.dart';
 import 'settings_page.dart';
 
 /// Payday, income, currency, spending limits and categories.
@@ -92,6 +93,22 @@ List<Widget> financeSection(SettingsPage page) {
               ),
             );
           },
+          showDivider: div,
+        ),
+      ),
+      (
+        keywords: <String?>[l10n.recurringTitle],
+        builder: (bool div) => AppleListRow(
+          icon: PixiiIcons.repeat,
+          iconColor: scheme.onSurface,
+          useMonochromeIcon: true,
+          title: l10n.recurringTitle,
+          trailingText: '${finance.recurring.length}',
+          onTap: () => openRecurringScreen(
+            context,
+            settings: settings,
+            finance: finance,
+          ),
           showDivider: div,
         ),
       ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/finance_models.dart';
+import '../models/recurring_payment.dart';
 import '../utils/payday_cycle.dart';
 
 /// Aggregated date-range bucket rendered by the column chart in the Finance tab.
@@ -33,6 +34,7 @@ class FinanceController extends ChangeNotifier {
   static const String _keyTransactions = 'finance_transactions_v3';
   static const String _keyEvents = 'calendar_events_v3';
   static const String _keyCategoryBudgets = 'finance_category_budgets_v1';
+  static const String _keyRecurring = 'finance_recurring_v1';
 
   SharedPreferences? _prefs;
   bool _loaded = false;
@@ -41,6 +43,7 @@ class FinanceController extends ChangeNotifier {
   List<FinanceTransaction> _transactions = <FinanceTransaction>[];
   List<CalendarEvent> _events = <CalendarEvent>[];
   Map<String, double> _categoryBudgets = <String, double>{};
+  List<RecurringPayment> _recurring = <RecurringPayment>[];
 
   bool get isLoaded => _loaded;
   List<FinanceCategory> get categories =>
@@ -48,6 +51,10 @@ class FinanceController extends ChangeNotifier {
   List<FinanceTransaction> get transactions =>
       List<FinanceTransaction>.unmodifiable(_transactions);
   List<CalendarEvent> get events => List<CalendarEvent>.unmodifiable(_events);
+
+  /// The one due first comes first.
+  List<RecurringPayment> get recurring =>
+      List<RecurringPayment>.unmodifiable(_recurring);
   Map<String, double> get categoryBudgets =>
       Map<String, double>.unmodifiable(_categoryBudgets);
 
@@ -150,7 +157,17 @@ class FinanceController extends ChangeNotifier {
       };
     }
 
+    final String? rawRecurring = _prefs?.getString(_keyRecurring);
+    if (rawRecurring != null && rawRecurring.isNotEmpty) {
+      _recurring = (jsonDecode(rawRecurring) as List<dynamic>)
+          .map((dynamic e) =>
+              RecurringPayment.fromJson(e as Map<String, dynamic>))
+          .toList();
+      _sortRecurring();
+    }
+
     _loaded = true;
+    await registerDueRecurring();
     notifyListeners();
   }
 
@@ -269,12 +286,14 @@ class FinanceController extends ChangeNotifier {
     _transactions = <FinanceTransaction>[];
     _events = <CalendarEvent>[];
     _categoryBudgets = <String, double>{};
+    _recurring = <RecurringPayment>[];
     for (final String key in <String>[
       _keyCategories,
       _keyCategoriesUpdated,
       _keyTransactions,
       _keyEvents,
       _keyCategoryBudgets,
+      _keyRecurring,
     ]) {
       await _prefs?.remove(key);
     }
@@ -456,6 +475,93 @@ class FinanceController extends ChangeNotifier {
       _transactions.map((FinanceTransaction t) => t.toJson()).toList(),
     );
     await _prefs?.setString(_keyTransactions, encoded);
+  }
+
+  // ==================== RECURRING PAYMENTS ====================
+
+  void _sortRecurring() => _recurring.sort(
+        (RecurringPayment a, RecurringPayment b) => a.next.compareTo(b.next),
+      );
+
+  /// Adds [payment], or replaces the one with the same identifier.
+  Future<void> saveRecurring(RecurringPayment payment) async {
+    _recurring = <RecurringPayment>[
+      for (final RecurringPayment p in _recurring)
+        if (p.id != payment.id) p,
+      payment,
+    ];
+    _sortRecurring();
+    await _saveRecurring();
+    await registerDueRecurring();
+    notifyListeners();
+  }
+
+  /// The transactions already recorded stay.
+  Future<void> deleteRecurring(String id) async {
+    _recurring =
+        _recurring.where((RecurringPayment p) => p.id != id).toList();
+    notifyListeners();
+    await _saveRecurring();
+  }
+
+  /// Turns the payments whose day has come into transactions, also those of
+  /// the days when the app was not opened.
+  Future<void> registerDueRecurring({DateTime? now}) async {
+    final DateTime today = PaydayCycle.dateOnly(now ?? DateTime.now());
+    final List<FinanceTransaction> due = <FinanceTransaction>[];
+    final List<RecurringPayment> updated = <RecurringPayment>[];
+    for (final RecurringPayment p in _recurring) {
+      final List<DateTime> dates = p.datesUntil(today).toList();
+      updated.add(p.withRegistered(p.registered + dates.length));
+      for (final DateTime date in dates) {
+        // The date in the identifier keeps the same payment from being recorded
+        // twice, should the app close between the two writes below.
+        final String id = '${p.id}_${date.toIso8601String().substring(0, 10)}';
+        if (_transactions.any((FinanceTransaction t) => t.id == id)) continue;
+        due.add(
+          FinanceTransaction(
+            id: id,
+            kind: p.kind,
+            categoryId: p.categoryId,
+            amount: p.amount,
+            date: date,
+            note: p.note,
+          ),
+        );
+      }
+    }
+    final bool changed = updated.indexed.any(
+      ((int, RecurringPayment) e) =>
+          e.$2.registered != _recurring[e.$1].registered,
+    );
+    if (!changed) return;
+    _recurring = updated;
+    _sortRecurring();
+    _transactions = <FinanceTransaction>[...due, ..._transactions]
+      ..sort((FinanceTransaction a, FinanceTransaction b) =>
+          b.date.compareTo(a.date));
+    notifyListeners();
+    await _saveTransactions();
+    await _saveRecurring();
+  }
+
+  /// Recurring expenses after [now] and before the end of its cycle.
+  double upcomingExpensesIn(PaydayCycle cycle, DateTime now) {
+    final DateTime today = PaydayCycle.dateOnly(now);
+    double total = 0;
+    for (final RecurringPayment p in _recurring) {
+      if (p.kind != TransactionKind.expense) continue;
+      total += p.amount *
+          p.datesUntil(cycle.end).where((DateTime d) => d.isAfter(today)).length;
+    }
+    return total;
+  }
+
+  Future<void> _saveRecurring() async {
+    await _prefs?.setString(
+      _keyRecurring,
+      jsonEncode(_recurring.map((RecurringPayment p) => p.toJson()).toList()),
+    );
   }
 
   List<FinanceTransaction> transactionsInCycle(PaydayCycle cycle) {

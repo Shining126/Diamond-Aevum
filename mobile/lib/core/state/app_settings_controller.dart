@@ -39,6 +39,9 @@ class AppSettingsController extends ChangeNotifier {
       'notification_prompt_dismissed_forever_v1';
   static const String _keyNotifEnabled = 'notifications_enabled_v1';
   static const String _keyAutoCheckUpdates = 'android_auto_check_updates_v1';
+  static const String _keyUsageCounting = 'usage_counting_v1';
+  static const String _keyUsageInstall = 'usage_install_id_v1';
+  static const String _keyUsageDay = 'usage_counted_day_v1';
   static const String _keyFinanceView = 'finance_view_v1';
   static const String _keyLightThemeId = 'app_light_theme_id_v1';
   static const String _keyDarkThemeId = 'app_dark_theme_id_v1';
@@ -49,6 +52,7 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyShakeToHide = 'security_shake_to_hide_v1';
   static const String _keyNotificationDetails =
       'security_notification_details_v1';
+  static const String _keyWidgetAmounts = 'security_widget_amounts_v1';
   static const String _keyAmountsHidden = 'privacy_amounts_hidden_v1';
   static const String _keyAvatarPresetId = 'profile_avatar_preset_v1';
   static const String _keyAvatarImagePath = 'profile_avatar_image_path_v1';
@@ -65,6 +69,10 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyClaudeEnabled = 'ai_claude_enabled_v1';
   static const String _keyClaudeConsent = 'ai_claude_privacy_consent_v1';
   static const String _keyClaudeConsentAt = 'ai_claude_privacy_consent_at_v1';
+  static const String _keyChatGptApiKey = 'ai_chatgpt_api_key_v1';
+  static const String _keyChatGptEnabled = 'ai_chatgpt_enabled_v1';
+  static const String _keyChatGptConsent = 'ai_chatgpt_privacy_consent_v1';
+  static const String _keyChatGptConsentAt = 'ai_chatgpt_privacy_consent_at_v1';
   static const String _keyLocalAddress = 'ai_local_address_v1';
   static const String _keyLocalModel = 'ai_local_model_v1';
   static const String _keyLocalApiKey = 'ai_local_api_key_v1';
@@ -108,6 +116,9 @@ class AppSettingsController extends ChangeNotifier {
   bool _notificationsEnabled = false;
   bool _paydayReminderEnabled = true;
   bool _autoCheckUpdates = true;
+  bool? _usageCounting;
+  String? _usageInstallId;
+  String? _usageCountedDay;
   FinanceView _financeView = FinanceView.columns;
   String _lightThemeId = 'default_light';
   String _darkThemeId = 'default_dark';
@@ -117,6 +128,7 @@ class AppSettingsController extends ChangeNotifier {
   bool _biometricsEnabled = false;
   bool _shakeToHideEnabled = false;
   bool _notificationDetailsWithPasscode = false;
+  bool _widgetAmountsWithPasscode = false;
   bool _amountsHidden = false;
   String? _avatarPresetId;
   String? _avatarImagePath;
@@ -132,6 +144,9 @@ class AppSettingsController extends ChangeNotifier {
   String? _claudeApiKey;
   bool _claudeEnabled = true;
   bool _claudePrivacyConsentAccepted = false;
+  String? _chatGptApiKey;
+  bool _chatGptEnabled = true;
+  bool _chatGptPrivacyConsentAccepted = false;
   LocalModelConfig? _localModel;
   bool _localModelEnabled = true;
   bool _ocrReceiptEnabled = false;
@@ -184,6 +199,16 @@ class AppSettingsController extends ChangeNotifier {
   /// The user's choice; it has an effect only with [notificationsEnabled].
   bool get paydayReminderEnabled => _paydayReminderEnabled;
   bool get autoCheckUpdates => _autoCheckUpdates;
+
+  /// Whether this installation may be counted among the active ones; null until
+  /// the person has chosen.
+  bool? get usageCounting => _usageCounting;
+
+  /// Random number of this installation, which exists only while it is counted.
+  String? get usageInstallId => _usageInstallId;
+
+  /// Last day it was counted, `2027-01-31`.
+  String? get usageCountedDay => _usageCountedDay;
   FinanceView get financeView => _financeView;
   String get lightThemeId => _lightThemeId;
   String get darkThemeId => _darkThemeId;
@@ -197,6 +222,10 @@ class AppSettingsController extends ChangeNotifier {
   /// off until the user allows it; without one there is nothing to protect.
   bool get showNotificationDetails =>
       !hasPasscode || _notificationDetailsWithPasscode;
+
+  /// The widget can be read without unlocking the app, so with a passcode it
+  /// shows the amounts only if asked to.
+  bool get showWidgetAmounts => !hasPasscode || _widgetAmountsWithPasscode;
   bool get amountsHidden => _amountsHidden;
   String? get avatarPresetId => _avatarPresetId;
   String? get avatarImagePath => _avatarImagePath;
@@ -219,6 +248,13 @@ class AppSettingsController extends ChangeNotifier {
   bool get claudePrivacyConsentAccepted => _claudePrivacyConsentAccepted;
 
   /// The user's own model, `null` until it is set up.
+  String? get chatGptApiKey => _chatGptApiKey;
+  bool get hasChatGptApiKey =>
+      _chatGptApiKey != null && _chatGptApiKey!.trim().isNotEmpty;
+  bool get chatGptEnabled => _chatGptEnabled;
+  bool get chatGptPrivacyConsentAccepted => _chatGptPrivacyConsentAccepted;
+
+  /// The user's own model, `null` until it is set up.
   LocalModelConfig? get localModel => _localModel;
   bool get localModelEnabled => _localModelEnabled;
 
@@ -232,6 +268,8 @@ class AppSettingsController extends ChangeNotifier {
           ReceiptScanEngine.gemini,
         if (hasClaudeApiKey && _claudeEnabled && _claudePrivacyConsentAccepted)
           ReceiptScanEngine.claude,
+        if (hasChatGptApiKey && _chatGptEnabled && _chatGptPrivacyConsentAccepted)
+          ReceiptScanEngine.chatgpt,
         if (_localModel != null && _localModelEnabled) ReceiptScanEngine.local,
       ];
 
@@ -324,6 +362,9 @@ class AppSettingsController extends ChangeNotifier {
     _notificationsEnabled = _prefs?.getBool(_keyNotifEnabled) ?? false;
     _paydayReminderEnabled = _prefs?.getBool(_keyPaydayReminder) ?? true;
     _autoCheckUpdates = _prefs?.getBool(_keyAutoCheckUpdates) ?? true;
+    _usageCounting = _prefs?.getBool(_keyUsageCounting);
+    _usageInstallId = _prefs?.getString(_keyUsageInstall);
+    _usageCountedDay = _prefs?.getString(_keyUsageDay);
     _financeView =
         FinanceView.values.asNameMap()[_prefs?.getString(_keyFinanceView)] ??
             FinanceView.columns;
@@ -348,6 +389,7 @@ class AppSettingsController extends ChangeNotifier {
     _passcodeTimeoutSeconds = _prefs?.getInt(_keyPasscodeTimeout) ?? 0;
     _biometricsEnabled = _prefs?.getBool(_keyBiometricsEnabled) ?? false;
     _shakeToHideEnabled = _prefs?.getBool(_keyShakeToHide) ?? false;
+    _widgetAmountsWithPasscode = _prefs?.getBool(_keyWidgetAmounts) ?? false;
     _notificationDetailsWithPasscode =
         _prefs?.getBool(_keyNotificationDetails) ?? false;
     _amountsHidden = _prefs?.getBool(_keyAmountsHidden) ?? false;
@@ -380,6 +422,10 @@ class AppSettingsController extends ChangeNotifier {
     _claudeEnabled = _prefs?.getBool(_keyClaudeEnabled) ?? true;
     _claudePrivacyConsentAccepted =
         _prefs?.getBool(_keyClaudeConsent) ?? false;
+    _chatGptApiKey = await _readSecret(_keyChatGptApiKey);
+    _chatGptEnabled = _prefs?.getBool(_keyChatGptEnabled) ?? true;
+    _chatGptPrivacyConsentAccepted =
+        _prefs?.getBool(_keyChatGptConsent) ?? false;
     final String? localAddress = _prefs?.getString(_keyLocalAddress);
     _localModel = localAddress == null
         ? null
@@ -419,6 +465,7 @@ class AppSettingsController extends ChangeNotifier {
     _keyPasscodeHash,
     _keyGeminiApiKey,
     _keyClaudeApiKey,
+    _keyChatGptApiKey,
     _keyLocalApiKey,
   ];
 
@@ -636,6 +683,32 @@ class AppSettingsController extends ChangeNotifier {
     await _prefs?.setBool(_keyClaudeEnabled, enabled);
   }
 
+  Future<void> acceptChatGptPrivacyConsent() async {
+    _chatGptPrivacyConsentAccepted = true;
+    notifyListeners();
+    await _prefs?.setBool(_keyChatGptConsent, true);
+    await _prefs?.setString(
+      _keyChatGptConsentAt,
+      DateTime.now().toIso8601String(),
+    );
+  }
+
+  Future<void> setChatGptApiKey(String? key) async {
+    final String clean = key?.trim() ?? '';
+    _chatGptApiKey = clean.isEmpty ? null : clean;
+    _chatGptEnabled = clean.isNotEmpty;
+    notifyListeners();
+    await _writeSecret(_keyChatGptApiKey, clean);
+    await _prefs?.setBool(_keyChatGptEnabled, _chatGptEnabled);
+  }
+
+  Future<void> setChatGptEnabled(bool enabled) async {
+    if (_chatGptEnabled == enabled) return;
+    _chatGptEnabled = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_keyChatGptEnabled, enabled);
+  }
+
   Future<void> setLocalModel(LocalModelConfig? config) async {
     _localModel = config;
     _localModelEnabled = config != null;
@@ -783,6 +856,42 @@ class AppSettingsController extends ChangeNotifier {
     _autoCheckUpdates = enabled;
     notifyListeners();
     await _prefs?.setBool(_keyAutoCheckUpdates, enabled);
+  }
+
+  /// Saying no also deletes the random number: saying yes again makes a new one.
+  Future<void> setUsageCounting(bool allowed) async {
+    _usageCounting = allowed;
+    if (allowed) {
+      _usageInstallId ??= _randomInstallId();
+    } else {
+      _usageInstallId = null;
+      _usageCountedDay = null;
+    }
+    final String? install = _usageInstallId;
+    notifyListeners();
+    await _prefs?.setBool(_keyUsageCounting, allowed);
+    if (install != null) {
+      await _prefs?.setString(_keyUsageInstall, install);
+    } else {
+      await _prefs?.remove(_keyUsageInstall);
+      await _prefs?.remove(_keyUsageDay);
+    }
+  }
+
+  /// 32 random hexadecimal digits, with nothing about the person or the phone.
+  static String _randomInstallId() {
+    final Random rng = Random.secure();
+    return List<String>.generate(
+      16,
+      (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+  }
+
+  Future<void> markUsageCounted(String install, String day) async {
+    // The person may have said no in the meantime.
+    if (_usageInstallId != install) return;
+    _usageCountedDay = day;
+    await _prefs?.setString(_keyUsageDay, day);
   }
 
   Future<void> setFinanceView(FinanceView view) async {
@@ -936,6 +1045,12 @@ class AppSettingsController extends ChangeNotifier {
     _shakeToHideEnabled = enabled;
     notifyListeners();
     await _prefs?.setBool(_keyShakeToHide, enabled);
+  }
+
+  Future<void> setShowWidgetAmounts(bool enabled) async {
+    _widgetAmountsWithPasscode = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_keyWidgetAmounts, enabled);
   }
 
   Future<void> setShowNotificationDetails(bool enabled) async {

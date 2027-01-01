@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Beschikbaar</string>
+    <string name="widget_name_wide">Beschikbaar · Inkomsten · Uitgaven</string>
+    <string name="widget_name_add">Beschikbaar · Toevoegen</string>
+    <string name="widget_add">Toevoegen</string>
+    <string name="widget_description">Wat je overhoudt tot je volgende salaris</string>
+    <string name="widget_stale">Open de app om bij te werken</string>
+</resources>

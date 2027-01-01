@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Dostępne</string>
+    <string name="widget_name_wide">Dostępne · Przychody · Wydatki</string>
+    <string name="widget_name_add">Dostępne · Dodaj</string>
+    <string name="widget_add">Dodaj</string>
+    <string name="widget_description">Ile Ci zostaje do następnej wypłaty</string>
+    <string name="widget_stale">Otwórz aplikację, aby odświeżyć</string>
+</resources>

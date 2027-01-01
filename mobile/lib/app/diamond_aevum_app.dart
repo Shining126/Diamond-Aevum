@@ -4,17 +4,20 @@ import 'package:material_ui/material_ui.dart';
 import '../core/widgets/app_toast.dart';
 import '../core/icons/pixii_icons.dart';
 import '../core/services/app_logger.dart';
+import '../core/services/home_widget_service.dart';
 import '../core/services/native_calendar_service.dart';
 import '../core/services/native_file_service.dart';
 import '../core/services/native_notifications_service.dart';
 import '../core/services/native_permissions_service.dart';
 import '../core/services/native_security_service.dart';
 import '../core/services/payday_reminder_service.dart';
+import '../core/services/site_service.dart';
 import '../core/state/app_settings_controller.dart';
 import '../core/state/finance_controller.dart';
 import '../core/theme/app_theme.dart';
 import '../features/notifications/notification_permission_screen.dart';
 import '../features/onboarding/onboarding_wizard_screen.dart';
+import '../features/onboarding/usage_count_screen.dart';
 import '../features/security/app_lock_screen.dart';
 import '../features/settings/widgets/data_erase_overlay.dart';
 import '../features/shell/main_shell.dart';
@@ -86,6 +89,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     }
     if (!_finance.isLoaded) _finance.load();
     NativeSecurityService.addShakeListener(_handleShake);
+    HomeWidgetService.listen();
   }
 
   void _onSettingsChanged() {
@@ -94,6 +98,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     }
     _syncPrivacyShield();
     PaydayReminderService.sync(_settings);
+    HomeWidgetService.sync(_settings, _finance);
   }
 
   Future<void> _refreshPayday() async {
@@ -102,6 +107,7 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
   }
 
   void _onFinanceChanged() {
+    HomeWidgetService.sync(_settings, _finance);
     if (PaydayReminderService.snoozed.value) {
       PaydayReminderService.refreshSnooze(_settings, _finance);
     }
@@ -144,6 +150,8 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     _syncPrivacyShield();
     _syncStartupNotificationStatus();
     _refreshPayday();
+    SiteService.countUsage(_settings);
+    HomeWidgetService.sync(_settings, _finance);
     if (_settings.onboardingCompleted && _settings.hasPasscode) {
       _setLocked(true);
     } else {
@@ -178,7 +186,12 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refreshPayday();
+    if (state == AppLifecycleState.resumed) {
+      _refreshPayday();
+      if (_settings.isLoaded) SiteService.countUsage(_settings);
+      if (_finance.isLoaded) _finance.registerDueRecurring();
+      HomeWidgetService.sync(_settings, _finance);
+    }
     if (!_settings.onboardingCompleted || !_settings.hasPasscode) return;
     if (NativeSecurityService.isAuthenticating ||
         NativeFileService.isExternalFlowActive ||
@@ -315,6 +328,12 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
                             settings: _settings,
                             finance: _finance,
                           )
+                        // Set up before this question was part of the wizard.
+                        : _settings.usageCounting == null
+                            ? UsageCountScreen(
+                                key: const ValueKey<String>('usage-count'),
+                                settings: _settings,
+                              )
                         : _settings.shouldShowNotificationPrompt
                             ? NotificationPermissionScreen(
                                 key: const ValueKey<String>(

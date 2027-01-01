@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:diamond_aevum/core/models/receipt_engine.dart';
 import 'package:diamond_aevum/core/services/ai_http.dart';
+import 'package:diamond_aevum/core/services/chatgpt_receipt_service.dart';
 import 'package:diamond_aevum/core/services/claude_receipt_service.dart';
 import 'package:diamond_aevum/core/services/gemini_receipt_service.dart';
 import 'package:diamond_aevum/core/services/local_receipt_service.dart';
@@ -64,6 +65,7 @@ void main() {
   tearDown(() {
     NativeSecurityService.secureStorageEnabledInTests = false;
     ClaudeReceiptService.sendOverride = null;
+    ChatGptReceiptService.sendOverride = null;
     ClaudeReceiptService.verifyKeyOverride = null;
     LocalReceiptService.sendOverride = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -240,6 +242,85 @@ void main() {
     });
   });
 
+  group('ChatGPT', () {
+    late List<Map<String, Object>> sent;
+    void answers(List<AiHttpResponse> list) {
+      sent = <Map<String, Object>>[];
+      ChatGptReceiptService.sendOverride = (Map<String, Object> body) async {
+        sent.add(body);
+        return list[sent.length - 1];
+      };
+    }
+
+    AiHttpResponse message(Map<String, String> part) =>
+        _http(200, <String, Object>{
+          'model': ChatGptReceiptService.model,
+          'status': 'completed',
+          'output': <Object>[
+            <String, Object>{'type': 'reasoning', 'summary': <Object>[]},
+            <String, Object>{
+              'type': 'message',
+              'role': 'assistant',
+              'content': <Object>[part],
+            },
+          ],
+        });
+    AiHttpResponse incomplete(String reason) => _http(200, <String, Object>{
+          'status': 'incomplete',
+          'incomplete_details': <String, String>{'reason': reason},
+          'output': <Object>[],
+        });
+    AiHttpResponse refused(int status, String type, String code) =>
+        _http(status, <String, Object>{
+          'error': <String, String>{
+            'message': 'x',
+            'type': type,
+            'code': code,
+          },
+        });
+
+    Future<ReceiptScanResult> scan() =>
+        ChatGptReceiptService.analyzeReceiptImage(
+          imagePath: photo,
+          apiKey: 'chiave',
+        );
+
+    test('reads the receipt and asks not to save it', () async {
+      answers(<AiHttpResponse>[
+        message(<String, String>{'type': 'output_text', 'text': _receipt}),
+      ]);
+      final ReceiptScanResult r = await scan();
+      expect(r.errorCode, isNull);
+      expect(r.data?.amount, 16.6);
+      expect(r.data?.merchant, 'Bar Centrale');
+      expect(sent.single['store'], isFalse);
+      expect(jsonEncode(sent.single), contains('data:image/jpeg;base64,'));
+      expect(jsonEncode(sent.single), isNot(contains('chiave')));
+    });
+
+    test('errors: an empty balance is not asked again', () async {
+      for (final (AiHttpResponse res, String code, int times)
+          in <(AiHttpResponse, String, int)>[
+        (message(<String, String>{'type': 'refusal', 'refusal': 'no'}),
+            'safety', 1),
+        (incomplete('content_filter'), 'safety', 1),
+        (incomplete('max_output_tokens'), 'parse_error', 1),
+        (refused(401, 'invalid_request_error', 'invalid_api_key'),
+            'invalid_key', 1),
+        (refused(429, 'insufficient_quota', 'credit_balance_exhausted'),
+            'no_credit', 1),
+        (refused(429, 'x', 'project_spend_limit_exceeded'), 'no_credit', 1),
+        (refused(429, 'requests', 'rate_limit_exceeded'), 'quota', 3),
+        (_http(503, <String, Object>{}), 'server_overload', 3),
+        ((status: -1, body: '', retryAfter: null), 'network', 3),
+      ]) {
+        answers(List<AiHttpResponse>.filled(3, res));
+        expect((await scan()).errorCode, code);
+        expect(sent, hasLength(times), reason: code);
+      }
+    });
+  });
+
   test('who reads: choice, disabled engines, update from 0.4.6, erase',
       () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
@@ -257,6 +338,9 @@ void main() {
     expect(s.readyReceiptEngines, isNot(contains(ReceiptScanEngine.claude)),
         reason: 'no consent yet');
     await s.acceptClaudePrivacyConsent();
+    await s.setChatGptApiKey('o');
+    expect(s.readyReceiptEngines, isNot(contains(ReceiptScanEngine.chatgpt)));
+    await s.acceptChatGptPrivacyConsent();
     await s.setLocalModel(const LocalModelConfig(
       address: '192.168.1.2:11434',
       model: 'qwen-vl',
@@ -269,10 +353,10 @@ void main() {
     await s.load();
     expect(s.effectiveReceiptEngine, ReceiptScanEngine.local);
     expect(s.localModel?.apiKey, 'l');
-    expect(secrets.values, containsAll(<String>['g', 'c', 'l']));
+    expect(secrets.values, containsAll(<String>['g', 'c', 'o', 'l']));
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     for (final String key in prefs.getKeys()) {
-      expect(<String>['g', 'c', 'l'], isNot(contains(prefs.get(key))));
+      expect(<String>['g', 'c', 'o', 'l'], isNot(contains(prefs.get(key))));
     }
 
     await s.setLocalModelEnabled(false);

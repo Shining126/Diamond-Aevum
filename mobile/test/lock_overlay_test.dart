@@ -25,6 +25,7 @@ void main() {
       'app_locale_code': 'it',
       'first_launch_intro_seen_v1': true,
       'onboarding_completed_v3': true,
+      'usage_counting_v1': false,
       'notification_prompt_dismissed_forever_v1': true,
     });
     final AppSettingsController settings = AppSettingsController();

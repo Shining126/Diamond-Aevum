@@ -9,7 +9,6 @@ import '../../../core/widgets/apple_surface.dart';
 import '../../../core/widgets/diamond_aevum_logo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../help_screen.dart';
-import '../legal_screen.dart';
 import 'settings_page.dart';
 
 /// Version, help, author and licences. A long press on the icon turns the debug
@@ -25,18 +24,12 @@ List<Widget> infoSection(SettingsPage page) {
     l10n.settingsSectionInfo,
     l10n.appName,
     AppVersion.full,
-    l10n.feedbackRowTitle,
-    l10n.feedbackRowSub,
-    'Feedback',
-    'Bug',
     l10n.settingsAuthorRow,
     'Shining126 - Luis Stefano Pislaru',
     l10n.settingsLicenseRow,
     'Apache 2.0',
     l10n.helpRowTitle,
     l10n.helpRowSub,
-    l10n.legalRowTitle,
-    l10n.legalRowSub,
     l10n.licensesRowTitle,
     l10n.licensesRowSub,
   ])) {
@@ -116,16 +109,6 @@ List<Widget> infoSection(SettingsPage page) {
             showDivider: true,
           ),
           AppleListRow(
-            icon: PixiiIcons.mail,
-            iconColor: scheme.onSurface,
-            useMonochromeIcon: true,
-            title: l10n.feedbackRowTitle,
-            subtitle: l10n.feedbackRowSub,
-            trailingText: l10n.settingsCalendarSyncBadge,
-            onTap: () => showAppToast(context, l10n.feedbackSoonToast),
-            showDivider: true,
-          ),
-          AppleListRow(
             icon: PixiiIcons.author,
             iconColor: scheme.onSurface,
             useMonochromeIcon: true,
@@ -139,17 +122,6 @@ List<Widget> infoSection(SettingsPage page) {
             useMonochromeIcon: true,
             title: l10n.settingsLicenseRow,
             subtitle: 'Apache 2.0',
-            showDivider: true,
-          ),
-          AppleListRow(
-            icon: PixiiIcons.lockShield,
-            iconColor: scheme.onSurface,
-            useMonochromeIcon: true,
-            title: l10n.legalRowTitle,
-            subtitle: l10n.legalRowSub,
-            onTap: () => Navigator.of(context, rootNavigator: true).push(
-              MaterialPageRoute<void>(builder: (_) => const LegalScreen()),
-            ),
             showDivider: true,
           ),
           AppleListRow(

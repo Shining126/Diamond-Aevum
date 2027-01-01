@@ -14,6 +14,7 @@ String receiptEngineName(ReceiptScanEngine engine, AppLocalizations l10n) =>
       ReceiptScanEngine.ocr => 'OCR',
       ReceiptScanEngine.gemini => 'Gemini',
       ReceiptScanEngine.claude => 'Claude',
+      ReceiptScanEngine.chatgpt => 'ChatGPT',
       ReceiptScanEngine.local => l10n.localModelName,
     };
 
@@ -30,6 +31,8 @@ class ReceiptEngineIcon extends StatelessWidget {
           AiProviderIcon(provider: AiProviderKind.gemini, size: size),
         ReceiptScanEngine.claude =>
           AiProviderIcon(provider: AiProviderKind.claude, size: size),
+        ReceiptScanEngine.chatgpt =>
+          AiProviderIcon(provider: AiProviderKind.chatgpt, size: size),
         ReceiptScanEngine.local => Icon(
             PixiiIcons.server,
             size: size,
@@ -47,12 +50,33 @@ class ReceiptEngineSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<ReceiptScanEngine> engines = settings.readyReceiptEngines;
+    String label(ReceiptScanEngine e) => e == ReceiptScanEngine.local
+        ? l10n.localModelShort
+        : receiptEngineName(e, l10n);
+
+    // Five names do not fit on one line of a phone.
+    if (engines.length > 4) {
+      return SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: <Widget>[
+            for (final ReceiptScanEngine e in engines)
+              ChoiceChip(
+                label: Text(label(e)),
+                selected: settings.effectiveReceiptEngine == e,
+                onSelected: (_) => settings.setPreferredReceiptEngine(e),
+              ),
+          ],
+        ),
+      );
+    }
     return AppleSegmentedControl<ReceiptScanEngine>(
-      values: settings.readyReceiptEngines,
+      values: engines,
       selected: settings.effectiveReceiptEngine,
-      labelBuilder: (ReceiptScanEngine e) => e == ReceiptScanEngine.local
-          ? l10n.localModelShort
-          : receiptEngineName(e, l10n),
+      labelBuilder: label,
       onChanged: settings.setPreferredReceiptEngine,
     );
   }

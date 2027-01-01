@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.5.2%2B22-F59E0B?style=flat-square" alt="Version 0.5.2+22" />
+    <img src="https://img.shields.io/badge/version-0.6.0%2B23-F59E0B?style=flat-square" alt="Version 0.6.0+23" />
     <img src="https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50+" />
     <img src="https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart 3.14+" />
     <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-141414?style=flat-square" alt="Android & iOS" />
@@ -45,7 +45,7 @@ Rather than forcing personal cash flow into artificial `1st → 30th/31st` calen
 
 | Principle | How Diamond-Aevum Implements It |
 | :--- | :--- |
-| **Local-First Ownership** | All transactions, budgets, categories, and preferences live locally on your device. No accounts, no analytics added by the developer, and full CSV / `.xlsx` portability at any time. |
+| **Local-First Ownership** | All transactions, budgets, categories, and preferences live locally on your device. No accounts, no advertising, a daily count of active users only if you agree, and full CSV / `.xlsx` portability at any time. |
 | **Real Payday Alignment** | Financial periods anchor to your real payday (`1–31`), accurately reflecting net availability and spending pace across custom cycles (e.g. `15th → 14th`) including shorter months. |
 | **Zero Intermediary Servers** | On-device OCR processes photos without uploading them. Optional AI receipt extraction connects directly from your phone to the official provider endpoint using your own API key (BYOK). |
 | **Native Platform Craft** | Uses UIKit `UITabBar` (iOS 26 Liquid Glass & SF Symbols), `CupertinoDatePicker` wheels, `EventKit`, and `Keychain` on iOS; floating 120fps capsule navigation, `BiometricPrompt`, `CalendarContract`, `Keystore`, and `SAF` on Android. |
@@ -57,6 +57,8 @@ Rather than forcing personal cash flow into artificial `1st → 30th/31st` calen
 ### 1. Real Payday-Cycle Engine (`PaydayCycle`)
 - Anchors income, expenses, savings rate, and countdown metrics to any payday from **day `1` to `31`**, automatically clamping across 28/29/30-day months.
 - **Central Home Hub**: Displays active cycle availability, days remaining until the next payday, previous-cycle balance delta *(shown only when prior cycle records exist)*, today's unified agenda, and recent transactions.
+- **Recurring Payments**: rent, subscriptions, and regular income repeat weekly, monthly, every 2 or 3 months, or yearly, and become transactions on their day; Home shows what is still due before payday.
+- **Home Screen Widgets** (Android & iOS): small, wide with income and expenses, and one with an **Add** button, in the colors of the theme chosen in the app. Their content is prepared 60 days ahead, so it stays right while the app is closed. With a passcode, amounts are hidden by default.
 - **Finance & Analytics**:
   - **Finance Tab**: Four selectable views — paired **column chart** (Income vs. Expenses), **balance trend**, **spending by day**, and **compact**, instant type filters, and a streamlined **2-step transaction creator** (Category → Amount, Receipt Scan, Note & Date) with live European thousands/decimal formatting (`1.250,50`).
   - **Chart & Budget Tab**: Three interactive **donut-chart modes** (*Both*, *Expenses*, *Income*) with on-slice percentage labels, category manager CRUD (24 localized defaults + custom categories), and a dedicated **Budget Limits** screen supporting both **Payday Cycle** and **Calendar Month** tracking.
@@ -67,7 +69,7 @@ Configured under **Settings → Advanced** (and available directly inside the **
   - Powered by **Google ML Kit Text Recognition** on Android and **Apple Vision (`VNRecognizeTextRequest`)** on iOS — photos and recognized text are processed on the device, with no API key. On Android, ML Kit sends Google technical usage and performance metrics, never photos or text.
   - Includes an **Enhance image readability** pipeline (enabled automatically on first activation) performing physical EXIF rotation, proportional anti-OOM scaling without cropping, grayscale conversion, calibrated contrast boost, and luminance sharpening for faded thermal receipts.
   - Uses normalized spatial bounding-box coordinates to reconstruct horizontal visual lines and pair left-hand total labels with right-hand monetary amounts.
-- **AI Receipt Scanning *(BYOK — Google Gemini or Anthropic Claude)***:
+- **AI Receipt Scanning *(BYOK — Google Gemini, Anthropic Claude or OpenAI ChatGPT)***:
   - Full-screen two-step setup wizard with an explicit privacy, data-use & 18+ notice, direct link to the provider's console, a live check of the key, and per-provider enable/disable controls.
   - Sends preprocessed JPEG bytes directly to the provider over HTTPS and asks for JSON that follows a strict schema, with background completion notifications via `ReceiptScanCoordinator`.
 - **Your Own Model *(optional)***:
@@ -101,7 +103,7 @@ Diamond-Aevum applies defense-in-depth protections across both the Dart layer an
 - **Safe File Parsing & Redacted Diagnostics**: Spreadsheet exports neutralize leading formula characters (`=`, `+`, `-`, `@`) while preserving round-trip imports; `.xlsx` archive decompression enforces entry-count, path, and byte caps; and the local circular diagnostic logger (`diamond_aevum.log`, accessible only in hidden Debug Mode) automatically redacts API token patterns.
 - **Data Deletion**: **Settings → Danger zone → Delete all data** erases every local record, secret, photo, and log after two confirmations and passcode verification (when set).
 
-The app connects to the Internet only for GitHub update checks, optional receipt scanning with Gemini, Claude, or your own model, and ML Kit technical metrics on Android. See the [Privacy Policy & Legal Notes](./PRIVACY_POLICY.md).
+The app connects to the Internet only for GitHub update checks, the feedback you send, the count of active users if you agree to it, optional receipt scanning with Gemini, Claude, ChatGPT, or your own model, and ML Kit technical metrics on Android. See the [Privacy Policy & Legal Notes](./PRIVACY_POLICY.md).
 
 ---
 
@@ -116,6 +118,7 @@ Diamond-Aevum avoids heavy third-party native wrapper bloat by communicating dir
 | `diamond_aevum/calendar` | `CalendarContract` (`Calendars`, `Instances`, `Events` CRUD) | `EventKit` (`EKEventStore`, `EKEvent` full-access CRUD) |
 | `diamond_aevum/notifications` | `POST_NOTIFICATIONS` (API 33+), `NotificationCompat` & payday alerts via `AlarmManager` | `UNUserNotificationCenter` authorization, banners & scheduled payday alerts |
 | `diamond_aevum/permissions` | Runtime `CAMERA` / `READ_MEDIA_IMAGES` & system settings intents | `AVCaptureDevice`, `PHPhotoLibrary` & `openNotificationSettingsURLString` |
+| `diamond_aevum/widget` | `AppWidgetProvider` with `RemoteViews` | `WidgetKit` extension, shared through an App Group |
 | `diamond_aevum/alerts` | *(Uses Flutter dialogs and sheets)* | `UIAlertController`, in Liquid Glass on iOS 26 |
 | `diamond_aevum/ios_tab_bar` | *(Uses Flutter 120fps `FloatingPillNavBar`)* | Native UIKit `UITabBar` via `UiKitView` with symmetrical label balancing |
 
@@ -139,7 +142,7 @@ Diamond-Aevum/
 │   │   │   ├── config/              # App version & compile-time Android distribution channel
 │   │   │   ├── icons/               # Centralized PixiiUI & category icon registry
 │   │   │   ├── models/              # Immutable finance models & 46 compiled SVG avatar presets
-│   │   │   ├── services/            # Native bridges, OCR parser, Gemini, Claude & local model clients, import/export & updater
+│   │   │   ├── services/            # Native bridges, OCR parser, Gemini, Claude, ChatGPT & local model clients, import/export & updater
 │   │   │   ├── state/               # AppSettingsController & FinanceController
 │   │   │   ├── theme/               # 18 static-cached editorial themes & semantic colors
 │   │   │   ├── utils/               # PaydayCycle engine & live European amount formatter
@@ -157,7 +160,7 @@ Diamond-Aevum/
 │   │   │   └── settings/            # Live-searchable Settings, one file per section, & hidden Debug Mode tools
 │   │   └── l10n/                    # Localization bundles (.arb) for 13 languages
 │   ├── test/                        # Unit & end-to-end widget test suite
-│   └── pubspec.yaml                 # Package manifest (v0.5.2+22)
+│   └── pubspec.yaml                 # Package manifest (v0.6.0+23)
 ├── desktop/                         # Reserved workspace for the upcoming desktop client
 ├── version.json                     # Release metadata, build number & multilingual changelog
 ├── LICENSE                          # Apache License 2.0

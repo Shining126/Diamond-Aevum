@@ -16,6 +16,7 @@ import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/category_tile.dart';
 import '../../core/widgets/period_selector.dart';
 import '../../l10n/app_localizations.dart';
+import '../recurring/recurring_screen.dart';
 import 'widgets/cycle_column_chart.dart';
 import 'widgets/cycle_days_grid.dart';
 import 'widgets/cycle_trend_chart.dart';
@@ -170,6 +171,11 @@ class _FinanceTabState extends State<FinanceTab> {
 
         _buildOverview(cycle, transactions, totalIncome, totalExpense),
 
+        if (widget.cycleOffset == 0) ...<Widget>[
+          const SizedBox(height: 12),
+          _buildRecurringRow(cycle),
+        ],
+
         AppleSectionHeader(
           title: l10n.financeTransactionsTitle,
           trailing: Text(
@@ -226,6 +232,36 @@ class _FinanceTabState extends State<FinanceTab> {
           ),
         ],
       ],
+    );
+  }
+
+  Widget _buildRecurringRow(PaydayCycle cycle) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String currency = widget.settings.currencySymbol;
+    final double upcoming =
+        widget.finance.upcomingExpensesIn(cycle, DateTime.now());
+    return AppleGroupedCard(
+      padding: EdgeInsets.zero,
+      child: AppleListRow(
+        icon: PixiiIcons.repeat,
+        iconColor: Theme.of(context).colorScheme.onSurface,
+        useMonochromeIcon: true,
+        title: l10n.recurringTitle,
+        subtitle: upcoming <= 0
+            ? null
+            : l10n.recurringUpcoming(
+                formatPrivateAmount(
+                  '−${formatAmount(upcoming)} $currency',
+                  hidden: widget.settings.amountsHidden,
+                  currency: currency,
+                ),
+              ),
+        onTap: () => openRecurringScreen(
+          context,
+          settings: widget.settings,
+          finance: widget.finance,
+        ),
+      ),
     );
   }
 

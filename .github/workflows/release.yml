@@ -159,7 +159,9 @@ jobs:
           flutter test
 
       - name: Build iOS Release (no codesign)
-        run: flutter build ios --release --no-codesign
+        run: |
+          flutter build ios --release --no-codesign
+          bash tool/keep_ios_entitlements.sh build/ios/iphoneos/Runner.app
 
       - name: Package unsigned iOS .ipa
         env:

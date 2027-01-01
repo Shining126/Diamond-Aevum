@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/pixii_icons.dart';
 import '../../../core/models/receipt_engine.dart';
+import '../../../core/services/chatgpt_receipt_service.dart';
 import '../../../core/services/claude_receipt_service.dart';
 import '../../../core/services/gemini_receipt_service.dart';
 import '../../../core/services/native_file_service.dart';
@@ -36,6 +37,16 @@ enum ApiKeyProvider {
     portalLabel: 'Claude Console',
     portalUrl: 'https://platform.claude.com/settings/keys',
     termsUrl: 'https://www.anthropic.com/legal/commercial-terms',
+  ),
+  chatgpt(
+    engine: ReceiptScanEngine.chatgpt,
+    name: 'ChatGPT',
+    fullName: 'OpenAI ChatGPT',
+    company: 'OpenAI',
+    keyHint: 'sk-...',
+    portalLabel: 'OpenAI Platform',
+    portalUrl: 'https://platform.openai.com/settings/organization/api-keys',
+    termsUrl: 'https://openai.com/policies/services-agreement/',
   );
 
   const ApiKeyProvider({
@@ -60,34 +71,60 @@ enum ApiKeyProvider {
   final String portalUrl;
   final String termsUrl;
 
-  bool get _isClaude => this == ApiKeyProvider.claude;
-
-  String guide(AppLocalizations l10n) =>
-      _isClaude ? l10n.aiKeyGuideClaude : l10n.aiKeyGuideGemini;
-  String dataBody(AppLocalizations l10n) =>
-      _isClaude ? l10n.aiClaudeConsentDataBody : l10n.aiGeminiConsentDataBody;
-  String usageBody(AppLocalizations l10n) => _isClaude
-      ? l10n.aiClaudeConsentUsageBody
-      : l10n.aiGeminiConsentTrainingBody;
+  String guide(AppLocalizations l10n) => switch (this) {
+        gemini => l10n.aiKeyGuideGemini,
+        claude => l10n.aiKeyGuideClaude,
+        chatgpt => l10n.aiKeyGuideChatGpt,
+      };
+  String dataBody(AppLocalizations l10n) => switch (this) {
+        gemini => l10n.aiGeminiConsentDataBody,
+        claude => l10n.aiClaudeConsentDataBody,
+        chatgpt => l10n.aiChatGptConsentDataBody,
+      };
+  String usageBody(AppLocalizations l10n) => switch (this) {
+        gemini => l10n.aiGeminiConsentTrainingBody,
+        claude => l10n.aiClaudeConsentUsageBody,
+        chatgpt => l10n.aiChatGptConsentUsageBody,
+      };
 
   String savedKey(AppSettingsController s) =>
-      (_isClaude ? s.claudeApiKey : s.geminiApiKey) ?? '';
-  bool isEnabled(AppSettingsController s) =>
-      _isClaude ? s.claudeEnabled : s.geminiEnabled;
-  bool consentGiven(AppSettingsController s) => _isClaude
-      ? s.claudePrivacyConsentAccepted
-      : s.geminiPrivacyConsentAccepted;
+      switch (this) {
+        gemini => s.geminiApiKey,
+        claude => s.claudeApiKey,
+        chatgpt => s.chatGptApiKey,
+      } ??
+      '';
+  bool isEnabled(AppSettingsController s) => switch (this) {
+        gemini => s.geminiEnabled,
+        claude => s.claudeEnabled,
+        chatgpt => s.chatGptEnabled,
+      };
+  bool consentGiven(AppSettingsController s) => switch (this) {
+        gemini => s.geminiPrivacyConsentAccepted,
+        claude => s.claudePrivacyConsentAccepted,
+        chatgpt => s.chatGptPrivacyConsentAccepted,
+      };
 
-  Future<void> giveConsent(AppSettingsController s) => _isClaude
-      ? s.acceptClaudePrivacyConsent()
-      : s.acceptGeminiPrivacyConsent();
-  Future<void> saveKey(AppSettingsController s, String? key) =>
-      _isClaude ? s.setClaudeApiKey(key) : s.setGeminiApiKey(key);
-  Future<void> setEnabled(AppSettingsController s, bool enabled) =>
-      _isClaude ? s.setClaudeEnabled(enabled) : s.setGeminiEnabled(enabled);
-  Future<({String? errorCode, String? detail})> verify(String key) => _isClaude
-      ? ClaudeReceiptService.verifyKey(key)
-      : GeminiReceiptService.verifyKey(key);
+  Future<void> giveConsent(AppSettingsController s) => switch (this) {
+        gemini => s.acceptGeminiPrivacyConsent(),
+        claude => s.acceptClaudePrivacyConsent(),
+        chatgpt => s.acceptChatGptPrivacyConsent(),
+      };
+  Future<void> saveKey(AppSettingsController s, String? key) => switch (this) {
+        gemini => s.setGeminiApiKey(key),
+        claude => s.setClaudeApiKey(key),
+        chatgpt => s.setChatGptApiKey(key),
+      };
+  Future<void> setEnabled(AppSettingsController s, bool enabled) => switch (this) {
+        gemini => s.setGeminiEnabled(enabled),
+        claude => s.setClaudeEnabled(enabled),
+        chatgpt => s.setChatGptEnabled(enabled),
+      };
+  Future<({String? errorCode, String? detail})> verify(String key) => switch (this) {
+        gemini => GeminiReceiptService.verifyKey(key),
+        claude => ClaudeReceiptService.verifyKey(key),
+        chatgpt => ChatGptReceiptService.verifyKey(key),
+      };
 }
 
 /// **Full-screen** setup of a service used with the user's own API key:

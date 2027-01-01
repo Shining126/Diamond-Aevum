@@ -5,7 +5,7 @@ import 'dart:io';
 /// Outcome of a request: [status] is negative when there was no answer.
 typedef AiHttpResponse = ({int status, String body, Duration? retryAfter});
 
-/// Minimal JSON client shared by Claude and the user's own model.
+/// Minimal JSON client shared by Claude, ChatGPT and the user's own model.
 /// Redirects are not followed, so a key never reaches another host.
 Future<AiHttpResponse> aiHttp(
   Uri uri, {
@@ -46,6 +46,29 @@ Future<AiHttpResponse> aiHttp(
     return (status: -1, body: '', retryAfter: null);
   } finally {
     client.close(force: true);
+  }
+}
+
+/// Repeats [send], up to three times, while the service is busy or out of reach.
+/// [wait] is false in tests; [canRetry] stops the answers that cannot change.
+Future<AiHttpResponse> aiRetrying(
+  Future<AiHttpResponse> Function() send, {
+  bool wait = true,
+  bool Function(AiHttpResponse res)? canRetry,
+}) async {
+  for (int attempt = 0;; attempt++) {
+    final AiHttpResponse res = await send();
+    final bool temporary =
+        res.status == 429 || res.status >= 500 || res.status == -1;
+    final Duration pause =
+        res.retryAfter ?? Duration(milliseconds: 800 * (attempt + 1));
+    if (!temporary ||
+        attempt >= 2 ||
+        pause > const Duration(seconds: 12) ||
+        !(canRetry?.call(res) ?? true)) {
+      return res;
+    }
+    if (wait) await Future<void>.delayed(pause);
   }
 }
 

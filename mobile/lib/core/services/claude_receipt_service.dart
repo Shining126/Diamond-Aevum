@@ -135,7 +135,7 @@ class ClaudeReceiptService {
     bool retry = true,
     Duration timeout = const Duration(seconds: 120),
   }) async {
-    for (int attempt = 0;; attempt++) {
+    Future<AiHttpResponse> once() async {
       final AiHttpResponse res = sendOverride != null
           ? await sendOverride!(body)
           : await aiHttp(
@@ -150,18 +150,10 @@ class ClaudeReceiptService {
               timeout: timeout,
             );
       AppLogger.instance.info('CLAUDE', 'http=${res.status}');
-      final bool temporary =
-          res.status == 429 || res.status >= 500 || res.status == -1;
-      final Duration wait =
-          res.retryAfter ?? Duration(milliseconds: 800 * (attempt + 1));
-      if (!retry ||
-          !temporary ||
-          attempt >= 2 ||
-          wait > const Duration(seconds: 12)) {
-        return res;
-      }
-      if (sendOverride == null) await Future<void>.delayed(wait);
+      return res;
     }
+
+    return retry ? aiRetrying(once, wait: sendOverride == null) : once();
   }
 
   /// Codes of [ReceiptScanResult.errorCode]; `null` when the request succeeded.

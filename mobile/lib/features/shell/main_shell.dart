@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_route_observer.dart';
 import '../../core/icons/pixii_icons.dart';
+import '../../core/services/home_widget_service.dart';
 import '../../core/services/native_calendar_service.dart';
 import '../../core/services/native_notifications_service.dart';
 import '../../core/services/native_permissions_service.dart';
@@ -15,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../budget/budget_tab.dart';
 import '../calendar/calendar_tab.dart';
 import '../finance/finance_tab.dart';
+import '../finance/widgets/transaction_editor_sheet.dart';
 import '../home/home_tab.dart';
 import '../settings/settings_tab.dart';
 import 'widgets/floating_nav_bar.dart';
@@ -53,18 +55,48 @@ class _MainShellState extends State<MainShell>
   /// `true` whenever a modal sheet, popup, dialog, or child route covers the shell.
   bool _routeCovered = false;
   ModalRoute<void>? _subscribedRoute;
+  bool _addingFromWidget = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     appRouteObserver.closingRoutes.addListener(_onClosingRoutesChanged);
+    HomeWidgetService.addRequested.addListener(_answerWidget);
     _syncAllOsPermissions();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
+        _answerWidget();
         UpdateCheckService.checkOnStartup(context, widget.settings);
       }
     });
+  }
+
+  /// "Add" was pressed on the home screen widget: behind the lock screen it
+  /// waits for the app to be unlocked.
+  Future<void> _answerWidget() async {
+    if (!mounted || widget.covered || _addingFromWidget) return;
+    if (!HomeWidgetService.consumeAddRequest()) return;
+    _addingFromWidget = true;
+    setState(() {
+      _selectedIndex = 0;
+      _cycleOffset = 0;
+    });
+    await showTransactionEditorSheet(
+      context: context,
+      finance: widget.finance,
+      settings: widget.settings,
+      currencySymbol: widget.settings.currencySymbol,
+    );
+    _addingFromWidget = false;
+  }
+
+  @override
+  void didUpdateWidget(MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.covered && !widget.covered) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _answerWidget());
+    }
   }
 
   Future<void> _syncAllOsPermissions() async {
@@ -110,6 +142,7 @@ class _MainShellState extends State<MainShell>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetService.addRequested.removeListener(_answerWidget);
     appRouteObserver.closingRoutes.removeListener(_onClosingRoutesChanged);
     appRouteObserver.unsubscribe(this);
     super.dispose();

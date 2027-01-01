@@ -106,6 +106,31 @@ List<Widget> securitySection(
             showDivider: div,
           ),
         ),
+      if (settings.hasPasscode)
+        (
+          keywords: <String?>[
+            l10n.securityWidgetRow,
+            l10n.securityWidgetSub,
+          ],
+          builder: (bool div) => AppleListRow(
+            icon: PixiiIcons.home,
+            iconColor: scheme.onSurface,
+            useMonochromeIcon: true,
+            title: l10n.securityWidgetRow,
+            subtitle: l10n.securityWidgetSub,
+            trailing: Switch.adaptive(
+              value: settings.showWidgetAmounts,
+              onChanged: (bool v) {
+                HapticFeedback.selectionClick();
+                settings.setShowWidgetAmounts(v);
+              },
+            ),
+            onTap: () => settings.setShowWidgetAmounts(
+              !settings.showWidgetAmounts,
+            ),
+            showDivider: div,
+          ),
+        ),
       if (capabilities.biometricsSupported || capabilities.biometricsAvailable)
         (
           keywords: <String?>[

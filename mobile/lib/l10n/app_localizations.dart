@@ -1326,14 +1326,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiKeyGuideChatGpt.
   ///
   /// In it, this message translates to:
-  /// **'Apri OpenAI Platform nella sezione API Keys e crea una nuova chiave segreta. Il supporto ChatGPT arriverà in un prossimo aggiornamento.'**
+  /// **'La chiave API è un codice personale: permette all\'app di usare ChatGPT con il tuo account. Apri OpenAI Platform, vai su API Keys, crea una chiave e incollala qui. È a pagamento: serve del credito e ogni scontrino costa qualcosa. L\'abbonamento a ChatGPT non comprende le API.'**
   String get aiKeyGuideChatGpt;
-
-  /// No description provided for @aiProviderSoonNotice.
-  ///
-  /// In it, this message translates to:
-  /// **'Il supporto per {provider} sarà disponibile in un prossimo aggiornamento.'**
-  String aiProviderSoonNotice(String provider);
 
   /// No description provided for @aiGeminiConsentTitle.
   ///
@@ -1776,7 +1770,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizardAiSlide2Body.
   ///
   /// In it, this message translates to:
-  /// **'Un servizio come Gemini o Claude può leggere lo scontrino al posto del telefono. Ti serve una chiave API: un codice personale che crei sul loro sito e incolli qui.'**
+  /// **'Un servizio come Gemini, Claude o ChatGPT può leggere lo scontrino al posto del telefono. Ti serve una chiave API: un codice personale che crei sul loro sito e incolli qui.'**
   String get wizardAiSlide2Body;
 
   /// No description provided for @wizardAiSlide3Title.
@@ -2703,22 +2697,46 @@ abstract class AppLocalizations {
   /// **'Carburante'**
   String get catExpFuel;
 
-  /// No description provided for @legalRowTitle.
+  /// No description provided for @settingsSectionPrivacy.
   ///
   /// In it, this message translates to:
-  /// **'Privacy e note legali'**
-  String get legalRowTitle;
+  /// **'Privacy'**
+  String get settingsSectionPrivacy;
 
-  /// No description provided for @legalRowSub.
+  /// No description provided for @settingsSectionFeedback.
   ///
   /// In it, this message translates to:
-  /// **'Come vengono trattati i tuoi dati e cosa sapere'**
-  String get legalRowSub;
+  /// **'Feedback'**
+  String get settingsSectionFeedback;
+
+  /// No description provided for @privacyRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Informativa sulla privacy'**
+  String get privacyRowTitle;
+
+  /// No description provided for @privacyRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Quali dati usa l\'app e dove vanno'**
+  String get privacyRowSub;
+
+  /// No description provided for @legalNotesRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Note legali'**
+  String get legalNotesRowTitle;
+
+  /// No description provided for @legalNotesRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Soldi, scontrini e marchi: cosa sapere'**
+  String get legalNotesRowSub;
 
   /// No description provided for @legalUpdated.
   ///
   /// In it, this message translates to:
-  /// **'Ultimo aggiornamento: 29 dicembre 2026'**
+  /// **'Ultimo aggiornamento: 1 gennaio 2027'**
   String get legalUpdated;
 
   /// No description provided for @legalStorageTitle.
@@ -2742,7 +2760,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalNetworkBody.
   ///
   /// In it, this message translates to:
-  /// **'• Aggiornamenti: l\'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l\'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini o Claude, solo se la attivi: la foto dello scontrino viene inviata a Google o ad Anthropic con la tua chiave API.\n• Modello locale, solo se lo attivi: la foto viene inviata all\'indirizzo che hai inserito.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.'**
+  /// **'• Aggiornamenti: l\'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l\'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini, Claude o ChatGPT, solo se la attivi: la foto dello scontrino viene inviata a Google, ad Anthropic o a OpenAI con la tua chiave API.\n• Modello locale, solo se lo attivi: la foto viene inviata all\'indirizzo che hai inserito.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.\n• Utenti attivi, solo se accetti: una volta al giorno l\'app invia al sito dello sviluppatore, ospitato da Cloudflare, un numero a caso, la versione dell\'app e il sistema. Il sito non salva il numero ma solo una sua impronta, con l\'ultimo giorno d\'uso, la versione e il sistema, e non salva l\'indirizzo IP. Serve solo a contare chi usa l\'app.\n• Feedback, solo quando premi Invia: allo stesso sito arrivano il messaggio, l\'email se la scrivi, la lingua, la versione dell\'app e il sistema.'**
   String get legalNetworkBody;
 
   /// No description provided for @legalPermissionsTitle.
@@ -2766,7 +2784,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalRightsBody.
   ///
   /// In it, this message translates to:
-  /// **'Puoi modificare i tuoi dati nell\'app, esportare i movimenti in CSV o Excel ed eliminare tutto da Impostazioni → Zona pericolosa → Elimina tutti i dati. Per i dati trattati da Google, Anthropic o GitHub valgono le loro informative.'**
+  /// **'Puoi modificare i tuoi dati nell\'app, esportare i movimenti in CSV o Excel ed eliminare tutto da Impostazioni → Zona pericolosa → Elimina tutti i dati. Per i dati trattati da Google, Anthropic, OpenAI o GitHub valgono le loro informative.'**
   String get legalRightsBody;
 
   /// No description provided for @legalFinanceTitle.
@@ -2814,7 +2832,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalContactBody.
   ///
   /// In it, this message translates to:
-  /// **'Per domande, apri una segnalazione sulla pagina GitHub del progetto. Le segnalazioni sono pubbliche: non inserire dati personali.'**
+  /// **'Per domande, usa Invia feedback in Impostazioni → Feedback: il messaggio arriva in privato allo sviluppatore. Puoi anche aprire una segnalazione su GitHub, ma lì è pubblica: non inserire dati personali.'**
   String get legalContactBody;
 
   /// No description provided for @legalContactLink.
@@ -3206,6 +3224,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'• Secondo i termini commerciali di Anthropic, i dati inviati tramite API non vengono usati per addestrare i modelli, salvo tuo consenso.\n• Anthropic li conserva di norma per 30 giorni, più a lungo solo in casi particolari come obblighi di legge o abusi.\n• Il servizio è a pagamento: i costi vengono addebitati al tuo account Anthropic.'**
   String get aiClaudeConsentUsageBody;
+
+  /// No description provided for @aiChatGptConsentDataBody.
+  ///
+  /// In it, this message translates to:
+  /// **'• Quando scansioni uno scontrino, la foto esce dal tuo telefono e viene inviata direttamente tramite HTTPS alle API di OpenAI usando la tua API Key personale.\n• L\'app non utilizza server intermedi: i dati estratti e la tua chiave restano salvati solo sul tuo dispositivo.\n• Prima di scattare, copri eventuali dati sensibili non necessari (es. cifre della carta).'**
+  String get aiChatGptConsentDataBody;
+
+  /// No description provided for @aiChatGptConsentUsageBody.
+  ///
+  /// In it, this message translates to:
+  /// **'• Secondo i termini commerciali di OpenAI, i dati inviati tramite API non vengono usati per addestrare i modelli, salvo tuo consenso.\n• OpenAI li conserva di norma per 30 giorni, più a lungo solo in casi particolari come obblighi di legge o abusi.\n• Il servizio è a pagamento: i costi vengono addebitati al tuo account OpenAI.'**
+  String get aiChatGptConsentUsageBody;
 
   /// No description provided for @aiTermsLinkLabel.
   ///
@@ -3645,12 +3675,6 @@ abstract class AppLocalizations {
   /// **'Segnala un problema o proponi una funzione'**
   String get feedbackRowSub;
 
-  /// No description provided for @feedbackSoonToast.
-  ///
-  /// In it, this message translates to:
-  /// **'Presto potrai inviare segnalazioni da qui.'**
-  String get feedbackSoonToast;
-
   /// No description provided for @languageSearchHint.
   ///
   /// In it, this message translates to:
@@ -3746,6 +3770,276 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Solo su questo telefono, senza account. Se perdi il telefono o elimini l\'app, perdi anche i dati: ogni tanto salvane una copia con Esporta dati.'**
   String get helpDataBody;
+
+  /// No description provided for @usageRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Conteggio utenti attivi'**
+  String get usageRowTitle;
+
+  /// No description provided for @usageRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Conta chi usa l\'app, senza nome né importi'**
+  String get usageRowSub;
+
+  /// No description provided for @usageStepTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Possiamo contarti tra chi usa l\'app?'**
+  String get usageStepTitle;
+
+  /// No description provided for @usageStepSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve solo a sapere quante persone usano Diamond-Aevum. Nient\'altro.'**
+  String get usageStepSubtitle;
+
+  /// No description provided for @usageSentTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa viene inviato, una volta al giorno'**
+  String get usageSentTitle;
+
+  /// No description provided for @usageSentBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Un numero a caso, la versione dell\'app e il sistema del telefono (per esempio Android 16).'**
+  String get usageSentBody;
+
+  /// No description provided for @usageNotSentTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa non viene inviato'**
+  String get usageNotSentTitle;
+
+  /// No description provided for @usageNotSentBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome, email, importi, movimenti, impegni e quello che fai nell\'app.'**
+  String get usageNotSentBody;
+
+  /// No description provided for @usageChangeNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi cambiare idea quando vuoi in Impostazioni → Privacy.'**
+  String get usageChangeNote;
+
+  /// No description provided for @usageAccept.
+  ///
+  /// In it, this message translates to:
+  /// **'Sì, contami'**
+  String get usageAccept;
+
+  /// No description provided for @usageDecline.
+  ///
+  /// In it, this message translates to:
+  /// **'No, grazie'**
+  String get usageDecline;
+
+  /// No description provided for @feedbackIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Il messaggio arriva in privato allo sviluppatore.'**
+  String get feedbackIntro;
+
+  /// No description provided for @feedbackMessageLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Messaggio'**
+  String get feedbackMessageLabel;
+
+  /// No description provided for @feedbackMessageHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa non funziona o cosa vorresti?'**
+  String get feedbackMessageHint;
+
+  /// No description provided for @feedbackEmailLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Email'**
+  String get feedbackEmailLabel;
+
+  /// No description provided for @feedbackEmailHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo se vuoi una risposta'**
+  String get feedbackEmailHint;
+
+  /// No description provided for @feedbackAttached.
+  ///
+  /// In it, this message translates to:
+  /// **'Con il messaggio partono anche la lingua, la versione dell\'app e il sistema: {details}.'**
+  String feedbackAttached(String details);
+
+  /// No description provided for @feedbackSend.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia'**
+  String get feedbackSend;
+
+  /// No description provided for @feedbackSentTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Grazie!'**
+  String get feedbackSentTitle;
+
+  /// No description provided for @feedbackSentBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il messaggio è arrivato.'**
+  String get feedbackSentBody;
+
+  /// No description provided for @feedbackErrorEmail.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla l\'email: sembra scritta male.'**
+  String get feedbackErrorEmail;
+
+  /// No description provided for @feedbackErrorTooMany.
+  ///
+  /// In it, this message translates to:
+  /// **'Troppi invii in poco tempo. Riprova tra qualche minuto.'**
+  String get feedbackErrorTooMany;
+
+  /// No description provided for @feedbackErrorFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Invio non riuscito. Il testo è ancora qui: controlla la connessione e riprova.'**
+  String get feedbackErrorFailed;
+
+  /// No description provided for @recurringTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagamenti ricorrenti'**
+  String get recurringTitle;
+
+  /// No description provided for @recurringIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Affitto, abbonamenti, bollette: scrivili una volta e il giorno giusto l\'app li aggiunge da sola ai movimenti. I soldi non si spostano, è solo un promemoria nei conti.'**
+  String get recurringIntro;
+
+  /// No description provided for @recurringNoteHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Affitto'**
+  String get recurringNoteHint;
+
+  /// No description provided for @recurringEveryLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Si ripete'**
+  String get recurringEveryLabel;
+
+  /// No description provided for @repeatWeek.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni settimana'**
+  String get repeatWeek;
+
+  /// No description provided for @repeatMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni mese'**
+  String get repeatMonth;
+
+  /// No description provided for @repeatTwoMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni 2 mesi'**
+  String get repeatTwoMonths;
+
+  /// No description provided for @repeatThreeMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni 3 mesi'**
+  String get repeatThreeMonths;
+
+  /// No description provided for @repeatYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni anno'**
+  String get repeatYear;
+
+  /// No description provided for @recurringNextLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossima volta'**
+  String get recurringNextLabel;
+
+  /// No description provided for @recurringDeleteNote.
+  ///
+  /// In it, this message translates to:
+  /// **'I movimenti già aggiunti restano.'**
+  String get recurringDeleteNote;
+
+  /// No description provided for @recurringUpcoming.
+  ///
+  /// In it, this message translates to:
+  /// **'In arrivo prima dello stipendio: {amount}'**
+  String recurringUpcoming(String amount);
+
+  /// No description provided for @widgetDescription.
+  ///
+  /// In it, this message translates to:
+  /// **'Quanto ti resta fino al prossimo stipendio'**
+  String get widgetDescription;
+
+  /// No description provided for @widgetStale.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri l\'app per aggiornare'**
+  String get widgetStale;
+
+  /// No description provided for @securityWidgetRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra importi nel widget'**
+  String get securityWidgetRow;
+
+  /// No description provided for @securityWidgetSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Se disattivato, il widget mostra dei puntini: si legge anche senza codice'**
+  String get securityWidgetSub;
+
+  /// No description provided for @helpRecurringTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagamenti ricorrenti'**
+  String get helpRecurringTitle;
+
+  /// No description provided for @helpRecurringBody.
+  ///
+  /// In it, this message translates to:
+  /// **'In Finanza apri Pagamenti ricorrenti e scrivi quello che paghi sempre uguale, per esempio l\'affitto. Il giorno giusto l\'app lo aggiunge da sola.'**
+  String get helpRecurringBody;
+
+  /// No description provided for @helpWidgetTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Widget'**
+  String get helpWidgetTitle;
+
+  /// No description provided for @helpWidgetBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni premuto sulla schermata principale del telefono, scegli Widget e cerca Diamond Aevum: vedi quanto ti resta senza aprire l\'app.'**
+  String get helpWidgetBody;
+
+  /// No description provided for @widgetPayday.
+  ///
+  /// In it, this message translates to:
+  /// **'{days} allo stipendio'**
+  String widgetPayday(String days);
+
+  /// No description provided for @widgetUpcoming.
+  ///
+  /// In it, this message translates to:
+  /// **'In arrivo {amount}'**
+  String widgetUpcoming(String amount);
 }
 
 class _AppLocalizationsDelegate
