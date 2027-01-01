@@ -150,6 +150,78 @@ void main() {
     expect(find.byType(SkeletonBlock), findsNWidgets(2));
   });
 
+  testWidgets('a request to a server shows the skeleton of each section',
+      (WidgetTester tester) async {
+    _phone(tester);
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'app_locale_code': 'it',
+      'onboarding_completed_v3': true,
+      'usage_counting_v1': false,
+      'notification_prompt_dismissed_forever_v1': true,
+    });
+    final AppSettingsController settings = AppSettingsController();
+    final FinanceController finance = FinanceController();
+    await settings.load();
+    await finance.load();
+    await tester.pumpWidget(
+      DiamondAevumApp(settingsController: settings, financeController: finance),
+    );
+    Future<void> settle() async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    await settle();
+    expect(find.byType(SkeletonShimmer), findsNothing);
+
+    final Completer<void> answer = Completer<void>();
+    final Future<void> request = finance.whileFetching(() => answer.future);
+    await settle();
+    for (final String tab in <String>[
+      'Home',
+      'Finanza',
+      'Grafico',
+      'Calendario',
+    ]) {
+      await tester.tap(find.text(tab).last);
+      await settle();
+      expect(find.byType(SkeletonShimmer), findsWidgets, reason: tab);
+      expect(tester.takeException(), isNull, reason: tab);
+    }
+
+    answer.complete();
+    await request;
+    await settle();
+    expect(find.byType(SkeletonShimmer), findsNothing);
+  });
+
+  test('saved data stays visible, and a failed request ends the wait',
+      () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final FinanceController finance = FinanceController();
+    await finance.load();
+    final Completer<void> answer = Completer<void>();
+    final Future<void> failing = expectLater(
+      finance.whileFetching(() => answer.future),
+      throwsStateError,
+    );
+    expect(finance.isAwaitingData, isTrue);
+    answer.completeError(StateError('offline'));
+    await failing;
+    expect(finance.isAwaitingData, isFalse);
+
+    await finance.addTransaction(
+      kind: TransactionKind.expense,
+      categoryId: 'exp_leisure',
+      amount: 12,
+      date: DateTime(2027),
+    );
+    await finance.whileFetching(() async {
+      expect(finance.isAwaitingData, isFalse);
+    });
+  });
+
   test('two readings at once become a single one', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final FinanceController first = FinanceController();

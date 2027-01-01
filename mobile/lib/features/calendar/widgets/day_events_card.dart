@@ -59,7 +59,8 @@ class DayEventsCard extends StatelessWidget {
       return AppleGroupedCard(
         tintSoft: true,
         padding: const EdgeInsets.all(16),
-        child: DeviceCalendarStore.instance.isFirstSync
+        child: DeviceCalendarStore.instance.isFirstSync ||
+                finance.isAwaitingData
             ? const SkeletonRow()
             : Text(
                 l10n.calendarNoEventsDay,

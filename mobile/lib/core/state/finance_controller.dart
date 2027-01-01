@@ -47,6 +47,26 @@ class FinanceController extends ChangeNotifier {
   List<RecurringPayment> _recurring = <RecurringPayment>[];
 
   bool get isLoaded => _loaded;
+
+  int _fetches = 0;
+
+  /// The data of a server is on its way and this phone has none to show yet.
+  /// Saved data always comes first: it stays on screen during the request.
+  bool get isAwaitingData =>
+      _fetches > 0 && _transactions.isEmpty && _events.isEmpty;
+
+  /// Wraps a request to a server: until it ends, well or badly, the sections
+  /// still without data show their skeleton.
+  Future<T> whileFetching<T>(Future<T> Function() request) async {
+    _fetches++;
+    notifyListeners();
+    try {
+      return await request();
+    } finally {
+      _fetches--;
+      notifyListeners();
+    }
+  }
   List<FinanceCategory> get categories =>
       List<FinanceCategory>.unmodifiable(_categories);
   List<FinanceTransaction> get transactions =>

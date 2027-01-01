@@ -17,6 +17,7 @@ import '../../core/widgets/category_tile.dart';
 import '../../core/widgets/empty_figures.dart';
 import '../../core/widgets/line_figure.dart';
 import '../../core/widgets/period_selector.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../recurring/recurring_screen.dart';
 import 'widgets/cycle_column_chart.dart';
@@ -114,6 +115,7 @@ class _FinanceTabState extends State<FinanceTab> {
     final List<FinanceTransaction> transactions = widget.finance
         .transactionsInCycle(cycle);
     final int visibleCount = _visibleCountFor(transactions);
+    final bool awaiting = widget.finance.isAwaitingData;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 124),
@@ -171,7 +173,11 @@ class _FinanceTabState extends State<FinanceTab> {
         ),
         const SizedBox(height: 14),
 
-        _buildOverview(cycle, transactions, totalIncome, totalExpense),
+        SkeletonSwap(
+          loading: awaiting,
+          skeleton: const SkeletonTotalCard(chart: SkeletonChart.columns),
+          child: _buildOverview(cycle, transactions, totalIncome, totalExpense),
+        ),
 
         if (widget.cycleOffset == 0) ...<Widget>[
           const SizedBox(height: 12),
@@ -180,17 +186,21 @@ class _FinanceTabState extends State<FinanceTab> {
 
         AppleSectionHeader(
           title: l10n.financeTransactionsTitle,
-          trailing: Text(
-            '${transactions.length}'.padLeft(2, '0'),
-            style: TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 11.5,
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
+          trailing: awaiting
+              ? null
+              : Text(
+                  '${transactions.length}'.padLeft(2, '0'),
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 11.5,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
         ),
 
-        if (transactions.isEmpty)
+        if (awaiting)
+          const SkeletonListCard(rows: 4)
+        else if (transactions.isEmpty)
           AppleGroupedCard(
             tintSoft: true,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),

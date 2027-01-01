@@ -55,7 +55,9 @@ class TodayAgendaCard extends StatelessWidget {
         return AppleGroupedCard(
           tintSoft: empty,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-          child: empty && DeviceCalendarStore.instance.isFirstSync
+          child: empty &&
+                  (DeviceCalendarStore.instance.isFirstSync ||
+                      finance.isAwaitingData)
               ? const SkeletonRow()
               : empty
               ? Row(

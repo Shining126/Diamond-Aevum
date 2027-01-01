@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/payday_cycle.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/period_selector.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import 'budget_limits_screen.dart';
 import 'widgets/category_breakdown_card.dart';
@@ -134,18 +135,23 @@ class _BudgetTabState extends State<BudgetTab> {
       _BudgetChartMode.income => l10n.budgetTotalIncome,
     };
 
+    final bool awaiting = widget.finance.isAwaitingData;
     Widget breakdown(
       List<MapEntry<String, double>> entries,
       double total,
       String emptyText,
     ) =>
-        CategoryBreakdownCard(
-          entries: entries,
-          total: total,
-          finance: widget.finance,
-          currency: currency,
-          hideAmounts: hideAmounts,
-          emptyText: emptyText,
+        SkeletonSwap(
+          loading: awaiting,
+          skeleton: const SkeletonListCard(rows: 2),
+          child: CategoryBreakdownCard(
+            entries: entries,
+            total: total,
+            finance: widget.finance,
+            currency: currency,
+            hideAmounts: hideAmounts,
+            emptyText: emptyText,
+          ),
         );
 
     return ListView(
@@ -225,51 +231,55 @@ class _BudgetTabState extends State<BudgetTab> {
         const SizedBox(height: 14),
 
         // Donut chart card rendering percentage labels directly on slices
-        AppleGroupedCard(
-          padding: const EdgeInsets.fromLTRB(18, 24, 18, 20),
-          child: Column(
-            children: <Widget>[
-              DonutPieChart(
-                slices: activeSlices,
-                centerTitle: centerTitle,
-                centerSubtitle: centerSubtitle,
-                showPercentagesOnSlices: true,
-              ),
-              const SizedBox(height: 22),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _BudgetMetric(
-                      label: l10n.budgetTotalIncome,
-                      value: formatPrivateAmount(
-                        '+${totalIncome.toStringAsFixed(0)} $currency',
-                        hidden: hideAmounts,
-                        currency: currency,
+        SkeletonSwap(
+          loading: awaiting,
+          skeleton: const SkeletonTotalCard(chart: SkeletonChart.donut),
+          child: AppleGroupedCard(
+            padding: const EdgeInsets.fromLTRB(18, 24, 18, 20),
+            child: Column(
+              children: <Widget>[
+                DonutPieChart(
+                  slices: activeSlices,
+                  centerTitle: centerTitle,
+                  centerSubtitle: centerSubtitle,
+                  showPercentagesOnSlices: true,
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _BudgetMetric(
+                        label: l10n.budgetTotalIncome,
+                        value: formatPrivateAmount(
+                          '+${totalIncome.toStringAsFixed(0)} $currency',
+                          hidden: hideAmounts,
+                          currency: currency,
+                        ),
+                        color: incomeCol,
                       ),
-                      color: incomeCol,
                     ),
-                  ),
-                  Expanded(
-                    child: _BudgetMetric(
-                      label: l10n.budgetTotalExpenses,
-                      value: formatPrivateAmount(
-                        '−${totalExpense.toStringAsFixed(0)} $currency',
-                        hidden: hideAmounts,
-                        currency: currency,
+                    Expanded(
+                      child: _BudgetMetric(
+                        label: l10n.budgetTotalExpenses,
+                        value: formatPrivateAmount(
+                          '−${totalExpense.toStringAsFixed(0)} $currency',
+                          hidden: hideAmounts,
+                          currency: currency,
+                        ),
+                        color: expenseCol,
                       ),
-                      color: expenseCol,
                     ),
-                  ),
-                  Expanded(
-                    child: _BudgetMetric(
-                      label: l10n.budgetSavingsRate,
-                      value: hideAmounts ? '••%' : '${savingsRate.round()}%',
-                      color: scheme.onSurface,
+                    Expanded(
+                      child: _BudgetMetric(
+                        label: l10n.budgetSavingsRate,
+                        value: hideAmounts ? '••%' : '${savingsRate.round()}%',
+                        color: scheme.onSurface,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
 

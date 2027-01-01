@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/widgets/apple_surface.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/stage_badge.dart';
 import '../../core/widgets/diamond_aevum_logo.dart';
 import '../../core/widgets/user_avatar.dart';
@@ -77,7 +78,15 @@ class HomeTab extends StatelessWidget {
 
         PaydayCard(settings: settings, finance: finance),
 
-        AvailabilityCard(settings: settings, finance: finance, now: now),
+        SkeletonSwap(
+          loading: finance.isAwaitingData,
+          skeleton: const SkeletonTotalCard(),
+          child: AvailabilityCard(
+            settings: settings,
+            finance: finance,
+            now: now,
+          ),
+        ),
 
         // Today's Agenda (local events + synchronized device calendars)
         AppleSectionHeader(
@@ -116,11 +125,15 @@ class HomeTab extends StatelessWidget {
             ),
           ),
         ),
-        RecentCategoriesCard(
-          settings: settings,
-          finance: finance,
-          now: now,
-          onOpenFinance: () => onNavigateToTab(0),
+        SkeletonSwap(
+          loading: finance.isAwaitingData,
+          skeleton: const SkeletonListCard(),
+          child: RecentCategoriesCard(
+            settings: settings,
+            finance: finance,
+            now: now,
+            onOpenFinance: () => onNavigateToTab(0),
+          ),
         ),
       ],
     );
