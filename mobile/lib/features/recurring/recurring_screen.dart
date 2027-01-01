@@ -10,6 +10,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/category_tile.dart';
+import '../../core/widgets/empty_figures.dart';
+import '../../core/widgets/line_figure.dart';
 import '../../l10n/app_localizations.dart';
 import 'recurring_editor_sheet.dart';
 
@@ -110,6 +112,15 @@ class RecurringScreen extends StatelessWidget {
                               onTap: () => edit(p),
                             ),
                         ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                  ] else ...<Widget>[
+                    AppleGroupedCard(
+                      tintSoft: true,
+                      child: LineFigureView(
+                        figure: const EmptyYearFigure(),
+                        ground: scheme.surfaceContainerHigh,
                       ),
                     ),
                     const SizedBox(height: 18),

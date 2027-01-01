@@ -14,6 +14,8 @@ import '../../core/widgets/app_toast.dart';
 import '../../core/utils/amount_input_formatter.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/category_tile.dart';
+import '../../core/widgets/empty_figures.dart';
+import '../../core/widgets/line_figure.dart';
 import '../../core/widgets/period_selector.dart';
 import '../../l10n/app_localizations.dart';
 import '../recurring/recurring_screen.dart';
@@ -194,10 +196,9 @@ class _FinanceTabState extends State<FinanceTab> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
             child: Column(
               children: <Widget>[
-                Icon(
-                  PixiiIcons.finance,
-                  size: 28,
-                  color: scheme.onSurfaceVariant,
+                LineFigureView(
+                  figure: const EmptyTillFigure(),
+                  ground: scheme.surfaceContainerHigh,
                 ),
                 const SizedBox(height: 10),
                 Text(

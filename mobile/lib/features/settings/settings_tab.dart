@@ -9,6 +9,8 @@ import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/edge_back_gesture.dart';
+import '../../core/widgets/empty_figures.dart';
+import '../../core/widgets/line_figure.dart';
 import '../../l10n/app_localizations.dart';
 import 'sections/advanced_section.dart';
 import 'sections/appearance_section.dart';
@@ -308,10 +310,9 @@ class _SettingsTabState extends State<SettingsTab>
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
               child: Column(
                 children: <Widget>[
-                  Icon(
-                    PixiiIcons.search,
-                    size: 26,
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  LineFigureView(
+                    figure: const EmptyDrawersFigure(),
+                    ground: scheme.surfaceContainerHigh,
                   ),
                   const SizedBox(height: 10),
                   Text(
