@@ -1,22 +1,30 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.6.1",
-  "buildNumber": 24,
+  "version": "0.6.2",
+  "buildNumber": 25,
   "components": {
     "mobile": {
-      "version": "0.6.1",
+      "version": "0.6.2",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.6.1/Diamond-Aevum-v0.6.1-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.6.2/Diamond-Aevum-v0.6.2-android.apk",
       "changelog": {
         "it": [
-          "Dalle Impostazioni è sparito \"Account & Server personale\", che non era ancora pronto",
-          "Nella guida i titoli sono più semplici da riconoscere"
+          "Cambiando scheda la pagina scorre, e i pulsanti rispondono al tocco",
+          "Tre disegni da toccare nelle schermate ancora vuote",
+          "Se l'avvio è lento vedi la sagoma della Home al posto della schermata bianca",
+          "Il calendario non scrive più \"Nessun impegno\" mentre sta ancora leggendo quello del telefono"
         ],
         "en": [
-          "\"Personal Server & Account\" is gone from the Settings, as it was not ready yet"
+          "Pages slide when you change tab, and buttons answer your touch",
+          "Three drawings to touch on the screens that are still empty",
+          "On a slow start you see the outline of the Home page instead of a white screen",
+          "The calendar no longer says there is nothing planned while it is still reading the one on your phone"
         ],
         "es": [
-          "De los Ajustes ha desaparecido el servidor personal, que aún no estaba listo"
+          "Al cambiar de pestaña la página se desliza, y los botones responden al toque",
+          "Tres dibujos que puedes tocar en las pantallas aún vacías",
+          "Si el inicio es lento ves la silueta de la pantalla principal en lugar de una pantalla blanca",
+          "El calendario ya no dice que no hay nada mientras todavía lee el del teléfono"
         ]
       }
     },
