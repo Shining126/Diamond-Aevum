@@ -14,6 +14,7 @@ import '../utils/amount_input_formatter.dart';
 import '../utils/background_texts.dart';
 import '../utils/payday_cycle.dart';
 import '../widgets/apple_surface.dart' show formatPrivateAmount;
+import 'app_logger.dart';
 
 /// Gives the widget of the phone's home screen what it has to show.
 ///
@@ -26,6 +27,7 @@ class HomeWidgetService {
   static const int days = 60;
 
   static String? _last;
+  static String? _lastOutcome;
 
   /// When "Add" was pressed on the widget, until the app answers. It expires:
   /// nobody expects the form long after, for example at the end of the setup.
@@ -72,9 +74,15 @@ class HomeWidgetService {
     if (data == _last) return;
     _last = data;
     try {
-      await _channel.invokeMethod<void>('update', <String, String>{
-        'data': data,
-      });
+      // iOS answers how it went: app and widget meet in the Keychain.
+      final String? outcome = await _channel.invokeMethod<String>(
+        'update',
+        <String, String>{'data': data},
+      );
+      if (outcome != null && outcome != _lastOutcome) {
+        _lastOutcome = outcome;
+        AppLogger.instance.info('WIDGET', outcome);
+      }
     } on MissingPluginException {
       // Tests and the other platforms.
     } on PlatformException {

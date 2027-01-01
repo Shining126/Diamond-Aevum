@@ -23,7 +23,7 @@ private struct Snapshot: Decodable {
   let days: [Day]
 
   static func load() -> Snapshot? {
-    WidgetStore.load().flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) }
+    WidgetStore.load().data.flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) }
   }
 }
 
@@ -73,7 +73,9 @@ struct AvailabilityProvider: TimelineProvider {
     let now = Date()
     let today = Calendar.current.startOfDay(for: now)
     guard let data = Snapshot.load() else {
-      return [AvailabilityEntry(date: now, payday: "Open the app to update")]
+      // The number tells why: -25300 nothing written yet, -34018 no shared group.
+      let status = WidgetStore.load().status
+      return [AvailabilityEntry(date: now, payday: "Open the app (\(status))")]
     }
     func stale(_ date: Date) -> AvailabilityEntry {
       AvailabilityEntry(

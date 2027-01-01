@@ -24,9 +24,10 @@ class SceneDelegate: FlutterSceneDelegate {
 /// It is not in `AppDelegate.swift` because there WidgetKit, which brings SwiftUI
 /// along, would hide the photo picker of PhotosUI.
 enum WidgetAction {
-  static func show(_ data: String) {
-    WidgetStore.save(data)
+  static func show(_ data: String) -> String {
+    let outcome = WidgetStore.save(data)
     WidgetCenter.shared.reloadAllTimelines()
+    return outcome
   }
 
   private static var pending: String?

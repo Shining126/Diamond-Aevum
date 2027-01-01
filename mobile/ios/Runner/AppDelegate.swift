@@ -486,8 +486,7 @@ extension UIWindow {
         switch call.method {
         case "update":
           let args = call.arguments as? [String: Any]
-          WidgetAction.show(args?["data"] as? String ?? "")
-          result(nil)
+          result(WidgetAction.show(args?["data"] as? String ?? ""))
         case "takeAction":
           result(WidgetAction.take())
         default:
