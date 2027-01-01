@@ -148,6 +148,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await open(tester);
+      await tester.scrollUntilVisible(
+        find.text('app@stefanopislaru.com'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await send(tester);
       await tester.enterText(find.byType(TextField).first, 'Ciao');
       await tester.enterText(find.byType(TextField).last, 'anna@');
@@ -167,8 +172,6 @@ void main() {
       await send(tester);
       expect(find.text(l10n.feedbackErrorFailed), findsOneWidget);
       expect(find.text(' Ciao '), findsOneWidget);
-      // The email is the other way, when the website does not answer.
-      expect(find.text('app@stefanopislaru.com'), findsOneWidget);
       answer = 429;
       await send(tester);
       expect(find.text(l10n.feedbackErrorTooMany), findsOneWidget);

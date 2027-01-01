@@ -20,6 +20,8 @@ List<Widget> feedbackSection(SettingsPage page) {
           l10n.feedbackRowSub,
           'Feedback',
           'Bug',
+          'Email',
+          Site.email,
         ],
         builder: (bool div) => AppleListRow(
           icon: PixiiIcons.mail,
@@ -30,18 +32,6 @@ List<Widget> feedbackSection(SettingsPage page) {
           onTap: () => Navigator.of(page.context, rootNavigator: true).push(
             MaterialPageRoute<void>(builder: (_) => const FeedbackScreen()),
           ),
-          showDivider: div,
-        ),
-      ),
-      (
-        keywords: <String?>[Site.email, l10n.emailRowSub, 'Email'],
-        builder: (bool div) => AppleListRow(
-          icon: PixiiIcons.link,
-          iconColor: page.scheme.onSurface,
-          useMonochromeIcon: true,
-          title: Site.email,
-          subtitle: l10n.emailRowSub,
-          onTap: () => writeToDeveloper(page.context),
           showDivider: div,
         ),
       ),

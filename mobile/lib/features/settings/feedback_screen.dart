@@ -13,7 +13,7 @@ import '../../core/widgets/success_check.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Writes an email to the developer; without a mail app it copies the address.
-Future<void> writeToDeveloper(BuildContext context) async {
+Future<void> _writeEmail(BuildContext context) async {
   if (await NativeFileService.writeEmail(
     Site.email,
     'Diamond-Aevum ${AppVersion.tag}',
@@ -123,7 +123,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               ),
               Expanded(child: sent ? _buildSent(l10n) : _buildForm(l10n)),
               // Next to the button, so it is never out of sight.
-              if (error != null) ...<Widget>[
+              if (error != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(22, 8, 22, 4),
                   child: Text(
@@ -137,11 +137,6 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                     ),
                   ),
                 ),
-                TextButton(
-                  onPressed: () => writeToDeveloper(context),
-                  child: const Text(Site.email),
-                ),
-              ],
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
                 child: sent
@@ -254,6 +249,19 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           style: textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
             height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 16),
+        AppleGroupedCard(
+          tintSoft: true,
+          padding: EdgeInsets.zero,
+          child: AppleListRow(
+            icon: PixiiIcons.mail,
+            iconColor: scheme.onSurface,
+            useMonochromeIcon: true,
+            title: Site.email,
+            subtitle: l10n.emailRowSub,
+            onTap: () => _writeEmail(context),
           ),
         ),
       ],
