@@ -131,7 +131,7 @@ Diamond-Aevum/
 ├── mobile/                          # Cross-platform Android & iOS Flutter workspace
 │   ├── android/                     # Kotlin host, Keystore/Biometric/SAF/Calendar/ML Kit bridges & R8 rules
 │   ├── ios/                         # Swift host, Keychain/LocalAuth/EventKit/Vision & Liquid Glass UITabBar
-│   ├── primary/                     # App icon as SVG and PNG, ready to be shared
+│   ├── primary/                     # App icon as SVG and PNG, and screenshots in demo/
 │   ├── assets/
 │   │   ├── fonts/                   # Bundled Inter font weights (400, 500, 600, 700)
 │   │   └── icon/                    # Master vector emblem (diamond_aevum_icon.svg)
