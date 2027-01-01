@@ -61,6 +61,16 @@ void main() {
     expectClosed(tester);
   });
 
+  testWidgets('the personal server is hidden until it works', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, text: 'server personale');
+    expect(find.text('Account & Server personale'), findsNothing);
+    await tester.enterText(field, 'calendari');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Calendari'), findsWidgets);
+  });
+
   testWidgets('going back leaves the search first', (
     WidgetTester tester,
   ) async {

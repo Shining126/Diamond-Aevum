@@ -2033,7 +2033,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get helpRowSub => 'Le cose principali, in parole semplici';
 
   @override
-  String get helpCycleTitle => 'Da uno stipendio all\'altro';
+  String get helpCycleTitle => 'Giorno dello stipendio';
 
   @override
   String get helpCycleBody =>
@@ -2054,14 +2054,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Fotografa uno scontrino e l\'app prova a scrivere da sola importo, data e negozio. Può sbagliare: controlla sempre prima di salvare.';
 
   @override
-  String get helpCalendarTitle => 'Impegni e liste';
+  String get helpCalendarTitle => 'Calendario';
 
   @override
   String get helpCalendarBody =>
       'In Calendario vedi cosa hai speso ogni giorno, segni gli impegni e fai liste da spuntare.';
 
   @override
-  String get helpDataTitle => 'Dove sono i tuoi dati';
+  String get helpDataTitle => 'Dati e copie';
 
   @override
   String get helpDataBody =>

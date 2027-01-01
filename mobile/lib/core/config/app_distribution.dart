@@ -21,6 +21,11 @@ class DevFlags {
   /// Always `false` in release builds, whatever the flag says.
   static const bool guestUser =
       !kReleaseMode && bool.fromEnvironment('GUEST_USER');
+
+  /// Shows the personal server in the Settings, which does nothing yet.
+  ///
+  /// `flutter run --dart-define=PERSONAL_SERVER=true`
+  static const bool personalServer = bool.fromEnvironment('PERSONAL_SERVER');
 }
 
 class AppDistribution {

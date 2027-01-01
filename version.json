@@ -1,36 +1,22 @@
 {
   "project": "Diamond-Aevum",
-  "version": "0.6.0",
-  "buildNumber": 23,
+  "version": "0.6.1",
+  "buildNumber": 24,
   "components": {
     "mobile": {
-      "version": "0.6.0",
+      "version": "0.6.1",
       "framework": "Flutter (Android & iOS)",
-      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.6.0/Diamond-Aevum-v0.6.0-android.apk",
+      "androidDownloadUrl": "https://github.com/Shining126/Diamond-Aevum/releases/download/v0.6.1/Diamond-Aevum-v0.6.1-android.apk",
       "changelog": {
         "it": [
-          "Tre widget per la schermata Home del telefono, nei colori del tuo tema: quanto ti resta, entrate e uscite, e un pulsante per aggiungere un movimento",
-          "Pagamenti ricorrenti: affitto e abbonamenti si aggiungono da soli, il giorno giusto",
-          "Gli scontrini si possono leggere anche con ChatGPT, usando la tua chiave API di OpenAI",
-          "Ora puoi mandare un feedback direttamente dall'app: arriva in privato allo sviluppatore",
-          "L'app ti chiede se può contarti tra gli utenti attivi: decidi tu, e non parte nessun nome né importo",
-          "Impostazioni riordinate: le cose più usate in alto, con due sezioni nuove, Privacy e Feedback"
+          "Dalle Impostazioni è sparito \"Account & Server personale\", che non era ancora pronto",
+          "Nella guida i titoli sono più semplici da riconoscere"
         ],
         "en": [
-          "Three widgets for your phone's home screen, in the colours of your theme: what you have left, income and expenses, and a button to add a transaction",
-          "Recurring payments: rent and subscriptions are added by themselves, on the right day",
-          "Receipts can now be read with ChatGPT too, using your own OpenAI API key",
-          "You can now send feedback straight from the app: it goes privately to the developer",
-          "The app asks whether it can count you among its active users: it's your choice, and no names or amounts are sent",
-          "Tidier Settings: what you use most is at the top, with two new sections, Privacy and Feedback"
+          "\"Personal Server & Account\" is gone from the Settings, as it was not ready yet"
         ],
         "es": [
-          "Tres widgets para la pantalla de inicio del teléfono, con los colores de tu tema: lo que te queda, ingresos y gastos, y un botón para añadir un movimiento",
-          "Pagos recurrentes: el alquiler y las suscripciones se añaden solos, el día justo",
-          "Los recibos también se pueden leer con ChatGPT, usando tu clave API de OpenAI",
-          "Ahora puedes enviar comentarios desde la app: llegan en privado al desarrollador",
-          "La app te pregunta si puede contarte entre los usuarios activos: decides tú, y no se envían nombres ni importes",
-          "Ajustes reordenados: lo más usado arriba, con dos secciones nuevas, Privacidad y Comentarios"
+          "De los Ajustes ha desaparecido el servidor personal, que aún no estaba listo"
         ]
       }
     },

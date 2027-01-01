@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/app_distribution.dart';
 import '../../../core/icons/pixii_icons.dart';
 import '../../../core/services/native_calendar_service.dart';
 import '../../../core/state/app_settings_controller.dart';
@@ -9,7 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../widgets/calendar_sync_sheet.dart';
 import 'settings_page.dart';
 
-/// Personal server, not available yet, and the calendars of the phone.
+/// The calendars of the phone and, hidden until it works, the personal server.
 List<Widget> dataSyncSection(SettingsPage page) {
   final BuildContext context = page.context;
   final AppLocalizations l10n = page.l10n;
@@ -19,23 +20,24 @@ List<Widget> dataSyncSection(SettingsPage page) {
   return page.section(
     title: l10n.settingsSectionDataSync,
     rows: <SettingsRow>[
-      (
-        keywords: <String?>[
-          l10n.settingsProServerRow,
-          l10n.settingsProServerRowSub,
-          l10n.settingsCalendarSyncBadge,
-        ],
-        builder: (bool div) => AppleListRow(
-          icon: PixiiIcons.server,
-          iconColor: scheme.onSurface,
-          useMonochromeIcon: true,
-          title: l10n.settingsProServerRow,
-          subtitle: l10n.settingsProServerRowSub,
-          trailingText: l10n.settingsCalendarSyncBadge,
-          onTap: () => _showServerSheet(context, settings),
-          showDivider: div,
+      if (DevFlags.personalServer)
+        (
+          keywords: <String?>[
+            l10n.settingsProServerRow,
+            l10n.settingsProServerRowSub,
+            l10n.settingsCalendarSyncBadge,
+          ],
+          builder: (bool div) => AppleListRow(
+            icon: PixiiIcons.server,
+            iconColor: scheme.onSurface,
+            useMonochromeIcon: true,
+            title: l10n.settingsProServerRow,
+            subtitle: l10n.settingsProServerRowSub,
+            trailingText: l10n.settingsCalendarSyncBadge,
+            onTap: () => _showServerSheet(context, settings),
+            showDivider: div,
+          ),
         ),
-      ),
       (
         keywords: <String?>[
           l10n.settingsCalendarSyncRow,

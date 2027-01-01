@@ -3714,7 +3714,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpCycleTitle.
   ///
   /// In it, this message translates to:
-  /// **'Da uno stipendio all\'altro'**
+  /// **'Giorno dello stipendio'**
   String get helpCycleTitle;
 
   /// No description provided for @helpCycleBody.
@@ -3750,7 +3750,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpCalendarTitle.
   ///
   /// In it, this message translates to:
-  /// **'Impegni e liste'**
+  /// **'Calendario'**
   String get helpCalendarTitle;
 
   /// No description provided for @helpCalendarBody.
@@ -3762,7 +3762,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpDataTitle.
   ///
   /// In it, this message translates to:
-  /// **'Dove sono i tuoi dati'**
+  /// **'Dati e copie'**
   String get helpDataTitle;
 
   /// No description provided for @helpDataBody.
