@@ -81,7 +81,7 @@ Configured under **Settings → Advanced** and available in the **Finance** tran
 - Choose the calendars shown in **Calendar** and **Home** (native colors kept), toggle **Two-way sync**, set a default writable calendar, and create, edit, or delete writable events.
 
 ### 4. Design, Search & Onboarding
-- **9-Step Setup Wizard**: one topic per screen (Identity & Avatar, Gender, Birth Date, Income & Haptic Slider, Payday `1–31` Grid, Top Spending, Auto-Scrolling AI Carousel, Appearance, and Optional Passcode & Biometrics), followed by a **Notifications** screen with *Enable*, *Not now*, and *Don't ask again*.
+- **10-Step Setup Wizard**: one topic per screen (Identity & Avatar, Gender, Birth Date, Income & Haptic Slider, Payday `1–31` Grid, Top Spending, Auto-Scrolling AI Carousel, Appearance, Active User Count, and Optional Passcode & Biometrics), followed by a **Notifications** screen with *Enable*, *Not now*, and *Don't ask again*.
 - **18 Static-Cached Palettes**: 9 Light (*Classic White* + 8) and 9 Dark (*Classic Dark* + 8), pre-built in memory for lag-free switching, in a collapsible `Auto | Light | Dark` Appearance card (*Show more / Show less*). The **Inter** font is bundled.
 - **Settings Search**: a floating bar filters sections as you type and highlights matches in headers, titles, descriptions, and theme names.
 - **46 GPU-Rendered Avatar Presets & 1:1 Cropper**: 11 radial mesh styles and 35 theme palettes with your initials, or a photo, taken or picked, cropped to a 1:1 square.
