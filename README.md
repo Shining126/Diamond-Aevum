@@ -60,7 +60,7 @@ Every financial view follows your **actual payday**, not the `1st → 30th/31st`
 - **Recurring Payments**: rent, subscriptions, and regular income repeat weekly, monthly, every 2 or 3 months, or yearly, and become transactions on their day. Home shows what is still due before payday.
 - **Home Screen Widgets** (Android & iOS): small, wide with income and expenses, and one with an **Add** button, in the app theme's colors. Content is prepared 60 days ahead, so it stays right while the app is closed. With a passcode, amounts are hidden by default.
 - **Finance & Analytics**:
-  - **Finance Tab**: four views (paired **column chart** of Income vs. Expenses, **balance trend**, **spending by day**, **compact**) and instant type filters. New transactions take **2 steps** (Category → Amount, Receipt Scan, Note & Date), with live European formatting (`1.250,50`).
+  - **Finance Tab**: four views (paired **column chart** of Income vs. Expenses, **balance trend**, **spending by day**, **compact**) and instant type filters. A new transaction takes **one step** (type, receipt scan, amount, category, note, and date), with live European formatting (`1.250,50`).
   - **Chart & Budget Tab**: three interactive **donut-chart modes** (*Both*, *Expenses*, *Income*) with percentages on the slices, category CRUD (24 localized defaults + custom), and **Budget Limits** by **Payday Cycle** or **Calendar Month**.
 
 ### 2. Dual Receipt Scanning — On-Device OCR & BYOK AI
@@ -155,7 +155,7 @@ Diamond-Aevum/
 │   │   │   ├── profile/             # Avatar preset grid & interactive 1:1 square photo cropper
 │   │   │   ├── shell/               # RouteAware 5-tab shell, Android pill bar & iOS native UITabBar
 │   │   │   ├── home/                # Central availability, payday countdown & daily agenda hub
-│   │   │   ├── finance/             # Paired column chart, transaction list & 2-step transaction editor
+│   │   │   ├── finance/             # Paired column chart, transaction list & one-step transaction editor
 │   │   │   ├── budget/              # 3-mode donut chart, category manager & Budget Limits screen
 │   │   │   ├── calendar/            # Monthly calendar grid, payday markers & two-way native event CRUD
 │   │   │   └── settings/            # Live-searchable Settings, one file per section, & hidden Debug Mode tools
