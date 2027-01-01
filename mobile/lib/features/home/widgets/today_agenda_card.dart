@@ -6,6 +6,7 @@ import '../../../core/services/native_calendar_service.dart';
 import '../../../core/state/app_settings_controller.dart';
 import '../../../core/state/finance_controller.dart';
 import '../../../core/widgets/apple_surface.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Today's events, from the app and from the calendars of the phone.
@@ -54,7 +55,9 @@ class TodayAgendaCard extends StatelessWidget {
         return AppleGroupedCard(
           tintSoft: empty,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-          child: empty
+          child: empty && DeviceCalendarStore.instance.isFirstSync
+              ? const SkeletonRow()
+              : empty
               ? Row(
                   children: <Widget>[
                     Icon(

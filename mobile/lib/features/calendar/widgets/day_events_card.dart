@@ -8,6 +8,7 @@ import '../../../core/state/app_settings_controller.dart';
 import '../../../core/state/finance_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/apple_surface.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/app_localizations.dart';
 import 'checklist_tile.dart';
 
@@ -58,10 +59,12 @@ class DayEventsCard extends StatelessWidget {
       return AppleGroupedCard(
         tintSoft: true,
         padding: const EdgeInsets.all(16),
-        child: Text(
-          l10n.calendarNoEventsDay,
-          style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
-        ),
+        child: DeviceCalendarStore.instance.isFirstSync
+            ? const SkeletonRow()
+            : Text(
+                l10n.calendarNoEventsDay,
+                style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
+              ),
       );
     }
     return AppleGroupedCard(

@@ -38,6 +38,7 @@ class FinanceController extends ChangeNotifier {
 
   SharedPreferences? _prefs;
   bool _loaded = false;
+  Future<void>? _loading;
 
   List<FinanceCategory> _categories = FinanceCategory.defaults();
   List<FinanceTransaction> _transactions = <FinanceTransaction>[];
@@ -109,7 +110,11 @@ class FinanceController extends ChangeNotifier {
     return null;
   }
 
-  Future<void> load() async {
+  /// Callers that arrive while it is running share the same reading.
+  Future<void> load() =>
+      _loading ??= _load().whenComplete(() => _loading = null);
+
+  Future<void> _load() async {
     _prefs = await SharedPreferences.getInstance();
 
     final String? rawCats = _prefs?.getString(_keyCategories);

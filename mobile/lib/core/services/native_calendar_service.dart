@@ -317,12 +317,16 @@ class DeviceCalendarStore extends ChangeNotifier {
 
   bool _hasPermission = false;
   bool _loading = false;
+  bool _firstSync = false;
   List<DeviceCalendar> _calendars = const <DeviceCalendar>[];
   List<DeviceCalendarEvent> _events = const <DeviceCalendarEvent>[];
   DateTime? _lastSyncedAt;
 
   bool get hasPermission => _hasPermission;
   bool get isLoading => _loading;
+
+  /// The phone's events are on their way and none has ever been read.
+  bool get isFirstSync => _firstSync;
   List<DeviceCalendar> get calendars => _calendars;
   List<DeviceCalendar> get writableCalendars =>
       _calendars.where((DeviceCalendar c) => c.isWritable).toList();
@@ -335,6 +339,7 @@ class DeviceCalendarStore extends ChangeNotifier {
     DateTime? anchorMonth,
   }) async {
     _loading = true;
+    _firstSync = syncEnabled && _lastSyncedAt == null;
     notifyListeners();
     try {
       _hasPermission = await NativeCalendarService.getPermissionStatus();
@@ -369,6 +374,7 @@ class DeviceCalendarStore extends ChangeNotifier {
       );
     } finally {
       _loading = false;
+      _firstSync = false;
       notifyListeners();
     }
   }

@@ -91,6 +91,8 @@ class AppSettingsController extends ChangeNotifier {
   SharedPreferences? _prefs;
 
   bool _loaded = false;
+  bool _appearanceLoaded = false;
+  Future<void>? _loading;
   bool _onboardingCompleted = false;
 
   String _firstName = '';
@@ -156,6 +158,9 @@ class AppSettingsController extends ChangeNotifier {
   String? _defaultWriteCalendarId;
 
   bool get isLoaded => _loaded;
+
+  /// Theme, language and setup state are known, secrets not yet.
+  bool get isAppearanceLoaded => _appearanceLoaded;
   bool get onboardingCompleted => _onboardingCompleted;
 
   String get firstName => _firstName;
@@ -325,7 +330,11 @@ class AppSettingsController extends ChangeNotifier {
     return '?';
   }
 
-  Future<void> load() async {
+  /// Callers that arrive while it is running share the same reading.
+  Future<void> load() =>
+      _loading ??= _load().whenComplete(() => _loading = null);
+
+  Future<void> _load() async {
     _prefs = await SharedPreferences.getInstance();
     await _clearSecretsLeftByPreviousInstall();
     _onboardingCompleted = _prefs?.getBool(_keyOnboardingDone) ?? false;
@@ -367,6 +376,17 @@ class AppSettingsController extends ChangeNotifier {
             FinanceView.columns;
     _lightThemeId = _prefs?.getString(_keyLightThemeId) ?? 'default_light';
     _darkThemeId = _prefs?.getString(_keyDarkThemeId) ?? 'default_dark';
+    final String savedMode = _prefs?.getString(_keyThemeMode) ?? 'system';
+    _themeMode = switch (savedMode) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+
+    // The system's secure storage, read from here on, can be slow.
+    _appearanceLoaded = true;
+    notifyListeners();
+
     _passcodeHash =
         await NativeSecurityService.readSecureValue(_keyPasscodeHash);
     final String? legacyPasscodeHash = _prefs?.getString(_keyPasscodeHash);
@@ -446,13 +466,6 @@ class AppSettingsController extends ChangeNotifier {
     _selectedCalendarIds =
         _prefs?.getStringList(_keyCalendarSelectedIds) ?? <String>[];
     _defaultWriteCalendarId = _prefs?.getString(_keyCalendarWriteId);
-
-    final String savedMode = _prefs?.getString(_keyThemeMode) ?? 'system';
-    _themeMode = switch (savedMode) {
-      'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
-    };
 
     _loaded = true;
     notifyListeners();

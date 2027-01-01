@@ -42,15 +42,20 @@ Future<void> main() async {
 
   final AppSettingsController settings = AppSettingsController();
   final FinanceController finance = FinanceController();
-  await Future.wait<void>(<Future<void>>[
+  final Future<void> loading = Future.wait<void>(<Future<void>>[
     settings.load(),
     finance.load(),
+  ]).then((_) {
+    AppLogger.instance.info(
+      'APP',
+      'State loaded: onboarding=${settings.onboardingCompleted}, hasPin=${settings.hasPasscode}(${settings.passcodeLength}d), timeout=${settings.passcodeTimeoutSeconds}s, bio=${settings.biometricsEnabled}, debug=${settings.debugMode}',
+    );
+  });
+  // A slow reading goes on behind the skeleton of the Home page.
+  await Future.any<void>(<Future<void>>[
+    loading,
+    Future<void>.delayed(const Duration(milliseconds: 400)),
   ]);
-
-  AppLogger.instance.info(
-    'APP',
-    'State loaded: onboarding=${settings.onboardingCompleted}, hasPin=${settings.hasPasscode}(${settings.passcodeLength}d), timeout=${settings.passcodeTimeoutSeconds}s, bio=${settings.biometricsEnabled}, debug=${settings.debugMode}',
-  );
 
   runApp(
     DiamondAevumApp(

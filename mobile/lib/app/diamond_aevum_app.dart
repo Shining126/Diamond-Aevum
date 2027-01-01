@@ -21,6 +21,7 @@ import '../features/onboarding/usage_count_screen.dart';
 import '../features/security/app_lock_screen.dart';
 import '../features/settings/widgets/data_erase_overlay.dart';
 import '../features/shell/main_shell.dart';
+import '../features/shell/widgets/shell_skeleton.dart';
 import '../l10n/app_localizations.dart';
 import 'app_route_observer.dart';
 
@@ -68,6 +69,10 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
   /// Until the first unlock no user data is built behind the lock screen.
   bool _contentAllowed = false;
   bool _eraseRunning = false;
+  bool _financeReady = false;
+
+  /// The page that takes the skeleton's place fades in without moving.
+  bool _skeletonShown = false;
   bool _initialLockEvaluated = false;
   bool? _lastPrivacyShieldState;
   DateTime? _backgroundedAt;
@@ -87,7 +92,8 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
     } else {
       _evaluateInitialLock();
     }
-    if (!_finance.isLoaded) _finance.load();
+    _financeReady = _finance.isLoaded;
+    if (!_financeReady) _finance.load();
     NativeSecurityService.addShakeListener(_handleShake);
     HomeWidgetService.listen();
   }
@@ -107,6 +113,9 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
   }
 
   void _onFinanceChanged() {
+    if (!_financeReady && _finance.isLoaded) {
+      setState(() => _financeReady = true);
+    }
     HomeWidgetService.sync(_settings, _finance);
     if (PaydayReminderService.snoozed.value) {
       PaydayReminderService.refreshSnooze(_settings, _finance);
@@ -255,6 +264,12 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
             _settings.onboardingCompleted &&
             _settings.hasPasscode &&
             _locked;
+        final bool contentHidden = ready && (_eraseRunning || !_contentAllowed);
+        final bool showSkeleton = !contentHidden &&
+            !(ready && _financeReady) &&
+            _settings.isAppearanceLoaded &&
+            _settings.onboardingCompleted;
+        if (showSkeleton) _skeletonShown = true;
 
         return MaterialApp(
           title: 'Diamond Aevum',
@@ -296,6 +311,9 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
             transitionBuilder: (Widget child, Animation<double> animation) {
+              if (_skeletonShown) {
+                return FadeTransition(opacity: animation, child: child);
+              }
               final Animation<Offset> slide = Tween<Offset>(
                 begin: const Offset(0, 0.045),
                 end: Offset.zero,
@@ -315,12 +333,14 @@ class _DiamondAevumAppState extends State<DiamondAevumApp>
                 ),
               );
             },
-            child: !ready
+            child: showSkeleton
+                ? const ShellSkeleton(key: ValueKey<String>('skeleton'))
+                : !contentHidden && !(ready && _financeReady)
                 ? const Scaffold(
                     key: ValueKey<String>('boot-loader'),
                     body: Center(child: CircularProgressIndicator()),
                   )
-                : _eraseRunning || !_contentAllowed
+                : contentHidden
                     ? const Scaffold(key: ValueKey<String>('blank'))
                     : !_settings.onboardingCompleted
                         ? OnboardingWizardScreen(
