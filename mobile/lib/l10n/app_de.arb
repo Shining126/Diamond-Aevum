@@ -440,7 +440,7 @@
   "legalStorageTitle": "Deine Daten bleiben auf dem Gerät",
   "legalStorageBody": "Profil, Buchungen, Budgets, Kategorien, Termine und Vorlieben werden nur auf diesem Gerät gespeichert. Der Entwickler hat keine Server, die sie empfangen, kann sie nicht sehen und sammelt sie nicht. Dein Code (als Hash) und deine API-Schlüssel liegen im sicheren Speicher des Systems.",
   "legalNetworkTitle": "Wann die App sich mit dem Internet verbindet",
-  "legalNetworkBody": "• Updates: Die App liest eine Versionsdatei von GitHub und lädt von dort, wenn du es möchtest, das Update. GitHub erhält technische Daten wie deine IP-Adresse.\n• Scannen mit Gemini, Claude oder ChatGPT, nur wenn du es aktivierst: Das Foto des Kassenbons wird mit deinem API-Schlüssel an Google, Anthropic oder OpenAI gesendet.\n• Lokales Modell, nur wenn du es aktivierst: Das Foto wird an die von dir eingegebene Adresse gesendet.\n• OCR auf Android-Geräten: Foto und Text werden auf dem Telefon verarbeitet, aber Googles Komponente ML Kit sendet technische Nutzungs- und Leistungsdaten an Google. Auf dem iPhone nutzt die Erkennung Apple Vision auf dem Gerät.\n• Aktive Nutzer, nur wenn du zustimmst: Einmal am Tag sendet die App eine Zufallszahl, die App-Version und das System an die Website des Entwicklers, die bei Cloudflare liegt. Die Website speichert nicht die Zahl, sondern nur einen Fingerabdruck davon, mit dem letzten Nutzungstag, der Version und dem System, und speichert deine IP-Adresse nicht. Das dient nur dazu, die Nutzer der App zu zählen.\n• Feedback, nur wenn du auf Senden tippst: Dieselbe Website erhält deine Nachricht, deine E-Mail-Adresse, falls du sie angibst, die Sprache, die App-Version und das System.",
+  "legalNetworkBody": "• Updates: Die App liest eine Versionsdatei von GitHub und lädt von dort, wenn du es möchtest, das Update. GitHub erhält technische Daten wie deine IP-Adresse.\n• Scannen mit Gemini, Claude oder ChatGPT, nur wenn du es aktivierst: Das Foto des Kassenbons wird mit deinem API-Schlüssel an Google, Anthropic oder OpenAI gesendet.\n• Lokales Modell, nur wenn du es aktivierst: Das Foto wird an die von dir eingegebene Adresse gesendet.\n• OCR auf Android-Geräten: Foto und Text werden auf dem Telefon verarbeitet, aber Googles Komponente ML Kit sendet technische Nutzungs- und Leistungsdaten an Google. Auf dem iPhone nutzt die Erkennung Apple Vision auf dem Gerät.\n• Aktive Nutzer, nur wenn du zustimmst: Einmal am Tag meldet die App der Website des Entwicklers, dass sie geöffnet wurde, und beim ersten Mal, dass es eine neue Installation ist. Sie sendet keine Kennungen und keine deiner Inhalte: Die Website speichert nur die Gesamtzahl der Öffnungen pro Tag. Wie bei jeder Verbindung erhält Cloudflare, wo die Website liegt, die IP-Adresse; der Entwickler speichert sie nicht.\n• Feedback, nur wenn du auf Senden tippst: Dieselbe Website erhält deine Nachricht, deine E-Mail-Adresse, falls du sie angibst, die Sprache, die App-Version und das System.",
   "legalPermissionsTitle": "Berechtigungen",
   "legalPermissionsBody": "Kamera, Fotos, Kalender, Mitteilungen und Biometrie sind freiwillig und werden nur für die jeweiligen Funktionen genutzt. Die App erhält nie Daten deines Fingerabdrucks oder Gesichts. Du kannst Berechtigungen jederzeit in den Systemeinstellungen widerrufen.",
   "legalRightsTitle": "Du bestimmst über deine Daten",
@@ -452,7 +452,7 @@
   "legalTrademarksTitle": "Marken",
   "legalTrademarksBody": "Google, Gemini, Claude, ChatGPT, Apple und die anderen Namen und Logos gehören ihren jeweiligen Inhabern. Diamond-Aevum ist ein unabhängiges Projekt und weder mit ihnen verbunden noch von ihnen anerkannt.",
   "legalContactTitle": "Kontakt",
-  "legalContactBody": "Bei Fragen nutze „Feedback senden“ unter Einstellungen → Feedback: Die Nachricht geht privat an den Entwickler. Du kannst auch ein Issue auf GitHub eröffnen, dort ist es aber öffentlich: Gib keine persönlichen Daten an.",
+  "legalContactBody": "Bei Fragen nutze „Feedback senden“ unter Einstellungen → Feedback: Die Nachricht geht privat an den Entwickler. Du kannst auch ein Issue auf GitHub eröffnen, dort ist es aber öffentlich: Gib keine persönlichen Daten an.\nEmail: app@stefanopislaru.com",
   "legalContactLink": "Projekt auf GitHub öffnen",
   "licensesRowTitle": "Open-Source-Lizenzen",
   "licensesRowSub": "Schrift Inter, Flutter und Bibliotheken",
@@ -614,7 +614,7 @@
   "usageStepTitle": "Dürfen wir dich als Nutzer der App mitzählen?",
   "usageStepSubtitle": "So wissen wir, wie viele Menschen Diamond-Aevum nutzen. Mehr nicht.",
   "usageSentTitle": "Was einmal am Tag gesendet wird",
-  "usageSentBody": "Eine Zufallszahl, die App-Version und das System deines Handys (zum Beispiel Android 16).",
+  "usageSentBody": "Nur, dass die App geöffnet wurde, und beim ersten Mal, dass es eine neue Installation ist.",
   "usageNotSentTitle": "Was nicht gesendet wird",
   "usageNotSentBody": "Name, E-Mail, Beträge, Buchungen, Termine und was du in der App machst.",
   "usageChangeNote": "Du kannst es jederzeit unter Einstellungen → Datenschutz ändern.",
@@ -673,5 +673,7 @@
     "placeholders": {
       "amount": { "type": "String" }
     }
-  }
+  },
+  "emailRowSub": "Oder schreib eine E-Mail",
+  "emailCopiedToast": "E-Mail-Adresse kopiert"
 }

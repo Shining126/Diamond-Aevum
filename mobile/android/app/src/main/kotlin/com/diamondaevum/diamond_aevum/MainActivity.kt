@@ -400,6 +400,14 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             }
                         }
                     }
+                    "writeEmail" -> {
+                        // SENDTO with mailto: only mail apps answer.
+                        val email = Intent(
+                            Intent.ACTION_SENDTO,
+                            Uri.fromParts("mailto", call.argument<String>("address") ?: "", null)
+                        ).putExtra(Intent.EXTRA_SUBJECT, call.argument<String>("subject") ?: "")
+                        result.success(runCatching { startActivity(email) }.isSuccess)
+                    }
                     "prepareReceiptImage" -> {
                         val path = call.argument<String>("path")
                         if (path.isNullOrBlank()) {

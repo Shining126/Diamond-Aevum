@@ -440,7 +440,7 @@
   "legalStorageTitle": "Verilerin cihazında kalır",
   "legalStorageBody": "Profil, işlemler, bütçeler, kategoriler, etkinlikler ve tercihler yalnızca bu cihazda saklanır. Geliştiricinin bunları alan bir sunucusu yoktur; onları göremez ve toplamaz. Kodun (karma değeri olarak) ve API anahtarların sistemin güvenli deposunda tutulur.",
   "legalNetworkTitle": "Uygulama internete ne zaman bağlanır",
-  "legalNetworkBody": "• Güncellemeler: uygulama GitHub'dan bir sürüm dosyası okur ve istersen güncellemeyi oradan indirir. GitHub, IP adresin gibi teknik verileri alır.\n• Gemini, Claude veya ChatGPT ile tarama, yalnızca açarsan: fişin fotoğrafı API anahtarınla Google'a, Anthropic'e veya OpenAI'a gönderilir.\n• Yerel model, yalnızca açarsan: fotoğraf girdiğin adrese gönderilir.\n• Android cihazlarda OCR: fotoğraf ve metin telefonda işlenir, ancak Google'ın ML Kit bileşeni Google'a teknik kullanım ve performans verileri gönderir. iPhone'da tanıma, cihazdaki Apple Vision ile yapılır.\n• Etkin kullanıcılar, yalnızca kabul edersen: uygulama günde bir kez geliştiricinin Cloudflare'de barındırılan sitesine rastgele bir numara, uygulama sürümünü ve sistemi gönderir. Site numarayı değil, yalnızca onun özetini, son kullanım günü, sürüm ve sistemle birlikte saklar; IP adresini saklamaz. Yalnızca uygulamayı kullananları saymaya yarar.\n• Geri bildirim, yalnızca Gönder'e bastığında: aynı site mesajını, yazarsan e-postanı, dili, uygulama sürümünü ve sistemi alır.",
+  "legalNetworkBody": "• Güncellemeler: uygulama GitHub'dan bir sürüm dosyası okur ve istersen güncellemeyi oradan indirir. GitHub, IP adresin gibi teknik verileri alır.\n• Gemini, Claude veya ChatGPT ile tarama, yalnızca açarsan: fişin fotoğrafı API anahtarınla Google'a, Anthropic'e veya OpenAI'a gönderilir.\n• Yerel model, yalnızca açarsan: fotoğraf girdiğin adrese gönderilir.\n• Android cihazlarda OCR: fotoğraf ve metin telefonda işlenir, ancak Google'ın ML Kit bileşeni Google'a teknik kullanım ve performans verileri gönderir. iPhone'da tanıma, cihazdaki Apple Vision ile yapılır.\n• Etkin kullanıcılar, yalnızca kabul edersen: uygulama günde bir kez geliştiricinin sitesine açıldığını ve ilk seferde bunun yeni bir kurulum olduğunu bildirir. Kimlik bilgisi veya içeriğini göndermez: site yalnızca her günün toplam açılış sayısını saklar. Her bağlantıda olduğu gibi, siteyi barındıran Cloudflare IP adresini alır; geliştirici bunu saklamaz.\n• Geri bildirim, yalnızca Gönder'e bastığında: aynı site mesajını, yazarsan e-postanı, dili, uygulama sürümünü ve sistemi alır.",
   "legalPermissionsTitle": "İzinler",
   "legalPermissionsBody": "Kamera, fotoğraflar, takvim, bildirimler ve biyometri isteğe bağlıdır ve yalnızca ilgili özellikler için kullanılır. Uygulama parmak izi veya yüz verini asla almaz. İzinleri istediğin zaman sistem ayarlarından geri alabilirsin.",
   "legalRightsTitle": "Verilerin senin denetiminde",
@@ -452,7 +452,7 @@
   "legalTrademarksTitle": "Ticari markalar",
   "legalTrademarksBody": "Google, Gemini, Claude, ChatGPT, Apple ve diğer ad ve logolar sahiplerine aittir. Diamond-Aevum bağımsız bir projedir; onlarla bağlantılı veya onlarca onaylı değildir.",
   "legalContactTitle": "İletişim",
-  "legalContactBody": "Soruların için “Geri bildirim gönder” seçeneğini kullan: Ayarlar → Geri bildirim. Mesajın geliştiriciye özel olarak ulaşır. GitHub'da bir kayıt da açabilirsin, ama orada herkese açıktır: kişisel bilgi yazma.",
+  "legalContactBody": "Soruların için “Geri bildirim gönder” seçeneğini kullan: Ayarlar → Geri bildirim. Mesajın geliştiriciye özel olarak ulaşır. GitHub'da bir kayıt da açabilirsin, ama orada herkese açıktır: kişisel bilgi yazma.\nEmail: app@stefanopislaru.com",
   "legalContactLink": "Projeyi GitHub'da aç",
   "licensesRowTitle": "Açık kaynak lisansları",
   "licensesRowSub": "Inter yazı tipi, Flutter ve kitaplıklar",
@@ -614,7 +614,7 @@
   "usageStepTitle": "Seni uygulamayı kullananlar arasında sayabilir miyiz?",
   "usageStepSubtitle": "Yalnızca Diamond-Aevum'u kaç kişinin kullandığını bilmemizi sağlar. Başka bir şey değil.",
   "usageSentTitle": "Günde bir kez ne gönderilir",
-  "usageSentBody": "Rastgele bir numara, uygulama sürümü ve telefonunun sistemi (örneğin Android 16).",
+  "usageSentBody": "Yalnızca uygulamanın açıldığı ve ilk seferde bunun yeni bir kurulum olduğu.",
   "usageNotSentTitle": "Ne gönderilmez",
   "usageNotSentBody": "Ad, e-posta, tutarlar, işlemler, etkinlikler ve uygulamada yaptıkların.",
   "usageChangeNote": "Fikrini istediğin zaman değiştirebilirsin: Ayarlar → Gizlilik.",
@@ -673,5 +673,7 @@
     "placeholders": {
       "amount": { "type": "String" }
     }
-  }
+  },
+  "emailRowSub": "Ya da e-posta yaz",
+  "emailCopiedToast": "E-posta adresi kopyalandı"
 }

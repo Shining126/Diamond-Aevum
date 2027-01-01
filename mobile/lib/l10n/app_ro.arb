@@ -440,7 +440,7 @@
   "legalStorageTitle": "Datele tale rămân pe dispozitiv",
   "legalStorageBody": "Profilul, tranzacțiile, bugetele, categoriile, evenimentele și preferințele sunt salvate doar pe acest dispozitiv. Dezvoltatorul nu are servere care să le primească, nu le poate vedea și nu le colectează. Codul de acces (sub formă de hash) și cheile tale API sunt păstrate în spațiul securizat al sistemului.",
   "legalNetworkTitle": "Când aplicația se conectează la internet",
-  "legalNetworkBody": "• Actualizări: aplicația citește un fișier de versiune de pe GitHub și, dacă alegi, descarcă de acolo actualizarea. GitHub primește date tehnice, cum ar fi adresa ta IP.\n• Scanare cu Gemini, Claude sau ChatGPT, doar dacă o activezi: fotografia bonului este trimisă la Google, Anthropic sau OpenAI cu cheia ta API.\n• Model local, doar dacă îl activezi: fotografia este trimisă la adresa introdusă de tine.\n• OCR pe dispozitiv Android: fotografia și textul sunt procesate pe telefon, dar componenta ML Kit de la Google îi trimite date tehnice de utilizare și performanță. Pe iPhone, recunoașterea folosește Apple Vision pe dispozitiv.\n• Utilizatori activi, doar dacă accepți: o dată pe zi, aplicația trimite site-ului dezvoltatorului, găzduit de Cloudflare, un număr la întâmplare, versiunea aplicației și sistemul. Site-ul nu salvează numărul, ci doar o amprentă a lui, cu ultima zi de utilizare, versiunea și sistemul, și nu salvează adresa IP. Servește doar la numărarea celor care folosesc aplicația.\n• Feedback, doar când apeși Trimite: același site primește mesajul, emailul dacă îl scrii, limba, versiunea aplicației și sistemul.",
+  "legalNetworkBody": "• Actualizări: aplicația citește un fișier de versiune de pe GitHub și, dacă alegi, descarcă de acolo actualizarea. GitHub primește date tehnice, cum ar fi adresa ta IP.\n• Scanare cu Gemini, Claude sau ChatGPT, doar dacă o activezi: fotografia bonului este trimisă la Google, Anthropic sau OpenAI cu cheia ta API.\n• Model local, doar dacă îl activezi: fotografia este trimisă la adresa introdusă de tine.\n• OCR pe dispozitiv Android: fotografia și textul sunt procesate pe telefon, dar componenta ML Kit de la Google îi trimite date tehnice de utilizare și performanță. Pe iPhone, recunoașterea folosește Apple Vision pe dispozitiv.\n• Utilizatori activi, doar dacă accepți: o dată pe zi, aplicația comunică site-ului dezvoltatorului că a fost deschisă și, prima dată, că este o instalare nouă. Nu trimite identificatori și nici conținutul tău: site-ul salvează doar numărul total de deschideri din fiecare zi. Ca la orice conexiune, Cloudflare, care găzduiește site-ul, primește adresa IP; dezvoltatorul nu o salvează.\n• Feedback, doar când apeși Trimite: același site primește mesajul, emailul dacă îl scrii, limba, versiunea aplicației și sistemul.",
   "legalPermissionsTitle": "Permisiuni",
   "legalPermissionsBody": "Camera, fotografiile, calendarul, notificările și biometria sunt opționale și folosite doar pentru funcțiile respective. Aplicația nu primește niciodată datele amprentei sau ale feței tale. Poți retrage permisiunile oricând din setările sistemului.",
   "legalRightsTitle": "Tu controlezi datele",
@@ -452,7 +452,7 @@
   "legalTrademarksTitle": "Mărci",
   "legalTrademarksBody": "Google, Gemini, Claude, ChatGPT, Apple și celelalte nume și sigle aparțin proprietarilor lor. Diamond-Aevum este un proiect independent, neafiliat și neaprobat de aceștia.",
   "legalContactTitle": "Contact",
-  "legalContactBody": "Pentru întrebări, folosește Trimite feedback din Setări → Feedback: mesajul ajunge în privat la dezvoltator. Poți deschide și o sesizare pe GitHub, dar acolo este publică: nu include date personale.",
+  "legalContactBody": "Pentru întrebări, folosește Trimite feedback din Setări → Feedback: mesajul ajunge în privat la dezvoltator. Poți deschide și o sesizare pe GitHub, dar acolo este publică: nu include date personale.\nEmail: app@stefanopislaru.com",
   "legalContactLink": "Deschide proiectul pe GitHub",
   "licensesRowTitle": "Licențe open source",
   "licensesRowSub": "Fontul Inter, Flutter și biblioteci",
@@ -614,7 +614,7 @@
   "usageStepTitle": "Te putem număra printre cei care folosesc aplicația?",
   "usageStepSubtitle": "Ne ajută doar să știm câți oameni folosesc Diamond-Aevum. Nimic altceva.",
   "usageSentTitle": "Ce se trimite, o dată pe zi",
-  "usageSentBody": "Un număr la întâmplare, versiunea aplicației și sistemul telefonului (de exemplu Android 16).",
+  "usageSentBody": "Doar că aplicația a fost deschisă și, prima dată, că este o instalare nouă.",
   "usageNotSentTitle": "Ce nu se trimite",
   "usageNotSentBody": "Numele, emailul, sumele, tranzacțiile, evenimentele și ce faci în aplicație.",
   "usageChangeNote": "Te poți răzgândi oricând din Setări → Confidențialitate.",
@@ -673,5 +673,7 @@
     "placeholders": {
       "amount": { "type": "String" }
     }
-  }
+  },
+  "emailRowSub": "Sau scrie un email",
+  "emailCopiedToast": "Adresa de email a fost copiată"
 }

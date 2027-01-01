@@ -770,6 +770,20 @@ private final class NativeIosFilesBridge: NSObject, UIDocumentPickerDelegate, PH
         result(ok)
       }
 
+    case "writeEmail":
+      let args = call.arguments as? [String: Any]
+      var link = URLComponents()
+      link.scheme = "mailto"
+      link.path = args?["address"] as? String ?? ""
+      link.queryItems = [URLQueryItem(name: "subject", value: args?["subject"] as? String ?? "")]
+      guard let url = link.url, !link.path.isEmpty else {
+        result(false)
+        return
+      }
+      UIApplication.shared.open(url, options: [:]) { ok in
+        result(ok)
+      }
+
     case "prepareReceiptImage":
       guard let args = call.arguments as? [String: Any],
         let path = args["path"] as? String

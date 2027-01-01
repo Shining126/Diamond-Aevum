@@ -1482,7 +1482,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Mises à jour : l\'app lit un fichier de version sur GitHub et, si tu le choisis, y télécharge la mise à jour. GitHub reçoit des données techniques comme ton adresse IP.\n• Numérisation avec Gemini, Claude ou ChatGPT, seulement si tu l\'actives : la photo du ticket est envoyée à Google, à Anthropic ou à OpenAI avec ta clé API.\n• Modèle local, seulement si tu l\'actives : la photo est envoyée à l\'adresse que tu as saisie.\n• OCR sur appareil Android : la photo et le texte sont traités sur le téléphone, mais le composant ML Kit de Google lui envoie des données techniques d\'utilisation et de performance. Sur iPhone, la reconnaissance utilise Apple Vision sur l\'appareil.\n• Utilisateurs actifs, seulement si tu acceptes : une fois par jour, l\'app envoie au site du développeur, hébergé par Cloudflare, un numéro au hasard, la version de l\'app et le système. Le site n\'enregistre pas le numéro mais seulement son empreinte, avec le dernier jour d\'utilisation, la version et le système, et n\'enregistre pas l\'adresse IP. Cela sert seulement à compter qui utilise l\'app.\n• Avis, seulement quand tu appuies sur Envoyer : le même site reçoit ton message, ton e-mail si tu l\'écris, la langue, la version de l\'app et le système.';
+      '• Mises à jour : l\'app lit un fichier de version sur GitHub et, si tu le choisis, y télécharge la mise à jour. GitHub reçoit des données techniques comme ton adresse IP.\n• Numérisation avec Gemini, Claude ou ChatGPT, seulement si tu l\'actives : la photo du ticket est envoyée à Google, à Anthropic ou à OpenAI avec ta clé API.\n• Modèle local, seulement si tu l\'actives : la photo est envoyée à l\'adresse que tu as saisie.\n• OCR sur appareil Android : la photo et le texte sont traités sur le téléphone, mais le composant ML Kit de Google lui envoie des données techniques d\'utilisation et de performance. Sur iPhone, la reconnaissance utilise Apple Vision sur l\'appareil.\n• Utilisateurs actifs, seulement si tu acceptes : une fois par jour, l\'app indique au site du développeur qu\'elle a été ouverte et, la première fois, qu\'il s\'agit d\'une nouvelle installation. Elle n\'envoie ni identifiant ni contenu : le site n\'enregistre que le nombre total d\'ouvertures de chaque jour. Comme pour toute connexion, Cloudflare, qui héberge le site, reçoit l\'adresse IP ; le développeur ne l\'enregistre pas.\n• Avis, seulement quand tu appuies sur Envoyer : le même site reçoit ton message, ton e-mail si tu l\'écris, la langue, la version de l\'app et le système.';
 
   @override
   String get legalPermissionsTitle => 'Autorisations';
@@ -1524,7 +1524,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'Pour toute question, utilise Envoyer un avis dans Réglages → Avis : le message arrive en privé au développeur. Tu peux aussi ouvrir un signalement sur GitHub, mais il y est public : n\'y mets pas de données personnelles.';
+      'Pour toute question, utilise Envoyer un avis dans Réglages → Avis : le message arrive en privé au développeur. Tu peux aussi ouvrir un signalement sur GitHub, mais il y est public : n\'y mets pas de données personnelles.\nEmail: app@stefanopislaru.com';
 
   @override
   String get legalContactLink => 'Ouvrir le projet sur GitHub';
@@ -2090,7 +2090,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get usageSentBody =>
-      'Un numéro au hasard, la version de l\'app et le système du téléphone (par exemple Android 16).';
+      'Seulement que l\'app a été ouverte et, la première fois, qu\'il s\'agit d\'une nouvelle installation.';
 
   @override
   String get usageNotSentTitle => 'Ce qui n\'est pas envoyé';
@@ -2226,4 +2226,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String widgetUpcoming(String amount) {
     return 'À venir $amount';
   }
+
+  @override
+  String get emailRowSub => 'Ou écris un e-mail';
+
+  @override
+  String get emailCopiedToast => 'Adresse e-mail copiée';
 }

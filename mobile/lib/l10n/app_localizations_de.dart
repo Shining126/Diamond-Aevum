@@ -1476,7 +1476,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Updates: Die App liest eine Versionsdatei von GitHub und lädt von dort, wenn du es möchtest, das Update. GitHub erhält technische Daten wie deine IP-Adresse.\n• Scannen mit Gemini, Claude oder ChatGPT, nur wenn du es aktivierst: Das Foto des Kassenbons wird mit deinem API-Schlüssel an Google, Anthropic oder OpenAI gesendet.\n• Lokales Modell, nur wenn du es aktivierst: Das Foto wird an die von dir eingegebene Adresse gesendet.\n• OCR auf Android-Geräten: Foto und Text werden auf dem Telefon verarbeitet, aber Googles Komponente ML Kit sendet technische Nutzungs- und Leistungsdaten an Google. Auf dem iPhone nutzt die Erkennung Apple Vision auf dem Gerät.\n• Aktive Nutzer, nur wenn du zustimmst: Einmal am Tag sendet die App eine Zufallszahl, die App-Version und das System an die Website des Entwicklers, die bei Cloudflare liegt. Die Website speichert nicht die Zahl, sondern nur einen Fingerabdruck davon, mit dem letzten Nutzungstag, der Version und dem System, und speichert deine IP-Adresse nicht. Das dient nur dazu, die Nutzer der App zu zählen.\n• Feedback, nur wenn du auf Senden tippst: Dieselbe Website erhält deine Nachricht, deine E-Mail-Adresse, falls du sie angibst, die Sprache, die App-Version und das System.';
+      '• Updates: Die App liest eine Versionsdatei von GitHub und lädt von dort, wenn du es möchtest, das Update. GitHub erhält technische Daten wie deine IP-Adresse.\n• Scannen mit Gemini, Claude oder ChatGPT, nur wenn du es aktivierst: Das Foto des Kassenbons wird mit deinem API-Schlüssel an Google, Anthropic oder OpenAI gesendet.\n• Lokales Modell, nur wenn du es aktivierst: Das Foto wird an die von dir eingegebene Adresse gesendet.\n• OCR auf Android-Geräten: Foto und Text werden auf dem Telefon verarbeitet, aber Googles Komponente ML Kit sendet technische Nutzungs- und Leistungsdaten an Google. Auf dem iPhone nutzt die Erkennung Apple Vision auf dem Gerät.\n• Aktive Nutzer, nur wenn du zustimmst: Einmal am Tag meldet die App der Website des Entwicklers, dass sie geöffnet wurde, und beim ersten Mal, dass es eine neue Installation ist. Sie sendet keine Kennungen und keine deiner Inhalte: Die Website speichert nur die Gesamtzahl der Öffnungen pro Tag. Wie bei jeder Verbindung erhält Cloudflare, wo die Website liegt, die IP-Adresse; der Entwickler speichert sie nicht.\n• Feedback, nur wenn du auf Senden tippst: Dieselbe Website erhält deine Nachricht, deine E-Mail-Adresse, falls du sie angibst, die Sprache, die App-Version und das System.';
 
   @override
   String get legalPermissionsTitle => 'Berechtigungen';
@@ -1518,7 +1518,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'Bei Fragen nutze „Feedback senden“ unter Einstellungen → Feedback: Die Nachricht geht privat an den Entwickler. Du kannst auch ein Issue auf GitHub eröffnen, dort ist es aber öffentlich: Gib keine persönlichen Daten an.';
+      'Bei Fragen nutze „Feedback senden“ unter Einstellungen → Feedback: Die Nachricht geht privat an den Entwickler. Du kannst auch ein Issue auf GitHub eröffnen, dort ist es aber öffentlich: Gib keine persönlichen Daten an.\nEmail: app@stefanopislaru.com';
 
   @override
   String get legalContactLink => 'Projekt auf GitHub öffnen';
@@ -2086,7 +2086,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get usageSentBody =>
-      'Eine Zufallszahl, die App-Version und das System deines Handys (zum Beispiel Android 16).';
+      'Nur, dass die App geöffnet wurde, und beim ersten Mal, dass es eine neue Installation ist.';
 
   @override
   String get usageNotSentTitle => 'Was nicht gesendet wird';
@@ -2222,4 +2222,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String widgetUpcoming(String amount) {
     return 'Noch fällig $amount';
   }
+
+  @override
+  String get emailRowSub => 'Oder schreib eine E-Mail';
+
+  @override
+  String get emailCopiedToast => 'E-Mail-Adresse kopiert';
 }

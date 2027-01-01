@@ -1471,7 +1471,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Güncellemeler: uygulama GitHub\'dan bir sürüm dosyası okur ve istersen güncellemeyi oradan indirir. GitHub, IP adresin gibi teknik verileri alır.\n• Gemini, Claude veya ChatGPT ile tarama, yalnızca açarsan: fişin fotoğrafı API anahtarınla Google\'a, Anthropic\'e veya OpenAI\'a gönderilir.\n• Yerel model, yalnızca açarsan: fotoğraf girdiğin adrese gönderilir.\n• Android cihazlarda OCR: fotoğraf ve metin telefonda işlenir, ancak Google\'ın ML Kit bileşeni Google\'a teknik kullanım ve performans verileri gönderir. iPhone\'da tanıma, cihazdaki Apple Vision ile yapılır.\n• Etkin kullanıcılar, yalnızca kabul edersen: uygulama günde bir kez geliştiricinin Cloudflare\'de barındırılan sitesine rastgele bir numara, uygulama sürümünü ve sistemi gönderir. Site numarayı değil, yalnızca onun özetini, son kullanım günü, sürüm ve sistemle birlikte saklar; IP adresini saklamaz. Yalnızca uygulamayı kullananları saymaya yarar.\n• Geri bildirim, yalnızca Gönder\'e bastığında: aynı site mesajını, yazarsan e-postanı, dili, uygulama sürümünü ve sistemi alır.';
+      '• Güncellemeler: uygulama GitHub\'dan bir sürüm dosyası okur ve istersen güncellemeyi oradan indirir. GitHub, IP adresin gibi teknik verileri alır.\n• Gemini, Claude veya ChatGPT ile tarama, yalnızca açarsan: fişin fotoğrafı API anahtarınla Google\'a, Anthropic\'e veya OpenAI\'a gönderilir.\n• Yerel model, yalnızca açarsan: fotoğraf girdiğin adrese gönderilir.\n• Android cihazlarda OCR: fotoğraf ve metin telefonda işlenir, ancak Google\'ın ML Kit bileşeni Google\'a teknik kullanım ve performans verileri gönderir. iPhone\'da tanıma, cihazdaki Apple Vision ile yapılır.\n• Etkin kullanıcılar, yalnızca kabul edersen: uygulama günde bir kez geliştiricinin sitesine açıldığını ve ilk seferde bunun yeni bir kurulum olduğunu bildirir. Kimlik bilgisi veya içeriğini göndermez: site yalnızca her günün toplam açılış sayısını saklar. Her bağlantıda olduğu gibi, siteyi barındıran Cloudflare IP adresini alır; geliştirici bunu saklamaz.\n• Geri bildirim, yalnızca Gönder\'e bastığında: aynı site mesajını, yazarsan e-postanı, dili, uygulama sürümünü ve sistemi alır.';
 
   @override
   String get legalPermissionsTitle => 'İzinler';
@@ -1513,7 +1513,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'Soruların için “Geri bildirim gönder” seçeneğini kullan: Ayarlar → Geri bildirim. Mesajın geliştiriciye özel olarak ulaşır. GitHub\'da bir kayıt da açabilirsin, ama orada herkese açıktır: kişisel bilgi yazma.';
+      'Soruların için “Geri bildirim gönder” seçeneğini kullan: Ayarlar → Geri bildirim. Mesajın geliştiriciye özel olarak ulaşır. GitHub\'da bir kayıt da açabilirsin, ama orada herkese açıktır: kişisel bilgi yazma.\nEmail: app@stefanopislaru.com';
 
   @override
   String get legalContactLink => 'Projeyi GitHub\'da aç';
@@ -2079,7 +2079,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get usageSentBody =>
-      'Rastgele bir numara, uygulama sürümü ve telefonunun sistemi (örneğin Android 16).';
+      'Yalnızca uygulamanın açıldığı ve ilk seferde bunun yeni bir kurulum olduğu.';
 
   @override
   String get usageNotSentTitle => 'Ne gönderilmez';
@@ -2214,4 +2214,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String widgetUpcoming(String amount) {
     return 'Ödenecek $amount';
   }
+
+  @override
+  String get emailRowSub => 'Ya da e-posta yaz';
+
+  @override
+  String get emailCopiedToast => 'E-posta adresi kopyalandı';
 }

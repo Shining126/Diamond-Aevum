@@ -40,7 +40,6 @@ class AppSettingsController extends ChangeNotifier {
   static const String _keyNotifEnabled = 'notifications_enabled_v1';
   static const String _keyAutoCheckUpdates = 'android_auto_check_updates_v1';
   static const String _keyUsageCounting = 'usage_counting_v1';
-  static const String _keyUsageInstall = 'usage_install_id_v1';
   static const String _keyUsageDay = 'usage_counted_day_v1';
   static const String _keyFinanceView = 'finance_view_v1';
   static const String _keyLightThemeId = 'app_light_theme_id_v1';
@@ -117,7 +116,6 @@ class AppSettingsController extends ChangeNotifier {
   bool _paydayReminderEnabled = true;
   bool _autoCheckUpdates = true;
   bool? _usageCounting;
-  String? _usageInstallId;
   String? _usageCountedDay;
   FinanceView _financeView = FinanceView.columns;
   String _lightThemeId = 'default_light';
@@ -204,10 +202,8 @@ class AppSettingsController extends ChangeNotifier {
   /// the person has chosen.
   bool? get usageCounting => _usageCounting;
 
-  /// Random number of this installation, which exists only while it is counted.
-  String? get usageInstallId => _usageInstallId;
-
-  /// Last day it was counted, `2027-01-31`.
+  /// Last day it was counted, `2027-01-31`; null if it never was. It stays also
+  /// after a no, or a change of mind would count the same day twice.
   String? get usageCountedDay => _usageCountedDay;
   FinanceView get financeView => _financeView;
   String get lightThemeId => _lightThemeId;
@@ -363,7 +359,8 @@ class AppSettingsController extends ChangeNotifier {
     _paydayReminderEnabled = _prefs?.getBool(_keyPaydayReminder) ?? true;
     _autoCheckUpdates = _prefs?.getBool(_keyAutoCheckUpdates) ?? true;
     _usageCounting = _prefs?.getBool(_keyUsageCounting);
-    _usageInstallId = _prefs?.getString(_keyUsageInstall);
+    // Written by the trial versions of 0.6.0, when each one had a number.
+    await _prefs?.remove('usage_install_id_v1');
     _usageCountedDay = _prefs?.getString(_keyUsageDay);
     _financeView =
         FinanceView.values.asNameMap()[_prefs?.getString(_keyFinanceView)] ??
@@ -858,38 +855,13 @@ class AppSettingsController extends ChangeNotifier {
     await _prefs?.setBool(_keyAutoCheckUpdates, enabled);
   }
 
-  /// Saying no also deletes the random number: saying yes again makes a new one.
   Future<void> setUsageCounting(bool allowed) async {
     _usageCounting = allowed;
-    if (allowed) {
-      _usageInstallId ??= _randomInstallId();
-    } else {
-      _usageInstallId = null;
-      _usageCountedDay = null;
-    }
-    final String? install = _usageInstallId;
     notifyListeners();
     await _prefs?.setBool(_keyUsageCounting, allowed);
-    if (install != null) {
-      await _prefs?.setString(_keyUsageInstall, install);
-    } else {
-      await _prefs?.remove(_keyUsageInstall);
-      await _prefs?.remove(_keyUsageDay);
-    }
   }
 
-  /// 32 random hexadecimal digits, with nothing about the person or the phone.
-  static String _randomInstallId() {
-    final Random rng = Random.secure();
-    return List<String>.generate(
-      16,
-      (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0'),
-    ).join();
-  }
-
-  Future<void> markUsageCounted(String install, String day) async {
-    // The person may have said no in the meantime.
-    if (_usageInstallId != install) return;
+  Future<void> markUsageCounted(String day) async {
     _usageCountedDay = day;
     await _prefs?.setString(_keyUsageDay, day);
   }

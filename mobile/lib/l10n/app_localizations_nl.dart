@@ -1478,7 +1478,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Updates: de app leest een versiebestand van GitHub en downloadt daar, als jij dat wilt, de update. GitHub ontvangt technische gegevens zoals je IP-adres.\n• Scannen met Gemini, Claude of ChatGPT, alleen als je het inschakelt: de foto van de bon gaat met je API-sleutel naar Google, Anthropic of OpenAI.\n• Lokaal model, alleen als je het inschakelt: de foto gaat naar het adres dat je hebt ingevuld.\n• OCR op Android-apparaten: foto en tekst worden op de telefoon verwerkt, maar het onderdeel ML Kit van Google stuurt technische gebruiks- en prestatiegegevens naar Google. Op iPhone gebeurt de herkenning met Apple Vision op het apparaat.\n• Actieve gebruikers, alleen als je akkoord gaat: één keer per dag stuurt de app een willekeurig nummer, de appversie en het systeem naar de website van de ontwikkelaar, die bij Cloudflare staat. De website bewaart niet het nummer maar alleen een vingerafdruk ervan, met de laatste gebruiksdag, de versie en het systeem, en bewaart je IP-adres niet. Het dient alleen om te tellen wie de app gebruikt.\n• Feedback, alleen als je op Versturen tikt: dezelfde website ontvangt je bericht, je e-mailadres als je het invult, de taal, de appversie en het systeem.';
+      '• Updates: de app leest een versiebestand van GitHub en downloadt daar, als jij dat wilt, de update. GitHub ontvangt technische gegevens zoals je IP-adres.\n• Scannen met Gemini, Claude of ChatGPT, alleen als je het inschakelt: de foto van de bon gaat met je API-sleutel naar Google, Anthropic of OpenAI.\n• Lokaal model, alleen als je het inschakelt: de foto gaat naar het adres dat je hebt ingevuld.\n• OCR op Android-apparaten: foto en tekst worden op de telefoon verwerkt, maar het onderdeel ML Kit van Google stuurt technische gebruiks- en prestatiegegevens naar Google. Op iPhone gebeurt de herkenning met Apple Vision op het apparaat.\n• Actieve gebruikers, alleen als je akkoord gaat: één keer per dag meldt de app aan de website van de ontwikkelaar dat hij is geopend en, de eerste keer, dat het een nieuwe installatie is. Er worden geen kenmerken of inhoud van jou verstuurd: de website bewaart alleen het totale aantal keren openen per dag. Zoals bij elke verbinding ontvangt Cloudflare, waar de website staat, het IP-adres; de ontwikkelaar bewaart het niet.\n• Feedback, alleen als je op Versturen tikt: dezelfde website ontvangt je bericht, je e-mailadres als je het invult, de taal, de appversie en het systeem.';
 
   @override
   String get legalPermissionsTitle => 'Machtigingen';
@@ -1520,7 +1520,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'Heb je vragen, gebruik dan ‘Feedback sturen’ via Instellingen → Feedback: je bericht gaat privé naar de ontwikkelaar. Je kunt ook een issue openen op GitHub, maar daar is het openbaar: zet er geen persoonlijke gegevens in.';
+      'Heb je vragen, gebruik dan ‘Feedback sturen’ via Instellingen → Feedback: je bericht gaat privé naar de ontwikkelaar. Je kunt ook een issue openen op GitHub, maar daar is het openbaar: zet er geen persoonlijke gegevens in.\nEmail: app@stefanopislaru.com';
 
   @override
   String get legalContactLink => 'Project op GitHub openen';
@@ -2089,7 +2089,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get usageSentBody =>
-      'Een willekeurig nummer, de versie van de app en het systeem van je telefoon (bijvoorbeeld Android 16).';
+      'Alleen dat de app is geopend en, de eerste keer, dat het een nieuwe installatie is.';
 
   @override
   String get usageNotSentTitle => 'Wat niet wordt verstuurd';
@@ -2226,4 +2226,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String widgetUpcoming(String amount) {
     return 'Nog te betalen $amount';
   }
+
+  @override
+  String get emailRowSub => 'Of schrijf een e-mail';
+
+  @override
+  String get emailCopiedToast => 'E-mailadres gekopieerd';
 }

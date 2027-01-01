@@ -597,7 +597,7 @@
   "legalStorageTitle": "Your data stays on your device",
   "legalStorageBody": "Your profile, transactions, budgets, categories, events and preferences are stored only on this device. The developer has no servers that receive them, cannot see them and does not collect them. Your passcode (as a hash) and your API keys are kept in the system's secure storage.",
   "legalNetworkTitle": "When the app connects to the Internet",
-  "legalNetworkBody": "• Updates: the app reads a version file from GitHub and, if you choose to, downloads the update from there. GitHub receives technical data such as your IP address.\n• Gemini, Claude or ChatGPT scanning, only if you turn it on: the receipt photo is sent to Google, Anthropic or OpenAI with your API key.\n• Local model, only if you turn it on: the photo is sent to the address you entered.\n• On-device OCR on Android: photo and text are processed on the phone, but Google's ML Kit component sends Google technical usage and performance data. On iPhone, recognition uses Apple Vision on the device.\n• Active users, only if you agree: once a day the app sends the developer's website, hosted by Cloudflare, a random number, the app version and the system. The website does not store the number but only a fingerprint of it, with the last day of use, the version and the system, and does not store your IP address. It is only used to count who uses the app.\n• Feedback, only when you press Send: the same website receives your message, your email if you write it, the language, the app version and the system.",
+  "legalNetworkBody": "• Updates: the app reads a version file from GitHub and, if you choose to, downloads the update from there. GitHub receives technical data such as your IP address.\n• Gemini, Claude or ChatGPT scanning, only if you turn it on: the receipt photo is sent to Google, Anthropic or OpenAI with your API key.\n• Local model, only if you turn it on: the photo is sent to the address you entered.\n• On-device OCR on Android: photo and text are processed on the phone, but Google's ML Kit component sends Google technical usage and performance data. On iPhone, recognition uses Apple Vision on the device.\n• Active users, only if you agree: once a day the app tells the developer's website that it was opened and, the first time, that it is a new installation. It sends no identifiers and none of your content: the website stores only the total number of openings of each day. As with any connection, Cloudflare, which hosts the website, receives your IP address; the developer does not store it.\n• Feedback, only when you press Send: the same website receives your message, your email if you write it, the language, the app version and the system.",
   "legalPermissionsTitle": "Permissions",
   "legalPermissionsBody": "Camera, photos, calendar, notifications and biometrics are optional and used only for the related features. The app never receives your fingerprint or face data. You can revoke permissions at any time in the system settings.",
   "legalRightsTitle": "Your control over data",
@@ -609,7 +609,7 @@
   "legalTrademarksTitle": "Trademarks",
   "legalTrademarksBody": "Google, Gemini, Claude, ChatGPT, Apple and the other names and logos belong to their respective owners. Diamond-Aevum is an independent project, not affiliated with or endorsed by them.",
   "legalContactTitle": "Contact",
-  "legalContactBody": "For questions, use Send feedback in Settings → Feedback: your message goes privately to the developer. You can also open an issue on GitHub, but issues are public: do not include personal data.",
+  "legalContactBody": "For questions, use Send feedback in Settings → Feedback: your message goes privately to the developer. You can also open an issue on GitHub, but issues are public: do not include personal data.\nEmail: app@stefanopislaru.com",
   "legalContactLink": "Open the project on GitHub",
   "licensesRowTitle": "Open-source licenses",
   "licensesRowSub": "Inter font, Flutter and libraries",
@@ -878,7 +878,7 @@
   "usageStepTitle": "Can we count you among the people using the app?",
   "usageStepSubtitle": "It only tells us how many people use Diamond-Aevum. Nothing else.",
   "usageSentTitle": "What is sent, once a day",
-  "usageSentBody": "A random number, the app version and your phone's system (for example Android 16).",
+  "usageSentBody": "Only that the app was opened and, the first time, that it is a new installation.",
   "usageNotSentTitle": "What is not sent",
   "usageNotSentBody": "Name, email, amounts, transactions, events and what you do in the app.",
   "usageChangeNote": "You can change your mind at any time in Settings → Privacy.",
@@ -937,5 +937,7 @@
     "placeholders": {
       "amount": { "type": "String" }
     }
-  }
+  },
+  "emailRowSub": "Or write an email",
+  "emailCopiedToast": "Email address copied"
 }

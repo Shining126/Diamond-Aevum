@@ -440,7 +440,7 @@
   "legalStorageTitle": "Je gegevens blijven op je apparaat",
   "legalStorageBody": "Profiel, transacties, budgetten, categorieën, afspraken en voorkeuren worden alleen op dit apparaat bewaard. De ontwikkelaar heeft geen servers die ze ontvangen, kan ze niet zien en verzamelt ze niet. Je code (als hash) en je API-sleutels staan in de beveiligde opslag van het systeem.",
   "legalNetworkTitle": "Wanneer de app verbinding maakt met internet",
-  "legalNetworkBody": "• Updates: de app leest een versiebestand van GitHub en downloadt daar, als jij dat wilt, de update. GitHub ontvangt technische gegevens zoals je IP-adres.\n• Scannen met Gemini, Claude of ChatGPT, alleen als je het inschakelt: de foto van de bon gaat met je API-sleutel naar Google, Anthropic of OpenAI.\n• Lokaal model, alleen als je het inschakelt: de foto gaat naar het adres dat je hebt ingevuld.\n• OCR op Android-apparaten: foto en tekst worden op de telefoon verwerkt, maar het onderdeel ML Kit van Google stuurt technische gebruiks- en prestatiegegevens naar Google. Op iPhone gebeurt de herkenning met Apple Vision op het apparaat.\n• Actieve gebruikers, alleen als je akkoord gaat: één keer per dag stuurt de app een willekeurig nummer, de appversie en het systeem naar de website van de ontwikkelaar, die bij Cloudflare staat. De website bewaart niet het nummer maar alleen een vingerafdruk ervan, met de laatste gebruiksdag, de versie en het systeem, en bewaart je IP-adres niet. Het dient alleen om te tellen wie de app gebruikt.\n• Feedback, alleen als je op Versturen tikt: dezelfde website ontvangt je bericht, je e-mailadres als je het invult, de taal, de appversie en het systeem.",
+  "legalNetworkBody": "• Updates: de app leest een versiebestand van GitHub en downloadt daar, als jij dat wilt, de update. GitHub ontvangt technische gegevens zoals je IP-adres.\n• Scannen met Gemini, Claude of ChatGPT, alleen als je het inschakelt: de foto van de bon gaat met je API-sleutel naar Google, Anthropic of OpenAI.\n• Lokaal model, alleen als je het inschakelt: de foto gaat naar het adres dat je hebt ingevuld.\n• OCR op Android-apparaten: foto en tekst worden op de telefoon verwerkt, maar het onderdeel ML Kit van Google stuurt technische gebruiks- en prestatiegegevens naar Google. Op iPhone gebeurt de herkenning met Apple Vision op het apparaat.\n• Actieve gebruikers, alleen als je akkoord gaat: één keer per dag meldt de app aan de website van de ontwikkelaar dat hij is geopend en, de eerste keer, dat het een nieuwe installatie is. Er worden geen kenmerken of inhoud van jou verstuurd: de website bewaart alleen het totale aantal keren openen per dag. Zoals bij elke verbinding ontvangt Cloudflare, waar de website staat, het IP-adres; de ontwikkelaar bewaart het niet.\n• Feedback, alleen als je op Versturen tikt: dezelfde website ontvangt je bericht, je e-mailadres als je het invult, de taal, de appversie en het systeem.",
   "legalPermissionsTitle": "Machtigingen",
   "legalPermissionsBody": "Camera, foto's, agenda, meldingen en biometrie zijn optioneel en worden alleen voor die functies gebruikt. De app ontvangt nooit gegevens van je vingerafdruk of gezicht. Je kunt machtigingen altijd intrekken in de systeeminstellingen.",
   "legalRightsTitle": "Jij beheert je gegevens",
@@ -452,7 +452,7 @@
   "legalTrademarksTitle": "Merken",
   "legalTrademarksBody": "Google, Gemini, Claude, ChatGPT, Apple en de andere namen en logo's zijn van hun eigenaars. Diamond-Aevum is een onafhankelijk project, niet met hen verbonden en niet door hen goedgekeurd.",
   "legalContactTitle": "Contact",
-  "legalContactBody": "Heb je vragen, gebruik dan ‘Feedback sturen’ via Instellingen → Feedback: je bericht gaat privé naar de ontwikkelaar. Je kunt ook een issue openen op GitHub, maar daar is het openbaar: zet er geen persoonlijke gegevens in.",
+  "legalContactBody": "Heb je vragen, gebruik dan ‘Feedback sturen’ via Instellingen → Feedback: je bericht gaat privé naar de ontwikkelaar. Je kunt ook een issue openen op GitHub, maar daar is het openbaar: zet er geen persoonlijke gegevens in.\nEmail: app@stefanopislaru.com",
   "legalContactLink": "Project op GitHub openen",
   "licensesRowTitle": "Opensourcelicenties",
   "licensesRowSub": "Lettertype Inter, Flutter en bibliotheken",
@@ -614,7 +614,7 @@
   "usageStepTitle": "Mogen we je meetellen als gebruiker van de app?",
   "usageStepSubtitle": "Zo weten we hoeveel mensen Diamond-Aevum gebruiken. Meer niet.",
   "usageSentTitle": "Wat één keer per dag wordt verstuurd",
-  "usageSentBody": "Een willekeurig nummer, de versie van de app en het systeem van je telefoon (bijvoorbeeld Android 16).",
+  "usageSentBody": "Alleen dat de app is geopend en, de eerste keer, dat het een nieuwe installatie is.",
   "usageNotSentTitle": "Wat niet wordt verstuurd",
   "usageNotSentBody": "Naam, e-mail, bedragen, transacties, afspraken en wat je in de app doet.",
   "usageChangeNote": "Je kunt dit altijd wijzigen via Instellingen → Privacy.",
@@ -673,5 +673,7 @@
     "placeholders": {
       "amount": { "type": "String" }
     }
-  }
+  },
+  "emailRowSub": "Of schrijf een e-mail",
+  "emailCopiedToast": "E-mailadres gekopieerd"
 }

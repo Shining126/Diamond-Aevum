@@ -15,7 +15,7 @@ enum FeedbackOutcome { sent, invalidEmail, tooMany, failed }
 class SiteService {
   SiteService._();
 
-  static Future<int> _post(Uri uri, Map<String, String> body) async =>
+  static Future<int> _post(Uri uri, Map<String, Object> body) async =>
       (await aiHttp(
         uri,
         headers: const <String, String>{},
@@ -26,7 +26,7 @@ class SiteService {
 
   /// Replaced in tests, which must not reach the website.
   @visibleForTesting
-  static Future<int> Function(Uri uri, Map<String, String> body) post = _post;
+  static Future<int> Function(Uri uri, Map<String, Object> body) post = _post;
 
   /// Development builds are not counted, unless they use another address.
   @visibleForTesting
@@ -78,32 +78,30 @@ class SiteService {
 
   static bool _counting = false;
 
-  /// Counts this installation among today's active ones, once a day and only
-  /// with the person's consent. A failure is silent: the next opening retries.
+  /// Tells the website that the app was opened today, once a day and only with
+  /// the person's consent. Nothing tells one installation from another, so the
+  /// website cannot recognise duplicates: the day is checked here. A failure is
+  /// silent: the next opening retries.
   static Future<void> countUsage(
     AppSettingsController settings, {
     DateTime? now,
   }) async {
-    final String? install = settings.usageInstallId;
     final String day =
         (now ?? DateTime.now()).toIso8601String().substring(0, 10);
     if (!countsUsage ||
         _counting ||
         !settings.onboardingCompleted ||
         settings.usageCounting != true ||
-        install == null ||
         settings.usageCountedDay == day) {
       return;
     }
     _counting = true;
     try {
-      final int status = await post(Site.usage, <String, String>{
+      final int status = await post(Site.usage, <String, Object>{
         'product': Site.product,
-        'install': install,
-        'appVersion': AppVersion.name,
-        'platform': await systemLabel(),
+        'first': settings.usageCountedDay == null,
       });
-      if (status == 201) await settings.markUsageCounted(install, day);
+      if (status == 201) await settings.markUsageCounted(day);
     } finally {
       _counting = false;
     }

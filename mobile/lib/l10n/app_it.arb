@@ -597,7 +597,7 @@
   "legalStorageTitle": "I tuoi dati restano sul dispositivo",
   "legalStorageBody": "Profilo, movimenti, budget, categorie, impegni e preferenze sono salvati solo su questo dispositivo. Lo sviluppatore non ha server che li ricevono, non può vederli e non li raccoglie. Il codice di accesso (in forma di hash) e le tue chiavi API sono custoditi nell'archivio sicuro del sistema.",
   "legalNetworkTitle": "Quando l'app si collega a Internet",
-  "legalNetworkBody": "• Aggiornamenti: l'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini, Claude o ChatGPT, solo se la attivi: la foto dello scontrino viene inviata a Google, ad Anthropic o a OpenAI con la tua chiave API.\n• Modello locale, solo se lo attivi: la foto viene inviata all'indirizzo che hai inserito.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.\n• Utenti attivi, solo se accetti: una volta al giorno l'app invia al sito dello sviluppatore, ospitato da Cloudflare, un numero a caso, la versione dell'app e il sistema. Il sito non salva il numero ma solo una sua impronta, con l'ultimo giorno d'uso, la versione e il sistema, e non salva l'indirizzo IP. Serve solo a contare chi usa l'app.\n• Feedback, solo quando premi Invia: allo stesso sito arrivano il messaggio, l'email se la scrivi, la lingua, la versione dell'app e il sistema.",
+  "legalNetworkBody": "• Aggiornamenti: l'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini, Claude o ChatGPT, solo se la attivi: la foto dello scontrino viene inviata a Google, ad Anthropic o a OpenAI con la tua chiave API.\n• Modello locale, solo se lo attivi: la foto viene inviata all'indirizzo che hai inserito.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.\n• Utenti attivi, solo se accetti: una volta al giorno l'app comunica al sito dello sviluppatore di essere stata aperta e, la prima volta, che è una nuova installazione. Non invia identificativi né tuoi contenuti: il sito salva solo il numero totale di aperture di ogni giorno. Come per ogni connessione, Cloudflare, che ospita il sito, riceve l'indirizzo IP; lo sviluppatore non lo salva.\n• Feedback, solo quando premi Invia: allo stesso sito arrivano il messaggio, l'email se la scrivi, la lingua, la versione dell'app e il sistema.",
   "legalPermissionsTitle": "Autorizzazioni",
   "legalPermissionsBody": "Fotocamera, foto, calendario, notifiche e biometria sono facoltativi e usati solo per le relative funzioni. L'app non riceve mai i dati della tua impronta o del tuo volto. Puoi revocare i permessi in qualsiasi momento dalle impostazioni di sistema.",
   "legalRightsTitle": "Il controllo sui tuoi dati",
@@ -609,7 +609,7 @@
   "legalTrademarksTitle": "Marchi",
   "legalTrademarksBody": "Google, Gemini, Claude, ChatGPT, Apple e gli altri nomi e loghi appartengono ai rispettivi proprietari. Diamond-Aevum è un progetto indipendente, non affiliato né approvato da loro.",
   "legalContactTitle": "Contatti",
-  "legalContactBody": "Per domande, usa Invia feedback in Impostazioni → Feedback: il messaggio arriva in privato allo sviluppatore. Puoi anche aprire una segnalazione su GitHub, ma lì è pubblica: non inserire dati personali.",
+  "legalContactBody": "Per domande, usa Invia feedback in Impostazioni → Feedback: il messaggio arriva in privato allo sviluppatore. Puoi anche aprire una segnalazione su GitHub, ma lì è pubblica: non inserire dati personali.\nEmail: app@stefanopislaru.com",
   "legalContactLink": "Apri il progetto su GitHub",
   "licensesRowTitle": "Licenze open source",
   "licensesRowSub": "Font Inter, Flutter e librerie",
@@ -878,7 +878,7 @@
   "usageStepTitle": "Possiamo contarti tra chi usa l'app?",
   "usageStepSubtitle": "Serve solo a sapere quante persone usano Diamond-Aevum. Nient'altro.",
   "usageSentTitle": "Cosa viene inviato, una volta al giorno",
-  "usageSentBody": "Un numero a caso, la versione dell'app e il sistema del telefono (per esempio Android 16).",
+  "usageSentBody": "Solo che l'app è stata aperta e, la prima volta, che è una nuova installazione.",
   "usageNotSentTitle": "Cosa non viene inviato",
   "usageNotSentBody": "Nome, email, importi, movimenti, impegni e quello che fai nell'app.",
   "usageChangeNote": "Puoi cambiare idea quando vuoi in Impostazioni → Privacy.",
@@ -937,5 +937,7 @@
     "placeholders": {
       "amount": { "type": "String" }
     }
-  }
+  },
+  "emailRowSub": "Oppure scrivi un'email",
+  "emailCopiedToast": "Indirizzo email copiato"
 }

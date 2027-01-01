@@ -11,14 +11,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   final AppLocalizations l10n = lookupAppLocalizations(const Locale('it'));
-  final List<(Uri, Map<String, String>)> sent = <(Uri, Map<String, String>)>[];
+  final List<(Uri, Map<String, Object>)> sent = <(Uri, Map<String, Object>)>[];
   int answer = 201;
 
   setUp(() {
     sent.clear();
     answer = 201;
     SiteService.countsUsage = true;
-    SiteService.post = (Uri uri, Map<String, String> body) async {
+    SiteService.post = (Uri uri, Map<String, Object> body) async {
       sent.add((uri, body));
       return answer;
     };
@@ -43,7 +43,6 @@ void main() {
       await s.setUsageCounting(false);
       await SiteService.countUsage(s);
       expect(sent, isEmpty);
-      expect(s.usageInstallId, isNull);
     });
 
     test('nothing is sent before the end of the setup', () async {
@@ -53,9 +52,11 @@ void main() {
       expect(sent, isEmpty);
     });
 
-    test('once a day, always with the same number', () async {
-      AppSettingsController s =
-          await load(<String, Object>{'onboarding_completed_v3': true});
+    test('once a day, new only the first time, with nothing else', () async {
+      AppSettingsController s = await load(<String, Object>{
+        'onboarding_completed_v3': true,
+        'usage_install_id_v1': 'written by a trial version',
+      });
       await s.setUsageCounting(true);
       final DateTime day = DateTime(2027, 1, 1, 9);
       await Future.wait(<Future<void>>[
@@ -63,28 +64,31 @@ void main() {
         SiteService.countUsage(s, now: day),
       ]);
       expect(sent, hasLength(1));
-      expect(sent.single.$1.path, '/api/usage');
       expect(
-        sent.single.$2.keys,
-        unorderedEquals(<String>[
-          'product',
-          'install',
-          'appVersion',
-          'platform',
-        ]),
+        sent.single.$1.toString(),
+        'https://portfolio.stefanopislaru.com/api/usage',
       );
-      expect(sent.single.$2['install'], matches(RegExp(r'^[0-9a-f]{32}$')));
+      expect(sent.single.$2, <String, Object>{
+        'product': 'diamond-aevum',
+        'first': true,
+      });
 
       s = AppSettingsController();
       await s.load();
       await SiteService.countUsage(s, now: DateTime(2027, 1, 1, 23));
+      // A change of mind does not count the same day again.
+      await s.setUsageCounting(false);
+      await s.setUsageCounting(true);
+      await SiteService.countUsage(s, now: DateTime(2027, 1, 1, 23));
       expect(sent, hasLength(1));
       await SiteService.countUsage(s, now: DateTime(2027, 1, 2));
       expect(sent, hasLength(2));
-      expect(sent[1].$2['install'], sent[0].$2['install']);
+      expect(sent[1].$2['first'], isFalse);
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey('usage_install_id_v1'), isFalse);
     });
 
-    test('a failure is retried, a no deletes the number', () async {
+    test('a failure is retried, still as the first time', () async {
       final AppSettingsController s =
           await load(<String, Object>{'onboarding_completed_v3': true});
       await s.setUsageCounting(true);
@@ -93,12 +97,7 @@ void main() {
       answer = 201;
       await SiteService.countUsage(s);
       expect(sent, hasLength(2));
-
-      await s.setUsageCounting(false);
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('usage_install_id_v1'), isNull);
-      expect(prefs.getString('usage_counted_day_v1'), isNull);
-      expect(prefs.getBool('usage_counting_v1'), isFalse);
+      expect(sent[1].$2['first'], isTrue);
     });
 
     testWidgets('who already uses the app is asked only once', (
@@ -168,6 +167,8 @@ void main() {
       await send(tester);
       expect(find.text(l10n.feedbackErrorFailed), findsOneWidget);
       expect(find.text(' Ciao '), findsOneWidget);
+      // The email is the other way, when the website does not answer.
+      expect(find.text('app@stefanopislaru.com'), findsOneWidget);
       answer = 429;
       await send(tester);
       expect(find.text(l10n.feedbackErrorTooMany), findsOneWidget);

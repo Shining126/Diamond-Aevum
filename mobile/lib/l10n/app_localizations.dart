@@ -2760,7 +2760,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalNetworkBody.
   ///
   /// In it, this message translates to:
-  /// **'• Aggiornamenti: l\'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l\'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini, Claude o ChatGPT, solo se la attivi: la foto dello scontrino viene inviata a Google, ad Anthropic o a OpenAI con la tua chiave API.\n• Modello locale, solo se lo attivi: la foto viene inviata all\'indirizzo che hai inserito.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.\n• Utenti attivi, solo se accetti: una volta al giorno l\'app invia al sito dello sviluppatore, ospitato da Cloudflare, un numero a caso, la versione dell\'app e il sistema. Il sito non salva il numero ma solo una sua impronta, con l\'ultimo giorno d\'uso, la versione e il sistema, e non salva l\'indirizzo IP. Serve solo a contare chi usa l\'app.\n• Feedback, solo quando premi Invia: allo stesso sito arrivano il messaggio, l\'email se la scrivi, la lingua, la versione dell\'app e il sistema.'**
+  /// **'• Aggiornamenti: l\'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l\'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini, Claude o ChatGPT, solo se la attivi: la foto dello scontrino viene inviata a Google, ad Anthropic o a OpenAI con la tua chiave API.\n• Modello locale, solo se lo attivi: la foto viene inviata all\'indirizzo che hai inserito.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.\n• Utenti attivi, solo se accetti: una volta al giorno l\'app comunica al sito dello sviluppatore di essere stata aperta e, la prima volta, che è una nuova installazione. Non invia identificativi né tuoi contenuti: il sito salva solo il numero totale di aperture di ogni giorno. Come per ogni connessione, Cloudflare, che ospita il sito, riceve l\'indirizzo IP; lo sviluppatore non lo salva.\n• Feedback, solo quando premi Invia: allo stesso sito arrivano il messaggio, l\'email se la scrivi, la lingua, la versione dell\'app e il sistema.'**
   String get legalNetworkBody;
 
   /// No description provided for @legalPermissionsTitle.
@@ -2832,7 +2832,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalContactBody.
   ///
   /// In it, this message translates to:
-  /// **'Per domande, usa Invia feedback in Impostazioni → Feedback: il messaggio arriva in privato allo sviluppatore. Puoi anche aprire una segnalazione su GitHub, ma lì è pubblica: non inserire dati personali.'**
+  /// **'Per domande, usa Invia feedback in Impostazioni → Feedback: il messaggio arriva in privato allo sviluppatore. Puoi anche aprire una segnalazione su GitHub, ma lì è pubblica: non inserire dati personali.\nEmail: app@stefanopislaru.com'**
   String get legalContactBody;
 
   /// No description provided for @legalContactLink.
@@ -3804,7 +3804,7 @@ abstract class AppLocalizations {
   /// No description provided for @usageSentBody.
   ///
   /// In it, this message translates to:
-  /// **'Un numero a caso, la versione dell\'app e il sistema del telefono (per esempio Android 16).'**
+  /// **'Solo che l\'app è stata aperta e, la prima volta, che è una nuova installazione.'**
   String get usageSentBody;
 
   /// No description provided for @usageNotSentTitle.
@@ -4040,6 +4040,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'In arrivo {amount}'**
   String widgetUpcoming(String amount);
+
+  /// No description provided for @emailRowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Oppure scrivi un\'email'**
+  String get emailRowSub;
+
+  /// No description provided for @emailCopiedToast.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo email copiato'**
+  String get emailCopiedToast;
 }
 
 class _AppLocalizationsDelegate

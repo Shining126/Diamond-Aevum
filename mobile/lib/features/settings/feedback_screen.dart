@@ -2,12 +2,32 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_version.dart';
+import '../../core/config/site.dart';
 import '../../core/icons/pixii_icons.dart';
+import '../../core/services/native_file_service.dart';
 import '../../core/services/site_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/apple_surface.dart';
 import '../../core/widgets/success_check.dart';
 import '../../l10n/app_localizations.dart';
+
+/// Writes an email to the developer; without a mail app it copies the address.
+Future<void> writeToDeveloper(BuildContext context) async {
+  if (await NativeFileService.writeEmail(
+    Site.email,
+    'Diamond-Aevum ${AppVersion.tag}',
+  )) {
+    return;
+  }
+  await Clipboard.setData(const ClipboardData(text: Site.email));
+  if (!context.mounted) return;
+  showAppToast(
+    context,
+    AppLocalizations.of(context).emailCopiedToast,
+    icon: PixiiIcons.mail,
+  );
+}
 
 /// Writes a private message to the developer.
 class FeedbackScreen extends StatefulWidget {
@@ -103,7 +123,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               ),
               Expanded(child: sent ? _buildSent(l10n) : _buildForm(l10n)),
               // Next to the button, so it is never out of sight.
-              if (error != null)
+              if (error != null) ...<Widget>[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(22, 8, 22, 4),
                   child: Text(
@@ -117,6 +137,11 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                     ),
                   ),
                 ),
+                TextButton(
+                  onPressed: () => writeToDeveloper(context),
+                  child: const Text(Site.email),
+                ),
+              ],
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
                 child: sent

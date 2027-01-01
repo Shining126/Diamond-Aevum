@@ -1475,7 +1475,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Aktualizacje: aplikacja czyta plik wersji z GitHuba i, jeśli chcesz, pobiera stamtąd aktualizację. GitHub otrzymuje dane techniczne, na przykład Twój adres IP.\n• Skanowanie przez Gemini, Claude lub ChatGPT, tylko jeśli je włączysz: zdjęcie paragonu jest wysyłane do Google, Anthropic lub OpenAI z Twoim kluczem API.\n• Model lokalny, tylko jeśli go włączysz: zdjęcie jest wysyłane na podany przez Ciebie adres.\n• OCR na urządzeniach z Androidem: zdjęcie i tekst są przetwarzane na telefonie, ale komponent ML Kit wysyła do Google techniczne dane o użyciu i wydajności. Na iPhonie rozpoznawanie działa przez Apple Vision na urządzeniu.\n• Aktywni użytkownicy, tylko jeśli się zgodzisz: raz dziennie aplikacja wysyła na stronę twórcy, hostowaną przez Cloudflare, losowy numer, wersję aplikacji i system. Strona nie zapisuje numeru, lecz tylko jego skrót, z ostatnim dniem użycia, wersją i systemem, i nie zapisuje adresu IP. Służy to tylko do liczenia osób używających aplikacji.\n• Opinie, tylko gdy naciśniesz Wyślij: ta sama strona otrzymuje wiadomość, adres e-mail, jeśli go wpiszesz, język, wersję aplikacji i system.';
+      '• Aktualizacje: aplikacja czyta plik wersji z GitHuba i, jeśli chcesz, pobiera stamtąd aktualizację. GitHub otrzymuje dane techniczne, na przykład Twój adres IP.\n• Skanowanie przez Gemini, Claude lub ChatGPT, tylko jeśli je włączysz: zdjęcie paragonu jest wysyłane do Google, Anthropic lub OpenAI z Twoim kluczem API.\n• Model lokalny, tylko jeśli go włączysz: zdjęcie jest wysyłane na podany przez Ciebie adres.\n• OCR na urządzeniach z Androidem: zdjęcie i tekst są przetwarzane na telefonie, ale komponent ML Kit wysyła do Google techniczne dane o użyciu i wydajności. Na iPhonie rozpoznawanie działa przez Apple Vision na urządzeniu.\n• Aktywni użytkownicy, tylko jeśli się zgodzisz: raz dziennie aplikacja informuje stronę twórcy, że została otwarta, a za pierwszym razem, że to nowa instalacja. Nie wysyła identyfikatorów ani Twoich treści: strona zapisuje tylko łączną liczbę otwarć każdego dnia. Jak przy każdym połączeniu, Cloudflare, gdzie działa strona, otrzymuje adres IP; twórca go nie zapisuje.\n• Opinie, tylko gdy naciśniesz Wyślij: ta sama strona otrzymuje wiadomość, adres e-mail, jeśli go wpiszesz, język, wersję aplikacji i system.';
 
   @override
   String get legalPermissionsTitle => 'Uprawnienia';
@@ -1517,7 +1517,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'W razie pytań użyj opcji „Wyślij opinię” w Ustawienia → Opinie: wiadomość trafia prywatnie do twórcy. Możesz też utworzyć zgłoszenie w GitHubie, ale tam jest ono publiczne: nie podawaj danych osobowych.';
+      'W razie pytań użyj opcji „Wyślij opinię” w Ustawienia → Opinie: wiadomość trafia prywatnie do twórcy. Możesz też utworzyć zgłoszenie w GitHubie, ale tam jest ono publiczne: nie podawaj danych osobowych.\nEmail: app@stefanopislaru.com';
 
   @override
   String get legalContactLink => 'Otwórz projekt na GitHubie';
@@ -2083,7 +2083,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get usageSentBody =>
-      'Losowy numer, wersja aplikacji i system telefonu (na przykład Android 16).';
+      'Tylko to, że aplikacja została otwarta, a za pierwszym razem, że to nowa instalacja.';
 
   @override
   String get usageNotSentTitle => 'Co nie jest wysyłane';
@@ -2217,4 +2217,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String widgetUpcoming(String amount) {
     return 'Do zapłaty $amount';
   }
+
+  @override
+  String get emailRowSub => 'Albo napisz e-mail';
+
+  @override
+  String get emailCopiedToast => 'Skopiowano adres e-mail';
 }

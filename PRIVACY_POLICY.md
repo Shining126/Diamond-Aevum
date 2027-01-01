@@ -8,7 +8,7 @@ This document covers the **Diamond-Aevum** mobile app for Android and iOS, an op
 
 - Your profile, finances and events are stored on your device. The developer runs no servers for them, cannot see them and does not collect them.
 - There are no accounts and no advertising.
-- Only if you agree, the app is counted once a day among the active ones, with a random number. The developer also receives the feedback you choose to send.
+- Only if you agree, the app is counted once a day among the active ones, without identifiers. The developer also receives the feedback you choose to send.
 - The app connects to third parties only in the cases listed under [Network connections](#network-connections).
 
 ## Data stored on your device
@@ -34,20 +34,15 @@ When it starts, the app reads a version file from GitHub. On the standalone Andr
 
 ### Active user count (developer's website) — optional, off until you agree
 
-The app asks once, during the setup or after an update. If you agree, once a day it sends the developer's website:
+The app asks once, during the setup or after an update. If you agree, once a day it tells the developer's website that it was opened and, the first time, that it is a new installation.
 
-- a random number created by the app, which contains nothing about you or your device;
-- the app version and the system, for example `Android 16`.
-
-The website does not store the number itself but only a fingerprint of it, with the last day of use, the version and the system. It does not store your IP address. This is used only to know how many people use the app.
-
-You can turn it off at any time in **Settings → Privacy**: the app then stops sending and deletes the random number.
+It sends no identifiers and none of your content, so nothing tells one person from another: the website stores only the total number of openings of each day. This is used only to know how many people use the app. You can turn it off at any time in **Settings → Privacy**.
 
 ### Feedback (developer's website) — only when you send it
 
 When you press **Send** in **Settings → Feedback → Send feedback**, the website receives your message, your email address if you wrote it, the app language and version, and the system. The developer uses them to read your message and, if you left an address, to reply.
 
-The website is hosted by Cloudflare, which handles the connection and therefore your IP address. See the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
+The website is hosted by Cloudflare, which handles every connection to it, the daily count included, and therefore receives your IP address; the developer does not store it. See the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 
 ### Gemini receipt scanning (Google) — optional, off by default
 
@@ -109,4 +104,4 @@ For data handled by Google, Anthropic, OpenAI or GitHub, contact them directly.
 
 ## Changes and contact
 
-Changes are published in this file, with its history on GitHub. For questions, or to ask for the deletion of feedback you sent, write privately from **Settings → Feedback → Send feedback**. You can also open an issue on the [project page](https://github.com/Shining126/Diamond-Aevum/issues), but issues are public, so do not include personal data.
+Changes are published in this file, with its history on GitHub. For questions, or to ask for the deletion of feedback you sent, write privately from **Settings → Feedback → Send feedback** or to [app@stefanopislaru.com](mailto:app@stefanopislaru.com). You can also open an issue on the [project page](https://github.com/Shining126/Diamond-Aevum/issues), but issues are public, so do not include personal data.

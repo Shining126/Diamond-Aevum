@@ -1468,7 +1468,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Updates: the app reads a version file from GitHub and, if you choose to, downloads the update from there. GitHub receives technical data such as your IP address.\n• Gemini, Claude or ChatGPT scanning, only if you turn it on: the receipt photo is sent to Google, Anthropic or OpenAI with your API key.\n• Local model, only if you turn it on: the photo is sent to the address you entered.\n• On-device OCR on Android: photo and text are processed on the phone, but Google\'s ML Kit component sends Google technical usage and performance data. On iPhone, recognition uses Apple Vision on the device.\n• Active users, only if you agree: once a day the app sends the developer\'s website, hosted by Cloudflare, a random number, the app version and the system. The website does not store the number but only a fingerprint of it, with the last day of use, the version and the system, and does not store your IP address. It is only used to count who uses the app.\n• Feedback, only when you press Send: the same website receives your message, your email if you write it, the language, the app version and the system.';
+      '• Updates: the app reads a version file from GitHub and, if you choose to, downloads the update from there. GitHub receives technical data such as your IP address.\n• Gemini, Claude or ChatGPT scanning, only if you turn it on: the receipt photo is sent to Google, Anthropic or OpenAI with your API key.\n• Local model, only if you turn it on: the photo is sent to the address you entered.\n• On-device OCR on Android: photo and text are processed on the phone, but Google\'s ML Kit component sends Google technical usage and performance data. On iPhone, recognition uses Apple Vision on the device.\n• Active users, only if you agree: once a day the app tells the developer\'s website that it was opened and, the first time, that it is a new installation. It sends no identifiers and none of your content: the website stores only the total number of openings of each day. As with any connection, Cloudflare, which hosts the website, receives your IP address; the developer does not store it.\n• Feedback, only when you press Send: the same website receives your message, your email if you write it, the language, the app version and the system.';
 
   @override
   String get legalPermissionsTitle => 'Permissions';
@@ -1510,7 +1510,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'For questions, use Send feedback in Settings → Feedback: your message goes privately to the developer. You can also open an issue on GitHub, but issues are public: do not include personal data.';
+      'For questions, use Send feedback in Settings → Feedback: your message goes privately to the developer. You can also open an issue on GitHub, but issues are public: do not include personal data.\nEmail: app@stefanopislaru.com';
 
   @override
   String get legalContactLink => 'Open the project on GitHub';
@@ -2077,7 +2077,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usageSentBody =>
-      'A random number, the app version and your phone\'s system (for example Android 16).';
+      'Only that the app was opened and, the first time, that it is a new installation.';
 
   @override
   String get usageNotSentTitle => 'What is not sent';
@@ -2212,4 +2212,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String widgetUpcoming(String amount) {
     return 'Due $amount';
   }
+
+  @override
+  String get emailRowSub => 'Or write an email';
+
+  @override
+  String get emailCopiedToast => 'Email address copied';
 }

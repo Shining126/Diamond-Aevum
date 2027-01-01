@@ -11,7 +11,10 @@ class Site {
 
   static const String _address = isTest
       ? _testAddress
-      : 'https://portfolio.stefanopislaru-super-2616.workers.dev';
+      : 'https://portfolio.stefanopislaru.com';
+
+  /// For those who cannot or do not want to use the form.
+  static const String email = 'app@stefanopislaru.com';
 
   /// Name of this app on the website.
   static const String product = 'diamond-aevum';

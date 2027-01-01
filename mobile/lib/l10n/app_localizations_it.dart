@@ -1477,7 +1477,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Aggiornamenti: l\'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l\'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini, Claude o ChatGPT, solo se la attivi: la foto dello scontrino viene inviata a Google, ad Anthropic o a OpenAI con la tua chiave API.\n• Modello locale, solo se lo attivi: la foto viene inviata all\'indirizzo che hai inserito.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.\n• Utenti attivi, solo se accetti: una volta al giorno l\'app invia al sito dello sviluppatore, ospitato da Cloudflare, un numero a caso, la versione dell\'app e il sistema. Il sito non salva il numero ma solo una sua impronta, con l\'ultimo giorno d\'uso, la versione e il sistema, e non salva l\'indirizzo IP. Serve solo a contare chi usa l\'app.\n• Feedback, solo quando premi Invia: allo stesso sito arrivano il messaggio, l\'email se la scrivi, la lingua, la versione dell\'app e il sistema.';
+      '• Aggiornamenti: l\'app legge un file di versione da GitHub e, se lo scegli, scarica da lì l\'aggiornamento. GitHub riceve dati tecnici come il tuo indirizzo IP.\n• Scansione Gemini, Claude o ChatGPT, solo se la attivi: la foto dello scontrino viene inviata a Google, ad Anthropic o a OpenAI con la tua chiave API.\n• Modello locale, solo se lo attivi: la foto viene inviata all\'indirizzo che hai inserito.\n• OCR su dispositivo Android: foto e testo sono elaborati sul telefono, ma il componente ML Kit di Google invia a Google dati tecnici di utilizzo e prestazioni. Su iPhone il riconoscimento usa Apple Vision sul dispositivo.\n• Utenti attivi, solo se accetti: una volta al giorno l\'app comunica al sito dello sviluppatore di essere stata aperta e, la prima volta, che è una nuova installazione. Non invia identificativi né tuoi contenuti: il sito salva solo il numero totale di aperture di ogni giorno. Come per ogni connessione, Cloudflare, che ospita il sito, riceve l\'indirizzo IP; lo sviluppatore non lo salva.\n• Feedback, solo quando premi Invia: allo stesso sito arrivano il messaggio, l\'email se la scrivi, la lingua, la versione dell\'app e il sistema.';
 
   @override
   String get legalPermissionsTitle => 'Autorizzazioni';
@@ -1519,7 +1519,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'Per domande, usa Invia feedback in Impostazioni → Feedback: il messaggio arriva in privato allo sviluppatore. Puoi anche aprire una segnalazione su GitHub, ma lì è pubblica: non inserire dati personali.';
+      'Per domande, usa Invia feedback in Impostazioni → Feedback: il messaggio arriva in privato allo sviluppatore. Puoi anche aprire una segnalazione su GitHub, ma lì è pubblica: non inserire dati personali.\nEmail: app@stefanopislaru.com';
 
   @override
   String get legalContactLink => 'Apri il progetto su GitHub';
@@ -2085,7 +2085,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get usageSentBody =>
-      'Un numero a caso, la versione dell\'app e il sistema del telefono (per esempio Android 16).';
+      'Solo che l\'app è stata aperta e, la prima volta, che è una nuova installazione.';
 
   @override
   String get usageNotSentTitle => 'Cosa non viene inviato';
@@ -2220,4 +2220,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String widgetUpcoming(String amount) {
     return 'In arrivo $amount';
   }
+
+  @override
+  String get emailRowSub => 'Oppure scrivi un\'email';
+
+  @override
+  String get emailCopiedToast => 'Indirizzo email copiato';
 }

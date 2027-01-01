@@ -121,6 +121,21 @@ class NativeFileService {
     }
   }
 
+  /// Opens the phone's mail app with a message to [address]; false without one.
+  static Future<bool> writeEmail(String address, String subject) async {
+    try {
+      return await _channel.invokeMethod<bool>(
+            'writeEmail',
+            <String, Object>{'address': address, 'subject': subject},
+          ) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   /// Normalizes EXIF orientation, resizes proportionally up to 2048px without cropping,
   /// and compresses a receipt photo as JPEG (88% quality, max 18 MB) natively.
   static Future<Uint8List?> prepareReceiptImage(String path) async {

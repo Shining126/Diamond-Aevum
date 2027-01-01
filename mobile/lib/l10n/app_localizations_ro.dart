@@ -1474,7 +1474,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Actualizări: aplicația citește un fișier de versiune de pe GitHub și, dacă alegi, descarcă de acolo actualizarea. GitHub primește date tehnice, cum ar fi adresa ta IP.\n• Scanare cu Gemini, Claude sau ChatGPT, doar dacă o activezi: fotografia bonului este trimisă la Google, Anthropic sau OpenAI cu cheia ta API.\n• Model local, doar dacă îl activezi: fotografia este trimisă la adresa introdusă de tine.\n• OCR pe dispozitiv Android: fotografia și textul sunt procesate pe telefon, dar componenta ML Kit de la Google îi trimite date tehnice de utilizare și performanță. Pe iPhone, recunoașterea folosește Apple Vision pe dispozitiv.\n• Utilizatori activi, doar dacă accepți: o dată pe zi, aplicația trimite site-ului dezvoltatorului, găzduit de Cloudflare, un număr la întâmplare, versiunea aplicației și sistemul. Site-ul nu salvează numărul, ci doar o amprentă a lui, cu ultima zi de utilizare, versiunea și sistemul, și nu salvează adresa IP. Servește doar la numărarea celor care folosesc aplicația.\n• Feedback, doar când apeși Trimite: același site primește mesajul, emailul dacă îl scrii, limba, versiunea aplicației și sistemul.';
+      '• Actualizări: aplicația citește un fișier de versiune de pe GitHub și, dacă alegi, descarcă de acolo actualizarea. GitHub primește date tehnice, cum ar fi adresa ta IP.\n• Scanare cu Gemini, Claude sau ChatGPT, doar dacă o activezi: fotografia bonului este trimisă la Google, Anthropic sau OpenAI cu cheia ta API.\n• Model local, doar dacă îl activezi: fotografia este trimisă la adresa introdusă de tine.\n• OCR pe dispozitiv Android: fotografia și textul sunt procesate pe telefon, dar componenta ML Kit de la Google îi trimite date tehnice de utilizare și performanță. Pe iPhone, recunoașterea folosește Apple Vision pe dispozitiv.\n• Utilizatori activi, doar dacă accepți: o dată pe zi, aplicația comunică site-ului dezvoltatorului că a fost deschisă și, prima dată, că este o instalare nouă. Nu trimite identificatori și nici conținutul tău: site-ul salvează doar numărul total de deschideri din fiecare zi. Ca la orice conexiune, Cloudflare, care găzduiește site-ul, primește adresa IP; dezvoltatorul nu o salvează.\n• Feedback, doar când apeși Trimite: același site primește mesajul, emailul dacă îl scrii, limba, versiunea aplicației și sistemul.';
 
   @override
   String get legalPermissionsTitle => 'Permisiuni';
@@ -1516,7 +1516,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'Pentru întrebări, folosește Trimite feedback din Setări → Feedback: mesajul ajunge în privat la dezvoltator. Poți deschide și o sesizare pe GitHub, dar acolo este publică: nu include date personale.';
+      'Pentru întrebări, folosește Trimite feedback din Setări → Feedback: mesajul ajunge în privat la dezvoltator. Poți deschide și o sesizare pe GitHub, dar acolo este publică: nu include date personale.\nEmail: app@stefanopislaru.com';
 
   @override
   String get legalContactLink => 'Deschide proiectul pe GitHub';
@@ -2083,7 +2083,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get usageSentBody =>
-      'Un număr la întâmplare, versiunea aplicației și sistemul telefonului (de exemplu Android 16).';
+      'Doar că aplicația a fost deschisă și, prima dată, că este o instalare nouă.';
 
   @override
   String get usageNotSentTitle => 'Ce nu se trimite';
@@ -2217,4 +2217,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String widgetUpcoming(String amount) {
     return 'De plătit $amount';
   }
+
+  @override
+  String get emailRowSub => 'Sau scrie un email';
+
+  @override
+  String get emailCopiedToast => 'Adresa de email a fost copiată';
 }

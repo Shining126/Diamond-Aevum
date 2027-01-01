@@ -1473,7 +1473,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalNetworkBody =>
-      '• Atualizações: a app lê um ficheiro de versão no GitHub e, se quiseres, descarrega de lá a atualização. O GitHub recebe dados técnicos como o teu endereço IP.\n• Leitura com Gemini, Claude ou ChatGPT, só se a ativares: a foto do recibo é enviada à Google, à Anthropic ou à OpenAI com a tua chave API.\n• Modelo local, só se o ativares: a foto é enviada para o endereço que indicaste.\n• OCR no dispositivo Android: foto e texto são processados no telemóvel, mas o componente ML Kit da Google envia-lhe dados técnicos de utilização e desempenho. No iPhone, o reconhecimento usa o Apple Vision no dispositivo.\n• Utilizadores ativos, só se aceitares: uma vez por dia a app envia ao site do programador, alojado na Cloudflare, um número ao acaso, a versão da app e o sistema. O site não guarda o número, mas apenas uma impressão digital dele, com o último dia de uso, a versão e o sistema, e não guarda o endereço IP. Serve só para contar quem usa a app.\n• Feedback, só quando carregas em Enviar: o mesmo site recebe a mensagem, o email se o escreveres, o idioma, a versão da app e o sistema.';
+      '• Atualizações: a app lê um ficheiro de versão no GitHub e, se quiseres, descarrega de lá a atualização. O GitHub recebe dados técnicos como o teu endereço IP.\n• Leitura com Gemini, Claude ou ChatGPT, só se a ativares: a foto do recibo é enviada à Google, à Anthropic ou à OpenAI com a tua chave API.\n• Modelo local, só se o ativares: a foto é enviada para o endereço que indicaste.\n• OCR no dispositivo Android: foto e texto são processados no telemóvel, mas o componente ML Kit da Google envia-lhe dados técnicos de utilização e desempenho. No iPhone, o reconhecimento usa o Apple Vision no dispositivo.\n• Utilizadores ativos, só se aceitares: uma vez por dia a app comunica ao site do programador que foi aberta e, da primeira vez, que é uma instalação nova. Não envia identificadores nem conteúdos teus: o site guarda apenas o número total de aberturas de cada dia. Como em qualquer ligação, a Cloudflare, que aloja o site, recebe o endereço IP; o programador não o guarda.\n• Feedback, só quando carregas em Enviar: o mesmo site recebe a mensagem, o email se o escreveres, o idioma, a versão da app e o sistema.';
 
   @override
   String get legalPermissionsTitle => 'Permissões';
@@ -1515,7 +1515,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalContactBody =>
-      'Para dúvidas, usa Enviar feedback em Definições → Feedback: a mensagem chega em privado ao programador. Também podes abrir uma questão no GitHub, mas aí é pública: não incluas dados pessoais.';
+      'Para dúvidas, usa Enviar feedback em Definições → Feedback: a mensagem chega em privado ao programador. Também podes abrir uma questão no GitHub, mas aí é pública: não incluas dados pessoais.\nEmail: app@stefanopislaru.com';
 
   @override
   String get legalContactLink => 'Abrir o projeto no GitHub';
@@ -2081,7 +2081,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get usageSentBody =>
-      'Um número ao acaso, a versão da app e o sistema do telemóvel (por exemplo, Android 16).';
+      'Só que a app foi aberta e, da primeira vez, que é uma instalação nova.';
 
   @override
   String get usageNotSentTitle => 'O que não é enviado';
@@ -2216,4 +2216,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String widgetUpcoming(String amount) {
     return 'A pagar $amount';
   }
+
+  @override
+  String get emailRowSub => 'Ou escreve um email';
+
+  @override
+  String get emailCopiedToast => 'Endereço de email copiado';
 }

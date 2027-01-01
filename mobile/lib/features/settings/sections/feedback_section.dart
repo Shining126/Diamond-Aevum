@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/site.dart';
 import '../../../core/icons/pixii_icons.dart';
 import '../../../core/widgets/apple_surface.dart';
 import '../../../l10n/app_localizations.dart';
@@ -29,6 +30,18 @@ List<Widget> feedbackSection(SettingsPage page) {
           onTap: () => Navigator.of(page.context, rootNavigator: true).push(
             MaterialPageRoute<void>(builder: (_) => const FeedbackScreen()),
           ),
+          showDivider: div,
+        ),
+      ),
+      (
+        keywords: <String?>[Site.email, l10n.emailRowSub, 'Email'],
+        builder: (bool div) => AppleListRow(
+          icon: PixiiIcons.link,
+          iconColor: page.scheme.onSurface,
+          useMonochromeIcon: true,
+          title: Site.email,
+          subtitle: l10n.emailRowSub,
+          onTap: () => writeToDeveloper(page.context),
           showDivider: div,
         ),
       ),
