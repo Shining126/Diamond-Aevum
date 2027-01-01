@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/motion.dart';
+
 /// Definition of a curated color palette preset for Diamond-Aevum.
 class AppPalettePreset {
   const AppPalettePreset({
@@ -313,6 +315,19 @@ class AppTheme {
   static ThemeData darkFor(String id) =>
       _darkCache[id] ?? _darkCache[defaultDarkId]!;
 
+  /// Shrinks the label of a button while it is pressed.
+  static Widget _pressedLabel(
+    BuildContext context,
+    Set<WidgetState> states,
+    Widget? child,
+  ) =>
+      AnimatedScale(
+        scale: states.contains(WidgetState.pressed) ? 0.94 : 1,
+        duration: motionDuration(context, 160),
+        curve: Curves.easeOutCubic,
+        child: child,
+      );
+
   static ThemeData _build(AppPalettePreset preset) {
     final bool isDark = preset.brightness == Brightness.dark;
     final Color canvas = preset.canvas;
@@ -424,7 +439,7 @@ class AppTheme {
             fontWeight: FontWeight.w600,
             letterSpacing: -0.2,
           ),
-        ),
+        ).copyWith(foregroundBuilder: _pressedLabel),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
@@ -440,7 +455,7 @@ class AppTheme {
             fontWeight: FontWeight.w500,
             letterSpacing: -0.1,
           ),
-        ),
+        ).copyWith(foregroundBuilder: _pressedLabel),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(

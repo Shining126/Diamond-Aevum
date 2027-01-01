@@ -12,6 +12,7 @@ import '../../core/services/update_check_service.dart';
 import '../../core/state/app_settings_controller.dart';
 import '../../core/state/finance_controller.dart';
 import '../../core/widgets/apple_surface.dart';
+import '../../core/widgets/motion.dart';
 import '../../l10n/app_localizations.dart';
 import '../budget/budget_tab.dart';
 import '../calendar/calendar_tab.dart';
@@ -277,7 +278,7 @@ class _MainShellState extends State<MainShell>
           body: PremiumBackdrop(
             child: SafeArea(
               bottom: false,
-              child: IndexedStack(
+              child: TabTransitionStack(
                 index: _selectedIndex,
                 children: pages,
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../icons/pixii_icons.dart';
+import 'motion.dart';
 
 /// Normalizes [input] to lowercase and folds common accented Latin characters 1-to-1
 /// (preserving exact string length so highlight span indices remain aligned).
@@ -283,7 +284,7 @@ class SoftPillButton extends StatelessWidget {
     final Color bg = filledDark ? scheme.primary : scheme.surfaceContainerHigh;
     final Color fg = filledDark ? scheme.onPrimary : scheme.onSurface;
 
-    return GestureDetector(
+    return PressScale(
       onTap: () {
         HapticFeedback.selectionClick();
         onTap();
@@ -491,63 +492,69 @@ class AppleSegmentedControl<T> extends StatelessWidget {
         color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Row(
-        children: values.map((T value) {
-          final bool active = value == selected;
-          return Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                if (!active) {
-                  HapticFeedback.selectionClick();
-                }
-                onChanged(value);
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                padding: const EdgeInsets.symmetric(vertical: 10.5, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: active
-                      ? (isDark
-                          ? scheme.surfaceContainerHighest
-                          : scheme.surfaceContainerLowest)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
-                  border: active
-                      ? Border.all(
-                          color: scheme.outlineVariant,
-                          width: 0.7,
-                        )
-                      : null,
-                  boxShadow: active && !isDark
-                      ? <BoxShadow>[
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
-                            blurRadius: 10,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
-                ),
-                alignment: Alignment.center,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    labelBuilder(value),
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                      color: active ? scheme.onSurface : scheme.onSurfaceVariant,
-                      letterSpacing: -0.1,
+      child: Stack(
+        children: <Widget>[
+          if (values.contains(selected))
+            SlidingHighlight(
+              index: values.indexOf(selected),
+              count: values.length,
+              decoration: BoxDecoration(
+                color: isDark
+                    ? scheme.surfaceContainerHighest
+                    : scheme.surfaceContainerLowest,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: scheme.outlineVariant, width: 0.7),
+                boxShadow: isDark
+                    ? null
+                    : <BoxShadow>[
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+              ),
+            ),
+          Row(
+            children: values.map((T value) {
+              final bool active = value == selected;
+              return Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (!active) {
+                      HapticFeedback.selectionClick();
+                    }
+                    onChanged(value);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 11.2,
+                      horizontal: 8.7,
+                    ),
+                    alignment: Alignment.center,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        labelBuilder(value),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight:
+                              active ? FontWeight.w600 : FontWeight.w500,
+                          color: active
+                              ? scheme.onSurface
+                              : scheme.onSurfaceVariant,
+                          letterSpacing: -0.1,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          );
-        }).toList(),
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }

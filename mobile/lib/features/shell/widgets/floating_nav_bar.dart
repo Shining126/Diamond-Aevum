@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/motion.dart';
+
 /// Descriptor for an item inside [FloatingPillNavBar].
 class FloatingNavItem {
   const FloatingNavItem({
@@ -61,68 +63,75 @@ class FloatingPillNavBar extends StatelessWidget {
               ),
           ],
         ),
-        child: Row(
-          children: List<Widget>.generate(items.length, (int index) {
-            final FloatingNavItem item = items[index];
-            final bool selected = index == selectedIndex;
+        child: Stack(
+          children: <Widget>[
+            SlidingHighlight(
+              index: selectedIndex,
+              count: items.length,
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: isDark ? 0.16 : 0.10),
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+            Row(
+              children: List<Widget>.generate(items.length, (int index) {
+                final FloatingNavItem item = items[index];
+                final bool selected = index == selectedIndex;
 
-            return Expanded(
-              child: Semantics(
-                button: true,
-                selected: selected,
-                label: item.label,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onSelect(index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? scheme.primary.withValues(
-                              alpha: isDark ? 0.16 : 0.10,
-                            )
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Icon(
-                          selected ? item.selectedIcon : item.icon,
-                          size: item.isCenterHighlight ? 22.5 : 20.5,
-                          color: selected
-                              ? scheme.primary
-                              : scheme.onSurfaceVariant,
+                return Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: selected,
+                    label: item.label,
+                    child: PressScale(
+                      onTap: () => onSelect(index),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 8,
                         ),
-                        const SizedBox(height: 3),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            item.label,
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight:
-                                  selected ? FontWeight.w600 : FontWeight.w500,
-                              color: selected
-                                  ? scheme.primary
-                                  : scheme.onSurfaceVariant,
-                              letterSpacing: -0.1,
-                            ),
+                        child: TweenAnimationBuilder<Color?>(
+                          duration: motionDuration(context, 220),
+                          curve: Curves.easeOutCubic,
+                          tween: ColorTween(
+                            end: selected
+                                ? scheme.primary
+                                : scheme.onSurfaceVariant,
+                          ),
+                          builder: (_, Color? color, _) => Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(
+                                selected ? item.selectedIcon : item.icon,
+                                size: item.isCenterHighlight ? 22.5 : 20.5,
+                                color: color,
+                              ),
+                              const SizedBox(height: 3),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  item.label,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: selected
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                    color: color,
+                                    letterSpacing: -0.1,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-            );
-          }),
+                );
+              }),
+            ),
+          ],
         ),
       ),
     );
