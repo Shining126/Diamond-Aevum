@@ -4,7 +4,7 @@
   <h1>Diamond-Aevum</h1>
 
   <p>
-    <strong>Privacy-first personal finance, real payday-cycle budgeting, receipt scanning, and native calendar sync for Android &amp; iOS.</strong>
+    <strong>Local-first personal finance for Android &amp; iOS: payday-cycle budgets, receipt scanning, and native calendar sync.</strong>
   </p>
 
   <p>
@@ -35,9 +35,9 @@
 
 ## Overview
 
-**Diamond-Aevum** is an open-source, local-first personal management and financial tracking application engineered with **Flutter & Dart** and deep native **Kotlin** (Android) and **Swift** (iOS) integrations.
+**Diamond-Aevum** is an open-source, local-first personal management and finance app in **Flutter & Dart**, with native **Kotlin** (Android) and **Swift** (iOS) code.
 
-Rather than forcing personal cash flow into artificial `1st → 30th/31st` calendar boundaries or requiring cloud accounts, Diamond-Aevum aligns every financial view with your **actual payday**, keeps your **data on your device**, integrates directly with your device's native calendars, and offers optional receipt extraction either locally on-device or through your own AI API key.
+Every financial view follows your **actual payday**, not the `1st → 30th/31st` calendar month. Your **data stays on your device**, with no cloud account. The app works with the phone's calendars and can read receipts on the device or through your own AI API key.
 
 ---
 
@@ -45,46 +45,46 @@ Rather than forcing personal cash flow into artificial `1st → 30th/31st` calen
 
 | Principle | How Diamond-Aevum Implements It |
 | :--- | :--- |
-| **Local-First Ownership** | All transactions, budgets, categories, and preferences live locally on your device. No accounts, no advertising, a daily count of active users only if you agree, and full CSV / `.xlsx` portability at any time. |
-| **Real Payday Alignment** | Financial periods anchor to your real payday (`1–31`), accurately reflecting net availability and spending pace across custom cycles (e.g. `15th → 14th`) including shorter months. |
-| **Zero Intermediary Servers** | On-device OCR processes photos without uploading them. Optional AI receipt extraction connects directly from your phone to the official provider endpoint using your own API key (BYOK). |
-| **Native Platform Craft** | Uses UIKit `UITabBar` (iOS 26 Liquid Glass & SF Symbols), `CupertinoDatePicker` wheels, `EventKit`, and `Keychain` on iOS; floating 120fps capsule navigation, `BiometricPrompt`, `CalendarContract`, `Keystore`, and `SAF` on Android. |
+| **Local-First Ownership** | Transactions, budgets, categories, and preferences stay on your device. No accounts, no advertising; a daily count of active users only if you agree. Full CSV / `.xlsx` portability. |
+| **Real Payday Alignment** | Periods start on your payday (`1–31`), e.g. `15th → 14th`, including in shorter months. Availability and spending pace follow that cycle. |
+| **Zero Intermediary Servers** | On-device OCR uploads no photos. Optional AI extraction goes straight from your phone to the provider's official endpoint, with your own API key (BYOK). |
+| **Native Platform APIs** | iOS: UIKit `UITabBar` (iOS 26 Liquid Glass & SF Symbols), `CupertinoDatePicker` wheels, `EventKit`, and `Keychain`. Android: floating 120fps capsule navigation, `BiometricPrompt`, `CalendarContract`, `Keystore`, and `SAF`. |
 
 ---
 
 ## Feature Highlights
 
 ### 1. Real Payday-Cycle Engine (`PaydayCycle`)
-- Anchors income, expenses, savings rate, and countdown metrics to any payday from **day `1` to `31`**, automatically clamping across 28/29/30-day months.
-- **Central Home Hub**: Displays active cycle availability, days remaining until the next payday, previous-cycle balance delta *(shown only when prior cycle records exist)*, today's unified agenda, and recent transactions.
-- **Recurring Payments**: rent, subscriptions, and regular income repeat weekly, monthly, every 2 or 3 months, or yearly, and become transactions on their day; Home shows what is still due before payday.
-- **Home Screen Widgets** (Android & iOS): small, wide with income and expenses, and one with an **Add** button, in the colors of the theme chosen in the app. Their content is prepared 60 days ahead, so it stays right while the app is closed. With a passcode, amounts are hidden by default.
+- Income, expenses, savings rate, and countdown follow any payday from **day `1` to `31`**, adjusted for 28/29/30-day months.
+- **Home**: money available this cycle, days until payday, difference from the previous cycle's balance *(only when prior records exist)*, today's agenda, and recent transactions.
+- **Recurring Payments**: rent, subscriptions, and regular income repeat weekly, monthly, every 2 or 3 months, or yearly, and become transactions on their day. Home shows what is still due before payday.
+- **Home Screen Widgets** (Android & iOS): small, wide with income and expenses, and one with an **Add** button, in the app theme's colors. Content is prepared 60 days ahead, so it stays right while the app is closed. With a passcode, amounts are hidden by default.
 - **Finance & Analytics**:
-  - **Finance Tab**: Four selectable views — paired **column chart** (Income vs. Expenses), **balance trend**, **spending by day**, and **compact**, instant type filters, and a streamlined **2-step transaction creator** (Category → Amount, Receipt Scan, Note & Date) with live European thousands/decimal formatting (`1.250,50`).
-  - **Chart & Budget Tab**: Three interactive **donut-chart modes** (*Both*, *Expenses*, *Income*) with on-slice percentage labels, category manager CRUD (24 localized defaults + custom categories), and a dedicated **Budget Limits** screen supporting both **Payday Cycle** and **Calendar Month** tracking.
+  - **Finance Tab**: four views (paired **column chart** of Income vs. Expenses, **balance trend**, **spending by day**, **compact**) and instant type filters. New transactions take **2 steps** (Category → Amount, Receipt Scan, Note & Date), with live European formatting (`1.250,50`).
+  - **Chart & Budget Tab**: three interactive **donut-chart modes** (*Both*, *Expenses*, *Income*) with percentages on the slices, category CRUD (24 localized defaults + custom), and **Budget Limits** by **Payday Cycle** or **Calendar Month**.
 
 ### 2. Dual Receipt Scanning — On-Device OCR & BYOK AI
-Configured under **Settings → Advanced** (and available directly inside the **Finance** transaction creator):
+Configured under **Settings → Advanced** and available in the **Finance** transaction creator:
 - **On-Device OCR *(optional, disabled by default)***:
-  - Powered by **Google ML Kit Text Recognition** on Android and **Apple Vision (`VNRecognizeTextRequest`)** on iOS — photos and recognized text are processed on the device, with no API key. On Android, ML Kit sends Google technical usage and performance metrics, never photos or text.
-  - Includes an **Enhance image readability** pipeline (enabled automatically on first activation) performing physical EXIF rotation, proportional anti-OOM scaling without cropping, grayscale conversion, calibrated contrast boost, and luminance sharpening for faded thermal receipts.
-  - Uses normalized spatial bounding-box coordinates to reconstruct horizontal visual lines and pair left-hand total labels with right-hand monetary amounts.
+  - **Google ML Kit Text Recognition** on Android and **Apple Vision (`VNRecognizeTextRequest`)** on iOS process photos and text on the device, with no API key. On Android, ML Kit sends Google technical usage and performance metrics, never photos or text.
+  - **Enhance image readability** (on automatically at first activation): physical EXIF rotation, proportional anti-OOM scaling without cropping, grayscale, calibrated contrast boost, and luminance sharpening for faded thermal receipts.
+  - Normalized bounding-box coordinates rebuild the receipt's horizontal lines and pair total labels on the left with amounts on the right.
 - **AI Receipt Scanning *(BYOK — Google Gemini, Anthropic Claude or OpenAI ChatGPT)***:
-  - Full-screen two-step setup wizard with an explicit privacy, data-use & 18+ notice, direct link to the provider's console, a live check of the key, and per-provider enable/disable controls.
-  - Sends preprocessed JPEG bytes directly to the provider over HTTPS and asks for JSON that follows a strict schema, with background completion notifications via `ReceiptScanCoordinator`.
+  - Full-screen two-step setup: privacy, data-use & 18+ notice, direct link to the provider's console, live key check, and an on/off control per provider.
+  - Sends preprocessed JPEG bytes directly to the provider over HTTPS and asks for strict-schema JSON. `ReceiptScanCoordinator` notifies you when a background scan completes.
 - **Your Own Model *(optional)***:
-  - Reads receipts with a vision model running on your computer, server, or device through the OpenAI-compatible API of **Ollama**, **LM Studio**, **llama.cpp**, and similar programs. It needs an address and a model; the API key is optional.
-  - Plain `http` is accepted only on the local network or a private VPN; anywhere else the app requires `https`.
+  - Uses a vision model on your computer, server, or device through the OpenAI-compatible API of **Ollama**, **LM Studio**, **llama.cpp**, and similar programs. It needs an address and a model; the API key is optional.
+  - Plain `http` works only on the local network or a private VPN; elsewhere the app requires `https`.
 
 ### 3. Native Two-Way Device Calendar Sync
-- Integrates directly with **Apple EventKit** (iOS) and **Android CalendarContract** (Android) — supporting **iCloud, Google Calendar, Outlook, Exchange, Samsung, and CalDAV** accounts already configured on the phone without extra OAuth tokens.
-- Pick which calendars appear in **Calendar** and **Home** (preserving native calendar colors), toggle **Two-way sync**, choose a default writable target calendar, and create, edit, or delete writable events straight from Diamond-Aevum.
+- Uses **Apple EventKit** (iOS) and **Android CalendarContract** (Android). **iCloud, Google Calendar, Outlook, Exchange, Samsung, and CalDAV** accounts already on the phone work without extra OAuth tokens.
+- Choose the calendars shown in **Calendar** and **Home** (native colors kept), toggle **Two-way sync**, set a default writable calendar, and create, edit, or delete writable events.
 
-### 4. Editorial Design System, Search & Onboarding
-- **9-Step Linear Setup Wizard**: Guides first-time setup one topic per screen (Identity & Avatar, Gender, Birth Date, Income & Haptic Slider, Payday `1–31` Grid, Top Spending, Auto-Scrolling AI Carousel, Appearance, and Optional Passcode & Biometrics), followed by a choreographed **Notifications** primer with *Enable*, *Not now*, and *Don't ask again*.
-- **18 Static-Cached Palettes**: 9 Light themes (*Classic White* + 8 curated palettes) and 9 Dark themes (*Classic Dark* + 8 curated palettes) pre-built in memory for zero-lag switching, presented inside a collapsible `Auto | Light | Dark` Appearance card (*Show more / Show less*), paired with bundled **Inter** typography.
-- **Live Highlighter Settings Search**: Floating capsule search bar in Settings that filters sections in real time and highlights matching terms across headers, titles, descriptions, and theme names.
-- **46 GPU-Rendered Avatar Presets & 1:1 Cropper**: Choose from 11 radial mesh styles and 35 theme palettes overlaid with user initials, or capture/pick a real photo with an interactive 1:1 square cropper.
+### 4. Design, Search & Onboarding
+- **9-Step Setup Wizard**: one topic per screen (Identity & Avatar, Gender, Birth Date, Income & Haptic Slider, Payday `1–31` Grid, Top Spending, Auto-Scrolling AI Carousel, Appearance, and Optional Passcode & Biometrics), followed by a **Notifications** screen with *Enable*, *Not now*, and *Don't ask again*.
+- **18 Static-Cached Palettes**: 9 Light (*Classic White* + 8) and 9 Dark (*Classic Dark* + 8), pre-built in memory for lag-free switching, in a collapsible `Auto | Light | Dark` Appearance card (*Show more / Show less*). The **Inter** font is bundled.
+- **Settings Search**: a floating bar filters sections as you type and highlights matches in headers, titles, descriptions, and theme names.
+- **46 GPU-Rendered Avatar Presets & 1:1 Cropper**: 11 radial mesh styles and 35 theme palettes with your initials, or a photo, taken or picked, cropped to a 1:1 square.
 
 ### 5. Zero-Dependency CSV & Excel (`.xlsx`) Portability
 - **Export** to **CSV (UTF-8 with BOM)** or **Excel (`.xlsx`)** across *Last 30 days*, *Last 60 days*, *Last 365 days*, *All time*, or *Custom date ranges*.
@@ -94,11 +94,11 @@ Configured under **Settings → Advanced** (and available directly inside the **
 
 ## Security & Privacy Architecture
 
-Diamond-Aevum applies defense-in-depth protections across both the Dart layer and native mobile platforms:
+These protections cover the Dart layer and both native platforms:
 
-- **Hardware-Backed Secret Storage**: Sensitive secrets (such as BYOK API keys and salted passcode digests) are encrypted at rest via **Android Keystore (`AES-256-GCM`)** on Android and stored in the **iOS Keychain (`AfterFirstUnlockThisDeviceOnly`)** on iOS, with automatic migration from legacy preferences.
-- **App Lock, Biometrics & Cooldown**: Full-screen 4-digit or 6-digit passcode lock with multi-round per-install random salt derivation, constant-time verification, automatic **Face ID / Touch ID / Android BiometricPrompt** unlock, configurable lock timeouts (`Immediate` up to `30 min`), and a 30-second cooldown after repeated failed attempts.
-- **Visual & Physical Privacy**: OS app-switcher privacy shield (`FLAG_SECURE` on Android, `UIVisualEffectView` blur shield on iOS when immediate lock is active) plus **Shake-to-Hide** accelerometer gesture to mask all monetary figures (`••••`) with haptic confirmation.
+- **Hardware-Backed Secret Storage**: secrets such as BYOK API keys and salted passcode digests are encrypted at rest via **Android Keystore (`AES-256-GCM`)** or stored in the **iOS Keychain (`AfterFirstUnlockThisDeviceOnly`)**. Secrets in legacy preferences are migrated automatically.
+- **App Lock, Biometrics & Cooldown**: full-screen 4-digit or 6-digit passcode, multi-round derivation with a random salt per install, constant-time verification, automatic **Face ID / Touch ID / Android BiometricPrompt** unlock, lock timeout from `Immediate` to `30 min`, and a 30-second cooldown after repeated failed attempts.
+- **Visual & Physical Privacy**: app-switcher shield (`FLAG_SECURE` on Android, `UIVisualEffectView` blur on iOS when immediate lock is active) and **Shake-to-Hide**, an accelerometer gesture that masks all amounts (`••••`) with haptic confirmation.
 - **Backup & File Surface Isolation**: Android cloud/ADB auto-backup is disabled (`android:allowBackup="false"`), `FileProvider` paths are scoped exclusively to `cache/camera_photos/` and `cache/updates/`, external links enforce `https://`, and standalone APK updates enforce HTTPS + official GitHub release host validation.
 - **Safe File Parsing & Redacted Diagnostics**: Spreadsheet exports neutralize leading formula characters (`=`, `+`, `-`, `@`) while preserving round-trip imports; `.xlsx` archive decompression enforces entry-count, path, and byte caps; and the local circular diagnostic logger (`diamond_aevum.log`, accessible only in hidden Debug Mode) automatically redacts API token patterns.
 - **Data Deletion**: **Settings → Danger zone → Delete all data** erases every local record, secret, photo, and log after two confirmations and passcode verification (when set).
@@ -109,7 +109,7 @@ The app connects to the Internet only for GitHub update checks, the feedback you
 
 ## System Architecture & Native Bridges
 
-Diamond-Aevum avoids heavy third-party native wrapper bloat by communicating directly with first-party OS APIs through dedicated Flutter `MethodChannel` and `PlatformView` bridges:
+Diamond-Aevum calls first-party OS APIs through its own Flutter `MethodChannel` and `PlatformView` bridges, without heavy third-party native wrappers:
 
 | Channel / View ID | Android Implementation (`MainActivity.kt`) | iOS Implementation (`AppDelegate.swift`) |
 | :--- | :--- | :--- |
@@ -230,11 +230,11 @@ flutter build ios --release --no-codesign
 
 ## Localization
 
-All user-facing strings — including the 24 default income and expense categories — are managed via standard Flutter `.arb` resource bundles under `mobile/lib/l10n/`:
+All user-facing strings, including the 24 default income and expense categories, are in standard Flutter `.arb` files under `mobile/lib/l10n/`:
 
 **English, Italian, Spanish, French, German, Portuguese, Dutch, Romanian, Polish, Russian, Ukrainian, Turkish, and Greek** (`app_en.arb`, `app_it.arb`, …). `app_it.arb` is the template. The language is chosen from a searchable list in the setup wizard and in Settings.
 
-After editing any `.arb` file, regenerate type-safe Dart bindings with `flutter gen-l10n`.
+After editing an `.arb` file, regenerate the type-safe Dart bindings with `flutter gen-l10n`.
 
 ---
 

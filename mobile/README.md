@@ -1,9 +1,9 @@
-# Diamond-Aevum — Mobile (Android & iOS)
+# Diamond-Aevum Mobile (Android & iOS)
 
-App mobile cross-platform costruita con **Flutter & Dart** per l'autogestione personale, le finanze su ciclo stipendio reale e il calendario.
+App **Flutter & Dart** per Android e iOS: gestione personale, finanze sul ciclo reale dello stipendio e calendario.
 
 ## Versione
-- **Versione corrente:** `0.0.1+3` (`versionName: 0.0.1`, `versionCode / buildNumber: 3`)
+- **Versione corrente:** `0.6.0+23` (`versionName: 0.6.0`, `versionCode / buildNumber: 23`)
 - **Piattaforme abilitate:** Android, iOS
 
 ## Comandi utili
