@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import WidgetKit
 
 /// Besides Flutter's own work, receives the link of the home screen widget.
 class SceneDelegate: FlutterSceneDelegate {
@@ -17,8 +18,17 @@ class SceneDelegate: FlutterSceneDelegate {
   }
 }
 
-/// What was pressed on the widget, until Dart asks for it.
+/// The app's side of the widget: what it has to show, and what was pressed on it
+/// until Dart asks for it.
+///
+/// It is not in `AppDelegate.swift` because there WidgetKit, which brings SwiftUI
+/// along, would hide the photo picker of PhotosUI.
 enum WidgetAction {
+  static func show(_ data: String) {
+    WidgetStore.save(data)
+    WidgetCenter.shared.reloadAllTimelines()
+  }
+
   private static var pending: String?
 
   /// Tells Dart that there is something to take.

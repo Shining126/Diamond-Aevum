@@ -11,7 +11,6 @@ import UIKit
 import UniformTypeIdentifiers
 import UserNotifications
 import Vision
-import WidgetKit
 
 private extension Notification.Name {
   static let diamondAevumShakeDetected = Notification.Name("diamondAevumShakeDetected")
@@ -487,8 +486,7 @@ extension UIWindow {
         switch call.method {
         case "update":
           let args = call.arguments as? [String: Any]
-          WidgetStore.save(args?["data"] as? String ?? "")
-          WidgetCenter.shared.reloadAllTimelines()
+          WidgetAction.show(args?["data"] as? String ?? "")
           result(nil)
         case "takeAction":
           result(WidgetAction.take())
